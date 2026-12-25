@@ -1,0 +1,1675 @@
+{
+  "lang": "zh",
+  "meta": {
+    "title": "在黑箱 PS5 上打造即時 GTA VI 自主代理：從模型拼裝、自訓潛在世界模型到目標函數優先的十天工程紀實與學術審計",
+    "subtitle": "在無模擬器加速、零記憶體存取的單機 Apple M4 環境下，歷經十天五階段架構演進、人機關鍵決策、實證失敗與 2011–2026 文獻紅隊審計",
+    "shortTitle": "GTA VI PS5 Agent 研究論文",
+    "authors": [
+      {
+        "name": "Vic Hsu",
+        "handle": "@vicnobody",
+        "role": "計畫發起人、系統架構決策與人機共同作者",
+        "affiliation": "Independent AI Systems Research"
+      },
+      {
+        "name": "AI Research Swarm",
+        "handle": "Antigravity Multi-Agent Team",
+        "role": "世界模型實作、法證資料審計與閉環實驗協作者",
+        "affiliation": "Human-AI Collaborative Research"
+      }
+    ],
+    "publishedDate": "2026-12-25",
+    "projectSpan": "2026-12-16 — 2026-12-25（10 天、159 次提交、5 個技術階段）",
+    "version": "1.0-publication",
+    "venueBadge": "Interactive Systems Research Paper · Distill Style",
+    "readingTimeMinutes": 28,
+    "keywords": [
+      "Black-Box Game Agent",
+      "Latent World Model",
+      "PS5 Remote Play",
+      "Apple M4 Pure-ANE",
+      "Optical Flow-Warp",
+      "Exogenous Physics Risk",
+      "Skill FSM & K6 Action Masks",
+      "Objective-Function-First",
+      "HG-DAgger"
+    ],
+    "tldr": "本報告忠實記錄我們在 10 天內於單台 Apple Mac mini M4 透過 PS5 Remote Play（零 RAM/API、1× 即時時鐘）打造 GTA VI 自主代理的五階段演化：從 Stage 1 雲端/本地 VLM 拼裝撞上 1,469–2,693 ms 延遲牆與算力牆，到 Stage 2 自訓 7.752M ConvNeXt-Femto + 潛在世界模型（USD 8.1 雲端費、4.867 ms 純 ANE、0% Metal GPU），再到 Stage 3 透過 USD 0 125K 資料清洗、+1/+5/+10 顯式光流扭曲、11D 純物理外生風險（未見實撞 AUC_hard 0.3611 → 0.7226）與 24 節點熱載入 Skill FSM（Swift 瘦身 -74.1%）突破頑固缺陷，最終在 Stage 4 果斷暫停盲目改模型，改採 S15 反作弊目標函數與 12Hr Sprint 自動資料引擎（94 支片、14 支 100% 0%-HUD 黃金片、0.0s 誤跳車）為 Stage 5 V4.0 鋪路。我們並以 29 篇 2011–2026 SOTA 文獻進行誠實紅隊審計，回答「究竟是問題本身極難，還是我們沒套用現成方法？」。",
+    "heroStats": [
+      {
+        "label": "推論延遲壓縮",
+        "value": "4.42–5.45 ms",
+        "delta": "比 Stage 1 快 270–609×",
+        "detail": "Apple M4 Pure-ANE（183.7–226.1 FPS · 0% Metal GPU）"
+      },
+      {
+        "label": "未見實撞風險辨識",
+        "value": "0.723 / 0.973",
+        "delta": "+0.362 AUC_hard (V3.1 → V3.3)",
+        "detail": "11D 純物理外生風險於未見 ep48 滑行撞車與 ep5016 攔腰撞擊"
+      },
+      {
+        "label": "系統架構精簡度",
+        "value": "-74.1% 程式碼",
+        "delta": "95,368 → 24,711 行 Swift",
+        "detail": "熱載入 JS Skill FSM（17 SF + 5 GF K2–K6 + 9 階段硬遮罩）"
+      },
+      {
+        "label": "12Hr 衝刺安全紅線",
+        "value": "0.0s TriLeak",
+        "delta": "14 黃金片 · 100% 0%-HUD",
+        "detail": "12 Epochs · 24 偷車 · 17 GPS · 19 脫困 · 0 賣車（誠實待解）"
+      },
+      {
+        "label": "V2.2 雲端訓練成本",
+        "value": "USD 8.1",
+        "delta": "7.35 小時 1× NVIDIA L4",
+        "detail": "全專案總計僅 4 次短衝刺 L4 訓練與 USD 0 本地法證清洗"
+      }
+    ]
+  },
+  "ui": {
+    "tocTitle": "章節目錄",
+    "readingProgressLabel": "閱讀進度",
+    "languageSwitchLabel": "EN",
+    "themeLightLabel": "論文紙白",
+    "themeDarkLabel": "實驗室暗",
+    "authorsLabel": "共同作者",
+    "publishedLabel": "完成日期",
+    "projectSpanLabel": "研究週期",
+    "keywordsLabel": "關鍵字",
+    "tldrLabel": "一分鐘看懂全文（TL;DR）",
+    "referencesHeading": "參考文獻（2011–2026 經查證）",
+    "glossaryHeading": "關鍵術語與符號速查表",
+    "copyBibtexLabel": "複製 BibTeX",
+    "copiedLabel": "已複製",
+    "playVideoLabel": "播放實機精華影片",
+    "openInDriveLabel": "於 Google Drive 開啟",
+    "expandFigureLabel": "放大檢視原圖",
+    "closeLabel": "關閉",
+    "calloutLabels": {
+      "vic_decision": "作者關鍵決策 · Vic's Decision",
+      "ai_discovery": "AI 開發過程發現 · AI Engineering Discovery",
+      "dead_end": "實測不可行驗證 · Verified Dead End",
+      "key_insight": "核心技術洞見 · Key Insight",
+      "warning": "誠實限制與警訊 · Honest Caveat"
+    }
+  },
+  "abstract": {
+    "heading": "摘要",
+    "paragraphs": [
+      "在現代 AAA 開放世界主機遊戲（如 PlayStation 5 上的 GTA VI）中打造能即時步行尋車、完成毫秒級開鎖／發動小遊戲、設定噴漆廠導航並於高速車流中自主駕駛的視覺代理，其工程與演算法難度常被低估。不同於可高速加速模擬的 Atari 或提供完整記憶體與尋路 API 的 Minecraft 基準 [@voyager2023; @dreamerv32025]，零售版 PS5 透過 Remote Play 僅暴露壓縮後的 H.264 像素串流與 19 自由度手把輸入，同時受限於不可暫停的 $1\\times$ 物理時鐘與單台 Apple Mac mini M4 的異質算力上限。",
+      "本互動研究論文以 Distill.pub 的清晰視覺敘事，完整公開 2026 年 12 月 16 日至 25 日橫跨五個技術階段的真實演進與全量實測遙測：(1) **Stage 1 模型拼裝**（`PS5GeminiAgent`）如何同時撞上雲端延遲牆（P50 `1,469–2,693 ms`）與本地算力爭搶牆（`d1-omni-600M` P50 `2,516 ms`、`LeRobot ACT` `147 ms`）；(2) **Stage 2 自訓世界模型 V2**（`V2.0 → V2.2-Final`）如何以 `ConvNeXt-Femto`（`5.315M`）與因果潛在世界模型（`2.437M`）在 Apple M4 Pure-ANE 壓出 `4.867 ms`（`205.5 FPS`、`0%` Metal GPU），同時解剖「標籤污染為何未能阻止整體能力躍升，卻在 2.5 小時實機馬拉松爆發離線與實機鴻溝」；(3) **Stage 3 擴容硬化 V3 + Skill FSM**（`V3.0 → V3.3`）如何透過 USD 0 的 125K 資料法證清洗、$+1/+5/+10$ 顯式光流扭曲（Flow-Warp）破解長視距 MSE 模糊悖論、以 **11D 純物理外生風險頭**逃離「放手滑行撞車捷徑」並將未見實撞 `AUC_hard` 由 `0.3611` 拉升至 `0.7226`（攔腰撞擊達 `0.9733`），再結合熱載入階層式 Skill FSM 與 GF K6 硬動作遮罩將誤跳車率鎖死在 `0.00%`；(4) **Stage 4 目標函數優先**如何刻意暫停盲目疊代模型，以反作弊 $S_{15}$ 評分公式、1 Hz 即時活力曲線 $V(t)$ 與 12 小時 F1 進站節奏衝刺（Epochs 01–12）建立自動化 DAgger 與 0%-HUD V4.0 資料引擎；以及 (5) **Stage 5 V4.0 活路線圖**與涵蓋 29 篇 2011–2026 SOTA 論文的誠實紅隊審計——明確區分哪些現成方法我們早該套用，哪些則物理上註定在黑箱 PS5 失效。"
+    ]
+  },
+  "executiveSummary": {
+    "heading": "十天五階段演進總覽",
+    "subtitle": "每一次架構大轉彎都不是憑空想像，而是被實機遙測、失敗影片與物理限制逼出來的必然選擇。",
+    "takeaways": [
+      {
+        "stage": "Stage 1 · Dec 16–17",
+        "badge": "模型拼裝",
+        "headline": "雲端太慢、本地太吃資源，拼裝現成 VLM 無法即時開車",
+        "summary": "以原生 libchiaki 取代視窗擷取後，實測雲端 Gemini（P50 1,469–2,693 ms）、本地 d1-omni-600M（P50 2,516 ms）與 3 集 LeRobot ACT（147 ms），驗證高頻駕駛必須擁有單一低延遲邊緣大腦。",
+        "metricHighlight": "P50 1,469–2,693 ms · 34,712 筆遙測"
+      },
+      {
+        "stage": "Stage 2 · Dec 18–23",
+        "badge": "自訓世界模型 V2",
+        "headline": "ConvNeXt-Femto + 潛在世界模型跑進 5 ms 純 ANE，同時揭露污染標籤",
+        "summary": "以僅 USD 8.1 雲端 L4 算力自訓 7.752M 雙潛空間架構與 12 意圖 CLIP-512 庫，0% Metal GPU 跑出 205.5 FPS；但 2.5 小時馬拉松（203,670 幀、0 次長途公路）敲響離線與實機鴻溝警鐘。",
+        "metricHighlight": "4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1"
+      },
+      {
+        "stage": "Stage 3 · Dec 23–25",
+        "badge": "V3.0–V3.3 + Skill FSM",
+        "headline": "法證清洗、+1/+5/+10 光流扭曲、11D 外生風險與階層式技能狀態機",
+        "summary": "零 GCP 費用修復 9 大標籤毒化蟲（V3.1 4.423 ms），以顯式 Flow-Warp 破解 MSE 模糊悖論、切除動作捷徑打造 11D 純物理風險（V3.3 5.445 ms），並以 -74.1% Swift 瘦身導入熱載入 Skill FSM 與 GF K6 硬動作遮罩。",
+        "metricHighlight": "ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak"
+      },
+      {
+        "stage": "Stage 4 · Dec 25",
+        "badge": "目標函數優先",
+        "headline": "暫停盲改模型：100% SF 接管、S15 評分與 12 小時資料衝刺",
+        "summary": "終結神經與規則互搶控制權（17:26 橋柱事件），以 S15 評分與 1Hz 活力曲線驅動 12 輪實機衝刺，揭發 34 支假 30FPS 幻燈片與 PS5 30Hz 畫質模式，並收割打包 8,969 幀（3.97 GB）V4.0 首波分片。",
+        "metricHighlight": "12 Epochs · 14 黃金片 · 24 偷車 · 0 賣車"
+      },
+      {
+        "stage": "Stage 5 · 持續推進",
+        "badge": "V4.0 規劃與審計",
+        "headline": "因果光流分解、ActionChunk 與可匯出活路線圖",
+        "summary": "鎖定 models_v40.py 零點齊次動作光流分解與兩階段凍結訓練，規劃 +60,000 幀補採、PS5 60Hz 切換與 HG-DAgger 實戰，並附完整 29 篇文獻審計與下次做遊戲代理的七日手冊。",
+        "metricHighlight": "目標 <6.0 ms · Gate A >1.5 px · 可互動匯出"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec-1-problem",
+      "number": "01",
+      "stageTag": "Problem Formulation",
+      "dateRange": "核心問題難度剖析",
+      "title": "為什麼在黑箱 PS5 上做 AAA 遊戲代理極度困難？",
+      "subtitle": "當你同時失去模擬器加速、記憶體 API、固定鏡頭與暫停鍵——剖析黑箱主機代理的六道結構性高牆",
+      "leadSummary": "許多人容易用 Atari DQN、AlphaStar 或 Minecraft Voyager 的經驗來估計 AAA 主機遊戲代理的難度。事實上，透過 Remote Play 控制 PS5 上的 GTA VI，正好踩在「真實自駕車」、「桌面 GUI 操作」與「邊緣即時機器人」三個高難度領域的交集上，而且拿掉了每個領域原本賴以存活的捷徑。",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "從形式化定義來看，我們的代理面對的是一個嚴格的**黑箱即時部分可觀測馬可夫決策過程（Black-Box Real-Time POMDP）**。在時間 $t$，系統唯一能從零售版 PlayStation 5 取得的觀測，是經由區域網路 `libchiaki` 串流、H.264 有損壓縮後解碼的 RGB 畫面 $\\mathbf{o}_t \\in \\mathbb{R}^{H \\times W \\times 3}$；系統唯一能影響世界的方式，是送出 19 自由度 DualSense 手把控制向量 $\\mathbf{a}_t$（包含左右類比搖桿 `LX, LY, RX, RY`、類比油門／煞車 `R2, L2` 與離散按鍵）。環境內部沒有任何記憶體讀取介面、沒有座標或車速 API、沒有程式化 `env.reset()`，更無法在模型思考時將遊戲物理時間暫停 [@sima2024; @cradle2024]。",
+          "sidenote": {
+            "id": "sn-1-1",
+            "label": "註 1.1",
+            "text": "實測 `MINIMAP_3D_SYNC_REPORT.md` 顯示，即便在本地區域網路使用原生 `libchiaki` + `VideoToolbox` 硬體解碼，手把指令到 3D 畫面光流偏航仍有 `+87.97 ms` 的物理傳輸與遊戲引擎回應延遲（中位數 `+135.0 ms`）。"
+          }
+        },
+        {
+          "type": "equation",
+          "id": "eq-blind-distance",
+          "label": "Eq. (1)",
+          "latex": "\\Delta d_{\\text{blind}} = v \\cdot \\tau_{\\text{total}}, \\qquad T_{\\text{RL}} = \\frac{N_{\\text{steps}}}{f_{\\text{ctrl}} \\cdot 86{,}400}",
+          "caption": "黑箱主機的兩條硬物理不等式：左式決定高速駕駛為何拒絕高延遲模型；右式決定為何無法在單台 PS5 上從零跑線上強化學習。",
+          "variables": [
+            {
+              "symbol": "\\Delta d_{\\text{blind}}",
+              "meaning": "代理在等待推論結果回傳期間，車輛完全失明滑行的距離（公尺）。車速 $v = 72\\text{ km/h} = 20\\text{ m/s}$ 時，雲端 VLM 的 $1.5\\text{–}2.7\\text{ s}$ 延遲等於盲開 $30\\text{–}54$ 公尺。"
+            },
+            {
+              "symbol": "\\tau_{\\text{total}}",
+              "meaning": "端到端總閉環延遲（涵蓋影像擷取、神經推論、網路傳送與遊戲引擎渲染回應）。"
+            },
+            {
+              "symbol": "T_{\\text{RL}}",
+              "meaning": "在 $1\\times$ 不可加速的真實時鐘下，跑滿 $N_{\\text{steps}}$ 步強化學習所需的連續牆鐘天數。以 DreamerV3 的 $10^8$ 步在 $20\\text{ Hz}$ 計算，需要整整 $57.9$ 天不中斷遊玩 [@dreamerv32025]。"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "tbl-difficulty-matrix",
+          "caption": "表 1：黑箱 PS5 GTA VI 與四大經典 AI 基準之結構性難度對照（資料來源：related_work_audit.md）",
+          "layout": "wide",
+          "headers": [
+            "系統維度",
+            "Atari / ALE",
+            "Minecraft (Voyager)",
+            "CARLA / OpenPilot",
+            "OSWorld 桌面 GUI",
+            "黑箱 PS5 GTA VI（本專案）"
+          ],
+          "rows": [
+            [
+              "模擬時鐘",
+              "可加速 $1{,}000\\times$、可暫停",
+              "可加速或寬鬆步進",
+              "模擬器加速 / 實車 20 Hz",
+              "回合制靜止畫面",
+              "**嚴格 $1\\times$ 牆鐘（30/60 Hz），不可加速**"
+            ],
+            [
+              "內部狀態 / API",
+              "可讀 RAM / 乾淨 2D 圖塊",
+              "完整 JS API（座標、血量、背包）",
+              "CAN Bus 車速、GPS、高精地圖",
+              "DOM / 輔助樹 / 像素",
+              "**0% RAM/API — 100% H.264 像素**"
+            ],
+            [
+              "鏡頭與可觀測性",
+              "固定 2D 視角",
+              "單一第一人稱滑鼠鏡頭",
+              "固定已校正車載鏡頭",
+              "靜態 2D 視窗",
+              "**動態第三人稱自動回正 + 室內/夜間/水域**"
+            ],
+            [
+              "動作拓撲",
+              "4–18 離散鍵",
+              "離散鍵 + 高階 JS 巨集",
+              "平滑 2D 連續轉向/油門",
+              "離散點擊與打字",
+              "**6 軸類比搖桿 + 毫秒級 QTE + 動態選單**"
+            ],
+            [
+              "重置與失敗代價",
+              "瞬時 `env.reset()` ($<1\\text{ ms}$)",
+              "腳本重生與重置",
+              "模擬重置 / 安全駕駛員",
+              "VM 快照還原（~5s）",
+              "**警捕/死亡/存檔覆寫風險，無程式重置**"
+            ],
+            [
+              "運算預算",
+              "單 CPU / 單 GPU",
+              "雲端 GPT-4 API（秒級可接受）",
+              "專用車載 SoC / 伺服器 GPU",
+              "雲端 VLM（2–15s 可接受）",
+              "**單台 Apple M4 共享 Chiaki + VLM + $<7\\text{ ms}$ ANE**"
+            ]
+          ],
+          "highlightRowIndices": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "title": "主導全專案十天演化的六道結構性高牆",
+          "items": [
+            {
+              "lead": "高牆 1：不可加速的 $1\\times$ 物理時鐘與盲駕距離",
+              "detail": "線上強化學習在單台 PS5 上以 $20\\text{ Hz}$ 跑滿 $1\\text{ 千萬}$ 步需連續 $5.8$ 天、$1\\text{ 億}$ 步需 $57.9$ 天；另一方面，高速城市駕駛絕不容忍 $>100\\text{ ms}$ 的決策延遲（$60\\text{ km/h}$ 下每延遲 $2\\text{ 秒}$ 就是 $33.3\\text{ 公尺}$ 失明滑行）。",
+              "badge": "Wall 1"
+            },
+            {
+              "lead": "高牆 2：零 RAM、零 CAN Bus 的純像素黑箱",
+              "detail": "代理不知道自己的真實車速、引擎是否已點火、角色坐在駕駛座還是副駕駛座、是否被牆壁卡住，甚至連 PS5 是以 30 FPS 畫質模式重複塞進 60 Hz 串流都必須靠像素鑑識才能抓出。",
+              "badge": "Wall 2"
+            },
+            {
+              "lead": "高牆 3：第三人稱動態鏡頭非平穩耦合",
+              "detail": "GTA 的第三人稱鏡頭同時受右搖桿 `RX/RY` 與遊戲內建自動回正驅動，開環偏航積分在 $5\\text{–}8\\text{ 秒}$ 內就會漂移 $20^{\\circ}\\text{–}45^{\\circ}$；暗橋下陰影會瞬間讓單幀分類器把車內誤判成步行，對向車流光流甚至會騙過神經車速表。",
+              "badge": "Wall 3"
+            },
+            {
+              "lead": "高牆 4：四種互斥控制域塞進同一個任務閉環",
+              "detail": "單一「偷車 → 設噴漆廠導航 → 開車去賣掉」任務同時橫跨：(a) 步行視覺伺服鎖定、(b) 毫秒級開鎖／熱接 QTE、(c) 動態暫停地圖與商店選單游標，以及 (d) 60 Hz 連續類比高速閃避。沒有單一模型家族能獨立通吃。",
+              "badge": "Wall 4"
+            },
+            {
+              "lead": "高牆 5：非對稱不可逆懲罰與玩家存檔安全紅線",
+              "detail": "高速誤按 $0.1\\text{ 秒}$ `△` 鍵（`TriLeak`）會直接跳車重傷；原地卡死 $90\\text{ 秒}$ 會遭警方逮捕沒收車輛；掉進運河沒有階梯幾乎無解；若選單誤觸「儲存遊戲」覆寫玩家存檔槽位，更會造成永久資料毀損。",
+              "badge": "Wall 5"
+            },
+            {
+              "lead": "高牆 6：單機 Apple M4 異質記憶體與算力爭搶",
+              "detail": "同一台 Mac mini M4 必須同時承載 60 FPS `libchiaki` + `VideoToolbox` 硬體解碼、0%-HUD 無掉幀錄影、保留 Metal GPU 給本地 System-2 VLM，並將即時控制大腦壓進 **Apple Neural Engine（`CPU_AND_NE`、嚴格 `0%` Metal GPU）$< 7\\text{ ms}$** 預算內。",
+              "badge": "Wall 6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-2-stage1",
+      "number": "02",
+      "stageTag": "Stage 1 · Model Stitching",
+      "dateRange": "2026-12-16 — 12-17",
+      "title": "第一階段：模型拼裝（PS5GeminiAgent）——雲端太慢、本地太吃資源的雙重牆",
+      "subtitle": "48 小時、34,712 筆實機遙測：親手驗證「把現成多模態大模型接上手把」為何撞上物理極限",
+      "leadSummary": "專案最初從最直覺的思路出發：既然多模態大語言模型已經能看懂遊戲畫面，那我們把 PS5 畫面串流出來、拼上雲端 Gemini 與本地開源視覺模型不就能玩了嗎？這個假設在兩天內就透過硬數據被徹底證偽——卻也為整個專案奠定了零拷貝 60 FPS 原生串流地基。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s1-chiaki",
+          "level": 2,
+          "text": "從外掛截圖到原生 libchiaki：第一天的關鍵底層轉向"
+        },
+        {
+          "type": "paragraph",
+          "text": "2026 年 12 月 16 日傍晚的初版規劃（`ps5_gemini_agent_plan.md`）原本打算以 macOS `ScreenCaptureKit` 擷取外部 `chiaki-ng` 視窗，將 720p JPEG 送給 `gemini-2.5-flash` 輸出 JSON 指令，再用 `CGEvent` 模擬鍵盤送回。但實測立刻暴露三大硬傷：截圖佔用過高、會搶奪視窗焦點，且鍵盤無法表達 DualSense 的連續類比油門與搖桿。當晚我們便透過 C 橋接層（`chiaki_bridge.c`）直接將 `libchiaki` 包進原生 Swift 應用，結合 `VideoToolbox` 硬體解碼與 19 自由度 DualSense 控制，達成 60 FPS 低延遲直連。",
+          "sidenote": {
+            "id": "sn-2-1",
+            "label": "註 2.1",
+            "text": "同時期 Vic 也整理了不含劇透的 GTA VI 通用機制攻略與 10 套主題技能包（地圖、經濟洗錢、車輛追蹤器、Pay 'n' Spray、撬鎖與通緝系統），讓 VLM 一開始就具備領域知識。"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "人機決策點 #1：直接用 Swift 包裝 libchiaki，並定義四層目標分層",
+          "date": "2026-12-16",
+          "body": [
+            "面對外掛視窗截圖的卡頓與無法細微操控香菇頭，Vic 在第一晚便果斷要求：「*這樣太慢了，有辦法直接自己寫一個 Swift 把 chiaki 包進來？*」這個底層決定成為後續十天所有高速資料錄製與閉環實驗的基石。",
+            "同晚 Vic 也提出貫穿全專案的四層控制哲學：**長期目標 > 短期目標（人類指定）> 超短期目標（代理自主）> 即時動作**，並明確規定超短期反應不得違背短期目標；更親口拆解了 GTA VI 開鎖小遊戲的類比物理邏輯（「出現紅色的時候停住，沒有出現紅色繞一圈，必須持續推動香菇頭」）。"
+          ],
+          "takeaway": "把串流與手把控制權收歸單一原生行程，並建立多時間尺度的目標階層，是讓後續實驗能以秒級疊代的前提。"
+        },
+        {
+          "type": "heading",
+          "id": "h-s1-telemetry",
+          "level": 2,
+          "text": "34,712 筆遙測數據揭露的雙重效能牆"
+        },
+        {
+          "type": "paragraph",
+          "text": "打通 60 FPS 串流後，我們在 `PS5GeminiAgent` 裡陸續拼裝了雲端 VLM（`gemini-3.5-flash-lite`、`gemini-2.5-flash` 選擇題／巨集規劃）、本地 Apple M4 MLX 4-bit 視覺語言模型（`local-d1-omni-600m`，佔用 `492.4 MB`）、離散 CoreML 感知模組（`DepthAnythingV2-Small` `49.88 MB` + `YOLO11n` `5.49 MB` + Vision OCR）、基於 HuggingFace LeRobot 的本地模仿學習伺服器（`local-act-30hz`，PyTorch MPS `1,238.2 MB`，以 3 集共 `867` 幀訓練）[@act2023; @lerobot2024]，以及純 CPU 規則迴圈（`local-hsv-pid-60fps`）。表 2 完整呈現從 `PS5GeminiAgent/telemetry.sqlite` 抽出的實測延遲與錯誤率。",
+          "sidenote": {
+            "id": "sn-2-2",
+            "label": "註 2.2",
+            "text": "與 CRADLE [@cradle2024] 在《碧血狂殺 2》用 GPT-4V 跑 2–19 秒／步不同，GTA 城市高速行車無法靠暫停來隱藏雲端延遲。"
+          }
+        },
+        {
+          "type": "table",
+          "id": "tbl-stage1-latency",
+          "caption": "表 2：Stage 1 模型拼裝實測延遲與錯誤率拆解（來源：PS5GeminiAgent/telemetry.sqlite，29 次工作階段、34,712 筆事件，並附後續純 ANE 對照）",
+          "layout": "wide",
+          "headers": [
+            "模型 / 模組",
+            "運算後端與體積",
+            "呼叫次數",
+            "錯誤率",
+            "P50 延遲",
+            "P95 延遲",
+            "等效頻率",
+            "實測瓶頸與失效原因"
+          ],
+          "rows": [
+            [
+              "`gemini-3.5-flash-lite` (Meta 規劃)",
+              "Cloud REST API",
+              "638",
+              "36.7% (356 HTTP 400)",
+              "**2,693 ms**",
+              "3,558 ms",
+              "0.37 Hz",
+              "80 km/h 等同盲開 ~60 公尺"
+            ],
+            [
+              "`local-d1-omni-600m` (MLX)",
+              "M4 Metal GPU (`492.4 MB`)",
+              "497",
+              "34.3% (198 斷線/56 逾時)",
+              "**2,516 ms**",
+              "3,470 ms",
+              "0.40 Hz",
+              "竟與雲端一樣慢，且拖垮串流至 20–30 FPS"
+            ],
+            [
+              "Cloud VLM Slow Vision (Gemini/Jev)",
+              "Cloud REST API (`960px`)",
+              "1,737",
+              "1.1%",
+              "**1,469 ms**",
+              "2,950 ms",
+              "0.68 Hz",
+              "僅能給高層提示，無法做連續方向盤回授"
+            ],
+            [
+              "`local-act-30hz` (LeRobot ACT)",
+              "PyTorch MPS (`1,238.2 MB`)",
+              "109",
+              "0.0%",
+              "**147 ms**",
+              "280 ms",
+              "6.80 Hz",
+              "僅 3 集 `867` 幀嚴重過擬合；佔用龐大記憶體"
+            ],
+            [
+              "`ANEPerceptor` (DepthSmall + YOLO11n)",
+              "CoreML (`49.9 + 5.5 MB`)",
+              "7 (prompt)",
+              "0.0%",
+              "**884 ms** (管線)",
+              "1,723 ms",
+              "10.6 Hz (視覺)",
+              "多模型各自為政、座標系割裂、無時序動力學"
+            ],
+            [
+              "`local-hsv-pid-60fps` (規則快迴圈)",
+              "Apple M4 CPU",
+              "3,099",
+              "0.0%",
+              "**1.0 ms**",
+              "3.0 ms",
+              "1,000 Hz",
+              "極快但零語意，遇選單、暗巷、路燈直接撞毀"
+            ],
+            [
+              "*對照：Stage 2/3 自訓世界模型*",
+              "M4 Pure-ANE (`14.8–16.8 MB`)",
+              "250",
+              "0.0%",
+              "**4.42–5.45 ms**",
+              "4.75–6.00 ms",
+              "183.7–226.1 Hz",
+              "0% Metal GPU 爭搶，統一視覺與時序動態"
+            ]
+          ],
+          "highlightRowIndices": [
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "latency_simulator",
+          "title": "互動模擬器：即時推論延遲牆與盲駕距離（Stage 1 vs. Pure-ANE）",
+          "subtitle": "拖動車速滑桿並切換不同架構，親眼看見 1,469–2,693 ms 雲端延遲、本地 7B/MLX 算力爭搶與 4.4–5.4 ms 純 ANE 在緊急閃避時的生死差距。",
+          "caption": "模擬參數直接對齊 `metrics_data.json` 實測延遲與 `MINIMAP_3D_SYNC_REPORT.md` 傳輸相位延遲。",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s1-videos",
+          "layout": "grid_2",
+          "title": "Stage 1 實機錄影精華：雲端延遲牆與拼裝模型直撞路燈",
+          "subtitle": "點擊封面縮圖即時載入 Google Drive 實機片段（12/16–12/17 原始開發錄影剪輯）。",
+          "mediaIds": [
+            "vid_s1_cloud_vlm_latency",
+            "vid_s1_stitched_yolo_depth_crash"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s1-ui",
+          "layout": "grid_2",
+          "title": "Stage 1 原生介面存證：雲端 VLM 提案審核與四層目標分解雛形",
+          "subtitle": "點擊圖片可全螢幕放大檢視早期 UI 遙測細節。",
+          "mediaIds": [
+            "fig_s1_vlm_approval_ui",
+            "fig_s1_4tier_goal_hierarchy"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "dead_end",
+          "title": "實測不可行驗證：純雲端 VLM 或重型本地模型拼裝進即時駕駛迴圈",
+          "date": "2026-12-17",
+          "body": [
+            "**雲端延遲牆**：即使是輕量級 `gemini-3.5-flash-lite` 與 `gemini-2.5-flash`，端到端 P50 仍高達 `1,469–2,693 ms`。在 72–100 km/h 城市車流中，系統每次出手前車輛已盲行 30–75 公尺，物理上無法閉環駕駛。",
+            "**本地資源爭搶牆**：把 600M MLX 模型（`492.4 MB`）、PyTorch MPS ACT（`1.24 GB`）、DepthAnythingV2 與 YOLO11n 硬塞進同一台 Apple M4 與 60 FPS Remote Play 搶 Metal GPU，不僅讓串流掉到 20–30 FPS，還觸發了 `259` 次本地服務斷線逾時。",
+            "**選擇題盲區**：Vic 一針見血指出單幀選擇題代理（Jev）沒有時間感與物理直覺——它不會想「已經撞牆 3 秒了應該倒車」，只會在貧乏提示裡硬挑一個互斥選項。"
+          ],
+          "takeaway": "2026 年 12 月 17 日，Vic 坦白說出「我覺得做得好糟糕喔，怎麼辦？感覺行不通」，正式拍板放棄拼裝路線，改以實體 DualSense 高頻錄影並自訓專屬輕量邊緣世界模型（啟動 PS5AIStudio）。"
+        }
+      ]
+    },
+    {
+      "id": "sec-3-stage2",
+      "number": "03",
+      "stageTag": "Stage 2 · World Model V2",
+      "dateRange": "2026-12-18 — 12-23",
+      "title": "第二階段：自訓潛在世界模型 V2（V2.0 → V2.2-Final）——把視覺編碼器與世界模型的交互講透",
+      "subtitle": "只花 USD 8.1 雲端算力跑出 4.867 ms（205.5 FPS、0% GPU）純 ANE 控制，並誠實拆解「污染標籤」為何沒能阻擋整體躍升",
+      "leadSummary": "從拼裝現成巨無霸轉向「從頭設計適合 Apple M4 Neural Engine 的微型世界模型」是全專案最大的技術跨躍。本章用最直覺的方式拆解 Vision Encoder 與 World Model 如何協同運作，以及我們在 97,036 幀資料上踩過的污染標籤地雷與 2.5 小時實機馬拉松震撼教育。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s2-intuition",
+          "level": 2,
+          "text": "直覺圖解：Vision Encoder ↔ World Model 到底怎麼分工合作？"
+        },
+        {
+          "type": "paragraph",
+          "text": "初接觸世界模型（World Model）的讀者最常疑惑：**為什麼不直接拿一張畫面進神經網路吐出方向盤角度，而要拆成 `Vision Encoder`（視覺編碼器）加上 `World Model`（潛在世界模型）兩段？** 用最直白的開車比喻來說：`Vision Encoder` 是**「瞬間看懂眼前世界的眼睛」**，而 `World Model` 是**「結合過去 8 幀記憶、剛才踩了什麼踏板、以及此刻導航意圖來推演下一步該怎麼開的大腦」**。更重要的是，如果直接拿 `288×512×3 = 442,368` 個像素去算時序 Transformer，單台 M4 立刻爆算力；因此我們先將單幀壓縮成一張極度濃縮的 $18 \\times 32$ 空間網格（`576` 個格子、每格 `64` 維，稱為潛在狀態 $\\mathbf{z}_{\\text{wm}}$），再交給世界模型做時序推演。",
+          "sidenote": {
+            "id": "sn-3-1",
+            "label": "註 3.1",
+            "text": "在進階到神經世界模型前，我們於 12/18–12/21 先歷經約 85 次古典幾何嘗試（60Hz 小地圖 BEV、Smith 預測器與 Pacejka 1.5 噸反打模擬器達成 100/100 躲障），驗證了實機延遲物理，卻也發現維持 95,368 行規則 Swift 無法擴展。"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "為了徹底消除「語義分割需要高解析細節、世界模型需要緊湊空間格」的多任務梯度打架，我們在 `VisionV2_2`（ImageNet-1K 預訓練 `ConvNeXt-Femto`，部署參數僅 `5.315M`，M4 ANE `3.677 ms`）中設計了**雙潛空間橋接（Dual Latent Bridge）**：一條高解析分流 `f8 [1, 64, 36, 64]` 專責語義分割（8 類 `144×256`）、CenterNet 物體偵測與**僅在訓練期存在、部署時完全剝離（`0.00 ms` 成本）**的像素重建解碼器；另一條則透過有界平滑映射輸出 `z_wm [1, 64, 18, 32]` 進入 `WorldModelV2_1`（部署 `2.437M`，M4 ANE `1.190 ms`）。",
+          "sidenote": {
+            "id": "sn-3-2",
+            "label": "註 3.2",
+            "text": "為什麼一定要用 ImageNet-1K 預訓練？消融實驗 `V2.1.1`（從零訓練）雖靠背誦紋理跑出 `36.10 dB` 重建，但在未見的 Bonus 場景 3D 深度狂崩 `-9.58 dB`（`24.81 → 15.23 dB`）；換回預訓練 `ConvNeXt-Femto` 立刻解鎖跨域幾何泛化。"
+          }
+        },
+        {
+          "type": "equation",
+          "id": "eq-v2-bridge",
+          "label": "Eq. (2)",
+          "latex": "\\mathbf{z}_{\\text{wm},t} = 4.0 \\tanh\\!\\big(0.25 \\cdot \\operatorname{Conv}_{1\\times 1}(g_{18,t})\\big) \\in (-4, 4)^{64\\times 18\\times 32}, \\qquad \\mathbf{F}_{\\text{spatial},t} = \\big[\\mathbf{z}_{\\text{wm},t},\\; (\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1},\\; X_{\\text{grid}},\\; Y_{\\text{grid}}\\big]",
+          "caption": "Vision Encoder 與 World Model 之間的兩大核心張量契約：左式將潛空間鎖進平滑有界流形以免 ANE FP16 溢位與分佈飄移；右式構建 576 格「逼近光流（Looming Motion）」空間鍵值，讓動作頭與風險頭各自透過 Cross-Attention 盯住正在逼近的障礙物。",
+          "variables": [
+            {
+              "symbol": "\\mathbf{z}_{\\text{wm},t}",
+              "meaning": "時間步 $t$ 的有界潛在世界狀態（576 格空間地圖），讓視覺輸出與世界模型預測的 $\\hat{\\mathbf{z}}_{t+1}$ 嚴格落在同一幾何空間內。"
+            },
+            {
+              "symbol": "(\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1}",
+              "meaning": "相鄰有效影格的潛空間時間差分（$m_{t-1}$ 為掉幀遮罩），直接捕捉前方車輛或牆壁迅速放大的「逼近動能」，治癒 V2.0 的碰撞盲症。"
+            },
+            {
+              "symbol": "\\mathbf{g}_{\\text{CLIP}} \\in \\mathbb{R}^{512}",
+              "meaning": "外生 CLIP-512 意圖庫（12 種標準意圖如 `drive_straight`, `overtake_avoid`, `approach_car`），透過 FiLM 調製 $x(1 + 0.3\\tanh\\gamma) + 0.3\\beta$ 引導 3 層因果 Transformer。"
+            }
+          ]
+        },
+        {
+          "type": "equation",
+          "id": "eq-v2-confidence",
+          "label": "Eq. (3)",
+          "latex": "\\mathcal{L}_{\\text{dB}}(e_i) = \\log_{10}\\!\\left(e_i + 2.5\\times 10^{-4}\\right) + 3.6, \\qquad \\text{OOD\\_conf}_t = \\exp\\!\\left(-2.5 \\cdot \\operatorname{RMSE}(\\hat{\\mathbf{z}}_t, \\mathbf{z}_t)\\right)",
+          "caption": "左式為反梯度爆炸的「飽和對數 PSNR 損失」，防止重建突破 41 dB 後梯度暴衝 3,000–10,000×；右式為零延遲三層校準信心度之一的「世界模型潛空間驚訝度」，當畫面突變切鏡或進入未見選單時能瞬間拉低信心。",
+          "variables": [
+            {
+              "symbol": "\\mathcal{L}_{\\text{dB}}",
+              "meaning": "將對數分母下限從 $2\\times 10^{-5}$ 抬升至 $2.5\\times 10^{-4}$，使 `VisionV2_2` 穩定收斂至 `51.60 dB` 而不崩潰。"
+            },
+            {
+              "symbol": "\\text{OOD\\_conf}_t",
+              "meaning": "比較上一拍預測的潛空間 $\\hat{\\mathbf{z}}_t$ 與剛抵達真實觀測 $\\mathbf{z}_t$ 的誤差；搭配異方差動作信心（`act_conf`，與真實測試誤差相關係數 $r = -0.3294$）與驗證集溫度縮放（`T_risk = 2.3667`，測試 `ECE = 0.0961`），僅增加 `1.2K` 參數、`+0.00 ms` ANE 延遲。"
+            }
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "world_model_explorer",
+          "title": "互動架構探索器：Vision Encoder ↔ World Model 張量流與「污染標籤」模擬",
+          "subtitle": "點擊流程中任一模組檢查真實維度與 M4 ANE 毫秒成本，並開啟「污染標籤模擬」直觀理解標籤雜訊如何扭曲監督卻未抵銷表徵躍升。",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-arch",
+          "layout": "grid_2",
+          "title": "Stage 2 系統雙硬體隔離圖與 V2.2-Final Netron 運算圖",
+          "subtitle": "嚴格鎖死 MLComputeUnits.cpuAndNeuralEngine（0% Metal GPU），讓 M4 GPU 完整保留給 S2 規劃與 Remote Play。",
+          "mediaIds": [
+            "fig_s2_v22_system_flow",
+            "fig_s2_v22_netron_arch"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s2-contamination",
+          "level": 2,
+          "text": "「污染標籤」剖析：為什麼資料有雜訊，整體表現卻依然大幅飛躍？"
+        },
+        {
+          "type": "paragraph",
+          "text": "我們將 `97,036` 幀跨網域資料（`38,528` 幀 PS5 實錄按片段嚴格分層 `37/6/6`、`30,480` 幀網路參考片、`28,028` 幀公開駕駛資料並設 `150` 幀約 5 秒隔離帶）在 GCP L4 離線蒸餾成 `13.42 GiB` 四教師快取（去小地圖 `SegFormer-B0`、逐幀分位歸一化 `DepthAnythingV2-Large 335M`、`YOLO11n` 與 `MobileCLIP-S1`）。在迭代過程中，我們親手揪出多起嚴重的**污染標籤（Label Contamination）**事故：",
+          "sidenote": {
+            "id": "sn-3-3",
+            "label": "註 3.3",
+            "text": "整個 V2.2 研發週期僅消耗約 `7.35` 小時單顆 GCP NVIDIA L4 算力，總雲端花費僅 **USD 8.1**。"
+          }
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "title": "Stage 2 揪出的核心標籤污染與過擬合陷阱",
+          "items": [
+            {
+              "lead": "V2.0 隱性風險洩漏 + 84K 假零風險毒化",
+              "detail": "V2.0 誤將當前風險標籤 `risk05[i]` 混入 `intent_vec`，又替沒有碰撞標註的 84K 公開駕駛片全填上 `risk = 0`。結果離線分數看似漂亮，實機 Golden-50 碰撞召回率卻是 **`0/11 (0.0%)`**，實車連續碰撞審計更是 **`0/271 (0.0%)`**。修復方式是嚴格因果平移 `a_hist[j] = a[j-1]`、導入外生 CLIP 意圖庫並加上 `has_risk_lbl = 0` 網域遮罩，立刻將測試 Risk AUROC 推上 **`0.8364`**。",
+              "badge": "Leakage",
+              "status": "pass"
+            },
+            {
+              "lead": "Step 3 Ep 01 雙重放大過擬合（17.5–60×）",
+              "detail": "在靜態快取的 `z_wm` 上同時疊加 `3.5–4.0×` 稀有事件過採樣與 `pos_weight = 5–15×`，等於把少數雜訊樣本放大了 `17.5–60 倍`，導致驗證風險損失炸到 `9.45` 並吐出 `1,342` 次按鍵誤報（`ep29 FP = 31`）。改採 `1.8×` 溫和採樣、平方根上限 Focal BCE（$\\gamma=1.5, \\varepsilon=0.04$）與 3D `z_wm` 雜訊／遮罩增強後，`act6_mae` 狂降 **`-31.4%`**（`0.1482 → 0.1016`）、油門煞車 `R2/L2 MAE` 砍半 **`-48.4%`**（`0.1769 → 0.0912`）、車道居中相關度翻倍（`0.0841 → 0.1848`），`ep29` 按鍵誤報銳減 **`-87.1%`**（`31 → 4`）。",
+              "badge": "Overfit",
+              "status": "pass"
+            },
+            {
+              "lead": "Cityscapes 教師缺少「水體」類別與早期按鍵雜訊",
+              "detail": "SegFormer-B0 Cityscapes 詞表裡沒有 `Water` 類別，加上當時尚未發現的舊資料按鍵噪點（見 Stage 3 V3.1 法證清洗），在單獨看某些細部頭時仍會出錯。",
+              "badge": "Latent Noise",
+              "status": "partial"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "那**為什麼在資料仍存在部分標籤污染的前提下，V2.2-Final 的整體表現依然出現壓倒性躍升？** 答案藏在表徵學習的結構優勢裡：(1) **多任務強幾何監督的濾噪效應**——335M `DepthAnythingV2-Large` 單目深度與稠密語義分割為每個像素提供高度一致的 3D 幾何梯度，強迫 `ConvNeXt-Femto` 學到道路、車輛與空間遠近的真實物理結構，而不是去背誦少數錯誤按鍵標籤；(2) **跨 400 倍延遲壓縮帶來的閉環質變**——在 Apple M4 四後端實測中，`CPU_AND_NE` 僅需 **`5.16 ms`（`193.8 Hz`、`0%` Metal GPU）**，比 `CPU_AND_GPU`（`11.74 ms`）快 **`2.28×`** 且不搶 Remote Play 資源（純 Python `coremltools` 測得 **`4.867 ms` P50 / `205.5 FPS`**）；(3) **極端掉幀免疫性**——在 `7,656` 條盲測序列上把歷史輸入砍掉 `75%`（`k=8 → k=2`），`act6_mae`（`0.1016 → 0.1010`）與 `z_next cos`（`0.9441` 紋風不動）幾乎零衰退！"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-bench",
+          "layout": "grid_3",
+          "title": "Stage 2 消融與定性驗證：收斂曲線、四維消融與 Golden-50 盲測",
+          "subtitle": "V2.0 → V2.2-Final：重建 +28.21 dB（51.60 dB）、深度 82.68% δ<1.25、SemSeg 75.50% mIoU、ObjDet 80.93% F1。",
+          "mediaIds": [
+            "fig_s2_v22_training_curves",
+            "fig_s2_v22_ablation_bars",
+            "fig_s2_golden50_v20_vs_v22"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-videos",
+          "layout": "grid_2",
+          "title": "Stage 2 實機精華與碰撞審計影片（含 V2.0 vs V2.2 盲測）",
+          "subtitle": "同時呈現純 ANE 實機突破、高速碰撞六格審計、Run 2B 誤判修補與無洩漏盲測。",
+          "mediaIds": [
+            "vid_s2_v22_live_highlights",
+            "vid_s2_v22_collision_audit",
+            "vid_s2_v22_run2b_postfix",
+            "vid_s2_v22_heldout_showcase"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "2.5 小時實機馬拉松的震撼教育：離線 51.60 dB ≠ 實機流暢開車",
+          "date": "2026-12-23",
+          "body": [
+            "當我們將 `V2.2-Final` 放上真實 PS5 進行 2.5 小時馬拉松壓力測試（`203,670` 幀、`2.75 GB`）時，硬體穩定度堪稱完美（Swift 端到端 `12.63–12.70 ms`、`0%` GPU、零降頻），但實機行為卻給了我們一記重拳：**全場 51 個片段竟然錄得 `0` 次長途公路巡航！**",
+            "事後逐幀法證抓出三大真相：(1) **規則劫持**——Run 1 有 `82.32%` 時間被誤觸發規則綁架，光是對著 `Shade Shack` 乾燥白牆誤判 `IN_WATER_SWIM` 就卡死 `38.30%`（`58,404` 幀），暗處停車場誤判 `CUTSCENE_HOLD` 佔 `16.58%`，S0 神經控制實際只拿到 `11.90%` 時間；(2) **資料全毀**——唯一錄製的 `live_hud.mp4` 把黑框與偵測線永久燒進全部 `203,670` 幀畫面中（`100%` 無法訓練）；(3) **Skip-Connection 幻覺**——`51.60 dB` 高重建依賴了高解析 `s1` 跳接，單靠 `z_wm` 其實只能還原 `24.60 dB`，代表世界模型推演的潛空間仍不夠銳利。"
+          ],
+          "takeaway": "純靠系統存活指標（FPS 正常、ANE 不降頻）會掩蓋嚴重的實機卡死；且永遠必須將乾淨 `0%-HUD` 原始錄影與除錯畫面徹底分軌。"
+        }
+      ]
+    },
+    {
+      "id": "sec-4-stage3",
+      "number": "04",
+      "stageTag": "Stage 3 · V3.0–V3.3 + Skill FSM",
+      "dateRange": "2026-12-23 — 12-25",
+      "title": "第三階段：擴容、資料法證與神經符號混合控制（V3.0 → V3.3 + Skill FSM）",
+      "subtitle": "直面模型輸出的頑固缺陷：+1/+5/+10 多步預測、顯式光流扭曲、11D 純物理風險校準與階層式技能狀態機",
+      "leadSummary": "進入 Stage 3，我們不再追求虛高的離線 PSNR，而是正面迎擊「模型輸出為何還是會漏報攔腰撞擊、長步預測糊成灰塊、以及離散 QTE 與高危按鍵失控」等頑固難題。短短 48 小時內，模型歷經 V3.0 → V3.1 → V3.2-MH → V3.3 四次深度演化，同時完成了整個系統神經與符號控制邊界的重劃。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s3-v30-v31",
+          "level": 2,
+          "text": "V3.0 無跳接潛空間與 V3.1 零雲端費用 125K 資料法證清洗"
+        },
+        {
+          "type": "paragraph",
+          "text": "在 **V3.0**（部署 `8.199M`、M4 Pure-ANE **`5.445 ms` P50 / `183.7 FPS`**）中，我們忍痛刪除 `s1/h0` 跳接，強迫僅憑 `z_wm [1, 64, 18, 32]` 支撐像素流形重建（`Val-50` 衝上 **`33.59 dB`**，比 V2.2 的 `24.60 dB` 暴增 **`+8.99 dB`**），並導入連續時間 **RoPE**、**32-Slot 自我中心物體記憶**（視野外目標方位誤差僅 `5.29°`）與 `125,403` 幀統一資料集（新增 `28,367` 幀含 ADE20K 水體標籤的 50fps 示範）。三態物理基準（每態 `N=300`）證明主動移動預測超越複製基線 `+1.202 dB`（反事實勝率 `100%`），但也同時在紅隊審計中抓出殘酷的頑固缺陷：微小的 `5.461M` 編碼器為了硬扛 `33.59 dB` 無跳接 RGB 導致 Hard-50 3D 深度退步至 `62.89%`；舊 97K Cityscapes 缺少水體反過來毒化 `Water IoU` 跌到 `0.1201`；最致命的是離線審計圖 `Mislead A`——**在皮卡遭攔腰撞擊、前方淨空 `clrC = 0.02` 的瞬間，V3.0 竟以 `98.0%` 動作信心誤報 `SAFE 8.5%` 並持續踩下 `88%` 油門！**",
+          "sidenote": {
+            "id": "sn-4-1",
+            "label": "註 4.1",
+            "text": "V3.0 紅隊也發現 `Regime C` 撞牆靜止時的 `stuck_prob` 僅 `5.44%`，鐵證神經卡死頭無法單獨取代確定性 K2/K3 熔斷器；同時也發現 Stage 0 `cam_pose` 因 `argmax(|grad|)` 在俯視貨車車頂把鏡頭俯仰誤標成 `+0.95`（看天空！）。"
+          }
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v30-arch",
+          "layout": "grid_3",
+          "title": "Stage 3 V3 演進決策樹、S2→S1→S0 閉環系統圖與 WorldModelV3 張量契約",
+          "subtitle": "從 V2.2 到 V3.0 無跳接像素流形、S2 Pause-to-Plan 安全暫停規劃與 2.738M RoPE 核心。",
+          "mediaIds": [
+            "fig_s3_v22_to_v30_evolution",
+            "fig_s3_v3_system_flow",
+            "fig_s3_v3_worldmodel_netron"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v30-proofs",
+          "layout": "grid_3",
+          "title": "Stage 3 V3.0 動態實證：三態動力學、反事實干預與 32-Slot 空間記憶羅盤",
+          "subtitle": "驗證單一 8.2M 權重跨步行／駕駛／水域運作，並對假設性動作與鏡頭旋轉保持物理回應。",
+          "mediaIds": [
+            "vid_s3_3regime_dynamics",
+            "vid_s3_counterfactual",
+            "vid_s3_memory_compass"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "在花任何一毛額外 GPU 費之前，我們先在本地執行了 **USD 0 的 125,403 幀全量法證清洗（V3.1）**，一口氣揪出 **9 項極隱蔽的資料毒化蟲（`RT-01..RT-09`）**：(1) `ep=46` 竟把舊 AI 的影子預測寫進人類動作欄，單一集就注入 **`3,346` 幀假 `dpad_right`（佔整個 97K 資料集 `97.4%`！）** 與 **`534` 幀假 `triangle`**（直接教模型開車跳車！）；(2) 18 支 PS5 實錄全都用了假造 `50 Hz` 等距時戳，但系統單調時鐘證實真實幀率是 `28.59–29.00 FPS`，扭曲 RoPE 時間軸高達 **`1.73–1.78×`**；(3) 驗證集 `ep=48` 按鍵欄位鏡像錯置；(4) 84K 公開資料跨切分僅隔 `0.10 s` 直接洩漏 8 幀視窗；(5) 剔除 `4,325–4,525` 幀凍結壞幀與 `15,313` 幀微漂移雜訊。隨後透過本地 `Qwen2.5-VL-3B-6bit` 爭議仲裁（場景 `92.6%` 但 QTE 僅 `55.6%`，證實 3B VLM 絕不可盲目全自動標註）加上 Vic 親自於本地介面完成 `34/34` 爭議裁決，全數通過 **12/12 紅隊門檻**。結果 **V3.1** 在 M4 Pure-ANE 跑出全專案最快的 **`4.423 ms` P50（`226.1 FPS`、`0%` GPU）**，在 100% 未見 `ep=48` 上把方向盤誤差 `LX` 壓低 **`-29.8%`**、油門 `R2` **`-42.8%`**、煞車 `L2` **`-28.6%`**、平穩誤報底噪降 **`5.5×`**，並在攔腰事故 `ep5016` 飆出 `AUC_hard = 0.9998`！"
+        },
+        {
+          "type": "heading",
+          "id": "h-s3-flow-physrisk",
+          "level": 2,
+          "text": "四大核心創新：+1/+5/+10 多步預測、顯式光流扭曲、11D 純物理風險校準"
+        },
+        {
+          "type": "paragraph",
+          "text": "然而 V3.1 在未見 `ep=48` 的兩次真實撞擊上風險峰值只到 `0.3267`（`AUC_hard = 0.3611`），證明靠高維視覺紋理預測風險只會死記訓練集撞車長相。為了徹底突破物理泛化，我們在 **V3.2-MH → V3.3** 完成了三項環環相扣的技術突破："
+        },
+        {
+          "type": "callout",
+          "variant": "ai_discovery",
+          "title": "AI 實作重大發現 #1 & #2：長視距「MSE 模糊悖論」與「放手滑行撞車捷徑」",
+          "date": "2026-12-25",
+          "body": [
+            "**MSE 模糊悖論（V3.2-MH）**：拉長至 $+5/+10$ 步（`0.5–1.0 s`）時，`V3.2-MH` 帳面上以 `12.53–13.12 dB` 擊敗 `Copy-Last`（`11.37–12.10 dB`），直到像素核查驚覺：把當前畫面胡亂模糊的 **`Dumb-Blur` 竟然拿到 `12.63–13.46 dB`**，連全畫面填統一灰色的 **`Flat-Mean` 都拿到 `13.97–14.78 dB`**！數學上只要預測方向稍有不確定，最小化 MSE 就會鼓勵模型把未來全部糊成灰色均值。加上 Ep 05 過度採樣僅 `414` 幀（`0.4%`）撞車資料造成未見風險崩潰（`T2p50 0.194 → 0.015`），團隊立刻在 Ep 06 誠實提前停訓並關閉雲端主機止損。",
+            "**放手滑行撞車捷徑（V3.3 Run 1 → Run 2）**：在 V3.3 改用低維物理風險頭時，Run 1 把上一拍動作 `a_last[6]` 餵進去，紅隊卻於 Ep 03 抓出驚人數據分佈偏差——訓練集 **`90.1%`（`373/414`）** 的撞車伴隨人類拼命打方向盤或煞車，而未見驗證集 `ep=48` 的 **`100.0%`（`53/53`）** 撞車全是「放手滑行（`LX=LY=R2=L2=0`）」！模型立刻抄近路學會「沒打方向盤＝安全」，導致 `AUC_hard` 暴跌至 `0.292`——這正是 NeurIPS 2019 經典論文《Causal Confusion in Imitation Learning》[@causalconfusion2019] 的活體教材！"
+          ],
+          "takeaway": "唯有徹底切斷動作歷史捷徑（純外生 11D 物理輸入），並把像素重繪改為顯式光流扭曲，才能讓微型世界模型在未見事故中真正具備物理泛化力。"
+        },
+        {
+          "type": "equation",
+          "id": "eq-v33-flow-physrisk",
+          "label": "Eq. (4)",
+          "latex": "\\hat{\\mathbf{z}}_{t+k} = \\operatorname{GridSample}\\!\\big(\\mathbf{z}_t,\\; \\mathbf{G}_{\\text{base}} + \\mathbf{u}_{t \\to t+k}\\big) + 0.35\\tanh(\\mathbf{r}_{t+k}), \\qquad p_{\\text{risk}} = \\sigma\\!\\Big(f_{\\text{phys11}}\\big(\\mathbf{d}_{\\text{hood}}^{(6)},\\; \\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}\\big)\\Big)",
+          "caption": "V3.3 兩大核心機制（$k \\in \\{+1, +5, +10\\}$）：左式透過 CoreML 原生 `F.grid_sample` 以 OpenCV DIS 監督的 2D 光流場 $\\mathbf{u}_{t \\to t+k}$ 顯式搬移潛空間網格，徹底杜絕灰色糊化；右式將物理風險頭嚴格限制於 11 維純外生幾何／速度／光流散度特徵，數學上保證 $\\partial p_{\\text{risk}} / \\partial \\mathbf{z}_{\\text{seq}} \\equiv 0$ 且 $\\partial p_{\\text{risk}} / \\partial \\mathbf{a}_{\\text{hist}} \\equiv 0$。",
+          "variables": [
+            {
+              "symbol": "\\mathbf{u}_{t \\to t+k}",
+              "meaning": "預測的 2D 反向光流位移場 `[B, 2, 18, 32]`，直接刻畫鏡頭前進與轉向造成的場景流動。"
+            },
+            {
+              "symbol": "\\mathbf{d}_{\\text{hood}}^{(6)}",
+              "meaning": "由凍結 `VisionV31` 直接算出的引擎蓋上方左／中／右三區深度及其時間變化率（零教師學生落差）。"
+            },
+            {
+              "symbol": "\\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}",
+              "meaning": "解耦自車速度估計（與真實光流速度相關 `r = 0.967`）加上三區光流徑向逼近散度（Looming TTC 物理量）。"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "升級後的 **`V3.3`（`v33_run2`，總參 `8.242M`，M4 Pure-ANE `5.445 ms` P50 / `183.7 FPS`，Swift 實機 `4.745 ms`，全 12 項輸出 FP16 誤差 `< 0.0034`）** 交出了決定性的科學驗證：(1) 在完全未見且 100% 放手滑行的 `ep=48` 上，11D 純物理風險將 **`AUC_hard` 由 V3.1 的 `0.3611` 翻倍至 `0.7226`（`+0.3615`）**，而在曾打臉 V3.0 的 `ep=5016` 攔腰事故上不看任何 RGB 紋理就飆出 **`AUC_hard = 0.9733`**；(2) **Gate C 三視距收斂測試**（`N=100` 主動移動未見幀）同時擊敗 `Copy-Last` 與 `Dumb-Blur`（`+1f` Warp SSIM **`0.7593`** > `0.7149` > `0.5322`；`+5f` **`0.5631`** > `0.5400` > `0.5012`；`+10f` **`0.4903`** > `0.4721` > `0.4839`）；(3) **Gate B 多倍速縮放單調性**達 **`100.0%`**（`1.324 < 1.507 < 1.755 px`）；(4) **誠實揭露 Gate A 剩餘瓶頸**：油門 vs 煞車徑向逼近通過率高達 **`97.0% (+1f) / 100.0% (+5f)`**，但凍結視覺歷史下把左轉 `LX=-1` 切換成右轉 `LX=+1`，`+5f` 光流只偏移了 **`0.236 px`**（真實 DIS GT 為 `2.435 px`），因為約 `95%` 的光流仍被視覺慣性 `[z_now, z_vel, h_now]` 主導——這正是 Stage 5 **V4.0 因果光流分解**的直接起點！"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-forensics",
+          "layout": "grid_2",
+          "title": "Stage 3 破案四連圖：Mislead A 漏報 → V3.2 多步前瞻 → V3.3 光流扭曲 → 跨代風險波形",
+          "subtitle": "從 V3.0 攔腰撞擊仍報 SAFE 8.5% 的鐵證，一路追蹤至 V3.3 11D 純物理波形精準拉升。",
+          "mediaIds": [
+            "fig_s3_mislead_false_safe",
+            "fig_s3_v32_multihorizon",
+            "fig_s3_v33_flow_warp_proof",
+            "fig_s3_v33_waveforms_v30_v31_v33"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v33-live",
+          "layout": "grid_2",
+          "title": "Stage 3 V3.3 實測對照：100 幀光流扭曲收斂 vs. 實地警方包夾受困現場",
+          "subtitle": "即使底層感知僅需 4.92 ms，面對偷車瞬間警方包夾仍凸顯高層戰術狀態機與目標函數之必要。",
+          "mediaIds": [
+            "vid_s3_v33_flow_warp_demo",
+            "vid_s3_v33_police_boxin_fail"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s3-fsm",
+          "level": 2,
+          "text": "階層式 Skill FSM（SF / GF K6 動作遮罩）、Call Graph 與小地圖-3D 同步發現"
+        },
+        {
+          "type": "paragraph",
+          "text": "在強化神經世界模型的同時，我們意識到：**逼一個 8M 類比駕駛網路去學會毫秒級的右搖桿開鎖 QTE、換座位方向鍵、或保證絕不在 80 km/h 誤按 `△` 跳車，既違反工程常識也極度危險。** 12 月 24 日，在 Vic 的主導下，我們果斷對程式碼動大手術——把舊版 CV/BEV/Gemini 遺產全數封存至雲端，讓 Swift 程式碼由 `83 檔 / 95,368 行` 驟降至 **`24 檔 / 24,711 行`（`-74.1%`）**，改以無頭選單列常駐程式加上 **JavaScriptCore 熱載入極簡核心（Minimal Core v0.1）**，達成零 Xcode 重編、數十秒熱修補技能邏輯！",
+          "sidenote": {
+            "id": "sn-4-2",
+            "label": "註 4.2",
+            "text": "完整呼叫圖（`fsm_call_graph.json`）共含 `24` 個節點、`17` 個技能狀態機（SF）、`5` 個硬性安全護盾（GF `K2–K6`）、`9` 組階段動作白名單遮罩與 `60` 條呼叫／返回邊。"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "人機決策點 #2：發明 SF / GF 分層、K6 階段硬動作遮罩與三合一走廊駕駛",
+          "date": "2026-12-24 — 12-25",
+          "body": [
+            "Vic 親自定名 **Skill FSM（SF，負責完成技能）** 與 **Guard FSM（GF，負責絕對安全）** 的二元架構，並提出最關鍵的 **GF K6 階段硬動作遮罩**構想：「*看到三角形就只剩下三角形可以按，開車就只有 R2/L2 跟 L，讓每個階段的動作很局限。*」這項設計在 60 Hz 輸出層以硬白名單直接剝除非法按鍵——例如 `driving` 階段嚴格只允許 `[\"lx\", \"r2\", \"l2\"]` 且 `allowButtons = []`，從數學上永久消滅高速跳車（`TriLeak = 0.00%`）。",
+            "此外，Vic 在檢視即時畫面疊層時一眼抓出模型「*常常會把主角當作是一個物體擺在前方*」與鏡頭鏡像方向問題，並直接指定將「**小地圖箭頭 + GPS 航向 + 3D 深度**」融合成三合一走廊駕駛，直接催生了 `MINIMAP_3D_SYNC_REPORT.md` 的量化突破：我們測出 GTA 小地圖旋轉比 3D 視角多出 **`+235.6 ms` 彈簧阻尼延遲**（絕不可對小地圖角度做微分！），且小地圖轉彎提示比 3D 路口開口提早中位數 `0.40 s`（P90 `5.77 s`），若無 3D 走廊閘門把關會有 **`57.24%` 提早撞牆風險**。"
+          ],
+          "takeaway": "神經網路擅長連續 3D 深度、語義與物理風險估計；符號式 Skill FSM 與 K6 硬護盾擅長精準離散時序與不可逾越的安全邊界——兩者結合才構成可靠的神經符號代理。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "stage3_control_sandbox",
+          "title": "互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖",
+          "subtitle": "Tab A 切換夜間車流、港灣水域與烈日車頂場景拖曳前瞻步數；Tab B 點擊 24 節點 Skill FSM 檢視 K6 動作白名單遮罩與轉移邏輯。",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-fsm",
+          "layout": "grid_3",
+          "title": "Stage 3 神經符號混合突破：Skill FSM 三平面架構與實機開鎖／偷車首勝",
+          "subtitle": "熱載入 YAML/JS 控制面結合 60Hz GF K6 執行面，實機驗證開鎖 R-Ring QTE 與 12 秒完整偷車鏈。",
+          "mediaIds": [
+            "fig_s3_fsm_architecture",
+            "vid_s3_fsm_qte_lockpick",
+            "vid_s3_fsm_steal_car_live"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-5-stage4",
+      "number": "05",
+      "stageTag": "Stage 4 · Objective Function & Data Engine",
+      "dateRange": "2026-12-25",
+      "title": "第四階段：目標函數優先（Objective-Function-First）——12 小時衝刺與 V4.0 資料飛輪",
+      "subtitle": "刻意按下「盲目改模型」的暫停鍵：終結雙系統互搶控制權、打造反作弊 S15 評分與自動化 DAgger 收割管線",
+      "leadSummary": "到了專案第九天，我們已經握有 5.4 ms 純 ANE 世界模型與強大的 Skill FSM，卻在實戰中撞見一個比模型精度更根本的問題：當我們無法精準量化「這 10 分鐘到底變強還是變弱、到底卡死在哪一秒」時，急著上雲端重訓 V4.0 只會把髒資料再練一遍。於是我們果斷轉向「先校準目標函數、再餵飽 V4.0 資料引擎」。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s4-tugofwar",
+          "level": 2,
+          "text": "17:26 高架橋柱卡死事件：為什麼我們終結「神經與規則混合互搶」？"
+        },
+        {
+          "type": "paragraph",
+          "text": "12 月 25 日實機閉環測試揭露了所謂的**「混合策略拉鋸戰（Hybrid Policy Tug-of-War）」**：當我們允許 V3.3 在 `ActConf >= 0.80` 時接管方向盤與油門，未經負樣本 DPO 訓練的神經動作頭頻繁輸出 `2%` 龜速油門或幽靈煞車，與外層走廊規則彼此抵銷。壓垮駱駝的最後一根稻草發生於 `17:26`——一輛黑色 `CORKED WINES` 廂型車在距離噴漆廠僅剩 `484 英尺` 的暗色高架橋下卡住柱子，昏暗光線導致 `VisionV31` 單幀閃爍成 `s1State = \"on_foot\"`（觸發 K6 歸零油門煞車），同時**對向駛過的車流光流竟把 V3.3 的神經車速表 `egoSpeed` 騙成 `0.29`**（高於 `0.05` 卡死門檻），讓倒車脫困規則完全失明！"
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "人機決策點 #3：果斷鎖定 100% SF 接管、發明 S15 目標函數並暫停盲目訓練 V4.0",
+          "date": "2026-12-25 09:12–11:03 UTC",
+          "body": [
+            "看透雙系統內耗後，Vic 直接提問：「*是不是 100% 給 SF 接管比較好？*」並下令把 `takeoverActConf` 鎖死至 `1.01`，將 V3.3 精準定位為**(a) 60 Hz 純物理感測器**（深度、道路語義、11D 風險、車速）加上 **(b) 背景 Shadow 評估器**（雙寫 `s0_raw_pred` 與 `final_safe_action` 產出黃金對比資料）。",
+            "緊接著，Vic 親自口述了 **15 分鐘目標函數 $S_{15}$** 的核心結構（*遊戲有效佔比、階段目標權重、與耗時平方成反比、抓到問題乘修掉問題、乘上 `(5 - 死掉時間)`，被警捕視同死亡*），並提出極具啟發性的視角翻轉：「*往好處想，每個卡死狀況都是你可以學習如何處理的事情*」——將原本令人沮喪的死機時間轉化為主動出擊的 **Active Survival SF** 學習素材，外加 1 Hz CPU 監控風格的 **Live Vitality Sparkline $V(t)$**。",
+            "當 Swarm 準備立刻送 V4.0 上 GCP 訓練時，Vic 踩下戰略煞車：「*感覺還不用訓練？等到我們都順暢、資料都驗過。*」確立了「10 分鐘實跑 + 5 分鐘 F1 進站檢討熱修補」的 **12 小時衝刺節奏**，並加上單機 PS5 租約排程器與 `4.0 GB` 暫存磁碟硬上限。"
+          ],
+          "takeaway": "與其盲目追逐模型版本號，不如先把「會說實話的計分板」和「只收割高價值片段的資料管線」打磨到無懈可擊。"
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-objective",
+          "level": 2,
+          "text": "反作弊目標函數 S15 與 1 Hz 即時活力曲線 V(t)"
+        },
+        {
+          "type": "equation",
+          "id": "eq-s15-objective",
+          "label": "Eq. (5)",
+          "latex": "S_{15} = \\max(0,\\, 5 - T_{\\text{dead}}) \\cdot \\left[ U_{\\text{eff}} \\sum_k W_k \\left(\\frac{3.0}{\\max(T_k, 0.5)}\\right)^2 + 150\\sqrt{B_{\\text{found}} B_{\\text{fixed}}}\\,\\rho_{\\text{proof}} \\right] M_{\\text{combo}} M_{\\text{novelty}} M_{\\text{sys}} - 400\\max(0,\\, T_{\\text{dead}} - 5)^2",
+          "caption": "Stage 4 核心反作弊 15 分鐘目標函數（`SWARM_OBJECTIVE_FUNCTION.md`）：將生存倍數切斷在 0 並對超過 5 分鐘的死機施加二次方懲罰，防止「負負得正」的獎勵作弊；所有蟲修補缺少前後影片與單測時 $\\rho_{\\text{proof}} = 0$；誤觸玩家存檔槽位或污染訓練畫面直接觸發 $-\\infty$ 紅牌停機。",
+          "variables": [
+            {
+              "symbol": "\\max(0, 5 - T_{\\text{dead}})",
+              "meaning": "生存乘數 $A(t)$：零死機獲 `5×` 暴擊；一旦卡死／落水／被捕超過 5 分鐘，$A(t)$ 歸零並改由 $-400(T_{\\text{dead}}-5)^2$ 持續失血。"
+            },
+            {
+              "symbol": "W_k,\\; U_{\\text{eff}}",
+              "meaning": "有效遊玩佔比 $U_{\\text{eff}}$ 乘上里程碑權重（偷車 `+150`、點火換位 `+200`、設噴漆廠 GPS `+400`、GPS 每推進 100 英尺 `+50`、入庫 0%-HUD V4 片 `+800`、**端到端賣車 `+3,000`**），且完成越快平方加權越高。"
+            },
+            {
+              "symbol": "V(t) = 0.65V(t-1) + 0.35r(t)",
+              "meaning": "1 Hz 即時活力曲線（`V3LiveVitalityScoreTracker.swift`，`< 0.05 ms` CPU），由進度(0–60)+安全(0–25)+階段(0–15)-卡死懲罰(0–100)+脫困加分(+20) 計算；當 $V(t) < 40$ 或 10 秒斜率 $< -12$ 自動觸發 Survival SF，逮捕／死亡／跳車瞬間壓至 $\\le 5$。"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-sprint",
+          "level": 2,
+          "text": "12 小時衝刺（Epochs 01–12）實戰成績與誠實瓶頸拆解"
+        },
+        {
+          "type": "paragraph",
+          "text": "從 12 月 25 日 19:00 起，Swarm 以每輪「10 分鐘實跑 + 5 分鐘進站修補」跑完完整的 **12 個 Epoch**（檔案快照時 Epoch 13 進行中）。特別值得注意的是：**Epoch 01 曾因早期寬鬆計分把重複拉門算成 10 次偷車與 `1.75×` 連擊而衝出虛高 `37,098` 分**——團隊立刻察覺這個 Reward Hacking 破口，自 **Epoch 06 起全面鎖死 Strict Anti-Cheat**！在絕不美化分數的嚴格計分下，我們清楚看見系統在 Epoch 08（意外暫停 174s + 被捕 91s + 混濁港灣落水 38s，終分 `-18.78`）與 Epoch 09（Slot-2 運河防波堤落水 365s，終分 `-920.54`）跌入谷底，再靠每輪 5 分鐘精準熱修補於 **Epoch 12 強勢反彈至 Strict Anti-Cheat 新高 `4,903.86` 分（`0.0s` 撞牆廢片、`0s` 被捕、`A(t) = 3.38×`）**。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "benchmarks_sprint_dashboard",
+          "title": "互動數據儀表板：V1–V3.3 跨階段指標、消融實驗與 12 小時 Sprint Epoch 01–12 遙測",
+          "subtitle": "所有數據直接來自經核實的 research/metrics_data.json，涵蓋四階段延遲／風險演進、V3.3 訓練曲線、Epoch 01–12 得分與死區拆解及 V4.0 六類資料收割進度。",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-charts",
+          "layout": "grid_3",
+          "title": "Stage 4 計分板演進鐵證：E01 寬鬆警示 → E08 嚴格崩跌定位 → E12 谷底反彈新高",
+          "subtitle": "Panel 2 動能導數 dS/dt 與 Panel 3B 誠實死區拆解讓每一次熱修補都有憑有據。",
+          "mediaIds": [
+            "fig_s4_epoch01_scoreboard",
+            "fig_s4_epoch08_collapse",
+            "fig_s4_epoch12_recovery"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-data-engine",
+          "level": 2,
+          "text": "資料鑑識與 V4.0 訓練資料引擎：抓出 34 支假 30FPS 幻燈片並建立六大黃金分片"
+        },
+        {
+          "type": "paragraph",
+          "text": "在把衝刺影片餵給 V4.0 之前，我們對歷史累積的 `459` 支（`295` 支獨立）MP4 跑了一輪四級像素鑑識審計（`VIDEO_DATASET_VALUE_REPORT.md`），結果抓出兩個震驚全場的底層真相：(1) 舊版 `@MainActor` 節流搭配 `ffmpeg -r 30` 竟默默製造了 **`34` 支帳面 30 FPS、實質只有 `1.0–4.0` 獨立影格的假幻燈片**——若拿來算光流將徹底毒害動態預測，全數降級封存；(2) 升級非阻塞原生 60 Hz 錄影後，奇偶影格差分證實 **PS5 上的 GTA VI 正運行在 30 FPS 畫質模式**（每 2 幀 60Hz 封包才出現 1 張新 3D 渲染），因此 28 支乾淨片段（`7,378` 獨立幀）全數誠實歸類為 `TIER_B_SILVER_30FPS_USABLE`，`TIER_A_GOLD_60FPS_TRAIN` 保持 `0` 支，直到手動切換主機效能模式！同時我們也隔離了 5 支遭遊戲劇情「反盜竊 Pfister 電動車自動鎖門開去警局」劫持的毒片。"
+        },
+        {
+          "type": "table",
+          "id": "tbl-v4-data-engine",
+          "caption": "表 3：Stage 4 自動化 V3.4/V4.0 資料收割引擎（harvest_v34_training_data.py）六大類別設計與首波 8,969 幀分片現況",
+          "layout": "wide",
+          "headers": [
+            "收割分片類別",
+            "核心學習任務與標註設計",
+            "首波預覽收割量",
+            "V4.0 目標增量",
+            "解決的歷史痛點"
+          ],
+          "rows": [
+            [
+              "`k6_contrastive_dpo`",
+              "雙寫 `s0_raw_pred` vs `final_safe_action` 對比負樣本對（含 688 攔截 `rx`、136 幽靈 `L2`、56 急煞覆寫）",
+              "`1,691` 樣本 (`187` 段)",
+              "`12,000` 幀",
+              "消除跳車洩漏與高信心誤動作（K6 Action-DPO）"
+            ],
+            [
+              "`corridor_dagger_distill`",
+              "由三合一走廊 SF 穩定跑通的 `0%-HUD` 彎道與跨橋巡航軌跡",
+              "`1,458` 樣本 (`90.1s`)",
+              "`18,000` 幀",
+              "Rule-to-Neural 蒸餾平滑過彎能力"
+            ],
+            [
+              "`pre_crash_and_stuck_10s`",
+              "撞擊、卡牆倒車脫困與引擎蓋緊急煞車前 10 秒自動回溯切片",
+              "`3,256` 樣本 (`19` 段)",
+              "`10,000` 幀",
+              "打破 101K 資料僅 `414` 幀（`0.4%`）撞車飢餓"
+            ],
+            [
+              "`ego_speed_zero_calibration`",
+              "車內靜止／受阻零速錨點（實測出 V3.3 靜止偏移中位數 **`0.1727`**！）",
+              "`227` 樣本 (`13` 段)",
+              "`4,000` 幀",
+              "治癒對向車流騙過車速表導致卡柱失效"
+            ],
+            [
+              "`hierarchical_skill_transitions`",
+              "12 種標準 SF 技能切換與已驗證 `stage_done = 1` 邊界幀",
+              "`3,577` 樣本 (`85` 集)",
+              "`6,000` 幀",
+              "訓練 V4.0 12-SF 技能路由與子目標完工判斷"
+            ],
+            [
+              "`auto_sysid_counterfactual_packs`",
+              "寬路 S 型轉向與急加減速包，標註 **`policyWeight = 0`** 專訓世界模型光流",
+              "`17` 集 (`4,716` `pw=0` 幀)",
+              "`10,000` 幀",
+              "打破直行慣性共線性（修補 Gate A `0.236 px`）而不污染駕駛策略"
+            ]
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-failures",
+          "layout": "comparison",
+          "title": "Stage 4 修復前失敗證據（自動收割為 DAgger 高價值難例）",
+          "subtitle": "在目標函數驅動下，每次落水與被捕不再是白跑，而是自動附上 60Hz 動作軌跡的訓練燃料。",
+          "mediaIds": [
+            "vid_s4_before_fix_harbor_water",
+            "vid_s4_before_fix_police_busted"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-gold",
+          "layout": "grid_3",
+          "title": "Stage 4 修補後 0%-HUD 黃金分片：跨橋巡航、自主尋車開鎖與夜間霓虹穿梭",
+          "subtitle": "12 個 Epoch 累積 94 支審計片、14 支 100% 0%-HUD 黃金片（523.6s）、27 支 Drive 驗證歸檔，首批 8,969 幀（3.97 GB）已打包入庫。",
+          "mediaIds": [
+            "vid_s4_gold_epoch08_bridge_run",
+            "vid_s4_gold_epoch11_lockpick_suv",
+            "vid_s4_gold_epoch12_night_fastback"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Stage 4 誠實計分盤點：24 次偷車、17 次 GPS、19 次脫困，但賣車仍為 0",
+          "date": "2026-12-25 22:00 UTC+8",
+          "body": [
+            "我們堅持零美化原則：截至 Epoch 12 結束，系統已穩定重現偷車（`24` 次）、GPS 鎖定（`17` 次）與生存脫困（`19` 次），且全程達成 **`TriLeak = 0.0 s`** 與 Epoch 12 **`0.0 s` 撞牆廢片**；但**端到端開進 Pay 'n' Spray 並完成賣車入帳目前仍為 `0` 次**。",
+            "全 12 輪累積的五大死機黑洞依序為：靜止停滯 `stationary_stall`（`504 s`，如黃頂 Ryder `(R)` 環與旅館玻璃凹槽）、水域 `water`（`467 s`，主因 Ep 09 Slot-2 運河跌落）、意外暫停 `unintended_pause`（`343 s`）、撞牆卡柱 `wall_pin`（`173 s`）與逮捕死亡 `busted_wasted`（`91 s`）。這正是我們拒絕提前燒錢訓 V4.0 的原因。"
+          ],
+          "takeaway": "唯有先在 Stage 5 補齊首筆賣車閉環、60Hz 效能模式與 +60,000 幀高純度資料，V4.0 訓練才具備十倍槓桿。"
+        }
+      ]
+    },
+    {
+      "id": "sec-6-stage5",
+      "number": "06",
+      "stageTag": "Stage 5 · V4.0 Blueprint",
+      "dateRange": "To-Do / 持續維護路線圖",
+      "title": "第五階段：V4.0 因果光流世界模型藍圖與活路線圖（Living Roadmap）",
+      "subtitle": "已寫就隔離程式碼的下一代架構、+60,000 幀資料驗收標準，以及可於網頁互動追蹤並匯出 JSON 的任務看板",
+      "leadSummary": "Stage 5 不是空泛願景，而是已經落地為隔離訓練腳本（`models_v40.py`、`gcp_v40_step2_world_model.py`）與可量測畢業門檻的執行藍圖。等到資料閘門全綠燈，即可一鍵啟動下一代演進。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s5-arch",
+          "level": 2,
+          "text": "V4.0 四大架構升級：從根本解開 Gate A 慣性捷徑與單步抖動"
+        },
+        {
+          "type": "equation",
+          "id": "eq-v4-causalflow",
+          "label": "Eq. (6)",
+          "latex": "\\mathbf{u}_k = \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}",
+          "caption": "V4.0 零點齊次因果光流分解（`models_v40.py`）：將場景慣性光流與動作引起的增量光流物理隔離，後者以無偏置乘性門控組合 $K=8$ 組運動學空間基底場，嚴格滿足零輸入歸零（FP32 $< 10^{-7}$、FP16 精確 `0.0`）並搭配水平鏡像對稱損失 $\\mathcal{L}_{\\text{cf\\_sym}}$，直接治癒 V3.3 Gate A 橫向分歧僅 `0.236 px` 的沉痾。",
+          "variables": [
+            {
+              "symbol": "\\mathbf{u}_{\\text{inertia}}",
+              "meaning": "永不接觸當前動作的純視覺慣性分支，專心吸收「照原本速度滑行會發生什麼」。"
+            },
+            {
+              "symbol": "\\Delta\\mathbf{u}_{\\text{action}}",
+              "meaning": "純動作反事實分支，搭配 `policyWeight = 0` 的寬路 S-Curve SysID 專項包，讓 `LX=-1` vs `+1` 在 `+5f` 的光流分歧突破 `> 1.5 px`。"
+            },
+            {
+              "symbol": "\\operatorname{sg}(\\cdot)",
+              "meaning": "停止梯度運算子，搭配兩階段解耦訓練：Phase A（Ep 1–5）純練物理與 11D 風險；Phase B（Ep 6–14）以 `.eval()` 嚴格凍結物理分支（`0.000000` 漂移），獨立收斂 `H=4..8` ActionChunk、K6 Action-DPO 與 12-SF 技能路由。"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "style": "checklist",
+          "title": "V4.0 畢業驗收硬門檻與目前待解阻塞項",
+          "items": [
+            {
+              "lead": "硬體與部署紅線：Apple M4 Pure-ANE < 6.0 ms（0% Metal GPU）",
+              "detail": "`WorldModelV40_CausalFlow_ActionChunk`（`< 3.1M`）搭配升級後視覺編碼器（評估統一 ADE20K 水體重蒸餾與 DINOv2/SigLIP2 凍結特徵蒸餾），全輸出頭 FP16 誤差 `< 0.005`。",
+              "badge": "L0 Gate",
+              "status": "planned"
+            },
+            {
+              "lead": "物理因果與風險門檻：Gate A > 1.5 px、AUC_hard >= 0.85、零速偏移 < 0.03",
+              "detail": "徹底根治 V3.3 的橫向反事實疲軟（`0.236 → >1.5 px`）與靜止車速假值（`0.17–0.21 → <0.03`），並確保 Phase B 訓練對物理頭零漂移。",
+              "badge": "Physics",
+              "status": "planned"
+            },
+            {
+              "lead": "阻塞項 A：切換 PS5 GTA VI 至 60 FPS 效能模式（解鎖 TIER_A）",
+              "detail": "目前 28 支乾淨片全受限於 30Hz 畫質模式（`TIER_A = 0`），需 Vic 手動切換主機設定。",
+              "badge": "Blocked · Vic",
+              "status": "fail"
+            },
+            {
+              "lead": "阻塞項 B：攻克首筆 Pay 'n' Spray 賣車與多店冷卻輪轉",
+              "detail": "Vic 特別提醒同家噴漆廠賣完車後會進入冷卻時間，因此 V4.0 與 SF 需支援動態切換更遠分店，並以「JS SF 接管率下降 > 50%」作為規則退役 KPI。",
+              "badge": "In Progress",
+              "status": "partial"
+            }
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "roadmap_v4_board",
+          "title": "Stage 5（V4.0）活路線圖與互動任務看板",
+          "subtitle": "直接讀取 src/data/roadmap_v4.json（4 大里程碑、14 項具體驗收任務）。支援篩選狀態／負責人、於瀏覽器預覽切換任務進度，並一鍵匯出更新後的 roadmap_v4.json 提交回 git。",
+          "layout": "wide"
+        }
+      ]
+    },
+    {
+      "id": "sec-7-related-work",
+      "number": "07",
+      "stageTag": "Related Work & Audit",
+      "dateRange": "2011–2026 紅隊文獻審計",
+      "title": "誠實的學術審計：其實早有現成方法可以套嗎？還是我們真的踩在前沿深水區？",
+      "subtitle": "把十天實戰擺上 29 篇頂會論文顯微鏡——不自我安慰，也不妄自菲薄的雙面向裁決",
+      "leadSummary": "Vic 在專案末段提出了一個每個硬派工程師都該問自己的靈魂問題：「也許我真的沒做好，已經有很多現成的方法可以套，而我們一直卡在這邊。」我們橫向檢視了截至 2026 年底的 29 篇代表性研究（涵蓋 SIMA 2、NVIDIA NitroGen、V-JEPA 2、DINO-WM、DreamerV3、DIAMOND、CRADLE、ACT、HG-DAgger 與 Comma OpenPilot），給出毫無保留的兩面裁決。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s7-verdict-a",
+          "level": 2,
+          "text": "裁決 A（平反）：截至 2026 年底，確實沒有任何「即插即用」開源模型能直跑黑箱 PS5"
+        },
+        {
+          "type": "paragraph",
+          "text": "論文界最耀眼的遊戲代理與世界模型，幾乎每一篇都放鬆了我們在 PS5 上無法違反的至少一條硬物理約束。**DreamerV3**（Nature 2025）[@dreamerv32025] 從零挖出 Minecraft 鑽石需要 `~100M` 步高速模擬（單機 PS5 $20\\text{ Hz}$ 要跑 **`57.9` 天**）；**Voyager** [@voyager2023] 高度依賴 Mineflayer 的 RAM 座標與尋路 API；**CRADLE** [@cradle2024] 在《碧血狂殺 2》跑通 40 分鐘任務靠的是 GPT-4V 每步 `2–19 秒` 的暫停式決策（GTA 60 km/h 等於盲開 `33–300 公尺`）；**SIMA 2**（2025 年 12 月）[@sima22025] 仰賴資料中心 Gemini 封閉權重；**DIAMOND** [@diamond2024]（RTX 3090 約 10 FPS）、**GameNGen** [@gamengen2024]（Google TPU 20+ FPS）與 **Genie 3** [@genie2025]（TPU 叢集 720p 24 FPS）屬於像素擴散模擬器，完全無法塞進 Apple M4 Pure-ANE `< 7 ms`（`0%` GPU）的邊緣閉環。就連 2026 年 1 月 CVPR Oral 開源、最接近我們需求的手把基礎模型 **NVIDIA NitroGen**（493M SigLIP2 + 16 步 DiT，訓練於 40,000 小時跨千款遊戲）[@nitrogen2026]，也是高算力純 System-1 反射模型（會無視高層任務陷入局部迴圈），無法未經蒸餾就直跑 M4 ANE `< 6 ms`。因此，**在一週內於單機 M4 Pure-ANE 做出 `5.445 ms`（`0%` GPU）顯式光流世界模型 + 11D 物理風險 + 可稽核 Skill FSM，絕非白忙一場，而是紮實的邊緣具身 AI 工程突破。**"
+        },
+        {
+          "type": "heading",
+          "id": "h-s7-verdict-b",
+          "level": 2,
+          "text": "裁決 B（自省）：但我們確實白花了 3–4 天，重造了 8 個學界早已解掉的輪子"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "紅隊自省清單：這 8 個成熟現成方法早該在 Day 1–3 就直接套用",
+          "date": "2026-12-25",
+          "body": [
+            "1. **HG-DAgger（Kelly et al., 2019）[@hgdagger2019]**：我們 Day 1 在 `PS5GeminiAgent` 就做好了零延遲 USB-C DualSense 人工接管，卻拿去錄平順巡航與放任 2.5 小時盲跑馬拉松，而不是讓 Vic 只在偏離危險邊緣時瞬間救車收割恢復片段——這導致直到 Stage 3 `101K` 幀裡都只有 `414` 幀（`0.4%`）撞車樣本！",
+            "2. **ACT 動作區塊化 + 時序集成（Zhao et al., 2023）[@act2023]**：Vic 在 Stage 1 其實已經接好了 `lerobot_ps5/act_server.py`，卻在自研 V2–V3.3 CoreML 時退回「單步動作回歸」，把轉向抖動與累積誤差又請回客廳（直到 V4.0 才把 `act_chunk` 加回來）。",
+            "3. **DINO-WM（2024）[@dinowm2024] / V-JEPA 2（2025）[@vjepa22025] 免像素重建特徵預測**：V3.0 硬逼 `5.46M` 小骨幹扛下 `33.59 dB` RGB 像素重建，直接餓死了 3D 深度容量（崩至 `62.89%`）。學界早已證明在凍結 `DINOv2`/`SigLIP2` 空間特徵上做潛空間動力學、徹底拿掉像素解碼器，幾何泛化強得多！",
+            "4. **AAA 行為樹（Colledanchise & Ögren, 2018）[@bt2018] + 形式化安全護盾（Alshiekh et al., 2018）[@shield2018]**：若 Day 1 就明確把離散 QTE 與安全紅線鎖給行為樹與護盾，可省去 60% 的雙系統拉鋸與 2.5h 撞牆除錯。",
+            "5. **OpenAI VPT 逆動力學模型 IDM（Baker et al., 2022）[@vpt2022]**：用既有 2 小時乾淨手把實錄訓一個雙向非因果 IDM，就能自動替幾十小時無標註 GTA 影片補上動作標籤，直接把稀缺長尾資料放大 10 倍。",
+            "6. **UI-TARS（2025）[@uitars2025] 接管靜態暫停與地圖選單**：暫停地圖與賣車選單完全容忍 1–2 秒延遲，本該直接外包給原生 GUI VLM 跑在 M4 Metal GPU，而不必手寫脆弱的模板腳本。",
+            "7. **因果混淆衛生（de Haan et al., 2019）[@causalconfusion2019]**：若一開始就禁止風險頭接觸動作歷史並做零點齊次動作殘差，絕不會踩到 V3.3 的放手滑行反轉與 Gate A 慣性吞噬。",
+            "8. **NVIDIA NitroGen（2026）[@nitrogen2026] 作為離線手把先驗教師**：雖不能直跑 M4 ANE，但在 V4.0 完全可當雲端微調教師蒸餾出強大的手把通用動作先驗，不必全從 ImageNet 從零學起。"
+          ],
+          "takeaway": "一個驚人巧合：我們繞了一週彎路收斂出的最終架構（M4 邊緣感知 + 光流物理 TTC + 硬護盾 + 影子收割），幾乎與量產開源端到端自駕車 Comma OpenPilot [@openpilot2025] + 形式化 Safe RL Shielding 殊途同歸！"
+        },
+        {
+          "type": "table",
+          "id": "tbl-cross-audit",
+          "caption": "表 4：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖",
+          "layout": "wide",
+          "headers": [
+            "子系統",
+            "Comma OpenPilot (量產自駕)",
+            "DINO-WM / V-JEPA 2 (世界模型)",
+            "Safe RL Shielding + BT",
+            "本專案 V3.3 → V4.0"
+          ],
+          "rows": [
+            [
+              "邊緣即時感知",
+              "20 Hz 行動晶片 `supercombo`",
+              "凍結 `DINOv2`/`V-JEPA` 特徵",
+              "模組化條件感測",
+              "**5.445 ms Pure-ANE (`0%` GPU)**；V4 評估蒸餾凍結特徵"
+            ],
+            [
+              "動態與風險預測",
+              "多視距路徑 + 前車 TTC",
+              "無像素解碼潛空間動態",
+              "—",
+              "**+1/+5/+10 顯式光流扭曲 + 11D 純物理外生風險**"
+            ],
+            [
+              "動作控制輸出",
+              "規劃幾何軌跡 + PID/MPC",
+              "MPC / CEM 潛空間規劃",
+              "階層式反應行為樹",
+              "V3.3 單步 Shadow → **V4.0 `H=4..8` ActionChunk + DPO**"
+            ],
+            [
+              "安全與離散任務",
+              "硬性確定性 `panda` 安全韌體",
+              "N/A（實驗室手臂）",
+              "形式化安全護盾（0% 違規）",
+              "**GF K6 硬動作遮罩（0% TriLeak）+ K1–K5 + Skill FSM**"
+            ],
+            [
+              "資料與目標引擎",
+              "車隊影子模式人工接管收割",
+              "百萬小時無標籤影片預訓練",
+              "護盾攔截回饋學習",
+              "**$S_{15}$ 目標函數 + 4 級鑑識 + 6 分片 DAgger 收割**"
+            ]
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "literature_audit_matrix",
+          "title": "互動文獻審計矩陣：29 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性",
+          "subtitle": "直接由 research/literature_matrix.json 驅動：可依「早該直接套用 (10)」、「需改造適配 (10)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。",
+          "layout": "wide"
+        }
+      ]
+    },
+    {
+      "id": "sec-8-reflections",
+      "number": "08",
+      "stageTag": "Playbook & Reflections",
+      "dateRange": "人機協作復盤與七日劇本",
+      "title": "人機協作復盤：Vic 的思維槓桿、AI 的工程發現與「下次做遊戲代理」實戰手冊",
+      "subtitle": "把這十天的昂貴學費濃縮成一份「如果明天重來，Day 0 到 Day 7 怎麼一槍打中靶心」的操作劇本",
+      "leadSummary": "回顧這場長達十天、橫跨 159 次程式碼提交與上百小時實機測試的人機協作，最值得留給未來開發者（與未來的我們自己）的資產，不只是某個 `.mlmodelc` 權重檔，而是「人類直覺與 AI 執行群該怎麼分工」以及「下一次絕對不該再踩的順序」。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s8-human-ai",
+          "level": 2,
+          "text": "人機分工的真正槓桿：Vic 做了什麼？AI Swarm 又發現了什麼？"
+        },
+        {
+          "type": "table",
+          "id": "tbl-human-ai-leverage",
+          "caption": "表 5：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）",
+          "layout": "wide",
+          "headers": [
+            "工程維度",
+            "人類主導者（Vic）的不可替代槓桿",
+            "AI Research Swarm 的不可替代槓桿"
+          ],
+          "rows": [
+            [
+              "戰略急轉彎與止損",
+              "在 12/17 坦承拼裝失敗拍板自訓、12/24 瘦身 -74.1% Swift、12/25 終結混合拉鋸鎖定 100% SF 並叫停過早訓練 V4.0",
+              "快速將新方向落地成完整隔離管線（`models_v40.py`）、自動關停過擬合雲端主機（V3.2-MH Ep 06 止損）"
+            ],
+            [
+              "核心架構與目標設計",
+              "定義四層目標階層、發明 SF/GF 與 K6 階段硬遮罩、口述 $S_{15}$ 目標函數結構、反轉死機為 Active Survival SF 與 1Hz 活力曲線",
+              "將直覺形式化為抗作弊數學公式（切斷負負得正）、打造 24 節點熱載入 JS 引擎與 60Hz `0.05 ms` 追蹤器"
+            ],
+            [
+              "視覺與領域異常直覺",
+              "盯實機畫面抓出「把主角當障礙物」、鏡頭鏡像錯位、指出小地圖與 3D 融合方向，並提醒 Pay 'n' Spray 多店冷卻經濟學",
+              "量化 `+88 ms` 3D vs `+243 ms` 小地圖彈簧阻尼差與 `57.24%` 提早撞牆風險，解出複數三階矩 `±120°` 箭頭消歧"
+            ],
+            [
+              "底層法證與數值排雷",
+              "堅持「不要拿舊片交差、每個主張都要有時間戳影片證據」，守住玩家存檔槽位安全紅線",
+              "揪出 >41 dB 梯度爆炸、`17.5–60×` 雙放大、`ep=46` 3,346 假鍵、`1.78×` 假時鐘、MSE 模糊悖論、放手滑行捷徑與 34 支假 30FPS 幻燈片"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ai_discovery",
+          "title": "AI 開發過程中四件最值得分享給同行的「反直覺體悟」",
+          "date": "2026-12-25",
+          "body": [
+            "1. **指標說謊的隱蔽度超乎想像**：在我們身上接連發生過「`51.60 dB` 靠 Skip 掩蓋潛空間糊化」、「`+10f` MSE 靠變灰打贏 Copy-Last」、「JSON 寫著 `in_vehicle 25%` 畫面其實在運河游泳」、「MP4 標示 `30 FPS` 其實是 1 FPS 幻燈片」。**沒有像素級與影片級的視覺覆核，所有純數值儀表板都可能集體撒謊。**",
+            "2. **資料法證的投資報酬率遠高於堆算力**：花 USD 0 清洗 125K 舊資料的 V3.1，對真實轉向與油門誤差的改善幅度（`-29.8% / -42.8%`）遠勝盲目加大模型與拉長訓練。",
+            "3. **CoreML Pure-ANE 的甜蜜點極度真實**：把小巧規則的 ConvNeXt + 注意力算子鎖在 `CPU_AND_NE`，竟能以 `4.4–5.4 ms`、`0%` Metal GPU 碾壓自家 GPU 後端（`11.74 ms`），讓單台消費級 Mac 真正能一邊解碼 60 FPS 串流一邊跑神經控制。",
+            "4. **工程疊代速度決定研究天花板**：從 95K 行 Swift 瘦身至 24K 行並導入熱載入 JS FSM 後，每次「看失敗片 → 改邏輯 → 實機驗證」從數十分鐘壓到數十秒，直接讓最後 24 小時的進化密度勝過前 5 天。"
+          ],
+          "takeaway": "把時間花在「讓系統誠實呈現失敗」與「縮短驗證迴圈」上，往往比直接改神經網路層數更快到達目標。"
+        },
+        {
+          "type": "heading",
+          "id": "h-s8-playbook",
+          "level": 2,
+          "text": "下次打造黑箱 AAA 遊戲代理：Day 0 → Day 7 黃金實戰劇本"
+        },
+        {
+          "type": "paragraph",
+          "text": "結合十天血淚與 29 篇文獻紅隊審計，如果明天我們要從零開始攻略一款全新的黑箱主機或 PC AAA 遊戲，**絕對不要第一天就急著把雲端 VLM 接上方向盤，也不要急著從頭訓練神經網路**。請嚴格按照下方這套 8 天標準順序推進："
+        },
+        {
+          "type": "playbook_cards",
+          "id": "next-time-playbook",
+          "title": "Next-Time Game Agent Playbook（Day 0 → Day 7）",
+          "subtitle": "每一天都有明確目標、必做清單、避坑紅線與建議工具鏈（對齊 related_work_audit.md §6）。",
+          "steps": [
+            {
+              "day": "Day 0",
+              "title": "目標函數、雙軌 0%-HUD 錄影與 K1–K5 熔斷器先行（零 ML）",
+              "objective": "在寫任何一行訓練程式碼前，先確保量測系統不會說謊、資料不會報廢、實機不會盲跑卡死。",
+              "doThis": "定義防作弊客觀計分（如 $S_{15}$）；雙軌分離 `0%-HUD` fMP4 與除錯片；驗證主機 60 FPS 效能模式與唯一影格率（`>= 45 FPS`）；鎖上 K1–K5 熔斷器。",
+              "avoidThis": "在缺乏視覺覆核與卡死自動停機前跑長時間無人馬拉松，或把偵測框燒進唯一錄影檔。",
+              "tools": [
+                "Native libchiaki",
+                "fMP4 Dual-Track",
+                "S15 Objective",
+                "K1–K5 Kill-Switches"
+              ]
+            },
+            {
+              "day": "Day 1",
+              "title": "模組化行為樹 + 硬安全護盾 + 90 分鐘乾淨基準實錄",
+              "objective": "把四種互斥控制域一次拆清，建立絕不誤觸安全紅線的工程骨架與標準化資料集。",
+              "doThis": "用 Behavior Tree 管離散 QTE/脫困、用 GF K6 形式化安全護盾管動作白名單；以 USB-C DualSense 錄製 60–90 分鐘多場景乾淨示範並直接存為 LeRobot v3.0 Parquet 格式。",
+              "avoidThis": "試圖讓單一神經網路同時學會開鎖 QTE、點地圖與高速駕駛，或放任未校準策略與規則互搶控制權。",
+              "tools": [
+                "Behavior Trees",
+                "GF K6 Shield",
+                "LeRobot v3.0",
+                "USB-C Passthrough"
+              ]
+            },
+            {
+              "day": "Day 2",
+              "title": "凍結基礎特徵蒸餾（免 RGB 重建）+ VPT-IDM 資料倍增器",
+              "objective": "跳過從頭學視覺與資料飢餓，直接站在凍結基礎視覺模型與雙向逆動力學的肩膀上。",
+              "doThis": "以凍結 `DINOv2`/`SigLIP2` 空間特徵 + 單一統一深度/語義教師蒸餾至輕量邊緣編碼器（如 `ConvNeXt-Pico`），拿掉像素重建解碼器；用 90 分鐘實錄訓練雙向 VPT-IDM（目標 MAE `< 0.05`）自動標註大量無標籤遊戲影片。",
+              "avoidThis": "逼小型邊緣骨幹扛高 PSNR RGB 重建而餓死 3D 深度，或混用兩個詞表衝突的語義教師（如 Cityscapes + ADE20K）。",
+              "tools": [
+                "DINOv2 / SigLIP2",
+                "DINO-WM Recipe",
+                "VPT Bidirectional IDM",
+                "Optional NitroGen Prior"
+              ]
+            },
+            {
+              "day": "Day 3",
+              "title": "ACT 動作區塊化策略 + 3 輪 15 分鐘 HG-DAgger 人工救車",
+              "objective": "第三天就擁有平滑、不抖動且能抵抗協變數偏移（$O(\\epsilon T^2) \\to O(\\epsilon T)$）的實機閉環駕駛。",
+              "doThis": "在視覺潛空間上接 `H = 8–16` ACT Action Chunking + Temporal Ensembling（或 2–4 步 Flow-Matching 頭）；執行 3 次 15 分鐘 HG-DAgger，由人類僅在快撞欄／卡柱前瞬間接管並自動高權重切片 `[t-3s, t+3s]`。",
+              "avoidThis": "退回單步動作回歸導致方向盤抖動與遇柱均值直撞，或一直補錄千篇一律的順暢直路。",
+              "tools": [
+                "ACT Action Chunking",
+                "2–4 Step Flow Matching",
+                "HG-DAgger Takeover"
+              ]
+            },
+            {
+              "day": "Day 4",
+              "title": "顯式光流多步世界模型 + 免疫因果混淆的純外生風險頭",
+              "objective": "在基礎駕駛可用後，補上能做安全前瞻與真實碰撞預警的物理世界模型。",
+              "doThis": "以 `+1/+5/+10` 顯式光流扭曲取代像素 MSE；從第一行就強制純外生風險頭（`d(risk)/d(action) == 0`）、零點齊次動作光流殘差（$\\Delta\\mathbf{u}(a=0) \\equiv 0$）與靜止零速錨點。",
+              "avoidThis": "把上一拍動作餵進風險頭（誘發放手滑行反轉），或單靠長步 MSE 指標選模型（踩進模糊悖論）。",
+              "tools": [
+                "DIS Flow-Warp",
+                "11D Exogenous PhysRisk",
+                "Zero-Homogeneous ΔFlow"
+              ]
+            },
+            {
+              "day": "Day 5",
+              "title": "非同步 System-2（UI-TARS 靜態選單）+ Shadow 雙寫日誌",
+              "objective": "把不需 60 Hz 的高層規劃與 2D 選單外包給專才 VLM，同時啟動自動飛輪日誌。",
+              "doThis": "在 M4 Metal GPU 跑原生 GUI VLM（UI-TARS / Gemini）處理暫停地圖設點與商店選單（Pause-to-Plan）；全程開啟 Shadow Mode 記錄 `(obs, raw_pred, shield_safe_action, reason)`。",
+              "avoidThis": "用 60 Hz 主迴圈硬算 VLM 或替動態 2D 商店選單手寫大量脆弱座標規則。",
+              "tools": [
+                "UI-TARS / VLM S2",
+                "Pause-to-Plan",
+                "Shadow Dual-Logger"
+              ]
+            },
+            {
+              "day": "Day 6",
+              "title": "policyWeight 解耦自動 SysID 包 + Offline RL / Action-DPO 蒸餾",
+              "objective": "在不污染駕駛策略的前提下補齊橫向動作因果性，並把安全護盾知識蒸餾進神經策略。",
+              "doThis": "錄製 15 分鐘寬路 S 型與煞車 SysID 包（標註 `policyWeight = 0` 專訓世界模型）；對收割的 HG-DAgger 與護盾攔截對跑 Offline RL（IQL / AWR）+ K6 Action-DPO。",
+              "avoidThis": "直接拿蛇行系統識別軌跡去訓模仿策略，或在沒有負優勢對比下期待 BC 自己戒掉誤按鍵。",
+              "tools": [
+                "policyWeight=0 SysID",
+                "IQL / AWR",
+                "K6 Action-DPO"
+              ]
+            },
+            {
+              "day": "Day 7",
+              "title": "L0 → L1 → L2 → L3 四級驗證階梯與護盾漸進退役",
+              "objective": "以事先鎖死的客觀門檻完成驗收，絕不事後移動龍門。",
+              "doThis": "依序跑通 L0（FP16 誤差 `<0.005`、Pure-ANE `<7 ms`、反事實單測）→ L1（歷史黃金失敗片零回歸）→ L2（60s K1–K5 起飛閘門）→ L3（5m/15m/60m 長跑追蹤收益與護盾接管率下降）。",
+              "avoidThis": "只看離線驗證集分數就直接放上長跑，或拆除永久安全不變量 `K1–K6`。",
+              "tools": [
+                "L0 Parity CI",
+                "L1 Golden Replay",
+                "L2 Pre-Flight",
+                "Shield Retirement KPI"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Apple Neural Engine（Pure-ANE / CPU_AND_NE）",
+      "definition": "Apple Silicon 晶片內建的專用神經網路加速器。鎖定 `MLComputeUnits.cpuAndNeuralEngine` 可實現嚴格 `0%` Metal GPU 佔用，避免與 60 FPS Remote Play 解碼及本地 VLM 搶奪算力。"
+    },
+    {
+      "term": "Latent World Model（潛在世界模型）",
+      "symbol": "W_{\\theta}",
+      "definition": "不直接從頭繪製高維 RGB 像素，而是在壓縮後的空間潛在網格 $\\mathbf{z}_{\\text{wm}} \\in (-4, 4)^{64\\times 18\\times 32}$ 上結合歷史動作與意圖預測未來狀態的輕量級動力學模型。"
+    },
+    {
+      "term": "Optical Flow-Warp（顯式光流扭曲）",
+      "symbol": "\\operatorname{GridSample}(\\mathbf{z}_t, \\mathbf{G}+\\mathbf{u})",
+      "definition": "預測 2D 像素／潛空間位移場並以雙線性重採樣搬移當前狀態，取代容易退化成灰塊的直接 MSE 像素預測（破解 MSE 模糊悖論）。"
+    },
+    {
+      "term": "11D Exogenous PhysRisk（純物理外生風險頭）",
+      "symbol": "f_{\\text{phys11}}",
+      "definition": "只接收引擎蓋三區深度與變化率(6D)、自車速度(2D)與三區光流逼近散度(3D)，完全切斷原始 RGB 紋理與歷史動作輸入，免疫因果混淆捷徑的碰撞預警頭。"
+    },
+    {
+      "term": "Skill FSM（SF）與 Guard FSM（GF K2–K6）",
+      "definition": "以 JavaScriptCore 熱載入的階層式符號控制層：SF 負責執行尋車、開鎖、熱接、設 GPS 與走廊駕駛等微技能；GF 則於 60 Hz 層強制執行防卡死熔斷（K2–K5）與階段硬動作白名單遮罩（K6）。"
+    },
+    {
+      "term": "S15 目標函數與 Live Vitality Sparkline",
+      "symbol": "S_{15},\\; V(t)",
+      "definition": "Stage 4 導入的反作弊 15 分鐘綜合任務評分（結合有效遊玩率、里程碑平方速度加權、零信任影片驗證與逾 5 分鐘二次方死機懲罰）以及 1 Hz 即時活力曲線。"
+    },
+    {
+      "term": "HG-DAgger（人類門控資料聚合）",
+      "definition": "由策略在前面執行、人類僅於偏離危險邊緣時瞬間接管救車，並高權重回收接管前後片段以根治模仿學習 $O(\\epsilon T^2)$ 協變數偏移的互動式學習流程。"
+    },
+    {
+      "term": "Action Chunking（ACT 動作區塊化）",
+      "symbol": "\\mathbf{a}_{t:t+H}",
+      "definition": "一次預測未來連續 $H$ 步動作序列並搭配時序加權集成，能大幅消除單步模仿學習的方向盤抖動與猶豫。"
+    }
+  ],
+  "references": [
+    {
+      "id": "dagger2011",
+      "authors": "Ross, S., Gordon, G. J., & Bagnell, D.",
+      "year": 2011,
+      "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning (DAgger)",
+      "venue": "AISTATS 2011",
+      "arxivId": "1011.0686",
+      "url": "https://arxiv.org/abs/1011.0686",
+      "relevanceNote": "證明純離線模仿學習的 O(εT²) 誤差累積根因，解釋 Stage 2 實機馬拉松崩潰。"
+    },
+    {
+      "id": "shield2018",
+      "authors": "Alshiekh, M., Bloem, R., Ehlers, R., Könighofer, B., Niekum, S., & Topcu, U.",
+      "year": 2018,
+      "title": "Safe Reinforcement Learning via Shielding",
+      "venue": "AAAI 2018",
+      "arxivId": "1708.08611",
+      "url": "https://arxiv.org/abs/1708.08611",
+      "relevanceNote": "GF K6 硬動作白名單遮罩、K1–K5 熔斷器與護盾攔截轉學習訊號之形式化理論基礎。"
+    },
+    {
+      "id": "bt2018",
+      "authors": "Colledanchise, M., & Ögren, P.",
+      "year": 2018,
+      "title": "Behavior Trees in Robotics and AI: An Introduction",
+      "venue": "CRC Press / arXiv:1709.00084",
+      "arxivId": "1709.00084",
+      "url": "https://arxiv.org/abs/1709.00084",
+      "relevanceNote": "AAA 遊戲 AI 與機器人控制黃金標準，對應 Stage 3–4 階層式 Skill FSM 與呼叫圖。"
+    },
+    {
+      "id": "hgdagger2019",
+      "authors": "Kelly, M., Sidrane, C., Driggs-Campbell, K., & Kochenderfer, M. J.",
+      "year": 2019,
+      "title": "HG-DAgger: Interactive Imitation Learning with Human Experts",
+      "venue": "ICRA 2019",
+      "arxivId": "1810.02890",
+      "url": "https://arxiv.org/abs/1810.02890",
+      "relevanceNote": "本審計排名第一的早該套用方法：善用既有 USB-C DualSense 接管只收割救車片段。"
+    },
+    {
+      "id": "causalconfusion2019",
+      "authors": "de Haan, P., Jayaraman, D., & Levine, S.",
+      "year": 2019,
+      "title": "Causal Confusion in Imitation Learning",
+      "venue": "NeurIPS 2019",
+      "arxivId": "1905.11979",
+      "url": "https://arxiv.org/abs/1905.11979",
+      "relevanceNote": "精準診斷 V3.3 v33_run1 放手滑行撞車反轉與 Gate A 視覺慣性吞噬轉向因果性。"
+    },
+    {
+      "id": "iql2022",
+      "authors": "Kostrikov, I., Nair, A., & Levine, S.",
+      "year": 2022,
+      "title": "Offline Reinforcement Learning with Implicit Q-Learning (IQL)",
+      "venue": "ICLR 2022",
+      "arxivId": "2110.06169",
+      "url": "https://arxiv.org/abs/2110.06169",
+      "relevanceNote": "無需危險線上探索即可從離線日誌與護盾攔截對穩定提升策略（Stage 4–5 Action-DPO/IQL）。"
+    },
+    {
+      "id": "vpt2022",
+      "authors": "Baker, B., Akkaya, I., Zhokhov, P., Huizinga, J., Clune, J., et al. (OpenAI)",
+      "year": 2022,
+      "title": "Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos",
+      "venue": "NeurIPS 2022",
+      "arxivId": "2206.11795",
+      "url": "https://arxiv.org/abs/2206.11795",
+      "relevanceNote": "輕量非因果雙向 IDM 可自動標註大量無標籤 GTA 影片，破解稀缺事故資料飢餓。"
+    },
+    {
+      "id": "uniad2023",
+      "authors": "Hu, Y., Yang, J., Chen, L., Li, K., et al.",
+      "year": 2023,
+      "title": "Planning-Oriented Autonomous Driving (UniAD)",
+      "venue": "CVPR 2023 Best Paper",
+      "arxivId": "2212.10156",
+      "url": "https://arxiv.org/abs/2212.10156",
+      "relevanceNote": "確立輔助感知頭應為避撞與規劃服務而非追求像素重建分數（對應 V3.0 → V3.3 轉向）。"
+    },
+    {
+      "id": "dreamerv32025",
+      "authors": "Hafner, D., Pasukonis, J., Ba, J., & Lillicrap, T.",
+      "year": 2025,
+      "title": "Mastering Diverse Control Domains through World Models (DreamerV3)",
+      "venue": "Nature 2025 (arXiv 2023)",
+      "arxivId": "2301.04104",
+      "url": "https://arxiv.org/abs/2301.04104",
+      "relevanceNote": "代表性線上模型強化學習，因 100M 步在單機 20Hz PS5 需 57.9 天而物理受阻。"
+    },
+    {
+      "id": "diffusionpolicy2023",
+      "authors": "Chi, C., Feng, S., Du, Y., Xu, Z., Song, S., et al.",
+      "year": 2023,
+      "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+      "venue": "RSS 2023",
+      "arxivId": "2303.04137",
+      "url": "https://arxiv.org/abs/2303.04137",
+      "relevanceNote": "解決障礙左右閃避多峰分佈均值直撞問題；2–4 步 Flow-Matching 頭適配 V4.0。"
+    },
+    {
+      "id": "act2023",
+      "authors": "Zhao, T. Z., Kumar, V., Levine, S., & Finn, C.",
+      "year": 2023,
+      "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT)",
+      "venue": "RSS 2023",
+      "arxivId": "2304.13705",
+      "url": "https://arxiv.org/abs/2304.13705",
+      "relevanceNote": "Stage 1 曾整合但 V2–V3.3 誤棄的動作區塊化與時序集成，已正式回歸 V4.0。"
+    },
+    {
+      "id": "voyager2023",
+      "authors": "Wang, G., Xie, Y., Jiang, Y., Fan, L., Anandkumar, A., et al.",
+      "year": 2023,
+      "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+      "venue": "TMLR 2024 (arXiv 2023)",
+      "arxivId": "2305.16291",
+      "url": "https://arxiv.org/abs/2305.16291",
+      "relevanceNote": "依賴 Mineflayer 遊戲 API 無法直用於黑箱 PS5，但其可驗證 JS 技能庫直接呼應 Stage 3–4 Skill FSM。"
+    },
+    {
+      "id": "steve12023",
+      "authors": "Lifshitz, S., Paster, K., Chan, H., Ba, J., & McIlraith, S.",
+      "year": 2023,
+      "title": "STEVE-1: A Generative Model for Text-to-Behavior in Minecraft",
+      "venue": "NeurIPS 2023",
+      "arxivId": "2306.00937",
+      "url": "https://arxiv.org/abs/2306.00937",
+      "relevanceNote": "透過視覺語言嵌入條件化策略，與我們 V2/V3 CLIP-512 意圖庫設計高度對應。"
+    },
+    {
+      "id": "genie2025",
+      "authors": "Bruce, J., Dennis, M., Parker-Holder, J., et al. (Google DeepMind)",
+      "year": 2025,
+      "title": "Genie: Generative Interactive Environments (Genie 1, 2 & Genie 3)",
+      "venue": "ICML 2024 / DeepMind (2024–2025)",
+      "arxivId": "2402.15391",
+      "url": "https://arxiv.org/abs/2402.15391",
+      "relevanceNote": "資料中心級互動世界模擬器（Genie 3 達 720p 24 FPS），無法作為單機 M4 控制器。"
+    },
+    {
+      "id": "cradle2024",
+      "authors": "Tan, W., Zhang, W., Xu, X., Xia, H., Ding, Z., et al.",
+      "year": 2024,
+      "title": "Cradle: Empowering Foundation Agents Towards General Computer Control",
+      "venue": "ICML 2024",
+      "arxivId": "2403.03186",
+      "url": "https://arxiv.org/abs/2403.03186",
+      "relevanceNote": "雲端 LMM 在 RDR2 每步 2–19 秒延遲直接印證 Stage 1 雲端直控高速駕駛的物理不可行。"
+    },
+    {
+      "id": "sima2024",
+      "authors": "SIMA Team, Google DeepMind",
+      "year": 2024,
+      "title": "Scaling Instructable Agents Across Many Simulated Worlds (SIMA)",
+      "venue": "arXiv:2404.10179",
+      "arxivId": "2404.10179",
+      "url": "https://arxiv.org/abs/2404.10179",
+      "relevanceNote": "驗證純像素＋語言指令跟隨於商業 3D 遊戲之可行性，但未開源且限於 ~10s 短技能。"
+    },
+    {
+      "id": "diamond2024",
+      "authors": "Alonso, E., Jelley, A., Micheli, V., Fleuret, F., et al.",
+      "year": 2024,
+      "title": "Diffusion for World Modeling: Visual Details Matter in Atari (DIAMOND)",
+      "venue": "NeurIPS 2024 Spotlight",
+      "arxivId": "2405.12399",
+      "url": "https://arxiv.org/abs/2405.12399",
+      "relevanceNote": "RTX 3090 約 10 FPS 無法放入 M4 <7 ms 預算，但揭示了確定性 MSE 糊化根因。"
+    },
+    {
+      "id": "gamengen2024",
+      "authors": "Valevski, D., Leviathan, Y., Arar, M., & Fruchter, S. (Google Research)",
+      "year": 2024,
+      "title": "Diffusion Models Are Real-Time Game Engines (GameNGen)",
+      "venue": "Google Research (arXiv:2408.14837)",
+      "arxivId": "2408.14837",
+      "url": "https://arxiv.org/abs/2408.14837",
+      "relevanceNote": "單顆 Google TPU 即時生成 20+ FPS DOOM；歷史加噪技巧可借鏡穩定多步推演。"
+    },
+    {
+      "id": "pi02024",
+      "authors": "Black, K., Brown, N., Driess, D., Finn, C., Levine, S., et al. (Physical Intelligence)",
+      "year": 2024,
+      "title": "π₀: A Vision-Language-Action Flow Model for General Robot Control",
+      "venue": "Physical Intelligence (arXiv:2410.24164)",
+      "arxivId": "2410.24164",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "relevanceNote": "慢速 3B VLM 搭配快速 300M Flow-Matching 動作專家解耦設計，數學上呼應我們的 S2 + S0 雙層分離。"
+    },
+    {
+      "id": "dinowm2024",
+      "authors": "Zhou, G., Pan, H., LeCun, Y., & Pinto, L.",
+      "year": 2024,
+      "title": "DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning",
+      "venue": "ICML 2025 (arXiv Nov 2024)",
+      "arxivId": "2411.04983",
+      "url": "https://arxiv.org/abs/2411.04983",
+      "relevanceNote": "最直擊 V3.0 痛點：零像素重建、直接在凍結 DINOv2 特徵空間預測動態以保護 3D 幾何容量。"
+    },
+    {
+      "id": "lerobot2024",
+      "authors": "Cadene, R., Alibert, S., Soare, A., Wolf, T., et al. (Hugging Face)",
+      "year": 2024,
+      "title": "LeRobot: State-of-the-Art Machine Learning for Real-World Robotics in PyTorch",
+      "venue": "Hugging Face Open Source (2024–2026)",
+      "url": "https://github.com/huggingface/lerobot",
+      "relevanceNote": "Stage 1 採用的標準化 Parquet+MP4 資料格式與 ACT 框架，應延續其嚴格同步資料契約。"
+    },
+    {
+      "id": "openpilot2025",
+      "authors": "Comma.ai Engineering Team",
+      "year": 2025,
+      "title": "openpilot: Edge 20 Hz End-to-End Driving + Deterministic Safety Firmware (panda)",
+      "venue": "Comma.ai Production Open Source",
+      "url": "https://github.com/commaai/openpilot",
+      "relevanceNote": "最接近本專案最終收斂架構的工業量產系統：邊緣高頻多視距模型＋硬安全韌體＋影子接管收割。"
+    },
+    {
+      "id": "uitars2025",
+      "authors": "Qin, Y., Ye, Y., Fang, J., Wang, H., et al. (ByteDance Seed)",
+      "year": 2025,
+      "title": "UI-TARS: Pioneering Automated GUI Interaction with Native Agents",
+      "venue": "ByteDance Seed (Jan 2025)",
+      "arxivId": "2501.12326",
+      "url": "https://arxiv.org/abs/2501.12326",
+      "relevanceNote": "原生純截圖 GUI VLM，最適合於暫停期間接管 GTA 地圖設點與商店選單。"
+    },
+    {
+      "id": "vjepa22025",
+      "authors": "Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR)",
+      "year": 2025,
+      "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+      "venue": "Meta FAIR (Jun 2025)",
+      "arxivId": "2506.09985",
+      "url": "https://arxiv.org/abs/2506.09985",
+      "relevanceNote": "百萬小時影片自監督表徵搭配僅 62 小時動作微調零像素重建規劃器，為 V4.0 蒸餾提供理論藍圖。"
+    },
+    {
+      "id": "sima22025",
+      "authors": "SIMA Team, Google DeepMind",
+      "year": 2025,
+      "title": "SIMA 2: A Generalist Embodied Agent for Virtual Worlds",
+      "venue": "Google DeepMind (Dec 2025)",
+      "arxivId": "2512.04797",
+      "url": "https://arxiv.org/abs/2512.04797",
+      "relevanceNote": "Gemini 骨幹自主推理與自我獎勵強化學習，雖為封閉資料中心模型，但印證自我評分演進方向。"
+    },
+    {
+      "id": "nitrogen2026",
+      "authors": "Magne, L., Awadalla, A., Wang, G., Fan, L., et al. (NVIDIA / Stanford / Caltech)",
+      "year": 2026,
+      "title": "NitroGen: An Open Foundation Model for Generalist Gaming Agents",
+      "venue": "CVPR Oral (Jan 2026)",
+      "arxivId": "2601.02427",
+      "url": "https://arxiv.org/abs/2601.02427",
+      "relevanceNote": "40,000 小時跨千款遊戲開源 493M 手把 VLA；不能直跑 M4 ANE，但為 V4.0 最佳離線手把先驗教師。"
+    }
+  ],
+  "acknowledgments": {
+    "heading": "致謝與引用方式",
+    "text": "本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 36 項精選 Google Drive 實機影音證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。",
+    "citationHeading": "引用本互動研究報告（BibTeX）",
+    "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
+  }
+}

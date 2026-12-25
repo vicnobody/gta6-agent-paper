@@ -1,0 +1,576 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Menu,
+  Sun,
+  Moon,
+  BookOpen,
+  Copy,
+  Check,
+  ExternalLink,
+  Clock,
+  Calendar,
+  Sparkles,
+  Film,
+  Layers,
+  FileText,
+} from 'lucide-react';
+import paperZhRaw from '@data/paper_zh.json';
+import paperEnRaw from '@data/paper_en.json';
+import roadmapRaw from '@data/roadmap_v4.json';
+import type { MediaItem, PaperDocument, RoadmapV4Data } from './types/paper';
+import { useApp } from './utils/i18n';
+import { loadLiteratureData, loadMediaManifest, loadMetricsData } from './utils/researchData';
+import { LatexEquation, RichText } from './components/MathText';
+import { PaperBlockRenderer } from './components/PaperBlockRenderer';
+import { FigureLightbox } from './components/MediaGallery';
+import { HighlightCinemaArchive } from './components/HighlightCinemaArchive';
+
+const paperZh = paperZhRaw as unknown as PaperDocument;
+const paperEn = paperEnRaw as unknown as PaperDocument;
+const roadmapV4 = roadmapRaw as unknown as RoadmapV4Data;
+
+export const App: React.FC = () => {
+  const { lang, setLang, theme, toggleTheme, t } = useApp();
+  const doc: PaperDocument = lang === 'zh' ? paperZh : paperEn;
+
+  const metricsData = useMemo(() => loadMetricsData(), []);
+  const literatureData = useMemo(() => loadLiteratureData(), []);
+  const mediaData = useMemo(() => loadMediaManifest(), []);
+
+  const [tocOpen, setTocOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 1120 : true
+  );
+  const [activeSectionId, setActiveSectionId] = useState<string>(doc.sections[0]?.id || '');
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
+  const [copiedBib, setCopiedBib] = useState<boolean>(false);
+
+  // Reading progress bar & active section scrollspy
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0);
+
+      const ids = [
+        ...doc.sections.map((s) => s.id),
+        ...(mediaData.items.length > 0 ? ['sec-media-cinema'] : []),
+        'sec-glossary',
+        'sec-references',
+      ];
+      let current = ids[0] || '';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 140) current = id;
+        }
+      }
+      setActiveSectionId(current);
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [doc.sections, mediaData.items.length]);
+
+  const handleCopyBibtex = async () => {
+    try {
+      await navigator.clipboard.writeText(doc.acknowledgments.citationBibtex);
+      setCopiedBib(true);
+      window.setTimeout(() => setCopiedBib(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  return (
+    <div id="top">
+      {/* Top Sticky Editorial Header */}
+      <header className="paper-header">
+        <div className="paper-header-inner">
+          <div className="header-brand">
+            <button
+              type="button"
+              className="header-toc-toggle"
+              onClick={() => setTocOpen((o) => !o)}
+              aria-label={t('切換目錄', 'Toggle Table of Contents')}
+              title={t('切換目錄', 'Toggle Table of Contents')}
+            >
+              <Menu size={17} />
+            </button>
+            <a href="#top" className="brand-mark">
+              <span className="brand-pill">GTA VI · PS5</span>
+              <span>{doc.meta.shortTitle}</span>
+            </a>
+          </div>
+
+          <nav className="header-nav-links" aria-label="Quick navigation">
+            <a href="#sec-2-stage1">Stage 1</a>
+            <a href="#sec-3-stage2">Stage 2</a>
+            <a href="#sec-4-stage3">Stage 3</a>
+            <a href="#sec-5-stage4">Stage 4</a>
+            <a href="#sec-6-stage5">V4.0</a>
+            <a href="#sec-7-related-work">{t('文獻審計', 'Audit')}</a>
+            {mediaData.items.length > 0 && (
+              <a href="#sec-media-cinema">{t('精華影片庫', 'Cinema')}</a>
+            )}
+          </nav>
+
+          <div className="header-controls">
+            <div className="lang-switch" role="group" aria-label="Language switch">
+              <button
+                type="button"
+                className={`lang-btn ${lang === 'zh' ? 'active' : ''}`}
+                onClick={() => setLang('zh')}
+              >
+                繁中
+              </button>
+              <button
+                type="button"
+                className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+                onClick={() => setLang('en')}
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              aria-label={t('切換主題', 'Toggle Theme')}
+              title={theme === 'light' ? doc.ui.themeDarkLabel : doc.ui.themeLightLabel}
+            >
+              {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+              <span>{theme === 'light' ? doc.ui.themeDarkLabel : doc.ui.themeLightLabel}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="reading-progress-track" aria-hidden="true">
+          <div className="reading-progress-fill" style={{ width: `${scrollProgress}%` }} />
+        </div>
+      </header>
+
+      {/* Distill.pub Frontmatter Hero */}
+      <section className="paper-hero">
+        <div className="paper-hero-inner">
+          <div className="hero-kicker-row">
+            <span className="hero-kicker">{doc.meta.venueBadge}</span>
+            <span className="hero-tag">
+              <Calendar size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
+              {doc.meta.projectSpan}
+            </span>
+            <span className="hero-tag">
+              <Clock size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
+              {doc.meta.readingTimeMinutes} {t('分鐘閱讀', 'min read')}
+            </span>
+          </div>
+
+          <h1 className="paper-title">{doc.meta.title}</h1>
+          <p className="paper-subtitle">{doc.meta.subtitle}</p>
+
+          {/* Authors / Published / Keywords Metadata Strip */}
+          <div className="byline-grid">
+            <div>
+              <div className="byline-col-label">{doc.ui.authorsLabel}</div>
+              {doc.meta.authors.map((au, idx) => (
+                <div key={idx} style={{ marginBottom: idx < doc.meta.authors.length - 1 ? 6 : 0 }}>
+                  <div className="byline-col-value">
+                    {au.name}{' '}
+                    {au.handle && (
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--accent-primary)' }}>
+                        {au.handle}
+                      </span>
+                    )}
+                  </div>
+                  <div className="byline-col-sub">{au.role}</div>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <div className="byline-col-label">{doc.ui.publishedLabel}</div>
+              <div className="byline-col-value">{doc.meta.publishedDate}</div>
+              <div className="byline-col-sub">{doc.meta.version}</div>
+            </div>
+
+            <div>
+              <div className="byline-col-label">{doc.ui.keywordsLabel}</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 2 }}>
+                {doc.meta.keywords.map((kw, idx) => (
+                  <span key={idx} className="mono-badge muted" style={{ fontSize: '0.68rem' }}>
+                    {kw}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Empirical Hero KPI Strip */}
+          {doc.meta.heroStats && doc.meta.heroStats.length > 0 && (
+            <div className="hero-metrics-strip">
+              {doc.meta.heroStats.map((st, idx) => (
+                <div key={idx} className="hero-metric-card">
+                  <div style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)', textTransform: 'uppercase' }}>
+                    {st.label}
+                  </div>
+                  <div className="hero-metric-val">{st.value}</div>
+                  {st.delta && (
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--accent-emerald)', fontWeight: 600, marginTop: 2 }}>
+                      {st.delta}
+                    </div>
+                  )}
+                  {st.detail && <div className="hero-metric-label">{st.detail}</div>}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Abstract & 5-Stage Executive Summary */}
+          <div className="abstract-card">
+            <div className="abstract-label">
+              {doc.abstract.heading} · {doc.ui.tldrLabel}
+            </div>
+            <p className="abstract-body" style={{ fontWeight: 500, marginBottom: 14 }}>
+              <RichText text={doc.meta.tldr} references={doc.references} />
+            </p>
+            {doc.abstract.paragraphs.map((p, idx) => (
+              <p
+                key={idx}
+                className="abstract-body"
+                style={{ fontSize: '0.95rem', color: 'var(--ink-secondary)', marginBottom: idx < doc.abstract.paragraphs.length - 1 ? 10 : 0 }}
+              >
+                <RichText text={p} references={doc.references} />
+              </p>
+            ))}
+
+            {doc.executiveSummary?.takeaways?.length > 0 && (
+              <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px dashed var(--border-medium)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                  <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.08rem' }}>
+                    {doc.executiveSummary.heading}
+                  </strong>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                    {doc.executiveSummary.subtitle}
+                  </span>
+                </div>
+
+                <div className="exec-summary-grid" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+                  {doc.executiveSummary.takeaways.map((tk, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border-hairline)',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: '12px 13px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 5,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                        <span className="mono-badge primary">{tk.stage}</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)' }}>
+                          {tk.badge}
+                        </span>
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--ink-primary)', lineHeight: 1.38 }}>
+                        {tk.headline}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                        {tk.summary}
+                      </div>
+                      <div style={{ marginTop: 'auto', paddingTop: 4, fontFamily: 'var(--font-mono)', fontSize: '0.73rem', fontWeight: 600, color: 'var(--accent-amber)' }}>
+                        {tk.metricHighlight}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Main Reading Shell: Sticky Left TOC + Distill Canvas */}
+      <div className="paper-shell">
+        <aside className={`toc-sidebar ${tocOpen ? '' : 'collapsed'}`} aria-label="Table of Contents">
+          <div className="toc-title">
+            {doc.ui.tocTitle} · {Math.round(scrollProgress)}%
+          </div>
+          <ul className="toc-list">
+            {doc.sections.map((sec) => (
+              <li key={sec.id}>
+                <a
+                  href={`#${sec.id}`}
+                  className={`toc-link ${activeSectionId === sec.id ? 'active' : ''}`}
+                  onClick={() => {
+                    if (window.innerWidth <= 1120) setTocOpen(false);
+                  }}
+                >
+                  <span className="toc-num">{sec.number}</span>
+                  <span>{sec.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="toc-divider" />
+
+          <ul className="toc-list">
+            {mediaData.items.length > 0 && (
+              <li>
+                <a
+                  href="#sec-media-cinema"
+                  className={`toc-link ${activeSectionId === 'sec-media-cinema' ? 'active' : ''}`}
+                  onClick={() => {
+                    if (window.innerWidth <= 1120) setTocOpen(false);
+                  }}
+                >
+                  <Film size={13} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{t('實機精華影片與圖庫', 'Highlight Cinema')}</span>
+                </a>
+              </li>
+            )}
+            <li>
+              <a
+                href="#sec-glossary"
+                className={`toc-link ${activeSectionId === 'sec-glossary' ? 'active' : ''}`}
+                onClick={() => {
+                  if (window.innerWidth <= 1120) setTocOpen(false);
+                }}
+              >
+                <Layers size={13} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{doc.ui.glossaryHeading}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#sec-references"
+                className={`toc-link ${activeSectionId === 'sec-references' ? 'active' : ''}`}
+                onClick={() => {
+                  if (window.innerWidth <= 1120) setTocOpen(false);
+                }}
+              >
+                <BookOpen size={13} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{doc.ui.referencesHeading}</span>
+              </a>
+            </li>
+          </ul>
+        </aside>
+
+        <main className="paper-main">
+          {/* 8 Canonical Research Paper Sections */}
+          {doc.sections.map((section) => (
+            <section className="paper-section" key={section.id} id={section.id}>
+              <div className="section-header">
+                <div className="section-kicker">
+                  <span>SECTION {section.number}</span>
+                  {section.stageTag && <span className="section-stage-pill">{section.stageTag}</span>}
+                  {section.dateRange && (
+                    <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>{section.dateRange}</span>
+                  )}
+                </div>
+                <h2 className="section-title">{section.title}</h2>
+                {section.subtitle && (
+                  <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.08rem', color: 'var(--accent-primary)', margin: '0 0 10px', fontWeight: 500 }}>
+                    {section.subtitle}
+                  </p>
+                )}
+                <p className="section-lead">
+                  <RichText text={section.leadSummary} references={doc.references} />
+                </p>
+              </div>
+
+              {section.blocks.map((block, bIdx) => (
+                <PaperBlockRenderer
+                  key={`${section.id}-b-${bIdx}`}
+                  block={block}
+                  ui={doc.ui}
+                  references={doc.references}
+                  mediaMap={mediaData.map}
+                  metricsData={metricsData}
+                  literatureEntries={literatureData.entries}
+                  literatureDecisionTree={literatureData.decisionTree}
+                  literatureHydrated={literatureData.hydrated}
+                  roadmapData={roadmapV4}
+                  onExpandImage={setLightboxItem}
+                />
+              ))}
+
+              {/* Insert Literature Honest Verdict Banner right inside Section 7 if hydrated */}
+              {section.id === 'sec-7-related-work' && literatureData.hydrated && (literatureData.verdictZh || literatureData.verdictEn) && (
+                <aside className="callout-card key_takeaway" style={{ marginTop: 18 }}>
+                  <div className="callout-header">
+                    <span className="callout-badge">
+                      <Sparkles size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} />
+                      {t('紅隊文獻審計總結判決', 'RED-TEAM AUDIT BOTTOM LINE')}
+                    </span>
+                  </div>
+                  <div className="callout-body">
+                    <p>{lang === 'zh' ? literatureData.verdictZh : literatureData.verdictEn}</p>
+                  </div>
+                </aside>
+              )}
+            </section>
+          ))}
+
+          {/* Full Filterable Google Drive Highlight Cinema & Figure Archive */}
+          <HighlightCinemaArchive
+            items={mediaData.items}
+            showcaseFolderUrl={mediaData.showcaseFolderUrl}
+            onExpandImage={setLightboxItem}
+          />
+
+          {/* Glossary */}
+          {doc.glossary && doc.glossary.length > 0 && (
+            <section className="paper-section" id="sec-glossary">
+              <div className="section-header">
+                <div className="section-kicker">
+                  <FileText size={14} />
+                  <span>APPENDIX A · GLOSSARY</span>
+                </div>
+                <h2 className="section-title">{doc.ui.glossaryHeading}</h2>
+              </div>
+
+              <div
+                className="distill-wide"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                  gap: '12px',
+                  marginTop: 16,
+                }}
+              >
+                {doc.glossary.map((g, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: 'var(--radius-md)',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-hairline)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+                      <strong style={{ fontSize: '0.94rem', color: 'var(--ink-primary)' }}>{g.term}</strong>
+                      {g.symbol && (
+                        <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
+                          <LatexEquation latex={g.symbol} displayMode={false} />
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', lineHeight: 1.56 }}>
+                      <RichText text={g.definition} references={doc.references} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* References & Acknowledgments */}
+          <section className="paper-section" id="sec-references">
+            <div className="section-header">
+              <div className="section-kicker">
+                <BookOpen size={14} />
+                <span>BIBLIOGRAPHY & CITATION</span>
+              </div>
+              <h2 className="section-title">{doc.ui.referencesHeading}</h2>
+            </div>
+
+            <ol className="references-list">
+              {doc.references.map((ref) => (
+                <li key={ref.id} id={`ref-${ref.id}`}>
+                  <strong style={{ color: 'var(--ink-primary)' }}>{ref.authors}</strong> ({ref.year}).{' '}
+                  <em>{ref.title}</em>. {ref.venue}.{' '}
+                  {ref.url && (
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                    >
+                      {ref.arxivId ? `arXiv:${ref.arxivId}` : 'Link'}
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                  {ref.relevanceNote && (
+                    <div style={{ fontSize: '0.81rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+                      {ref.relevanceNote}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+
+            {/* Acknowledgments & BibTeX */}
+            <div
+              className="distill-prose"
+              style={{
+                marginTop: 36,
+                padding: '20px 22px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-hairline)',
+              }}
+            >
+              <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '0 0 8px' }}>
+                {doc.acknowledgments.heading}
+              </h3>
+              <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', margin: '0 0 16px', lineHeight: 1.65 }}>
+                {doc.acknowledgments.text}
+              </p>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 600, color: 'var(--ink-muted)' }}>
+                  {doc.acknowledgments.citationHeading}
+                </span>
+                <button type="button" className="pill-tab" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={handleCopyBibtex}>
+                  {copiedBib ? <Check size={13} /> : <Copy size={13} />}
+                  {copiedBib ? doc.ui.copiedLabel : doc.ui.copyBibtexLabel}
+                </button>
+              </div>
+              <pre
+                style={{
+                  margin: 0,
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-code)',
+                  border: '1px solid var(--border-hairline)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.76rem',
+                  overflowX: 'auto',
+                  lineHeight: 1.55,
+                  color: 'var(--ink-primary)',
+                }}
+              >
+                {doc.acknowledgments.citationBibtex}
+              </pre>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      {/* Footer */}
+      <footer className="paper-footer">
+        <div className="paper-footer-inner">
+          <div>
+            <strong>{doc.meta.shortTitle}</strong> · Vic Hsu (@vicnobody) &amp; AI Research Swarm ({doc.meta.publishedDate})
+          </div>
+          <div>
+            {t('以 Distill.pub 科學敘事風格打造 · 靜態部署於 GitHub Pages', 'Built in Distill.pub interactive editorial style · Deployed statically on GitHub Pages')}
+          </div>
+        </div>
+      </footer>
+
+      {/* Global Figure Lightbox */}
+      <FigureLightbox item={lightboxItem} onClose={() => setLightboxItem(null)} />
+    </div>
+  );
+};
+
+export default App;

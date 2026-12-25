@@ -1,0 +1,1675 @@
+{
+  "lang": "en",
+  "meta": {
+    "title": "Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines",
+    "subtitle": "A 10-day, five-stage empirical engineering chronicle on single-machine Apple M4 hardware—covering human-AI turning points, verified dead ends, and an honest 2011–2026 red-team literature audit",
+    "shortTitle": "GTA VI PS5 Agent Paper",
+    "authors": [
+      {
+        "name": "Vic Hsu",
+        "handle": "@vicnobody",
+        "role": "Project Lead, Systems Architect & Human Co-Author",
+        "affiliation": "Independent AI Systems Research"
+      },
+      {
+        "name": "AI Research Swarm",
+        "handle": "Antigravity Multi-Agent Team",
+        "role": "World Model Implementation, Forensic Data Audits & Closed-Loop Experiments",
+        "affiliation": "Human-AI Collaborative Research"
+      }
+    ],
+    "publishedDate": "2026-12-25",
+    "projectSpan": "Dec 16 – Dec 25, 2026 (10 Days · 159 Commits · 5 Stages)",
+    "version": "1.0-publication",
+    "venueBadge": "Interactive Systems Research Paper · Distill Style",
+    "readingTimeMinutes": 28,
+    "keywords": [
+      "Black-Box Game Agent",
+      "Latent World Model",
+      "PS5 Remote Play",
+      "Apple M4 Pure-ANE",
+      "Optical Flow-Warp",
+      "Exogenous Physics Risk",
+      "Skill FSM & K6 Action Masks",
+      "Objective-Function-First",
+      "HG-DAgger"
+    ],
+    "tldr": "This interactive report documents our 10-day, five-stage quest to build a real-time autonomous agent for GTA VI on a retail PlayStation 5 over Remote Play (zero RAM/API access, unstoppable 1x clock) using a single Apple Mac mini M4. Stage 1 stitched cloud and local VLMs (`PS5GeminiAgent`), hitting hard latency (1,469–2,693 ms P50) and compute contention walls. Stage 2 built a custom 7.752M ConvNeXt-Femto + latent world model for USD 8.1 in cloud compute running at 4.867 ms Pure-ANE (205.5 FPS, 0% Metal GPU), revealing both why latent representations surged under noisy labels and why a 2.5-hour marathon exposed the offline-to-live gap. Stage 3 scaled and hardened V3.0–V3.3 via USD 0 125K forensic cleaning (4.423 ms), +1/+5/+10 explicit Optical Flow-Warp, 11D exogenous physics risk (lifting unseen crash AUC_hard from 0.3611 to 0.7226 and T-bone crashes to 0.9733), and a hot-reloadable 24-node Skill FSM + GF K6 hard action masks (-74.1% Swift code, 0.00% bailout leak). Stage 4 deliberately paused model churn to build the anti-hacking S15 objective function, 1 Hz Vitality Sparkline, and a 12-Epoch live DAgger data engine (94 audited clips, 14 100% 0%-HUD gold clips, 0.0s TriLeak) feeding our Stage 5 V4.0 roadmap—paired with a brutally honest audit against 29 SOTA papers from 2011–2026.",
+    "heroStats": [
+      {
+        "label": "Inference Latency",
+        "value": "4.42–5.45 ms",
+        "delta": "270–609× faster than Stage 1",
+        "detail": "Apple M4 Pure-ANE (183.7–226.1 FPS · 0% Metal GPU)"
+      },
+      {
+        "label": "Unseen Crash Detection",
+        "value": "0.723 / 0.973",
+        "delta": "+0.362 AUC_hard (V3.1 → V3.3)",
+        "detail": "11D exogenous PhysRisk on unseen ep48 coasting & ep5016 T-bone"
+      },
+      {
+        "label": "Codebase Slimming",
+        "value": "-74.1% Swift",
+        "delta": "95,368 → 24,711 lines",
+        "detail": "Hot-reload JS Skill FSM (17 SF + 5 GF K2–K6 + 9 hard masks)"
+      },
+      {
+        "label": "12Hr Sprint Safety",
+        "value": "0.0s TriLeak",
+        "delta": "14 Gold Clips · 100% 0%-HUD",
+        "detail": "12 Epochs · 24 steals · 17 GPS · 19 survivals · 0 sells (open)"
+      },
+      {
+        "label": "V2.2 Cloud Cost",
+        "value": "USD 8.1",
+        "delta": "7.35 hrs on 1× NVIDIA L4",
+        "detail": "Entire 10-day campaign ran on 4 short L4 bursts + USD 0 local cleaning"
+      }
+    ]
+  },
+  "ui": {
+    "tocTitle": "Contents",
+    "readingProgressLabel": "Reading Progress",
+    "languageSwitchLabel": "繁中",
+    "themeLightLabel": "Editorial",
+    "themeDarkLabel": "Dark Lab",
+    "authorsLabel": "Authors",
+    "publishedLabel": "Published",
+    "projectSpanLabel": "Project Span",
+    "keywordsLabel": "Keywords",
+    "tldrLabel": "Executive TL;DR",
+    "referencesHeading": "Verified References (2011–2026)",
+    "glossaryHeading": "Glossary & Notation",
+    "copyBibtexLabel": "Copy BibTeX",
+    "copiedLabel": "Copied",
+    "playVideoLabel": "Play Highlight Clip",
+    "openInDriveLabel": "Open in Google Drive",
+    "expandFigureLabel": "Expand Figure",
+    "closeLabel": "Close",
+    "calloutLabels": {
+      "vic_decision": "Human Turning Point · Vic's Decision",
+      "ai_discovery": "AI Engineering Discovery",
+      "dead_end": "Verified Dead End",
+      "key_insight": "Core Technical Insight",
+      "warning": "Honest Caveat & Limitation"
+    }
+  },
+  "abstract": {
+    "heading": "Abstract",
+    "paragraphs": [
+      "Building a real-time autonomous agent capable of locating vehicles on foot, completing millisecond-accurate lockpick and hotwire QTEs, setting GPS waypoints, and driving safely through dense traffic inside a modern AAA console title (GTA VI on PlayStation 5) is fundamentally harder than standard game-AI benchmarks. Unlike fast-forwardable Atari simulators or Minecraft suites exposing rich RAM and pathfinding APIs [@voyager2023; @dreamerv32025], a retail PS5 accessed over Remote Play provides only compressed H.264 pixels and 19-DoF gamepad actuation against an unstoppable $1\\times$ wall-clock on a single consumer Apple Mac mini M4.",
+      "Written in an interactive Distill.pub format, this technical paper chronicles our unvarnished 10-day journey (Dec 16–25, 2026) across five engineering stages: (1) **Stage 1 Model Stitching** (`PS5GeminiAgent`), where cloud VLMs (P50 `1,469–2,693 ms`) and stitched local models (`d1-omni-600M` P50 `2,516 ms`, `LeRobot ACT` `147 ms`) hit dual latency and Metal GPU contention walls; (2) **Stage 2 Custom World Model V2** (`V2.0 → V2.2-Final`), achieving `4.867 ms` P50 (`205.5 FPS`, `0%` Metal GPU) on Apple M4 Pure-ANE for just USD 8.1 in cloud compute while illuminating how multi-task geometry overcame noisy labels yet failed a 2.5-hour live marathon; (3) **Stage 3 Scaling & Hardening V3 + Skill FSM** (`V3.0 → V3.3`), combining USD 0 125K forensic cleaning (`4.423 ms`), $+1/+5/+10$ explicit Optical Flow-Warp beating the MSE Blur Paradox, an **11D Exogenous Pure-Physics Risk Head** overcoming the coasting-crash shortcut (`ep=48 AUC_hard 0.3611 → 0.7226`; T-bone `0.9733`), and a hot-reloadable hierarchical Skill FSM + GF K6 hard action masks (`-74.1%` Swift code, `0.00% TriLeak`); (4) **Stage 4 Objective-Function-First**, pausing blind model churn to build the anti-hacking $S_{15}$ objective, 1 Hz Vitality Sparkline $V(t)$, and a 12-Epoch F1 pit-stop DAgger data engine; and (5) **Stage 5 V4.0 Living Roadmap** alongside a candid red-team audit against 29 verified papers (2011–2026) separating missed off-the-shelf shortcuts from methods physically blocked on PS5."
+    ]
+  },
+  "executiveSummary": {
+    "heading": "Ten Days, Five Architectural Stages at a Glance",
+    "subtitle": "Every strategic pivot was forced by live telemetry, forensic video evidence, and hard physical constraints—never guesswork.",
+    "takeaways": [
+      {
+        "stage": "Stage 1 · Dec 16–17",
+        "badge": "Model Stitching",
+        "headline": "Cloud Too Slow, Local Too Contended—Stitched VLMs Cannot Drive Real-Time",
+        "summary": "After wrapping native libchiaki for 60 FPS streaming, benchmarks of Cloud Gemini (1,469–2,693 ms), local d1-omni-600M (2,516 ms), and 3-episode LeRobot ACT (147 ms) proved real-time driving requires a unified edge brain.",
+        "metricHighlight": "P50 1,469–2,693 ms · 34,712 telemetry rows"
+      },
+      {
+        "stage": "Stage 2 · Dec 18–23",
+        "badge": "World Model V2",
+        "headline": "7.752M ConvNeXt-Femto + Latent Dynamics Hit 4.87 ms Pure-ANE Despite Noisy Labels",
+        "summary": "Trained on 97K frames for USD 8.1 on GCP L4, V2.2-Final ran at 205.5 FPS with 0% Metal GPU contention—yet a 2.5-hour live marathon (203,670 frames, 0 road cruises) exposed the brutal offline-to-online gap.",
+        "metricHighlight": "4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1"
+      },
+      {
+        "stage": "Stage 3 · Dec 23–25",
+        "badge": "V3.0–V3.3 + Skill FSM",
+        "headline": "125K Forensic Clean, +1/+5/+10 Flow-Warp, 11D PhysRisk & Hierarchical Skill FSM",
+        "summary": "USD 0 forensic cleaning fixed 9 poisoning bugs (V3.1 4.423 ms); V3.3 explicit Flow-Warp defeated the MSE Blur Paradox while 11D exogenous PhysRisk doubled unseen crash AUC_hard (0.36→0.72), backed by a -74.1% Swift slim-down and hot-reload JS Skill FSM.",
+        "metricHighlight": "ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak"
+      },
+      {
+        "stage": "Stage 4 · Dec 25",
+        "badge": "Objective-First",
+        "headline": "Pausing Model Churn: 100% SF Takeover, S15 Scoring & 12Hr DAgger Data Engine",
+        "summary": "Ended hybrid policy tug-of-war (17:26 overpass pillar pin), deployed S15 anti-cheat scoring + 1 Hz Vitality Sparkline across 12 live epochs, caught 34 fake-30FPS slideshows & PS5 30Hz Fidelity mode, and packed an 8,969-frame (3.97 GB) V4.0 shard.",
+        "metricHighlight": "12 Epochs · 14 Gold Clips · 24 Steals · 0 Sells"
+      },
+      {
+        "stage": "Stage 5 · Living Plan",
+        "badge": "V4.0 & SOTA Audit",
+        "headline": "CausalFlow Decomposition, ActionChunk & Exportable Living Roadmap",
+        "summary": "Isolated models_v40.py zero-at-zero action-flow decomposition and two-phase frozen training targeting +60,000 high-signal frames—paired with our 29-paper SOTA red-team audit and Day 0–7 Playbook.",
+        "metricHighlight": "Target <6.0 ms · Gate A >1.5 px · Exportable JSON"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec-1-problem",
+      "number": "01",
+      "stageTag": "Problem Formulation",
+      "dateRange": "Core Difficulty",
+      "title": "Why Black-Box PS5 AAA Game Agents Are Brutally Hard",
+      "subtitle": "Six structural walls when you have no simulator fast-forward, no RAM API, no fixed camera rig, and no pause button",
+      "leadSummary": "Most intuition about game AI is anchored on Atari DQN, AlphaStar, or Minecraft Voyager. Controlling GTA VI over PS5 Remote Play sits at the punishing intersection of real-world autonomous driving, desktop GUI automation, and embedded real-time robotics—stripped of every shortcut each individual field relies on.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Formally, our agent operates in a **Black-Box Real-Time Partially Observable Markov Decision Process (POMDP)**. At time $t$, the sole observation available from a retail PlayStation 5 is a lossy H.264-compressed RGB stream $\\mathbf{o}_t \\in \\mathbb{R}^{H \\times W \\times 3}$ decoded via local LAN `libchiaki`, and the sole actuation channel is a 19-DoF DualSense controller vector $\\mathbf{a}_t$ (analog sticks `LX, LY, RX, RY`, analog triggers `R2, L2`, and discrete buttons). There is zero RAM inspection, zero engine coordinate or velocity API, zero programmatic `env.reset()`, and zero ability to pause game physics during inference [@sima2024; @cradle2024].",
+          "sidenote": {
+            "id": "sn-1-1",
+            "label": "Note 1.1",
+            "text": "Even over local gigabit LAN with native `libchiaki` and `VideoToolbox` zero-copy decoding, `MINIMAP_3D_SYNC_REPORT.md` measured `+87.97 ms` peak (median `+135.0 ms`) transport-plus-engine lag between DualSense input and 3D visual yaw."
+          }
+        },
+        {
+          "type": "equation",
+          "id": "eq-blind-distance",
+          "label": "Eq. (1)",
+          "latex": "\\Delta d_{\\text{blind}} = v \\cdot \\tau_{\\text{total}}, \\qquad T_{\\text{RL}} = \\frac{N_{\\text{steps}}}{f_{\\text{ctrl}} \\cdot 86{,}400}",
+          "caption": "Two unforgiving physical laws of black-box console control: the left governs why slow VLMs crash in urban driving; the right governs why online RL from scratch cannot run on a single retail PS5.",
+          "variables": [
+            {
+              "symbol": "\\Delta d_{\\text{blind}}",
+              "meaning": "Distance traveled completely blind while waiting for a control decision. At $v = 72\\text{ km/h}$ ($20\\text{ m/s}$), a $1.5\\text{–}2.7\\text{ s}$ cloud VLM round-trip means $30\\text{–}54\\text{ m}$ of blind travel."
+            },
+            {
+              "symbol": "\\tau_{\\text{total}}",
+              "meaning": "End-to-end closed-loop latency (frame capture + neural inference + network + console rendering)."
+            },
+            {
+              "symbol": "T_{\\text{RL}}",
+              "meaning": "Wall-clock days required for $N_{\\text{steps}}$ of online RL at $1\\times$ real-time. At $f_{\\text{ctrl}} = 20\\text{ Hz}$, DreamerV3's $10^8$ steps demand $57.9$ continuous days without resets [@dreamerv32025]."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "tbl-difficulty-matrix",
+          "caption": "Table 1: Structural Difficulty Matrix Comparing Black-Box PS5 GTA VI Against Standard AI Benchmarks (Source: related_work_audit.md)",
+          "layout": "wide",
+          "headers": [
+            "Dimension",
+            "Atari / ALE",
+            "Minecraft (Voyager)",
+            "CARLA / OpenPilot",
+            "OSWorld Desktop GUI",
+            "Black-Box PS5 GTA VI (Ours)"
+          ],
+          "rows": [
+            [
+              "Simulation Clock",
+              "Accelerated $1{,}000\\times$, pausable",
+              "Accelerated or forgiving tick",
+              "Accelerated sim / 20 Hz car",
+              "Turn-based static screens",
+              "**Strict $1\\times$ wall-clock (30/60 Hz), unstoppable**"
+            ],
+            [
+              "Internal State / API",
+              "Optional RAM / clean 2D sprites",
+              "Full JS API (coords, HP, items)",
+              "CAN bus speed, GPS, HD map",
+              "DOM / accessibility / pixels",
+              "**0% RAM/API — 100% H.264 pixels only**"
+            ],
+            [
+              "Camera & Observability",
+              "Fixed 2D top-down/side",
+              "1st-person mouse camera",
+              "Fixed calibrated vehicle rig",
+              "Static 2D viewport",
+              "**Dynamic 3rd-person auto-centering + night/water**"
+            ],
+            [
+              "Action Topology",
+              "4–18 discrete buttons",
+              "Discrete + high-level JS macros",
+              "Smooth 2D continuous control",
+              "Discrete click/type",
+              "**6-axis analog sticks + precision QTEs + menus**"
+            ],
+            [
+              "Reset & Failure Cost",
+              "Instant `env.reset()` ($<1\\text{ ms}$)",
+              "Scriptable respawn",
+              "Instant sim / safety driver",
+              "VM snapshot (~5s)",
+              "**Irreversible busts/death/save-slot risk; no reset**"
+            ],
+            [
+              "Compute Budget",
+              "1 CPU / GPU",
+              "Cloud GPT-4 API (seconds OK)",
+              "Dedicated automotive SoC/GPU",
+              "Cloud VLM (2–15s OK)",
+              "**Single Apple M4: Chiaki + VLM + $<7\\text{ ms}$ ANE**"
+            ]
+          ],
+          "highlightRowIndices": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "title": "The Six Structural Walls Governing Our 10-Day Engineering Arc",
+          "items": [
+            {
+              "lead": "Wall 1: Strict 1× Real-Time Clock & Blind-Travel Kinematics",
+              "detail": "Online RL at $20\\text{ Hz}$ takes $5.8$ continuous days for $10\\text{M}$ steps and $57.9$ days for $100\\text{M}$ steps. Simultaneously, high-speed driving cannot tolerate $>100\\text{ ms}$ latency ($60\\text{ km/h} \\times 2.0\\text{ s} = 33.3\\text{ m}$ blind travel).",
+              "badge": "Wall 1"
+            },
+            {
+              "lead": "Wall 2: Zero-RAM / Zero-API Compressed Pixel Black-Box",
+              "detail": "The agent receives no speedometer, no ignition flag, no driver-vs-passenger indicator, no collision flag, and no render-rate signal—even GTA VI running in 30 FPS Fidelity Mode inside a 60 Hz stream had to be caught via pixel forensics.",
+              "badge": "Wall 2"
+            },
+            {
+              "lead": "Wall 3: Extreme Partial Observability & Non-Stationary 3D Camera Coupling",
+              "detail": "GTA's third-person camera mixes right-stick input with hidden game-engine auto-centering, drifting $20^{\\circ}\\text{–}45^{\\circ}$ in $5\\text{–}8\\text{ s}$ open-loop; dark overpasses flicker vehicle state classifiers to `on_foot`, and passing traffic spoofs optical-flow speedometers.",
+              "badge": "Wall 3"
+            },
+            {
+              "lead": "Wall 4: Four Incompatible Control Regimes in One Mission",
+              "detail": "A single 'Steal & Sell Car' loop chains pedestrian visual servoing, millisecond-accurate lockpick/hotwire QTEs, dynamic pause-map cursor navigation, and 60 Hz continuous analog collision avoidance—breaking every monolithic policy class.",
+              "badge": "Wall 4"
+            },
+            {
+              "lead": "Wall 5: Asymmetric Irreversible Penalties & Save-Slot Safety",
+              "detail": "A $0.1\\text{ s}$ accidental `△` press (`TriLeak`) bails out at highway speed; idling $90\\text{ s}$ ends in police arrest (`Busted`); canals trap the player; and accidental menu clicks on 'Save Game' risk permanently overwriting user save slots.",
+              "badge": "Wall 5"
+            },
+            {
+              "lead": "Wall 6: Single-Machine Apple M4 Compute & Memory Contention",
+              "detail": "One Mac mini M4 must simultaneously sustain 60 FPS `libchiaki` VideoToolbox decoding, clean `0%-HUD` fMP4 recording, Metal GPU capacity for local System-2 VLM planning, and a **$< 7\\text{ ms}$ Pure-ANE (`CPU_AND_NE`, strictly `0%` Metal GPU)** motor control loop.",
+              "badge": "Wall 6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-2-stage1",
+      "number": "02",
+      "stageTag": "Stage 1 · Model Stitching",
+      "dateRange": "Dec 16–17, 2026",
+      "title": "Stage 1: Model Stitching (PS5GeminiAgent) — Trapped Between Cloud Latency and Local Contention",
+      "subtitle": "48 hours and 34,712 live telemetry rows empirically falsifying off-the-shelf VLM stitching for real-time driving",
+      "leadSummary": "We started with the most direct hypothesis: stream PS5 frames into cloud Gemini and local open-source perception/action models. Within 48 hours, hard latency and GPU contention numbers disproved stitched architectures—while giving us a rock-solid 60 FPS native `libchiaki` foundation.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s1-chiaki",
+          "level": 2,
+          "text": "From Window Scraping to Native libchiaki on Day 1"
+        },
+        {
+          "type": "paragraph",
+          "text": "The initial blueprint (`ps5_gemini_agent_plan.md`, Dec 16 evening) proposed capturing the external `chiaki-ng` window via macOS `ScreenCaptureKit`, posting 720p JPEGs to `gemini-2.5-flash` for JSON actions, and injecting keyboard events with `CGEvent`. Immediate testing revealed focus-stealing, heavy capture overhead, and zero analog stick/trigger fidelity. That same evening, we built a C bridge (`chiaki_bridge.c`) embedding `libchiaki` directly inside a native Swift app with zero-copy `VideoToolbox` 60 FPS H.264 decoding and full 19-DoF DualSense actuation.",
+          "sidenote": {
+            "id": "sn-2-1",
+            "label": "Note 2.1",
+            "text": "Vic simultaneously contributed a spoiler-free GTA VI mechanics guide and a 10-module gameplay skill pack (map regions, laundering, Slim Jim/Key Cloner trackers, Pay 'n' Spray, wanted stars, and races) to ground early VLM reasoning."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "Human Turning Point #1: Wrapping Native libchiaki & Defining the 4-Tier Goal Hierarchy",
+          "date": "2026-12-16",
+          "body": [
+            "Rejecting laggy external window capture, Vic asked on Night 1: *'That's too slow—can we write our own Swift wrapper embedding chiaki directly?'* That architectural call established the zero-copy 60 FPS capture and telemetry substrate that carried all 10 days.",
+            "The same evening, Vic formalized our multi-timescale control hierarchy—**Long-Term Goal > Short-Term Goal (User) > Ultra-Short-Term (Agent) > Immediate Actions** (forbidding micro-reactions from violating short-term intent)—and manually articulated GTA VI's analog lockpicking physics (*'hold when red glows, sweep the circle otherwise, never release stick pressure'*)."
+          ],
+          "takeaway": "Consolidating streaming and 19-DoF actuation into one native process—and establishing timescale separation early—unlocked rapid empirical iteration."
+        },
+        {
+          "type": "heading",
+          "id": "h-s1-telemetry",
+          "level": 2,
+          "text": "Empirical Latency & Contention Breakdown Across 34,712 Telemetry Events"
+        },
+        {
+          "type": "paragraph",
+          "text": "Over the 60 FPS native stream, `PS5GeminiAgent` stitched together cloud VLMs (`gemini-3.5-flash-lite`, `gemini-2.5-flash` / Jev choice planner), a local Apple M4 MLX 4-bit VLM (`local-d1-omni-600m`, `492.4 MB`), separate CoreML vision heads (`DepthAnythingV2-Small` `49.88 MB` + `YOLO11n` `5.49 MB` + Vision OCR), a PyTorch MPS HuggingFace LeRobot ACT policy server (`local-act-30hz`, `1,238.2 MB`, trained on `3` episodes / `867` frames) [@act2023; @lerobot2024], and a pure-CPU HSV-PID fast loop. Table 2 summarizes exact SQLite telemetry from `PS5GeminiAgent/telemetry.sqlite`.",
+          "sidenote": {
+            "id": "sn-2-2",
+            "label": "Note 2.2",
+            "text": "Unlike CRADLE [@cradle2024] in Red Dead Redemption 2 (2–19 s/step GPT-4V surviving via pauses and slow macros), real-time GTA urban driving cannot pause out cloud latency."
+          }
+        },
+        {
+          "type": "table",
+          "id": "tbl-stage1-latency",
+          "caption": "Table 2: Stage 1 Stitched-Model Latency & Failure Breakdown (Source: PS5GeminiAgent/telemetry.sqlite, 29 sessions / 34,712 events, contrasted with Stage 2–3 Pure-ANE)",
+          "layout": "wide",
+          "headers": [
+            "Model / Module",
+            "Backend & Footprint",
+            "Calls",
+            "Error Rate",
+            "P50 Latency",
+            "P95 Latency",
+            "Effective Hz",
+            "Observed Bottleneck / Failure Mode"
+          ],
+          "rows": [
+            [
+              "`gemini-3.5-flash-lite` (Meta Planner)",
+              "Cloud REST API",
+              "638",
+              "36.7% (356 HTTP 400)",
+              "**2,693 ms**",
+              "3,558 ms",
+              "0.37 Hz",
+              "~60 m blind travel at 80 km/h"
+            ],
+            [
+              "`local-d1-omni-600m` (MLX)",
+              "M4 Metal GPU (`492.4 MB`)",
+              "497",
+              "34.3% (198 conn / 56 timeout)",
+              "**2,516 ms**",
+              "3,470 ms",
+              "0.40 Hz",
+              "As slow as cloud; starved stream down to 20–30 FPS"
+            ],
+            [
+              "Cloud VLM Slow Vision (Gemini/Jev)",
+              "Cloud REST API (`960px`)",
+              "1,737",
+              "1.1%",
+              "**1,469 ms**",
+              "2,950 ms",
+              "0.68 Hz",
+              "Coarse semantic hints only; unusable for steering"
+            ],
+            [
+              "`local-act-30hz` (LeRobot ACT)",
+              "PyTorch MPS (`1,238.2 MB`)",
+              "109",
+              "0.0%",
+              "**147 ms**",
+              "280 ms",
+              "6.80 Hz",
+              "Severely data-starved (3 eps / 867f); heavy VRAM"
+            ],
+            [
+              "`ANEPerceptor` (DepthSmall + YOLO11n)",
+              "CoreML (`49.9 + 5.5 MB`)",
+              "7 (prompt)",
+              "0.0%",
+              "**884 ms** (pipe)",
+              "1,723 ms",
+              "10.6 Hz (vis)",
+              "Disjoint coordinate frames; zero temporal dynamics"
+            ],
+            [
+              "`local-hsv-pid-60fps` (Rule Loop)",
+              "Apple M4 CPU",
+              "3,099",
+              "0.0%",
+              "**1.0 ms**",
+              "3.0 ms",
+              "1,000 Hz",
+              "Ultra-fast but semantically blind; hits lampposts"
+            ],
+            [
+              "*Reference: Stage 2/3 World Models*",
+              "M4 Pure-ANE (`14.8–16.8 MB`)",
+              "250",
+              "0.0%",
+              "**4.42–5.45 ms**",
+              "4.75–6.00 ms",
+              "183.7–226.1 Hz",
+              "0% Metal GPU contention; unified spatial dynamics"
+            ]
+          ],
+          "highlightRowIndices": [
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "latency_simulator",
+          "title": "Interactive Simulator: Real-Time Latency & Compute Contention Wall (Stage 1 vs. Pure-ANE)",
+          "subtitle": "Adjust vehicle speed and toggle between Cloud VLM (1,469–2,693 ms), Local MLX/7B contention, and Apple M4 Pure-ANE (4.4–5.4 ms) to see blind braking distance in real time.",
+          "caption": "Backed directly by verified `metrics_data.json` latencies and `MINIMAP_3D_SYNC_REPORT.md` transport phase lag.",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s1-videos",
+          "layout": "grid_2",
+          "title": "Stage 1 Live Highlights: Cloud Latency Wall & Stitched YOLO+Depth Lamppost Crash",
+          "subtitle": "Click any poster thumbnail to stream the curated Google Drive highlight clip (Dec 16–17 captures).",
+          "mediaIds": [
+            "vid_s1_cloud_vlm_latency",
+            "vid_s1_stitched_yolo_depth_crash"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s1-ui",
+          "layout": "grid_2",
+          "title": "Stage 1 Native UI Artifacts: Cloud Proposal Approval (1,696 ms) & 4-Tier Goal Hierarchy",
+          "subtitle": "Click either figure to inspect full-resolution telemetry overlays.",
+          "mediaIds": [
+            "fig_s1_vlm_approval_ui",
+            "fig_s1_4tier_goal_hierarchy"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "dead_end",
+          "title": "Verified Dead End: Pure Cloud VLMs or Heavy Local Model Stitching in the Real-Time Driving Loop",
+          "date": "2026-12-17",
+          "body": [
+            "**Cloud Latency Wall**: At `1,469–2,693 ms` P50, a car at `72–100 km/h` travels `30–75 m` completely blind between actions—physically disqualifying cloud VLMs from closed-loop urban steering.",
+            "**Local Resource Contention Wall**: Co-locating `d1-omni-600M` (`492.4 MB` MLX), PyTorch MPS `ACT` (`1.24 GB`), `DepthAnythingV2`, `YOLO11n`, and 60 FPS Chiaki decoding on one Apple M4 saturated unified Metal GPU queues, dropping live capture to 20–30 FPS with `259` local server drops/timeouts.",
+            "**Single-Choice Blindness**: As Vic diagnosed on Dec 16, stateless multiple-choice classifiers (Jev) lack physical persistence—they cannot infer *'I have been pinned against a wall for 3 seconds, reverse now.'*"
+          ],
+          "takeaway": "On Dec 17, Vic candidly called time (*'I feel this turned out terrible—it feels like a dead end'*) and initiated USB-C DualSense demonstration capture to train a dedicated sub-50 ms local World Model (`PS5AIStudio`)."
+        }
+      ]
+    },
+    {
+      "id": "sec-3-stage2",
+      "number": "03",
+      "stageTag": "Stage 2 · World Model V2",
+      "dateRange": "Dec 18–23, 2026",
+      "title": "Stage 2: Custom Latent World Model V2 (V2.0 → V2.2-Final) — Demystifying Vision Encoder ↔ World Model Interaction",
+      "subtitle": "Hitting 4.867 ms Pure-ANE (205.5 FPS, 0% GPU) for USD 8.1 in cloud compute—and explaining why overall control leaped even under noisy labels",
+      "leadSummary": "Pivoting from stitched monolithic models to a co-designed Apple M4 Neural Engine World Model produced our single largest leap in runtime capability. Here we unpack intuitively how the Vision Encoder and Latent World Model talk to each other, dissect label contamination, and recount the sobering 2.5-hour live marathon post-mortem.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s2-intuition",
+          "level": 2,
+          "text": "Intuitive Architecture: How Vision Encoder and World Model Actually Cooperate"
+        },
+        {
+          "type": "paragraph",
+          "text": "A common question is: **why split the agent into a `Vision Encoder` plus a `World Model` instead of mapping one RGB frame straight to steering?** Think of driving as two cleanly separated jobs: the `Vision Encoder` acts as **fast eyes** compressing `288×512×3 = 442,368` raw pixels into a structured $18 \\times 32$ spatial map (`576` cells × `64` channels, denoted $\\mathbf{z}_{\\text{wm}}$), while the `World Model` acts as a **short-term predictive brain** combining the last 8 spatial maps, past gamepad actions, exact frame intervals, and a high-level intent vector to anticipate what happens next and choose safe controls. Compressing pixels first makes temporal reasoning `>100×` cheaper on edge silicon.",
+          "sidenote": {
+            "id": "sn-3-1",
+            "label": "Note 3.1",
+            "text": "Between Dec 18 and Dec 21, we first tested ~85 classical geometry iterations (60 Hz minimap BEV, Smith Predictor, and a Pacejka 1.5-ton counter-steer simulator scoring 100/100 survival). That bridge taught us PS5 inertia physics but confirmed maintaining 95,368 lines of bespoke CV Swift was unsustainable."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": "To eliminate multi-task gradient tug-of-war between crisp segmentation and compact temporal dynamics, `VisionV2_2` (ImageNet-1K pretrained `ConvNeXt-Femto`, `5.315M` deployed params, `3.677 ms` P50 ANE) introduces a **Dual Latent Bridge**: a high-resolution stream `f8 [1, 64, 36, 64]` drives 8-class SemSeg (`144×256`), CenterNet ObjDet, and **train-only EDSR reconstruction decoders (`0.00 ms` deployment overhead)**, while a bounded bottleneck emits `z_wm [1, 64, 18, 32]` into `WorldModelV2_1` (`2.437M` deployed params, `1.190 ms` P50 ANE).",
+          "sidenote": {
+            "id": "sn-3-2",
+            "label": "Note 3.2",
+            "text": "Why ImageNet-1K pretraining? From-scratch ablation `V2.1.1` memorized textures to `36.10 dB` Recon yet collapsed by `-9.58 dB` (`24.81 → 15.23 dB`) on unseen Bonus-scene depth. Pretrained `ConvNeXt-Femto` immediately restored cross-domain 3D geometry."
+          }
+        },
+        {
+          "type": "equation",
+          "id": "eq-v2-bridge",
+          "label": "Eq. (2)",
+          "latex": "\\mathbf{z}_{\\text{wm},t} = 4.0 \\tanh\\!\\big(0.25 \\cdot \\operatorname{Conv}_{1\\times 1}(g_{18,t})\\big) \\in (-4, 4)^{64\\times 18\\times 32}, \\qquad \\mathbf{F}_{\\text{spatial},t} = \\big[\\mathbf{z}_{\\text{wm},t},\\; (\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1},\\; X_{\\text{grid}},\\; Y_{\\text{grid}}\\big]",
+          "caption": "The two core tensor contracts linking Vision Encoder and World Model: left bounds the latent manifold cleanly for FP16 ANE parity; right builds 576 cells of spatial looming motion queried separately by action and collision-risk Cross-Attention heads.",
+          "variables": [
+            {
+              "symbol": "\\mathbf{z}_{\\text{wm},t}",
+              "meaning": "Bounded spatial latent map (`576` cells) ensuring Vision outputs and World Model next-state predictions $\\hat{\\mathbf{z}}_{t+1}$ share the exact same manifold."
+            },
+            {
+              "symbol": "(\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1}",
+              "meaning": "Drop-masked temporal latent difference capturing approaching obstacles (looming optical motion), curing V2.0's collision blindness."
+            },
+            {
+              "symbol": "\\mathbf{g}_{\\text{CLIP}} \\in \\mathbb{R}^{512}",
+              "meaning": "Exogenous 12-intent `CLIP-512` bank (`drive_straight`, `overtake_avoid`, `approach_car`, etc.) modulating the 3-layer causal Transformer via bounded FiLM $x(1 + 0.3\\tanh\\gamma) + 0.3\\beta$."
+            }
+          ]
+        },
+        {
+          "type": "equation",
+          "id": "eq-v2-confidence",
+          "label": "Eq. (3)",
+          "latex": "\\mathcal{L}_{\\text{dB}}(e_i) = \\log_{10}\\!\\left(e_i + 2.5\\times 10^{-4}\\right) + 3.6, \\qquad \\text{OOD\\_conf}_t = \\exp\\!\\left(-2.5 \\cdot \\operatorname{RMSE}(\\hat{\\mathbf{z}}_t, \\mathbf{z}_t)\\right)",
+          "caption": "Left: Saturated Log-PSNR loss preventing 3,000–10,000× gradient explosions above 41 dB. Right: Zero-latency world-model OOD surprise forming one pillar of our 3-layer calibrated confidence head (+1.2K params, +0.00 ms ANE).",
+          "variables": [
+            {
+              "symbol": "\\mathcal{L}_{\\text{dB}}",
+              "meaning": "Raising the floor from $2\\times 10^{-5}$ to $2.5\\times 10^{-4}$ stabilized convergence cleanly to `51.60 dB`."
+            },
+            {
+              "symbol": "\\text{OOD\\_conf}_t",
+              "meaning": "Instantaneous surprise between predicted $\\hat{\\mathbf{z}}_t$ and observed $\\mathbf{z}_t$, paired with heteroscedastic `act_conf` ($r = -0.3294$ vs true Test control error) and post-hoc temperature scaling (`T_risk = 2.3667`, Test `ECE = 0.0961`)."
+            }
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "world_model_explorer",
+          "title": "Interactive Architecture Explorer: Vision Encoder ↔ World Model & Label Contamination",
+          "subtitle": "Click any module to inspect exact FP16 tensor shapes and ANE latency, and toggle Label Contamination to see how noisy supervision distorts specific heads without erasing latent gains.",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-arch",
+          "layout": "grid_2",
+          "title": "Stage 2 Dual-Hardware Isolation & V2.2-Final Netron Operator Graph",
+          "subtitle": "Pinning MLComputeUnits.cpuAndNeuralEngine (0% Metal GPU) keeps Metal 100% free for Remote Play and S2 VLM planning.",
+          "mediaIds": [
+            "fig_s2_v22_system_flow",
+            "fig_s2_v22_netron_arch"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s2-contamination",
+          "level": 2,
+          "text": "Label Contamination Forensics: Why Did Overall Performance Still Surge?"
+        },
+        {
+          "type": "paragraph",
+          "text": "We distilled `97,036` multi-domain frames (`38,528` PS5 49 episodes stratified `37/6/6`, `30,480` Web Bonus frames, `28,028` public driving frames with a `150`-frame `~5 s` embargo) offline on GCP L4 into a `13.42 GiB` four-teacher cache (minimap-masked `SegFormer-B0`, per-frame normalized `DepthAnythingV2-Large 335M`, `YOLO11n`, and `MobileCLIP-S1`). Along the way we caught severe **label contamination** bugs:",
+          "sidenote": {
+            "id": "sn-3-3",
+            "label": "Note 3.3",
+            "text": "The entire V2.2 training campaign consumed just `~7.35` hours on a single GCP NVIDIA L4 — a total cloud bill of **USD 8.1**."
+          }
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "title": "Major Stage 2 Label Contamination & Overfitting Bugs Uncovered",
+          "items": [
+            {
+              "lead": "V2.0 Implicit Risk Leakage & 84K False-Zero Risk",
+              "detail": "V2.0 accidentally leaked `risk05[i]` into `intent_vec` and stamped `risk = 0` onto unlabeled 84K driving frames—yielding deceptive offline numbers alongside **`0/11 (0.0%)`** Golden-50 recall and **`0/271 (0.0%)`** live collision recall. Enforcing causal `a[t-1]`, exogenous CLIP intents, and `has_risk_lbl = 0` domain masks immediately lifted Test Risk AUROC to **`0.8364`**.",
+              "badge": "Leakage",
+              "status": "pass"
+            },
+            {
+              "lead": "Step 3 Ep 01 Double-Amplification Overfitting (17.5–60×)",
+              "detail": "Stacking `3.5–4.0×` rare-event oversampling with `pos_weight = 5–15×` over static cached `z_wm` amplified noisy positives up to `60×`, exploding Val risk loss to `9.45` and emitting `1,342` button false positives (`ep29 FP = 31`). Fixing with `1.8×` gentle sampling, sqrt-capped Focal BCE ($\\gamma=1.5, \\varepsilon=0.04$), and 3D `z_wm` augmentation cut `act6_mae` by **`-31.4%`** (`0.1482 → 0.1016`), halved `R2/L2 MAE` **`-48.4%`** (`0.1769 → 0.0912`), doubled lane-centering correlation (`0.0841 → 0.1848`), and slashed `ep29` FPs **`-87.1%`** (`31 → 4`).",
+              "badge": "Overfit",
+              "status": "pass"
+            },
+            {
+              "lead": "Missing Cityscapes Water Class & Undiscovered Legacy Button Noise",
+              "detail": "SegFormer-B0 Cityscapes lacked a `Water` label, and subtle legacy button leaks (later excavated in Stage 3 V3.1) still lingered in early PS5 episodes.",
+              "badge": "Latent Noise",
+              "status": "partial"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "**Why did V2.2-Final still leap forward despite residual label noise?** Three structural forces dominated: (1) **Dense Geometric Denoising**—supervising every pixel with `335M DepthAnythingV2-Large` and semantic segmentation forced `ConvNeXt-Femto` to learn genuine 3D road/vehicle geometry that overwhelmed sparse button noise (`+28.21 dB` Recon to `51.60 dB`, `82.68%` Depth $\\delta<1.25$, `75.50%` SemSeg mIoU, `80.93%` ObjDet F1); (2) **400× Edge Latency Compression**—4-backend M4 profiling proved `CPU_AND_NE` runs in **`5.16 ms` (`193.8 Hz`, `0%` GPU)**, beating `CPU_AND_GPU` (`11.74 ms`, `2.28×` slower + GPU contention) while standalone `coremltools` hit **`4.867 ms` P50 (`205.5 FPS`)**; and (3) **75% Drop-Frame Immunity**—dropping 6 of 8 history slots (`k=8 → k=2`) across `7,656` test sequences caused zero degradation (`act6_mae 0.1016 → 0.1010`, `z_next cos = 0.9441` invariant)."
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-bench",
+          "layout": "grid_3",
+          "title": "Stage 2 Empirical Benchmarks: Convergence, 4-Axis Ablation & Golden-50 Qualitative Grid",
+          "subtitle": "Leak-free held-out progression from V2.0 to V2.2-Final across reconstruction, depth, semantics, control error, and ANE speed.",
+          "mediaIds": [
+            "fig_s2_v22_training_curves",
+            "fig_s2_v22_ablation_bars",
+            "fig_s2_golden50_v20_vs_v22"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s2-videos",
+          "layout": "grid_2",
+          "title": "Stage 2 Live Highlights, Collision Forensics, Post-Fix Proof & Held-Out Side-by-Side",
+          "subtitle": "Balancing the sub-5 ms Pure-ANE breakthrough with honest collision and marathon audits.",
+          "mediaIds": [
+            "vid_s2_v22_live_highlights",
+            "vid_s2_v22_collision_audit",
+            "vid_s2_v22_run2b_postfix",
+            "vid_s2_v22_heldout_showcase"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "The 2.5-Hour Live Marathon Wake-Up Call: 51.60 dB Offline ≠ Closed-Loop Driving",
+          "date": "2026-12-23",
+          "body": [
+            "Running `V2.2-Final` live on PS5 for 2.5 hours (`203,670` frames, `2.75 GB`) confirmed rock-solid hardware endurance (`12.63–12.70 ms` Swift end-to-end, `0%` GPU, zero throttling), yet delivered a brutal reality check: **`0` long-distance road cruises across 51 segments.**",
+            "Forensic review exposed three root causes: (1) **Rule Hijacking**—Run 1 spent `82.32%` of all frames hijacked by misfiring rules (`38.30%` / `58,404` frames pushing a dry white `Shade Shack` wall falsely flagged `IN_WATER_SWIM`, `16.58%` frozen in dark parking lots as `CUTSCENE_HOLD`, leaving S0 neural control only `11.90%` airtime); (2) **Total Data Loss**—burning telemetry boxes into the sole `live_hud.mp4` invalidated `100%` of the `203,670` frames for training; and (3) **Skip-Connection Illusion**—decoding strictly from `z_wm` without `s1` skips yielded only `24.60 dB` instead of `51.60 dB`."
+          ],
+          "takeaway": "Hardware liveness metrics (healthy FPS and ANE ms) easily mask catastrophic behavioral stalls; always decouple clean `0%-HUD` capture from debug overlays."
+        }
+      ]
+    },
+    {
+      "id": "sec-4-stage3",
+      "number": "04",
+      "stageTag": "Stage 3 · V3.0–V3.3 + Skill FSM",
+      "dateRange": "Dec 23–25, 2026",
+      "title": "Stage 3: Scaling, Data Forensics & Neuro-Symbolic Control (V3.0 → V3.3 + Skill FSM)",
+      "subtitle": "Attacking stubborn neural output flaws with +1/+5/+10 multi-horizon forecasting, Optical Flow-Warp, 11D exogenous PhysRisk, and a hot-reloadable Skill FSM",
+      "leadSummary": "Stage 3 stopped chasing vanity PSNR and confronted the hardest failure modes head-on: confident false-safe T-bone crashes, blurry long-horizon predictions, and chaotic discrete QTEs. Four focused iterations (V3.0 → V3.3) plus a -74.1% Swift refactor forged our neuro-symbolic control stack.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s3-v30-v31",
+          "level": 2,
+          "text": "V3.0 No-Skip Pixel Manifold & V3.1 USD 0 125K Forensic Cleaning"
+        },
+        {
+          "type": "paragraph",
+          "text": "**V3.0** (`8.199M` deployed, **`5.445 ms` P50 / `183.7 FPS` Pure-ANE**) deleted all `s1/h0` skip connections, forcing `z_wm` alone to carry pixel-manifold structure (`Val-50` jumped **`+8.99 dB`** from `24.60 → 33.59 dB`), added continuous-time **RoPE** and a **32-Slot Ego-Centric Memory** (`5.29°` out-of-FOV error), and expanded the dataset to `125,403` frames. Yet red-team audits uncovered stubborn flaws: forcing `5.461M` ConvNeXt-Femto to sustain no-skip `33.59 dB` RGB starved Hard-50 3D depth (`62.89%`); legacy 97K Cityscapes `Water=0` labels poisoned `Water IoU` down to `0.1201`; and most damningly, offline forensic figure `Mislead A` caught **V3.0 outputting `SAFE 8.5%` at `98.0%` action confidence while holding `88%` throttle at the exact millisecond of a T-bone collision (`clrC = 0.02`)!**",
+          "sidenote": {
+            "id": "sn-4-1",
+            "label": "Note 4.1",
+            "text": "V3.0 Regime C also proved `stuck_prob` averaged just `5.44%` on blocked-wall stalls (confirming deterministic K2/K3 watchdogs are mandatory), and caught a Stage 0 `cam_pose` `argmax(|grad|)` bug labeling top-down pickup roofs as `+0.95` (sky!)."
+          }
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v30-arch",
+          "layout": "grid_3",
+          "title": "Stage 3 V3 Architecture: Evolution Flowchart, S2→S1→S0 Loop & WorldModelV3 Contract",
+          "subtitle": "Tracing V2.2 into V3.0's no-skip latent bottleneck, S2 Pause-to-Plan safety, and 2.738M RoPE core.",
+          "mediaIds": [
+            "fig_s3_v22_to_v30_evolution",
+            "fig_s3_v3_system_flow",
+            "fig_s3_v3_worldmodel_netron"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v30-proofs",
+          "layout": "grid_3",
+          "title": "Stage 3 V3.0 Physics Proofs: 3-Regime Dynamics, Counterfactual Actions & 32-Slot Compass",
+          "subtitle": "Demonstrating unified on-foot/driving/water dynamics, action sensitivity, and egocentric bearing memory.",
+          "mediaIds": [
+            "vid_s3_3regime_dynamics",
+            "vid_s3_counterfactual",
+            "vid_s3_memory_compass"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Before spending another cent on GCP, we ran a **USD 0 local forensic audit across all `125,403` frames (`V3.1`)**, uncovering **9 severe poisoning bugs (`RT-01..RT-09`)**: `ep=46` had leaked old AI shadow actions into human labels, injecting **`3,346` fake `dpad_right`** (`97.4%` of the entire 97K corpus!) and **`534` fake `triangle`** presses (teaching mid-drive bailouts!); all 18 PS5 clips used synthetic `50 Hz` timestamps while macOS `monotonicNs` proved true capture was `28.59–29.00 FPS` (warping RoPE by **`1.73–1.78×`**); `ep=48` had mirrored buttons; 84K splits had a **`0.10 s`** cross-split window leak; and `4,325–4,525` frozen/corrupt frames plus `15,313` micro-drift frames were masked. Combining local `Qwen2.5-VL-3B-6bit` dispute arbitration (`92.6%` scene vs `55.6%` QTE—proving 3B VLMs cannot blindly auto-label) with Vic's `34/34` human verdicts passed **12/12 Red-Team Gates**. **V3.1** hit our fastest Pure-ANE speed at **`4.423 ms` P50 (`226.1 FPS`, `0%` GPU)**, slashing unseen `ep=48` errors (**`LX -29.8%`, `R2 -42.8%`, `L2 -28.6%`**), cutting calm noise `5.5×`, and jumping `ep5016` T-bone detection to `AUC_hard = 0.9998`."
+        },
+        {
+          "type": "heading",
+          "id": "h-s3-flow-physrisk",
+          "level": 2,
+          "text": "Key Innovations: +1/+5/+10 Multi-Horizon, Explicit Optical Flow-Warp & 11D Exogenous PhysRisk"
+        },
+        {
+          "type": "paragraph",
+          "text": "Yet on unseen `ep=48`, V3.1's visual risk branch still peaked at only `0.3267` (`AUC_hard = 0.3611`), proving high-dimensional texture heads memorize training crashes rather than generalizing collision physics. Across **V3.2-MH → V3.3**, we solved this through three tightly coupled innovations:"
+        },
+        {
+          "type": "callout",
+          "variant": "ai_discovery",
+          "title": "AI Engineering Discoveries #1 & #2: The MSE Blur Paradox & Coasting-Crash Shortcut Trap",
+          "date": "2026-12-25",
+          "body": [
+            "**The MSE Blur Paradox (`V3.2-MH`)**: At `+5f/+10f` horizons (`0.5–1.0 s`), `V3.2-MH` appeared to beat `Copy-Last` (`12.53–13.12 dB` vs `11.37–12.10 dB`)—until pixel inspection revealed **`Dumb-Blur(x_t)` scored `12.63–13.46 dB`** and **`Flat-Mean Gray` scored `13.97–14.78 dB`**! Under motion uncertainty, minimizing MSE rewards collapsing predictions into gray blur. Combined with Ep 05 risk overfitting over just `414` crash frames (`0.4%` of Train, dropping `T2p50 0.194 → 0.015`), we early-stopped V3.2-MH at Ep 06 to save GPU budget.",
+            "**The Coasting-Crash Shortcut Trap (`V3.3 Run 1 → Run 2`)**: Feeding `a_last[6]` into `v33_run1`'s physics risk head caused `AUC_hard` to plunge from `0.550 → 0.292`. Forensic analysis revealed **`90.1%` (`373/414`) of Train crashes had active steering/braking**, whereas **`100.0%` (`53/53`) of unseen `ep=48` crashes were hands-off coasting (`LX=LY=R2=L2=0`)**! The head learned the textbook *Causal Confusion* shortcut [@causalconfusion2019]: *'no steering = safe.'*"
+          ],
+          "takeaway": "Excising action history from hazard estimation (11D strictly exogenous physics) and replacing MSE pixel synthesis with explicit optical flow-warping unlocked genuine out-of-distribution physics generalization."
+        },
+        {
+          "type": "equation",
+          "id": "eq-v33-flow-physrisk",
+          "label": "Eq. (4)",
+          "latex": "\\hat{\\mathbf{z}}_{t+k} = \\operatorname{GridSample}\\!\\big(\\mathbf{z}_t,\\; \\mathbf{G}_{\\text{base}} + \\mathbf{u}_{t \\to t+k}\\big) + 0.35\\tanh(\\mathbf{r}_{t+k}), \\qquad p_{\\text{risk}} = \\sigma\\!\\Big(f_{\\text{phys11}}\\big(\\mathbf{d}_{\\text{hood}}^{(6)},\\; \\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}\\big)\\Big)",
+          "caption": "V3.3 core formulation ($k \\in \\{+1, +5, +10\\}$): left warps latent grids explicitly via CoreML-native `F.grid_sample` using DIS-supervised 2D optical flow $\\mathbf{u}_{t \\to t+k}$; right restricts hazard prediction strictly to 11 exogenous physical scalars guaranteeing $\\partial p_{\\text{risk}} / \\partial \\mathbf{z}_{\\text{seq}} \\equiv 0$ and $\\partial p_{\\text{risk}} / \\partial \\mathbf{a}_{\\text{hist}} \\equiv 0$.",
+          "variables": [
+            {
+              "symbol": "\\mathbf{u}_{t \\to t+k}",
+              "meaning": "Predicted 2D backward optical flow field `[B, 2, 18, 32]` capturing scene motion without pixel blurring."
+            },
+            {
+              "symbol": "\\mathbf{d}_{\\text{hood}}^{(6)}",
+              "meaning": "Left/center/right upper-hood depth and temporal derivatives from frozen `VisionV31` (zero teacher-student gap)."
+            },
+            {
+              "symbol": "\\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}",
+              "meaning": "Decoupled ego-speed (`r = 0.967` vs optical flow speed) and 3-band radial looming divergence (TTC physics)."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "**`V3.3` (`v33_run2`, `8.242M` total, `5.445 ms` P50 / `183.7 FPS` Pure-ANE, live Swift `4.745 ms`, all 12 outputs `< 0.0034` FP16 MAE)** delivered decisive physics validation: (1) on 100% unseen hands-off `ep=48`, 11D exogenous PhysRisk doubled **`AUC_hard` from `0.3611 → 0.7226` (`+0.3615`)**, while hitting **`0.9733`** on `ep=5016` T-bone crashes with zero visual texture inputs; (2) **Gate C Multi-Horizon Convergence** (`N=100` active unseen frames) beat **BOTH** `Copy-Last` and `Dumb-Blur` at every horizon (`+1f` Warp SSIM **`0.7593`** > `0.7149` > `0.5322`; `+5f` **`0.5631`** > `0.5400` > `0.5012`; `+10f` **`0.4903`** > `0.4721` > `0.4839`); (3) **Gate B Skip-Frame Flow Scaling** passed **`100.0%`** monotonically (`1.324 < 1.507 < 1.755 px`); and (4) **Honest Gate A Split**: throttle-vs-brake looming passed **`97.0% (+1f) / 100.0% (+5f)`**, yet under frozen visual history, opposite steering `LX=-1` vs `+1` moved `+5f` flow by only **`0.236 px`** (vs `2.435 px` DIS GT) because `~95%` of flow came from visual inertia—directly motivating **V4.0's CausalFlow Decomposition**."
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-forensics",
+          "layout": "grid_2",
+          "title": "Stage 3 Evidence Chain: Mislead A → V3.2 Multi-Horizon → V3.3 Flow-Warp → Cross-Gen Waveforms",
+          "subtitle": "Tracing the exact T-bone failure that exposed V3.0 all the way to V3.3's calibrated 11D PhysRisk spike.",
+          "mediaIds": [
+            "fig_s3_mislead_false_safe",
+            "fig_s3_v32_multihorizon",
+            "fig_s3_v33_flow_warp_proof",
+            "fig_s3_v33_waveforms_v30_v31_v33"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-v33-live",
+          "layout": "grid_2",
+          "title": "Stage 3 V3.3 Contrast: 100-Frame Active Flow-Warp vs. Live SUV Police Box-In Failure",
+          "subtitle": "Even at 4.92 ms ANE, live adversarial police box-ins underscored the need for tactical FSMs and objective scoring.",
+          "mediaIds": [
+            "vid_s3_v33_flow_warp_demo",
+            "vid_s3_v33_police_boxin_fail"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s3-fsm",
+          "level": 2,
+          "text": "Hierarchical Skill FSM (SF / GF K6 Masks), Call Graph & Minimap-3D Synchronization"
+        },
+        {
+          "type": "paragraph",
+          "text": "In parallel, we stopped forcing a compact continuous network to master millisecond-sensitive lockpick QTEs, seat switches, and hard safety invariants. On Dec 24, we archived legacy CV/BEV/Gemini engines to Drive—slashing Swift from `83 files / 95,368 lines` down to **`24 files / 24,711 lines` (`-74.1%`)**—and introduced a headless menu-bar host paired with a **JavaScriptCore hot-reloadable Minimal Core v0.1 FSM** (`POST /api/v3/fsm/load`), compressing fix cycles from tens of minutes to seconds.",
+          "sidenote": {
+            "id": "sn-4-2",
+            "label": "Note 4.2",
+            "text": "The canonical Call Graph (`fsm_call_graph.json`) spans `24` nodes, `17` Skill FSMs (SF), `5` Guard FSMs (GF `K2–K6`), `9` per-stage K6 action masks, and `60` call/return/guard edges."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "Human Turning Point #2: Inventing SF/GF Separation, K6 Stage Action Masks & 3-in-1 Corridor Fusion",
+          "date": "Dec 24–25, 2026",
+          "body": [
+            "Vic named the **Skill FSM (SF)** vs. **Guard FSM (GF)** split and invented **GF K6 Per-Stage Hard Action Masks**: *'When the triangle prompt appears, only triangle is allowed; when driving, only R2/L2 and left stick—constrain every stage strictly.'* Enforced at 60 Hz (`driving` allows strictly `[\"lx\", \"r2\", \"l2\"]` with `[]` buttons), K6 mathematically locked mid-drive bailout (`TriLeak`) at **`0.00%`**.",
+            "Inspecting live depth overlays, Vic also spotted avatar self-detection (*'it keeps treating the protagonist as an obstacle ahead'*) and directed fusing **minimap arrow + GPS heading + 3D depth** into a 3-in-1 corridor driver—triggering `MINIMAP_3D_SYNC_REPORT.md`, which uncovered GTA's **`+235.6 ms` minimap spring-damper lag** behind 3D yaw (never differentiate radar angle!) and a **`57.24%` premature curb-steer risk** without 3D corridor gating (minimap turns lead 3D openings by median `0.40 s`, P90 `5.77 s`)."
+          ],
+          "takeaway": "Pairing neural 3D perception/risk with deterministic Skill FSMs and K6 hard masks marries continuous generalization with zero-violation safety."
+        },
+        {
+          "type": "widget",
+          "widgetId": "stage3_control_sandbox",
+          "title": "Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph",
+          "subtitle": "Tab A scrubs lookahead horizons across real failure scenarios with Flow-Warp and PhysRisk toggles; Tab B explores the 24-node Skill FSM Call Graph and K6 action-mask whitelists.",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s3-fsm",
+          "layout": "grid_3",
+          "title": "Stage 3 Neuro-Symbolic Breakthroughs: 3-Plane Skill FSM & Live Lockpick / Carjack Proofs",
+          "subtitle": "Zero-recompile YAML/JS control plane + 60 Hz GF K6 data plane delivering verified live QTE lockpicking and 12-second carjacking.",
+          "mediaIds": [
+            "fig_s3_fsm_architecture",
+            "vid_s3_fsm_qte_lockpick",
+            "vid_s3_fsm_steal_car_live"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-5-stage4",
+      "number": "05",
+      "stageTag": "Stage 4 · Objective Function & Data Engine",
+      "dateRange": "Dec 25, 2026",
+      "title": "Stage 4: Objective-Function-First Scoring, 12Hr Sprint & the V4.0 DAgger Data Engine",
+      "subtitle": "Hitting pause on blind model churn: ending hybrid tug-of-war, shipping anti-cheat S15 scoring, and harvesting clean V4.0 shards",
+      "leadSummary": "By Day 9, we had a 5.4 ms Pure-ANE world model and a working Skill FSM—yet lacked an ungameable measure of whether each change actually improved end-to-end play. Stage 4 inverted the workflow: freeze model retraining, build an honest objective function, run 12 disciplined live epochs, and let automated DAgger harvesting feed V4.0.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s4-tugofwar",
+          "level": 2,
+          "text": "The 17:26 Overpass Pillar Incident: Ending Hybrid Policy Tug-of-War"
+        },
+        {
+          "type": "paragraph",
+          "text": "Live trials on Dec 25 exposed a destructive **Hybrid Policy Tug-of-War**: letting V3.3 take over steering whenever `ActConf >= 0.80` caused uncalibrated neural `2%` throttle stalls and phantom `L2` braking to fight our corridor FSM. The smoking gun occurred at `17:26`—a dark `CORKED WINES` van pinned against an overpass pillar just `484 ft` from Pay 'n' Spray. Deep overpass shadows flickered `VisionV31` into `s1State = \"on_foot\"` (where K6 zeroed `R2/L2`), while **passing traffic optical flow spoofed V3.3's `egoSpeed = 0.29`** (above the `0.05` stuck threshold), completely disabling reverse unstuck!"
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "title": "Human Turning Point #3: Locking 100% SF Takeover, Designing S15 & Pausing Premature V4.0 Training",
+          "date": "2026-12-25 09:12–11:03 UTC",
+          "body": [
+            "Seeing the two-system conflict, Vic asked: *'Isn't 100% SF takeover cleaner right now?'* We locked `takeoverActConf = 1.01`, re-scoping V3.3 cleanly into **(a) a 60 Hz pure perception/physics sensor** and **(b) a background Shadow evaluator** dual-logging `(s0_raw_pred, final_safe_action)` Action-DPO pairs—plus adding Causal Vehicle Latches and Zero-Momentum Wall Reverse.",
+            "Next, Vic dictated the structural backbone of our **15-minute Objective Function $S_{15}$** (*active uptime ratio, weighted milestones, inverse-square time bonus, bugs found × fixed, multiplied by `(5 - dead time)` with police arrest counted as death*), flipped dead-time traps into an **Active Survival SF** learning opportunity (*'every bad situation is something you can learn to escape'*), and designed the 1 Hz CPU-style **Live Vitality Sparkline $V(t)$**.",
+            "Finally, when the Swarm prepared to launch V4.0 GPU training immediately, Vic pulled the brake: *'Feels too early to train—wait until the loop is smooth and every clip is verified.'* That birthed our **10-min live / 5-min F1 pit-stop** 12-Hour Sprint with an exclusive PS5 lease broker and hard `4.0 GB` SSD temp cap."
+          ],
+          "takeaway": "Never train a next-generation model faster than you can faithfully score its live runs and audit its training shards."
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-objective",
+          "level": 2,
+          "text": "The Anti-Hacking Objective Function S15 & 1 Hz Vitality Sparkline V(t)"
+        },
+        {
+          "type": "equation",
+          "id": "eq-s15-objective",
+          "label": "Eq. (5)",
+          "latex": "S_{15} = \\max(0,\\, 5 - T_{\\text{dead}}) \\cdot \\left[ U_{\\text{eff}} \\sum_k W_k \\left(\\frac{3.0}{\\max(T_k, 0.5)}\\right)^2 + 150\\sqrt{B_{\\text{found}} B_{\\text{fixed}}}\\,\\rho_{\\text{proof}} \\right] M_{\\text{combo}} M_{\\text{novelty}} M_{\\text{sys}} - 400\\max(0,\\, T_{\\text{dead}} - 5)^2",
+          "caption": "Stage 4 anti-reward-hacking 15-minute objective (`SWARM_OBJECTIVE_FUNCTION.md`): clamping survival multiplier $A(t)$ at 0 with quadratic bleed past 5 dead minutes prevents sign-flip reward hacking; bug fixes score $\\times 0$ without before/after video proof ($\\rho_{\\text{proof}}$); touching forbidden user saves or HUD-poisoning triggers instant $-\\infty$ halt.",
+          "variables": [
+            {
+              "symbol": "\\max(0, 5 - T_{\\text{dead}})",
+              "meaning": "Survival multiplier $A(t)$: `5×` crit at 0 dead minutes; zeros out at `>= 5` dead minutes while $-400(T_{\\text{dead}}-5)^2$ drives score deeply negative."
+            },
+            {
+              "symbol": "W_k,\\; U_{\\text{eff}}",
+              "meaning": "Effective active ratio $U_{\\text{eff}}$ times speed-weighted milestones: steal `+150`, ignite/seat `+200`, Pay 'n' Spray GPS `+400`, `+50` per `100 ft` closed, verified `0%-HUD` V4 clip `+800`, **car sold `+3,000`**."
+            },
+            {
+              "symbol": "V(t) = 0.65V(t-1) + 0.35r(t)",
+              "meaning": "1 Hz Live Vitality Sparkline (`< 0.05 ms` CPU): sums progress(0–60)+safety(0–25)+stage(0–15)-stall(0–100)+survival(+20). Triggers Active Survival SF below `40` or 10s slope `< -12`; busts/wasted/TriLeak slam $V(t) \\le 5$."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-sprint",
+          "level": 2,
+          "text": "12-Hour Sprint (Epochs 01–12): Catching Reward Hacking & Climbing Out of the Trough"
+        },
+        {
+          "type": "paragraph",
+          "text": "Starting Dec 25 at 19:00 UTC+8, the Swarm ran **12 full live epochs** (`10 min` play + `5 min` hotfix pit-stop; Epoch 13 active at archive snapshot). Crucially, **Epoch 01 exposed an immediate scoring loophole**: loose triggers counted repeated door entries as 10 steals and a `1.75×` combo (`37,098` inflated points). The team locked **Strict Anti-Cheat starting Epoch 06**! Under unvarnished accounting, the scoreboard cleanly exposed collapses in Epoch 08 (`174 s` unintended pause + `91 s` busted + `38 s` murky harbor water → `-18.78`) and Epoch 09 (`365 s` Slot-2 seawall canal drop → `-920.54`), guiding rapid pit-stop patches that drove a clean rebound to **Epoch 12's Strict Anti-Cheat peak of `4,903.86` (`0.0 s` dead-wall marathons, `0 s` busted, `A(t) = 3.38×`)**."
+        },
+        {
+          "type": "widget",
+          "widgetId": "benchmarks_sprint_dashboard",
+          "title": "Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard",
+          "subtitle": "Live SVG charts bound directly to verified research/metrics_data.json spanning Stage 1–3 latency/risk evolution, V3.3 training curves, Epoch 01–12 scores & dead-time breakdown, and V4.0 shard quotas.",
+          "layout": "wide"
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-charts",
+          "layout": "grid_3",
+          "title": "Stage 4 Scoreboard Progression: E01 Loose Warning → E08 Collapse Lens → E12 Rebound Peak",
+          "subtitle": "Panel 2 momentum derivative dS/dt and Panel 3B dead-time forensics pinpointed exact root causes every 15 minutes.",
+          "mediaIds": [
+            "fig_s4_epoch01_scoreboard",
+            "fig_s4_epoch08_collapse",
+            "fig_s4_epoch12_recovery"
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "h-s4-data-engine",
+          "level": 2,
+          "text": "Video Forensics & the V4.0 DAgger Data Engine: Catching 34 Fake-30FPS Slideshows"
+        },
+        {
+          "type": "paragraph",
+          "text": "Before packing training shards, a 4-tier forensic audit of `459` total (`295` unique) MP4s (`VIDEO_DATASET_VALUE_REPORT.md`) uncovered two critical capture realities: (1) legacy `@MainActor` throttling + `ffmpeg -r 30` had silently produced **`34` fake-30FPS slideshows** (true unique FPS `1.0–4.0`) that would have poisoned optical flow; and (2) after upgrading to a non-blocking native 60 Hz recorder (`50.0+` decoded FPS), odd/even pixel differencing proved **PS5 GTA VI was running in 30 FPS Fidelity Mode** (every 2nd packet duplicates the previous 3D frame), honestly placing all `28` clean unique clips (`7,378` unique frames) into `TIER_B_SILVER_30FPS_USABLE` (`TIER_A = 0` until Performance Mode is toggled) while quarantining `5` HUD or anti-theft Pfister EV hijack clips."
+        },
+        {
+          "type": "table",
+          "id": "tbl-v4-data-engine",
+          "caption": "Table 3: Stage 4 Automated V3.4/V4.0 Harvester (harvest_v34_training_data.py) Categories, Preview Yields & V4.0 Quotas",
+          "layout": "wide",
+          "headers": [
+            "Harvest Category",
+            "Labeling & Extraction Design",
+            "Preview Harvest",
+            "V4.0 Target",
+            "Targeted Historical Weakness"
+          ],
+          "rows": [
+            [
+              "`k6_contrastive_dpo`",
+              "Dual-logged `s0_raw_pred` vs `final_safe_action` pairs (`688` blocked `rx`, `136` phantom `L2`, `56` brake overrides)",
+              "`1,691` (`187` spans)",
+              "`12,000` frames",
+              "Eliminate unsafe button leaks & phantom braking (Action-DPO)"
+            ],
+            [
+              "`corridor_dagger_distill`",
+              "Clean `0%-HUD` 3-in-1 corridor SF driving spans across bridges & traffic",
+              "`1,458` (`90.1 s`)",
+              "`18,000` frames",
+              "Rule-to-Neural distillation of smooth cornering"
+            ],
+            [
+              "`pre_crash_and_stuck_10s`",
+              "Automated 10-second backward window before crash cuts, wall reverses & hood brakes",
+              "`3,256` (`19` spans)",
+              "`10,000` frames",
+              "Break `414`-frame (`0.4%`) crash starvation"
+            ],
+            [
+              "`ego_speed_zero_calibration`",
+              "Stationary/blocked in-vehicle anchors (measured V3.3 P50 stationary bias **`0.1727`**!)",
+              "`227` (`13` spans)",
+              "`4,000` frames",
+              "Stop passing traffic from spoofing neural speedometer"
+            ],
+            [
+              "`hierarchical_skill_transitions`",
+              "12 canonical SF labels + verified `stage_done = 1` subgoal completion edges",
+              "`3,577` (`85` eps)",
+              "`6,000` frames",
+              "Train V4.0 12-SF Skill Router & subgoal termination"
+            ],
+            [
+              "`auto_sysid_counterfactual_packs`",
+              "Wide-road S-curves & brake sweeps tagged **`policyWeight = 0`** for dynamics only",
+              "`17` eps (`4,716` `pw=0`)",
+              "`10,000` frames",
+              "Fix Gate A `0.236 px` lateral causality without weaving policy"
+            ]
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-failures",
+          "layout": "comparison",
+          "title": "Stage 4 Before-Fix Failure Evidence (Auto-Harvested as High-Value DAgger Shards)",
+          "subtitle": "Every harbor drop or police arrest is now automatically captured with 60 Hz actions to harden V4.0.",
+          "mediaIds": [
+            "vid_s4_before_fix_harbor_water",
+            "vid_s4_before_fix_police_busted"
+          ]
+        },
+        {
+          "type": "media_gallery",
+          "id": "gal-s4-gold",
+          "layout": "grid_3",
+          "title": "Stage 4 Post-Patch 0%-HUD Gold Shards: Bridge Cruise, Autonomous Lockpick & Night Neon",
+          "subtitle": "12 Epochs yielded 94 audited clips, 14 100% 0%-HUD Gold clips (523.6s), 27 Drive-verified archives, and our first 8,969-frame (3.97 GB) V4.0 shard.",
+          "mediaIds": [
+            "vid_s4_gold_epoch08_bridge_run",
+            "vid_s4_gold_epoch11_lockpick_suv",
+            "vid_s4_gold_epoch12_night_fastback"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Honest Sprint Tally: 24 Steals, 17 GPS Locks, 19 Survivals—Yet 0 End-to-End Car Sales",
+          "date": "2026-12-25 22:00 UTC+8",
+          "body": [
+            "Transparency comes first: across Epochs 01–12 we reliably repeated vehicle theft (`24`), Pay 'n' Spray GPS locking (`17`), and survival recoveries (`19`), with **`TriLeak = 0.0 s`** across all 12 epochs and **`0.0 s` dead-wall marathons** in Epoch 12—yet **end-to-end car sales inside Pay 'n' Spray remain `0`**.",
+            "Cumulative dead-time sinks rank cleanly: `stationary_stall` (`504 s`, e.g. Ryder yellow-roof R-ring & hotel glass alcove), `water` (`467 s`, led by Ep 09's `365 s` canal drop), `unintended_pause` (`343 s`), `wall_pin` (`173 s`), and `busted_wasted` (`91 s`). Closing these sinks before launching V4.0 GPU training is the exact purpose of Stage 5."
+          ],
+          "takeaway": "Holding V4.0 training until we capture clean sell runs, 60 Hz Performance Mode, and +60K balanced frames multiplies our next cloud budget 10×."
+        }
+      ]
+    },
+    {
+      "id": "sec-6-stage5",
+      "number": "06",
+      "stageTag": "Stage 5 · V4.0 Blueprint",
+      "dateRange": "To-Do / Living Roadmap",
+      "title": "Stage 5: V4.0 Causal-Flow Blueprint & Living Roadmap",
+      "subtitle": "Code-ready V4.0 architecture upgrades, +60,000-frame data gates, and an interactive status tracker built to evolve",
+      "leadSummary": "Stage 5 is already materialized in isolated code (`models_v40.py`, `gcp_v40_step2_world_model.py`, `pack_v40_memmap_shard.py`) with strict pre-registered exit criteria—waiting only for our Stage 4 data and live-loop gates to turn green.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s5-arch",
+          "level": 2,
+          "text": "V4.0 Architecture Upgrades: Solving Gate A Causality & Action Jitter by Construction"
+        },
+        {
+          "type": "equation",
+          "id": "eq-v4-causalflow",
+          "label": "Eq. (6)",
+          "latex": "\\mathbf{u}_k = \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}",
+          "caption": "V4.0 Homogeneous Zero-at-Zero Action-Causal Optical Flow Decomposition (`models_v40.py`): isolates scene inertia from bias-free multiplicative action flow over $K=8$ learned kinematic spatial bases, guaranteeing exact zero-at-zero invariance (`< 1e-7` FP32, exact `0.0` FP16/ANE) plus horizontal-flip symmetry $\\mathcal{L}_{\\text{cf\\_sym}}$ to lift Gate A steering divergence from `0.236 px` to `> 1.5 px`.",
+          "variables": [
+            {
+              "symbol": "\\mathbf{u}_{\\text{inertia}}",
+              "meaning": "Action-blind visual inertia branch absorbing passive ego/traffic motion cleanly."
+            },
+            {
+              "symbol": "\\Delta\\mathbf{u}_{\\text{action}}",
+              "meaning": "Action-causal flow residual trained with `policyWeight = 0` S-curve SysID packs and $2\\times$ mirror symmetry."
+            },
+            {
+              "symbol": "\\operatorname{sg}(\\cdot)",
+              "meaning": "Stop-gradient isolation paired with Two-Phase Decoupled Training: Phase A (Ep 1–5) trains pure physics & 11D risk; Phase B (Ep 6–14) freezes Phase A strictly in `.eval()` (`0.000000` drift) while converging `H=4..8` ActionChunk, K6 Action-DPO, and the 12-SF Skill Router."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "style": "checklist",
+          "title": "Pre-Registered V4.0 Exit Criteria & Current Open Blockers",
+          "items": [
+            {
+              "lead": "Edge Runtime Budget: Apple M4 Pure-ANE < 6.0 ms (0% Metal GPU)",
+              "detail": "`WorldModelV40_CausalFlow_ActionChunk` (`< 3.1M`) + upgraded Vision encoder (unified ADE20K water re-distillation & DINOv2/SigLIP2 feature evaluation), all bounded heads `< 0.005` FP16 MAE.",
+              "badge": "L0 Gate",
+              "status": "planned"
+            },
+            {
+              "lead": "Physics & Calibration Gates: Gate A > 1.5 px, AUC_hard >= 0.85, Zero-Speed < 0.03",
+              "detail": "Fixes V3.3 lateral counterfactual weakness (`0.236 → >1.5 px`) and stationary speedometer bias (`0.17–0.21 → <0.03`) with `0.000000` Phase B physics drift.",
+              "badge": "Physics",
+              "status": "planned"
+            },
+            {
+              "lead": "Open Blocker A: Switch PS5 GTA VI to 60 FPS Performance Mode (Unlock TIER_A)",
+              "detail": "All 28 clean clips currently cap at 30 Hz (`TIER_A = 0`) due to PS5 Fidelity Mode; requires manual toggle by Vic.",
+              "badge": "Blocked · Vic",
+              "status": "fail"
+            },
+            {
+              "lead": "Open Blocker B: Repeatable Pay 'n' Spray Car Sales & Multi-Shop Cooldown Routing",
+              "detail": "As Vic noted on Dec 25, selling to one Pay 'n' Spray triggers a shop cooldown—requiring dynamic multi-shop routing and tracking Shield Retirement (`>50%` drop in temporary JS SF takeovers).",
+              "badge": "In Progress",
+              "status": "partial"
+            }
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "roadmap_v4_board",
+          "title": "Stage 5 (V4.0) Living Roadmap & Interactive Task Board",
+          "subtitle": "Bound directly to src/data/roadmap_v4.json (4 milestones, 14 concrete tasks). Filter by status/priority/owner, test status changes live in-browser, and click 'Export Updated roadmap_v4.json' to commit back to git.",
+          "layout": "wide"
+        }
+      ]
+    },
+    {
+      "id": "sec-7-related-work",
+      "number": "07",
+      "stageTag": "Related Work & Audit",
+      "dateRange": "2011–2026 Red-Team Audit",
+      "title": "Honest Related Work & Red-Team Academic Audit: Could We Have Used Off-the-Shelf Methods?",
+      "subtitle": "Placing our 10-day sprint under a 29-paper SOTA microscope—neither excusing missed shortcuts nor understating hard edge walls",
+      "leadSummary": "Vic posed the exact question every serious systems builder should ask: 'Maybe I didn't do this well enough—are there already off-the-shelf methods we could have dropped in while we kept getting stuck?' Auditing 29 verified works (2011–2026) yields an unvarnished two-part verdict.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s7-verdict-a",
+          "level": 2,
+          "text": "Verdict A (Validation): Through Late 2026, No Off-the-Shelf Drop-In Model Works on Black-Box PS5"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every headline game agent in the literature relaxes at least one hard physical constraint our PS5 setup had to satisfy simultaneously. **DreamerV3** (Nature 2025) [@dreamerv32025] needs `~100M` accelerated steps (`57.9` nonstop days at 20 Hz on 1 PS5) plus programmatic rewards and resets; **Voyager** [@voyager2023] relies on Minecraft's `Mineflayer` RAM/pathfinding API; **CRADLE** [@cradle2024] completes 40-minute RDR2 missions at `2–19 s/step` cloud VLM latency (`33–300 m` blind at 60 km/h); **SIMA 2** (Dec 2025) [@sima22025] runs closed datacenter Gemini weights; and pixel-diffusion world models—**DIAMOND** [@diamond2024] (`~10 FPS` RTX 3090), **GameNGen** [@gamengen2024] (`20+ FPS` Google TPU), and **Genie 3** [@genie2025] (`24 FPS @ 720p` TPU cluster)—cannot fit inside `< 7 ms` Apple M4 Pure-ANE (`0%` GPU). Even **NVIDIA NitroGen** (Jan 2026 CVPR Oral) [@nitrogen2026]—the closest open gamepad foundation model (`493M` SigLIP2 + 16-step DiT trained on `40,000 hrs` across `1,000+` games)—is a heavy reactive System-1 reflex model with instruction blindness that cannot run raw at `< 6 ms` on M4 ANE. Reaching **`5.445 ms` Pure-ANE (`0%` GPU)** with explicit Flow-Warp, 11D exogenous PhysRisk, and an auditable Skill FSM in one week is genuinely hard edge embodied-AI work."
+        },
+        {
+          "type": "heading",
+          "id": "h-s7-verdict-b",
+          "level": 2,
+          "text": "Verdict B (Candid Self-Critique): 8 Mature Off-the-Shelf Methods That Would Have Saved 3–4 Days"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": "Brutally Honest Red-Team Audit: 8 Ready-Made Recipes We Should Have Used on Day 1–3",
+          "date": "2026-12-25",
+          "body": [
+            "1. **HG-DAgger (Kelly et al., 2019) [@hgdagger2019]**: We already built zero-latency USB-C DualSense takeover on Day 1, yet recorded passive smooth driving and a 2.5h unattended marathon instead of harvesting human boundary-recovery takeovers—leaving only `414` crash frames (`0.4%`) in `101K` frames by Stage 3.",
+            "2. **Keep ACT Action Chunking + Temporal Ensembling (Zhao et al., 2023) [@act2023]**: Vic wired `lerobot_ps5/act_server.py` in Stage 1, then we regressed to 1-step `act_cont` in V2–V3.3, inviting steering jitter back until re-planning `act_chunk` for V4.0.",
+            "3. **DINO-WM (2024) [@dinowm2024] / V-JEPA 2 (2025) [@vjepa22025] Decoder-Free Latent Prediction**: Forcing `5.46M` ConvNeXt-Femto to hit `33.59 dB` no-skip RGB starved Hard-50 3D depth (`62.89%`). Predicting dynamics over frozen `DINOv2`/`SigLIP2` features with zero RGB decoder preserves geometry cleanly.",
+            "4. **Behavior Trees (Colledanchise & Ögren, 2018) [@bt2018] + Safe RL Shielding (Alshiekh et al., 2018) [@shield2018]**: Locking formal BT modularity and non-negotiable shield authority on Day 1 would have avoided 60% of our Stage 2–3 hybrid tug-of-war.",
+            "5. **OpenAI VPT Inverse Dynamics Model (Baker et al., 2022) [@vpt2022]**: A small bidirectional IDM trained on 2 hours of clean DualSense logs could pseudo-label tens of hours of raw GTA video, breaking rare-event starvation 10× faster.",
+            "6. **UI-TARS (2025) [@uitars2025] for Static Pause/Map Menus**: Pause maps and shop menus tolerate 1–2s latency—ideal for native GUI VLMs on Metal GPU instead of brittle custom menu heuristics.",
+            "7. **Causal Confusion Hygiene (de Haan et al., 2019) [@causalconfusion2019]**: Enforcing exogenous-only risk inputs and zero-homogeneous action residuals from Run 1 prevents both the coasting-crash inversion and Gate A inertia dominance.",
+            "8. **NVIDIA NitroGen (2026) [@nitrogen2026] as an Offline Teacher Prior**: While too heavy for raw `< 6 ms` ANE execution, fine-tuning NitroGen on cloud GPU and distilling its gamepad motor prior into our `8M` student is a major V4.0 win."
+          ],
+          "takeaway": "Remarkably, after a week of hard detours, our architecture converged almost 1-to-1 onto production autonomous driving (**Comma OpenPilot** [@openpilot2025]: compact edge perception + multi-horizon TTC + hard `panda` safety firmware + shadow-mode harvesting) plus formal Safe RL Shielding."
+        },
+        {
+          "type": "table",
+          "id": "tbl-cross-audit",
+          "caption": "Table 4: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints",
+          "layout": "wide",
+          "headers": [
+            "Subsystem",
+            "Comma OpenPilot (Production Driving)",
+            "DINO-WM / V-JEPA 2 (World Models)",
+            "Safe RL Shielding + BT",
+            "Our GTA VI V3.3 → V4.0"
+          ],
+          "rows": [
+            [
+              "Edge Perception",
+              "20 Hz mobile SoC `supercombo`",
+              "Frozen `DINOv2`/`V-JEPA` patches",
+              "Modular sensor conditions",
+              "**5.445 ms Pure-ANE (`0%` GPU)**; V4 frozen-feature distill"
+            ],
+            [
+              "Dynamics & Risk",
+              "Multi-horizon path + lead-car TTC",
+              "Decoder-free latent dynamics",
+              "—",
+              "**+1/+5/+10 explicit Flow-Warp + 11D Exogenous PhysRisk**"
+            ],
+            [
+              "Action Output",
+              "Planned trajectory + PID/MPC",
+              "MPC / CEM latent planning",
+              "Hierarchical reactive BT",
+              "V3.3 1-step Shadow → **V4.0 `H=4..8` ActionChunk + DPO**"
+            ],
+            [
+              "Safety & Discrete",
+              "Deterministic `panda` safety firmware",
+              "N/A (lab robots)",
+              "Formal safety shield (0% viol.)",
+              "**GF K6 Action Masks (0% TriLeak) + K1–K5 + Skill FSM**"
+            ],
+            [
+              "Data & Objective",
+              "Fleet shadow disengagement harvest",
+              "1M+ hr video pretraining",
+              "Shield-override feedback",
+              "**$S_{15}$ Objective + 4-Tier Forensics + 6-Shard DAgger**"
+            ]
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "literature_audit_matrix",
+          "title": "Interactive SOTA Literature Audit Matrix (29 Verified Works, 2011–2026)",
+          "subtitle": "Driven directly from research/literature_matrix.json: filter by Could Have Used Earlier (10), Partial Adaptation (10), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.",
+          "layout": "wide"
+        }
+      ]
+    },
+    {
+      "id": "sec-8-reflections",
+      "number": "08",
+      "stageTag": "Playbook & Reflections",
+      "dateRange": "Retrospective & Playbook",
+      "title": "Human–AI Collaboration Reflections & Next-Time Game Agent Playbook",
+      "subtitle": "Distilling 10 days of human intuition, AI forensic discoveries, and 29 papers into a repeatable Day-0 to Day-7 execution manual",
+      "leadSummary": "The highest-value artifact from 10 days, 159 commits, and hundreds of live runs isn't a single CoreML binary—it is knowing where human systems taste creates 10× leverage over AI swarms, and the exact sequence to follow on Day 0 of your next game agent.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "h-s8-human-ai",
+          "level": 2,
+          "text": "Complementary Human–AI Leverage Across 10 Days"
+        },
+        {
+          "type": "table",
+          "id": "tbl-human-ai-leverage",
+          "caption": "Table 5: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)",
+          "layout": "wide",
+          "headers": [
+            "Dimension",
+            "Human Lead (Vic) Unique Leverage",
+            "AI Research Swarm Unique Leverage"
+          ],
+          "rows": [
+            [
+              "Strategic Pivots & Brakes",
+              "Called the Dec 17 custom-WM pivot, Dec 24 -74.1% Swift slimming, Dec 25 100% SF lock, and paused premature V4.0 training",
+              "Rapidly materialized isolated pipelines (`models_v40.py`), ran disciplined early stops (V3.2-MH Ep 06), and managed multi-agent leases"
+            ],
+            [
+              "System & Objective Design",
+              "Defined 4-tier goals, invented SF/GF & K6 stage masks, specified $S_{15}$ structure, reframed dead-time into Survival SF & 1Hz Vitality",
+              "Formalized anti-hacking math (splitting survival multiplier at 0), built 24-node hot-reload JS engine & 0.05 ms Swift tracker"
+            ],
+            [
+              "Visual & Domain Intuition",
+              "Spotted protagonist self-detection, camera mirror inversion, directed minimap+3D fusion, and flagged multi-shop Pay 'n' Spray cooldowns",
+              "Quantified `+88 ms` 3D vs `+243 ms` radar damping, `57.24%` wall-steer risk, and `±120°` complex-moment arrow disambiguation"
+            ],
+            [
+              "Forensics & Accountability",
+              "Demanded timestamped video evidence for every claim and enforced strict player save-slot red lines",
+              "Exposed >41 dB grad explosion, `17.5–60×` overfit, `ep=46` 3,346 fake keys, `1.78×` fake clock, MSE Blur Paradox, coasting shortcut & 34 fake-30FPS clips"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "ai_discovery",
+          "title": "Four Counterintuitive Lessons Worth Sharing From the AI Engineering Side",
+          "date": "2026-12-25",
+          "body": [
+            "1. **Aggregate metrics lie in astonishingly creative ways**: We witnessed `51.60 dB` hiding a `24.6 dB` latent bottleneck, `+10f` MSE rewarding flat gray blur, JSON claiming `in_vehicle 25%` while swimming in a canal, and `30 FPS` MP4s hiding `1 FPS` slideshows. **Without pixel-level and video-level audits, scalar dashboards will systematically deceive you.**",
+            "2. **Data forensics beats raw compute by an order of magnitude**: USD 0 local cleaning in V3.1 improved real steering/throttle accuracy (`-29.8% / -42.8%`) far more than scaling parameters.",
+            "3. **Apple Silicon Pure-ANE is a genuine edge superpower**: Pinning compact ConvNeXt + attention graphs to `CPU_AND_NE` ran at `4.4–5.4 ms` with `0%` Metal GPU (`2.28×` faster than `CPU_AND_GPU`), letting a single Mac mini simultaneously stream 60 FPS Remote Play and control a 3D world.",
+            "4. **Iteration cycle speed sets the ceiling**: Slimming 95K Swift lines to 24K and adding hot-reload JS FSM cut every 'inspect failure clip → patch → verify live' loop from tens of minutes to seconds."
+          ],
+          "takeaway": "Invest first in making failures unmistakable and shortening verification loops—those compound faster than tweaking network depth."
+        },
+        {
+          "type": "heading",
+          "id": "h-s8-playbook",
+          "level": 2,
+          "text": "Next-Time Black-Box Game Agent Playbook (Day 0 → Day 7)"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you launch a brand-new black-box AAA game agent tomorrow, **do NOT wire a Cloud VLM to the steering wheel or train a network from scratch on Day 1**. Execute this exact 8-day blueprint instead:"
+        },
+        {
+          "type": "playbook_cards",
+          "id": "next-time-playbook",
+          "title": "Day 0 → Day 7 Engineering Playbook for Your Next Game Agent",
+          "subtitle": "Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 29-paper audit.",
+          "steps": [
+            {
+              "day": "Day 0",
+              "title": "Objective Function, Dual-Track 0%-HUD Harness & K1–K5 Kill-Switches (Zero ML)",
+              "objective": "Guarantee honest scoring, clean training capture, and zero unattended stall marathons before writing a line of PyTorch.",
+              "doThis": "Define an anti-cheat objective ($S_{15}$); split clean `0%-HUD` fMP4 from debug HUD; verify 60 FPS console Performance Mode (`>= 45` unique FPS); install `K1–K5` kill-switches.",
+              "avoidThis": "Running unattended multi-hour sessions without visual proof gates or burning debug overlays into the sole recording.",
+              "tools": [
+                "Native libchiaki",
+                "fMP4 Dual-Track",
+                "S15 Objective",
+                "K1–K5 Kill-Switches"
+              ]
+            },
+            {
+              "day": "Day 1",
+              "title": "Modular Behavior Tree + Hard Safety Shield + 90-Min Clean Baseline",
+              "objective": "Separate all four incompatible control regimes on Day 1 and collect schema-verified demonstrations.",
+              "doThis": "Assign discrete QTEs/recovery to Behavior Trees and hard safety invariants to GF K6 masks; record 60–90 min of multi-condition DualSense demos straight into LeRobot v3.0 Parquet format.",
+              "avoidThis": "Asking one neural net to juggle QTEs, menus, and driving, or letting uncalibrated policies fight ad-hoc rules.",
+              "tools": [
+                "Behavior Trees",
+                "GF K6 Shield",
+                "LeRobot v3.0",
+                "USB-C Passthrough"
+              ]
+            },
+            {
+              "day": "Day 2",
+              "title": "Frozen Foundation Feature Distillation (No RGB Recon) + VPT-IDM Multiplier",
+              "objective": "Stand on pretrained geometric representations and multiply scarce trajectory labels 10×.",
+              "doThis": "Distill frozen `DINOv2`/`SigLIP2` spatial features + one unified depth/seg teacher into an edge backbone (`ConvNeXt-Pico`) with ZERO RGB decoder; train a bidirectional VPT-IDM (`MAE < 0.05`) to pseudo-label unlabeled video.",
+              "avoidThis": "Starving a tiny encoder with 33 dB pixel reconstruction or mixing conflicting semantic vocabularies (Cityscapes + ADE20K).",
+              "tools": [
+                "DINOv2 / SigLIP2",
+                "DINO-WM Recipe",
+                "VPT Bidirectional IDM",
+                "Optional NitroGen Prior"
+              ]
+            },
+            {
+              "day": "Day 3",
+              "title": "ACT Action-Chunking Policy + 3×15-Min HG-DAgger Takeover Sessions",
+              "objective": "Achieve smooth, jitter-free, OOD-resilient driving by Day 3 without passive cruise bloat.",
+              "doThis": "Attach an `H = 8–16` ACT Action Chunking + Temporal Ensembling (or 2–4 step Flow-Matching) head; run 3 focused 15-min HG-DAgger runs intervening strictly near curbs/pillars/stalls and upweighting `[t-3s, t+3s]`.",
+              "avoidThis": "Regressing to 1-step BC regression (jitter + pillar averaging) or recording hours of uneventful straight-road cruising.",
+              "tools": [
+                "ACT Action Chunking",
+                "2–4 Step Flow Matching",
+                "HG-DAgger Takeover"
+              ]
+            },
+            {
+              "day": "Day 4",
+              "title": "Explicit Flow-Warp World Model + Causal-Confusion-Free Exogenous PhysRisk",
+              "objective": "Add sharp multi-horizon lookahead and out-of-distribution hazard prediction immune to shortcuts.",
+              "doThis": "Supervise `+1/+5/+10` explicit Flow-Warp; enforce strictly exogenous risk (`d(risk)/d(action) == 0`), zero-homogeneous action residual flow ($\\Delta\\mathbf{u}(a=0) \\equiv 0$), and stationary zero-speed anchors.",
+              "avoidThis": "Feeding `a_last` into hazard heads (coasting-crash inversion) or trusting raw `+10f` MSE scores (blur paradox).",
+              "tools": [
+                "DIS Flow-Warp",
+                "11D Exogenous PhysRisk",
+                "Zero-Homogeneous ΔFlow"
+              ]
+            },
+            {
+              "day": "Day 5",
+              "title": "Async System-2 (UI-TARS Static Menus) + Shadow Dual-Logging",
+              "objective": "Offload static 2D menus to native GUI VLMs on Metal GPU while harvesting shield overrides automatically.",
+              "doThis": "Route pause maps and shop menus to `UI-TARS` / Gemini under Pause-to-Plan; enable Shadow Mode logging `(obs, raw_pred, shield_safe_action, reason)` on every override.",
+              "avoidThis": "Running VLMs in the 60 Hz inner loop or maintaining fragile coordinate-scraping menu scripts.",
+              "tools": [
+                "UI-TARS / VLM S2",
+                "Pause-to-Plan",
+                "Shadow Dual-Logger"
+              ]
+            },
+            {
+              "day": "Day 6",
+              "title": "Policy-Decoupled Auto-SysID Packs + Offline RL / Action-DPO Distillation",
+              "objective": "Unlock strong lateral steering causality without teaching the policy to weave, then absorb shields cleanly.",
+              "doThis": "Capture 15 min of wide-road S-curves/braking (`policyWeight = 0` for world model only); distill HG-DAgger and shield overrides via `IQL` / `AWR` + `K6 Action-DPO`.",
+              "avoidThis": "Training imitation policies on weave-heavy SysID trajectories or expecting pure BC to erase button leaks.",
+              "tools": [
+                "policyWeight=0 SysID",
+                "IQL / AWR",
+                "K6 Action-DPO"
+              ]
+            },
+            {
+              "day": "Day 7",
+              "title": "L0 → L1 → L2 → L3 Tiered Verification Ladder & Shield Retirement KPI",
+              "objective": "Graduate models solely on pre-registered pass/fail gates with zero goalpost shifting.",
+              "doThis": "Run L0 (FP16 MAE `<0.005`, Pure-ANE `<7 ms`, counterfactual unit tests) → L1 (0% regression on Golden Failure Replays) → L2 (`K1–K5` pre-flight) → L3 (5m/15m/60m live runs tracking revenue & declining shield rate).",
+              "avoidThis": "Promoting checkpoints on offline validation loss alone or ever disabling permanent `K1–K6` invariants.",
+              "tools": [
+                "L0 Parity CI",
+                "L1 Golden Replay",
+                "L2 Pre-Flight",
+                "Shield Retirement KPI"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Apple Neural Engine (Pure-ANE / CPU_AND_NE)",
+      "definition": "Dedicated neural accelerator on Apple Silicon. Pinning CoreML to `MLComputeUnits.cpuAndNeuralEngine` enforces strictly `0%` Metal GPU utilization, avoiding contention with 60 FPS Remote Play decoding and local VLMs."
+    },
+    {
+      "term": "Latent World Model",
+      "symbol": "W_{\\theta}",
+      "definition": "A compact dynamics network predicting future states on a bounded spatial latent grid $\\mathbf{z}_{\\text{wm}} \\in (-4, 4)^{64\\times 18\\times 32}$ rather than raw pixels, enabling sub-6 ms closed-loop inference."
+    },
+    {
+      "term": "Explicit Optical Flow-Warp",
+      "symbol": "\\operatorname{GridSample}(\\mathbf{z}_t, \\mathbf{G}+\\mathbf{u})",
+      "definition": "Predicting a 2D motion field and warping the current latent state via bilinear resampling—defeating the MSE Blur Paradox at $+5/+10$ horizons."
+    },
+    {
+      "term": "11D Exogenous PhysRisk",
+      "symbol": "f_{\\text{phys11}}",
+      "definition": "A collision hazard head restricted strictly to upper-hood depth + derivatives (6D), ego-speed (2D), and radial optical-flow divergence (3D)—eliminating raw RGB textures and past-action causal-confusion shortcuts."
+    },
+    {
+      "term": "Skill FSM (SF) & Guard FSM (GF K2–K6)",
+      "definition": "Hot-reloadable JavaScriptCore symbolic control layer: SFs orchestrate carjacking, QTEs, GPS locking, and corridor driving; GFs enforce hard safety kill-switches (K2–K5) and 60 Hz per-stage action whitelists (K6)."
+    },
+    {
+      "term": "S15 Objective & Live Vitality Sparkline",
+      "symbol": "S_{15},\\; V(t)",
+      "definition": "Stage 4's anti-reward-hacking 15-minute run score (combining active uptime, speed-weighted milestones, proof-locked bug fixes, and quadratic dead-time bleed past 5 min) paired with a 1 Hz EMA vitality trace."
+    },
+    {
+      "term": "HG-DAgger (Human-Gated DAgger)",
+      "definition": "Interactive imitation learning where the policy drives while a human intervenes solely near unsafe/OOD states, harvesting high-signal recovery trajectories to cut compounding error from $O(\\epsilon T^2)$ to $O(\\epsilon T)$."
+    },
+    {
+      "term": "Action Chunking (ACT)",
+      "symbol": "\\mathbf{a}_{t:t+H}",
+      "definition": "Predicting $H$-step action trajectories blended via exponential temporal ensembling to eliminate single-step control jitter and hesitation."
+    }
+  ],
+  "references": [
+    {
+      "id": "dagger2011",
+      "authors": "Ross, S., Gordon, G. J., & Bagnell, D.",
+      "year": 2011,
+      "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning (DAgger)",
+      "venue": "AISTATS 2011",
+      "arxivId": "1011.0686",
+      "url": "https://arxiv.org/abs/1011.0686",
+      "relevanceNote": "Proves the O(εT²) covariate-shift collapse observed in our Stage 2 live marathon."
+    },
+    {
+      "id": "shield2018",
+      "authors": "Alshiekh, M., Bloem, R., Ehlers, R., Könighofer, B., Niekum, S., & Topcu, U.",
+      "year": 2018,
+      "title": "Safe Reinforcement Learning via Shielding",
+      "venue": "AAAI 2018",
+      "arxivId": "1708.08611",
+      "url": "https://arxiv.org/abs/1708.08611",
+      "relevanceNote": "Formal foundation for GF K6 hard action masks, K1–K5 kill-switches, and shield-override learning."
+    },
+    {
+      "id": "bt2018",
+      "authors": "Colledanchise, M., & Ögren, P.",
+      "year": 2018,
+      "title": "Behavior Trees in Robotics and AI: An Introduction",
+      "venue": "CRC Press / arXiv:1709.00084",
+      "arxivId": "1709.00084",
+      "url": "https://arxiv.org/abs/1709.00084",
+      "relevanceNote": "AAA game-AI standard directly mirroring our Stage 3–4 hierarchical Skill FSM and Call Graph."
+    },
+    {
+      "id": "hgdagger2019",
+      "authors": "Kelly, M., Sidrane, C., Driggs-Campbell, K., & Kochenderfer, M. J.",
+      "year": 2019,
+      "title": "HG-DAgger: Interactive Imitation Learning with Human Experts",
+      "venue": "ICRA 2019",
+      "arxivId": "1810.02890",
+      "url": "https://arxiv.org/abs/1810.02890",
+      "relevanceNote": "#1 missed Day-1 workflow: leveraging USB-C DualSense passthrough to harvest boundary takeovers."
+    },
+    {
+      "id": "causalconfusion2019",
+      "authors": "de Haan, P., Jayaraman, D., & Levine, S.",
+      "year": 2019,
+      "title": "Causal Confusion in Imitation Learning",
+      "venue": "NeurIPS 2019",
+      "arxivId": "1905.11979",
+      "url": "https://arxiv.org/abs/1905.11979",
+      "relevanceNote": "Directly explains V3.3's coasting-crash shortcut (a_last[6]) and Gate A visual inertia dominance."
+    },
+    {
+      "id": "iql2022",
+      "authors": "Kostrikov, I., Nair, A., & Levine, S.",
+      "year": 2022,
+      "title": "Offline Reinforcement Learning with Implicit Q-Learning (IQL)",
+      "venue": "ICLR 2022",
+      "arxivId": "2110.06169",
+      "url": "https://arxiv.org/abs/2110.06169",
+      "relevanceNote": "Enables safe offline policy improvement from logged shield overrides without risky online RL."
+    },
+    {
+      "id": "vpt2022",
+      "authors": "Baker, B., Akkaya, I., Zhokhov, P., Huizinga, J., Clune, J., et al. (OpenAI)",
+      "year": 2022,
+      "title": "Video PreTraining (VPT): Learning to Act by Watching Unlabeled Online Videos",
+      "venue": "NeurIPS 2022",
+      "arxivId": "2206.11795",
+      "url": "https://arxiv.org/abs/2206.11795",
+      "relevanceNote": "Non-causal bidirectional IDM can auto-label unlabeled GTA video to expand rare-event data 10×."
+    },
+    {
+      "id": "uniad2023",
+      "authors": "Hu, Y., Yang, J., Chen, L., Li, K., et al.",
+      "year": 2023,
+      "title": "Planning-Oriented Autonomous Driving (UniAD)",
+      "venue": "CVPR 2023 Best Paper",
+      "arxivId": "2212.10156",
+      "url": "https://arxiv.org/abs/2212.10156",
+      "relevanceNote": "Validates orienting auxiliary perception strictly toward collision risk/planning rather than pixel PSNR."
+    },
+    {
+      "id": "dreamerv32025",
+      "authors": "Hafner, D., Pasukonis, J., Ba, J., & Lillicrap, T.",
+      "year": 2025,
+      "title": "Mastering Diverse Control Domains through World Models (DreamerV3)",
+      "venue": "Nature 2025 (arXiv 2023)",
+      "arxivId": "2301.04104",
+      "url": "https://arxiv.org/abs/2301.04104",
+      "relevanceNote": "SOTA model-based RL blocked from online PS5 training by 100M steps (= 57.9 wall-clock days at 20 Hz)."
+    },
+    {
+      "id": "diffusionpolicy2023",
+      "authors": "Chi, C., Feng, S., Du, Y., Xu, Z., Song, S., et al.",
+      "year": 2023,
+      "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+      "venue": "RSS 2023",
+      "arxivId": "2303.04137",
+      "url": "https://arxiv.org/abs/2303.04137",
+      "relevanceNote": "Solves multimodal obstacle-splitting collisions; a 2–4 step Flow-Matching head fits V4.0 ANE budgets."
+    },
+    {
+      "id": "act2023",
+      "authors": "Zhao, T. Z., Kumar, V., Levine, S., & Finn, C.",
+      "year": 2023,
+      "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT)",
+      "venue": "RSS 2023",
+      "arxivId": "2304.13705",
+      "url": "https://arxiv.org/abs/2304.13705",
+      "relevanceNote": "Action Chunking + Temporal Ensembling built in Stage 1, dropped in V2–V3.3, and restored in V4.0."
+    },
+    {
+      "id": "voyager2023",
+      "authors": "Wang, G., Xie, Y., Jiang, Y., Fan, L., Anandkumar, A., et al.",
+      "year": 2023,
+      "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+      "venue": "TMLR 2024 (arXiv 2023)",
+      "arxivId": "2305.16291",
+      "url": "https://arxiv.org/abs/2305.16291",
+      "relevanceNote": "Mineflayer API unavailable on PS5, yet its verified executable JS skill library mirrors our Skill FSM."
+    },
+    {
+      "id": "steve12023",
+      "authors": "Lifshitz, S., Paster, K., Chan, H., Ba, J., & McIlraith, S.",
+      "year": 2023,
+      "title": "STEVE-1: A Generative Model for Text-to-Behavior in Minecraft",
+      "venue": "NeurIPS 2023",
+      "arxivId": "2306.00937",
+      "url": "https://arxiv.org/abs/2306.00937",
+      "relevanceNote": "CLIP goal conditioning and hindsight relabeling closely paralleling our CLIP-512 Intent Bank."
+    },
+    {
+      "id": "genie2025",
+      "authors": "Bruce, J., Dennis, M., Parker-Holder, J., et al. (Google DeepMind)",
+      "year": 2025,
+      "title": "Genie: Generative Interactive Environments (Genie 1, 2 & Genie 3)",
+      "venue": "ICML 2024 / DeepMind (2024–2025)",
+      "arxivId": "2402.15391",
+      "url": "https://arxiv.org/abs/2402.15391",
+      "relevanceNote": "Datacenter interactive world simulators (Genie 3: 720p 24 FPS), unsuitable as edge PS5 controllers."
+    },
+    {
+      "id": "cradle2024",
+      "authors": "Tan, W., Zhang, W., Xu, X., Xia, H., Ding, Z., et al.",
+      "year": 2024,
+      "title": "Cradle: Empowering Foundation Agents Towards General Computer Control",
+      "venue": "ICML 2024",
+      "arxivId": "2403.03186",
+      "url": "https://arxiv.org/abs/2403.03186",
+      "relevanceNote": "Multi-second cloud LMM steps in RDR2 validate why Stage 1 cloud driving failed physically."
+    },
+    {
+      "id": "sima2024",
+      "authors": "SIMA Team, Google DeepMind",
+      "year": 2024,
+      "title": "Scaling Instructable Agents Across Many Simulated Worlds (SIMA)",
+      "venue": "arXiv:2404.10179",
+      "arxivId": "2404.10179",
+      "url": "https://arxiv.org/abs/2404.10179",
+      "relevanceNote": "Validates pixel-only instruction following in 3D commercial games; closed weights & ~10s horizon."
+    },
+    {
+      "id": "diamond2024",
+      "authors": "Alonso, E., Jelley, A., Micheli, V., Fleuret, F., et al.",
+      "year": 2024,
+      "title": "Diffusion for World Modeling: Visual Details Matter in Atari (DIAMOND)",
+      "venue": "NeurIPS 2024 Spotlight",
+      "arxivId": "2405.12399",
+      "url": "https://arxiv.org/abs/2405.12399",
+      "relevanceNote": "~10 FPS on RTX 3090 violates M4 <7 ms budgets, yet explains deterministic MSE blur collapse."
+    },
+    {
+      "id": "gamengen2024",
+      "authors": "Valevski, D., Leviathan, Y., Arar, M., & Fruchter, S. (Google Research)",
+      "year": 2024,
+      "title": "Diffusion Models Are Real-Time Game Engines (GameNGen)",
+      "venue": "Google Research (arXiv:2408.14837)",
+      "arxivId": "2408.14837",
+      "url": "https://arxiv.org/abs/2408.14837",
+      "relevanceNote": "TPU-bound DOOM engine; its history noise augmentation inspires multi-step drift suppression."
+    },
+    {
+      "id": "pi02024",
+      "authors": "Black, K., Brown, N., Driess, D., Finn, C., Levine, S., et al. (Physical Intelligence)",
+      "year": 2024,
+      "title": "π₀: A Vision-Language-Action Flow Model for General Robot Control",
+      "venue": "Physical Intelligence (arXiv:2410.24164)",
+      "arxivId": "2410.24164",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "relevanceNote": "Decoupling a slow 3B VLM from a fast 50 Hz Flow-Matching expert mathematically mirrors our S2 + S0 split."
+    },
+    {
+      "id": "dinowm2024",
+      "authors": "Zhou, G., Pan, H., LeCun, Y., & Pinto, L.",
+      "year": 2024,
+      "title": "DINO-WM: World Models on Pre-trained Visual Features enable Zero-shot Planning",
+      "venue": "ICML 2025 (arXiv Nov 2024)",
+      "arxivId": "2411.04983",
+      "url": "https://arxiv.org/abs/2411.04983",
+      "relevanceNote": "Sharpest critique of V3.0: predicting dynamics in frozen DINOv2 space with zero pixel decoding."
+    },
+    {
+      "id": "lerobot2024",
+      "authors": "Cadene, R., Alibert, S., Soare, A., Wolf, T., et al. (Hugging Face)",
+      "year": 2024,
+      "title": "LeRobot: State-of-the-Art Machine Learning for Real-World Robotics in PyTorch",
+      "venue": "Hugging Face Open Source (2024–2026)",
+      "url": "https://github.com/huggingface/lerobot",
+      "relevanceNote": "Standardized Parquet + MP4 v3.0 dataset contracts adopted in Stage 1 and worth retaining long-term."
+    },
+    {
+      "id": "openpilot2025",
+      "authors": "Comma.ai Engineering Team",
+      "year": 2025,
+      "title": "openpilot: Edge 20 Hz End-to-End Driving + Deterministic Safety Firmware (panda)",
+      "venue": "Comma.ai Production Open Source",
+      "url": "https://github.com/commaai/openpilot",
+      "relevanceNote": "Closest production blueprint to our final V3.3→V4.0 hybrid edge perception + hard safety shield stack."
+    },
+    {
+      "id": "uitars2025",
+      "authors": "Qin, Y., Ye, Y., Fang, J., Wang, H., et al. (ByteDance Seed)",
+      "year": 2025,
+      "title": "UI-TARS: Pioneering Automated GUI Interaction with Native Agents",
+      "venue": "ByteDance Seed (Jan 2025)",
+      "arxivId": "2501.12326",
+      "url": "https://arxiv.org/abs/2501.12326",
+      "relevanceNote": "Native pixel-only GUI VLM ideal for offloading static GTA pause maps and Pay 'n' Spray menus."
+    },
+    {
+      "id": "vjepa22025",
+      "authors": "Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR)",
+      "year": 2025,
+      "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
+      "venue": "Meta FAIR (Jun 2025)",
+      "arxivId": "2506.09985",
+      "url": "https://arxiv.org/abs/2506.09985",
+      "relevanceNote": "Massive self-supervised video features + 62-hr action predictor without pixel decoders—ideal V4.0 teacher."
+    },
+    {
+      "id": "sima22025",
+      "authors": "SIMA Team, Google DeepMind",
+      "year": 2025,
+      "title": "SIMA 2: A Generalist Embodied Agent for Virtual Worlds",
+      "venue": "Google DeepMind (Dec 2025)",
+      "arxivId": "2512.04797",
+      "url": "https://arxiv.org/abs/2512.04797",
+      "relevanceNote": "Closed datacenter Gemini agent; validates self-rewarding iteration mirrored in Stage 4's S15 scoring."
+    },
+    {
+      "id": "nitrogen2026",
+      "authors": "Magne, L., Awadalla, A., Wang, G., Fan, L., et al. (NVIDIA / Stanford / Caltech)",
+      "year": 2026,
+      "title": "NitroGen: An Open Foundation Model for Generalist Gaming Agents",
+      "venue": "CVPR Oral (Jan 2026)",
+      "arxivId": "2601.02427",
+      "url": "https://arxiv.org/abs/2601.02427",
+      "relevanceNote": "493M open gamepad VLA (40K hrs / 1,000+ games); too heavy raw for M4 ANE, ideal offline teacher for V4.0."
+    }
+  ],
+  "acknowledgments": {
+    "heading": "Acknowledgments & Citation",
+    "text": "Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 36 curated Google Drive video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.",
+    "citationHeading": "Cite This Report (BibTeX)",
+    "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
+  }
+}
