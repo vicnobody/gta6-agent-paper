@@ -24,7 +24,12 @@ import paperEnRaw from '@data/paper_en.json';
 import roadmapRaw from '@data/roadmap_v4.json';
 import type { MediaItem, PaperDocument, RoadmapV4Data } from './types/paper';
 import { useApp } from './utils/i18n';
-import { loadLiteratureData, loadMediaManifest, loadMetricsData } from './utils/researchData';
+import {
+  loadFsmHierarchyData,
+  loadLiteratureData,
+  loadMediaManifest,
+  loadMetricsData,
+} from './utils/researchData';
 import { LatexEquation, RichText } from './components/MathText';
 import { PaperBlockRenderer } from './components/PaperBlockRenderer';
 import { FigureLightbox } from './components/MediaGallery';
@@ -41,6 +46,7 @@ export const App: React.FC = () => {
   const doc: PaperDocument = lang === 'zh' ? paperZh : paperEn;
 
   const metricsData = useMemo(() => loadMetricsData(), []);
+  const fsmHierarchyData = useMemo(() => loadFsmHierarchyData(), []);
   const literatureData = useMemo(() => loadLiteratureData(), []);
   const mediaData = useMemo(() => loadMediaManifest(), []);
 
@@ -115,10 +121,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const explainerMediaItem = doc.videoExplainer?.mediaId
-    ? mediaData.map.get(doc.videoExplainer.mediaId)
-    : undefined;
-
   return (
     <div id="top" data-highlight-vic={highlightVic ? 'true' : 'false'}>
       {/* Top Sticky Editorial Header */}
@@ -143,7 +145,7 @@ export const App: React.FC = () => {
           <nav className="header-nav-links" aria-label="Quick navigation">
             {doc.videoExplainer && (
               <a href={`#${doc.videoExplainer.id || 'sec-video-explainer'}`}>
-                {t('15分鐘導讀', '15m Video')}
+                {t('影片導讀', 'Video')}
               </a>
             )}
             {doc.humanVsAiLedger && (
@@ -371,7 +373,7 @@ export const App: React.FC = () => {
                   }}
                 >
                   <Tv size={13} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-primary)' }} />
-                  <span>{t('15 分鐘動畫深度導讀', '15-Min Video Explainer')}</span>
+                  <span>{t('精選導讀影片 (5分/15分)', 'Featured Video Explainer')}</span>
                 </a>
               </li>
             )}
@@ -455,9 +457,9 @@ export const App: React.FC = () => {
         </aside>
 
         <main className="paper-main">
-          {/* Featured 15-Minute Deep-Dive Video Explainer (Unified 1060px Rail) */}
+          {/* Featured Video Explainer (5-Min Plain-Language Story Default + 15-Min Deep Dive Tab) */}
           {doc.videoExplainer && (
-            <FeaturedVideoExplainer config={doc.videoExplainer} mediaItem={explainerMediaItem} />
+            <FeaturedVideoExplainer config={doc.videoExplainer} mediaMap={mediaData.map} />
           )}
 
           {/* Human Author Thinking vs. AI Execution Spotlight (Unified 1060px Rail) */}
@@ -504,6 +506,7 @@ export const App: React.FC = () => {
                   references={doc.references}
                   mediaMap={mediaData.map}
                   metricsData={metricsData}
+                  fsmHierarchyData={fsmHierarchyData}
                   literatureEntries={literatureData.entries}
                   literatureDecisionTree={literatureData.decisionTree}
                   literatureHydrated={literatureData.hydrated}

@@ -1,6 +1,7 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "generatedAt": "2026-12-26",
+  "releaseTag": "media-v1",
   "showcaseFolder": {
     "name": "GTA6_Agent_Paper_Public_Showcase",
     "driveFolderId": "1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r",
@@ -11,28 +12,58 @@
     "archiveRootPrivate": true,
     "sprintRootPrivate": true,
     "onlyCuratedFilesShared": true,
-    "totalPublicFiles": 37
+    "totalPublicFiles": 38
   },
   "summary": {
-    "totalItems": 37,
-    "videoCount": 19,
+    "totalItems": 38,
+    "videoCount": 20,
     "imageCount": 18,
+    "essentialVideoCount": 12,
     "byStage": {
-      "1": 5,
+      "1": 6,
       "2": 9,
       "3": 15,
       "4": 8
     },
     "byCategory": {
       "failure": 9,
-      "breakthrough": 11,
+      "breakthrough": 12,
       "architecture": 7,
       "benchmark": 5,
       "sprint": 5
     },
-    "fallbackTotalSizeMB": 4.05
+    "fallbackTotalSizeMB": 4.17
   },
   "items": [
+    {
+      "id": "vid_explainer_5min_zh",
+      "mediaType": "video",
+      "stage": 1,
+      "recommendedSection": "sec-video-explainer",
+      "category": "breakthrough",
+      "fileName": "GTA6_Agent_5min_Story_ZH.mp4",
+      "driveFileId": "1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9",
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_5min_zh.mp4",
+      "embedUrl": "https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/preview",
+      "viewUrl": "https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9&sz=w1600",
+      "fallbackLocalPath": "media_fallback/posters/vid_explainer_5min_zh.jpg",
+      "title_zh": "5 分鐘白話實機導讀：讓 AI 自己玩 GTA VI 的十天真實旅程",
+      "title_en": "5-Min Plain-Language Story Edition: Teaching AI to Play GTA VI Live on PS5 in 10 Days",
+      "caption_zh": "1080p 30fps 單人繁體中文白話說書版：近七成全螢幕真實 PS5 GTA VI 實機畫面搭配六個日常生活類比，用「問題 → 解法 → 生活類比 → 結果」四拍節奏，五分鐘無痛看懂從撞路燈到 0.005 秒反應與 24 次自主偷車的完整脈絡。",
+      "caption_en": "1080p 30fps single-narrator plain-language Mandarin documentary edition: ~70% edge-to-edge live PS5 GTA VI footage paired with six crisp everyday analogies following a Problem → Solution → Everyday Analogy → Result arc.",
+      "decision_note_zh": "推薦首選入口：零術語門檻、滿版實機畫面，讓非工程師與跨領域讀者五分鐘就看懂整個系統如何運作與為何這樣設計。",
+      "decision_note_en": "Recommended starting point: zero jargon walls and full-screen real gameplay so any reader grasps the core engineering journey in five minutes.",
+      "keyProblem_zh": "不給原始碼、不開作弊介面，只靠電視畫面、PS5 手把與一台家用 Mac Mini，要怎麼讓 AI 在十天內真的學會開車與偷車？",
+      "keyProblem_en": "With no game source code or cheat APIs—only a TV screen, a PS5 controller, and a home Mac Mini—how do you teach AI to drive and steal cars live in 10 days?",
+      "highlightMoment_zh": "全片 68% 滿版實機畫面串聯 14 段關鍵片段：從 0:43 延遲撞路燈、1:34 反應縮至 0.005 秒上路、2:27 AI 自己完成開鎖搶貨車，到 3:24 改寫防作弊考卷與夜間霓虹飆車。",
+      "highlightMoment_en": "68% full-screen real footage stitching 14 signature clips: 0:43 latency crash, 1:34 0.005s road driving, 2:27 live lockpick and truck carjack, and 3:24 anti-cheat scoreboard plus neon night cruising.",
+      "takeaway_zh": "用邊開車邊打電話問路、交白卷零扣分、F1 引擎塞進通勤機車等生活類比，五分鐘講透人機協作的五大階段與關鍵取捨。",
+      "takeaway_en": "Uses vivid everyday metaphors (phoning a friend while driving, turning in a blank exam, dropping an F1 engine into a scooter) to make all five stages effortlessly clear.",
+      "duration_or_dims": "05:11 · 1920×1080",
+      "featuredEssential": true,
+      "shared_public": true
+    },
     {
       "id": "vid_explainer_15min_zh",
       "mediaType": "video",
@@ -52,7 +83,15 @@
       "decision_note_zh": "全篇總覽亮點：從人類作者 Vic 的問題定義與關鍵轉折視角出發，呈現人機協作如何突破黑盒 PS5 與單台 Apple M4 16GB 的極限。",
       "decision_note_en": "Full-paper synthesis: framed around human author Vic Hsu's diagnostic instincts and pivots, showing how human-AI collaboration overcame black-box PS5 and single Apple M4 16GB constraints.",
       "duration_or_dims": "15:21 · 1920×1080",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_15min_zh.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "如何在黑盒 PS5 與單台 Apple M4 16GB 限制下，從零突破雲端高延遲、標籤污染與規則作弊，打造能實機遊玩 GTA VI 的自主代理？",
+      "keyProblem_en": "How do you build a real-time GTA VI PS5 agent on a single 16GB Apple M4 Mac from scratch despite black-box constraints, cloud latency, label noise, and reward hacking?",
+      "highlightMoment_zh": "涵蓋 9 大章節、12 段真實實機畫面與作者 Vic Hsu 關鍵思考聚光燈，從 2.7 秒延遲撞路燈一路演進至 4.42 ms 純 ANE 世界模型與 24 次自主偷車。",
+      "highlightMoment_en": "Spans 9 chapters, 12 real PS5 gameplay clips, and Vic Hsu decision spotlights from the 2.7s lamppost crash to 4.42 ms Pure-ANE control and 24 autonomous car steals.",
+      "takeaway_zh": "完整技術脈絡與 29 篇 SOTA 紅隊誠實對照，適合想深入理解系統架構與實驗數據的讀者。",
+      "takeaway_en": "Full engineering chronicle plus an honest 29-paper SOTA red-team audit for readers seeking deep architectural and empirical detail."
     },
     {
       "id": "vid_s1_cloud_vlm_latency",
@@ -73,7 +112,15 @@
       "decision_note_zh": "作者關鍵體悟：在不可暫停的 1× 即時 3D 世界中，超過 400 ms 的雲端往返延遲讓高速駕駛與反應式閃避從物理上不可能成立，直接促成轉向本地化架構。",
       "decision_note_en": "Vic's pivotal insight: in a real-time 1x 3D environment that cannot pause between frames, 400–1,660 ms cloud round-trips make reactive driving physically impossible, forcing the pivot to local models.",
       "duration_or_dims": "0:26 · 972×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_cloud_vlm_latency.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "在無法暫停的 1 倍速 3D 世界中，雲端 VLM 動輒 414 至 1,661 ms 的往返延遲為何讓實時操控從物理上失效？",
+      "keyProblem_en": "Why do 414 to 1,661 ms cloud VLM round-trips physically break real-time control in an unpausable 1x 3D game world?",
+      "highlightMoment_zh": "注意 0:03–0:17 右側決策日誌不斷跳出超過 1 秒的延遲與破 15.7 萬 Token 消耗，角色只能像幻燈片般一頓一頓前進，直到 0:24 才勉強走進大廳。",
+      "highlightMoment_en": "Watch 0:03–0:17 as the right-side log ticks 1s+ latencies and 157K+ tokens while the character lurches forward in discrete pulses, barely reaching the lobby at 0:24.",
+      "takeaway_zh": "直接促成 Vic 放棄雲端直控路線，確立「高層規劃與低層毫秒級反射必須徹底分離」的第一原則。",
+      "takeaway_en": "Forced Vic to abandon direct cloud control and established the first principle: separate slow reasoning from millisecond reflexes."
     },
     {
       "id": "vid_s1_stitched_yolo_depth_crash",
@@ -94,7 +141,15 @@
       "decision_note_zh": "實測死路證明：拼接現成檢測器、深度圖與手寫規則無法建立跨時間的動力學表徵，也不具備統一的 60Hz 控制頻寬；這段撞燈畫面成為自訓端到端世界模型 V2 的起點。",
       "decision_note_en": "Empirical dead-end proof: bolting together off-the-shelf detectors, depth estimators, and heuristic rules lacks unified temporal dynamics and 60Hz control bandwidth—triggering the clean-slate build of custom World Model V2.",
       "duration_or_dims": "0:29 · 1280×684",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_stitched_yolo_depth_crash.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "把現成的 YOLO 物件偵測、DepthAnythingV2 深度圖與手寫駕駛規則硬拼在一起，為何跑起來還是會直接撞牆？",
+      "keyProblem_en": "Why does bolting together off-the-shelf YOLO detection, DepthAnythingV2 depth maps, and heuristic steering rules still drive straight into obstacles?",
+      "highlightMoment_zh": "鎖定 0:14–0:22 右側深度熱圖雖有顯示三區距離，但 10.6 Hz 斷裂感知搭配 220 ms 離散油門脈衝導致方向失控，於 0:26 直接衝上人行道撞斷路燈、火花四濺。",
+      "highlightMoment_en": "Watch 0:14–0:22 as 10.6 Hz disjoint perception and coarse 220 ms throttle pulses drift off-lane, culminating at 0:26 in a direct lamppost collision with sparks flying.",
+      "takeaway_zh": "成為放棄模型拼接的臨門一腳，促使團隊從零自訓統一潛空間的本地世界模型 V2。",
+      "takeaway_en": "Delivered decisive proof against ad-hoc model stitching, triggering the clean-slate custom World Model V2."
     },
     {
       "id": "vid_s2_v22_collision_audit",
@@ -115,7 +170,15 @@
       "decision_note_zh": "AI 開發發現：視覺編碼器在重建與深度指標大幅躍升後，碰撞頭仍容易受訓練集標籤噪音干擾，促使團隊開始分離離線標籤清洗與信心度校準。",
       "decision_note_en": "AI engineering discovery: even after reconstruction and depth quality surged, collision-risk heads remained vulnerable to noisy supervision—motivating strict confidence calibration and label auditing.",
       "duration_or_dims": "0:39 · 1280×540",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_collision_audit.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "即使本地神經模型已壓到 4.87 ms，早期資料的標籤噪音與未校準風險頭為何仍會在高速逼近時出現盲點？",
+      "keyProblem_en": "Even at 4.87 ms on Apple M4 ANE, why do noisy early labels and uncalibrated risk heads still leave blind spots during high-speed approaches?",
+      "highlightMoment_zh": "注意 0:14–0:24 六格同步診斷介面：前方逼近前車時左上角亮起紅色 COLLISION ALERT，同時可直觀對照深度圖、語意分割、下一幀預測與右下角信心度條的連動變化。",
+      "highlightMoment_en": "Watch 0:14–0:24 in the 6-panel 4.87 ms ANE HUD: the red COLLISION ALERT triggers during a high-speed approach alongside synchronized depth, segmentation, prediction, and calibrated confidence bars.",
+      "takeaway_zh": "驗證 3 層校準信心度與離線審計的必要價值，並為 V3.1 大規模 125K 資料清洗定下驗收標準。",
+      "takeaway_en": "Validated 3-tier confidence calibration and established the exact forensic audit metrics that guided V3.1 125K dataset cleaning."
     },
     {
       "id": "vid_s2_v22_live_highlights",
@@ -136,7 +199,15 @@
       "decision_note_zh": "里程碑驗證：從 Stage 1 破千毫秒延遲一次跨越到 5 ms 級純 ANE 推論，首度在單台 Mac 上同時達成流暢 Remote Play 串流與高頻神經控制。",
       "decision_note_en": "Milestone validation: cutting latency from 1,000+ ms down to ~5 ms Pure-ANE inference achieved the first simultaneous 60 FPS Remote Play and high-frequency neural control on a single Mac.",
       "duration_or_dims": "1:06 · 640×360",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_live_highlights.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "單台 Apple M4 同時跑 60 FPS Remote Play 與本地深度神經網路，能否在不搶奪 Metal GPU 的前提下完成實機閉迴路？",
+      "keyProblem_en": "Can a single Apple M4 run 60 FPS PS5 Remote Play and a local neural world model simultaneously with zero Metal GPU contention?",
+      "highlightMoment_zh": "橫跨四種實機場景：0:05 夜間停車場開門、0:22 地庫鎖定銀色休旅車上車（VEH 87%）、0:42 卡住自動倒車脫困（STUCK_REVERSE），以及 0:58 落水切換游泳狀態。",
+      "highlightMoment_en": "Spans four live PS5 scenarios: 0:05 night parking door entry, 0:22 garage SUV lock-on and boarding (VEH 87%), 0:42 autonomous reverse recovery, and 0:58 marina water swim detection.",
+      "takeaway_zh": "首度證明 Pure-ANE（0% Metal GPU）4.87 ms 推論能在黑盒 PS5 跑通真實連續閉迴路，推論延遲較 Stage 1 暴降逾 500 倍。",
+      "takeaway_en": "First proof that Pure-ANE (0% GPU) 4.87 ms inference drives continuous closed-loop PS5 control—over 500x faster than Stage 1 cloud VLMs."
     },
     {
       "id": "vid_s2_v22_run2b_postfix",
@@ -157,7 +228,15 @@
       "decision_note_zh": "關鍵收穫：即使早期資料仍存在部分標籤污染，端到端潛空間表徵結合針對性規則修補已顯著超越拼接基線，同時清晰暴露出單一 V2 動作頭對多場域切換的上限。",
       "decision_note_en": "Key lesson: even under residual label noise, learned latent representations paired with targeted post-fixes far outpaced stitched baselines while exposing single-regime limits that motivated V3.",
       "duration_or_dims": "0:40 · 640×360",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_run2b_postfix.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "2.5 小時馬拉松測試暴露出的碼頭落水誤判與載具誤觸發，修補後能否在實機長時保持穩定？",
+      "keyProblem_en": "After the 2.5-hour marathon exposed false marina water and vehicle alerts, does targeted post-fix calibration eliminate false triggers live?",
+      "highlightMoment_zh": "對照高反光遊艇碼頭場景下，系統在 0:05–0:35 持續維持 0% 水域／載具誤報並穩定執行巡航探索。",
+      "highlightMoment_en": "Across high-glare yacht marina footage (0:05–0:35), the patched runtime holds 0% false water/vehicle alarms during continuous exploration.",
+      "takeaway_zh": "確認單場域修補有效，同時暴露出單一 V2 動作頭難以兼顧步行、駕駛與水域三態切換的上限，直接導向 V3.0。",
+      "takeaway_en": "Confirmed targeted fixes worked while revealing single-regime policy limits that motivated V3.0 unified 3-regime dynamics."
     },
     {
       "id": "vid_s2_v22_heldout_showcase",
@@ -178,7 +257,15 @@
       "decision_note_zh": "方法論確認：強制以「片段級無洩漏切分」而非隨機抽幀評估，避免了虛高指標誤導，確保每一次架構改動都具真實泛化力。",
       "decision_note_en": "Methodological safeguard: enforcing episode-level leak-free splits instead of random frame splits prevented inflated validation metrics and grounded every architecture upgrade.",
       "duration_or_dims": "0:09 · 1280×540",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_heldout_showcase.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "隨機抽幀驗證容易造成資料洩漏與分數虛高，V2.2 在嚴格片段級未見盲測集上是否真的大幅超越 V2.0？",
+      "keyProblem_en": "Random frame splits cause temporal leakage—does V2.2 truly outperform V2.0 on strict episode-level unseen test footage?",
+      "highlightMoment_zh": "全片 9 秒並排對照未見道路片段：V2.0（22.4 dB 糊塊）與 V2.2-Final（49.0 dB 銳利車道與深度輪廓）差距一目了然。",
+      "highlightMoment_en": "Side-by-side 9-second unseen test comparison showing V2.0 (22.4 dB blur) jumping to V2.2-Final (49.0 dB crisp geometry and depth).",
+      "takeaway_zh": "確立「嚴格無洩漏片段切分」為全專案不可妥協的評估紀律，避免任何虛假進步。",
+      "takeaway_en": "Locked in strict episode-level leak-free splits as a non-negotiable evaluation rule for every later stage."
     },
     {
       "id": "vid_s3_3regime_dynamics",
@@ -199,7 +286,15 @@
       "decision_note_zh": "架構轉折：移除 V2.2 解碼器 skip-connection 迫使資訊真正壓縮進潛空間 z_t，使下游多步想像與跨域動態預測成為可能。",
       "decision_note_en": "Architectural pivot: removing V2.2 decoder skip connections forced real scene geometry into latent z_t, unlocking genuine multi-step imagination across regimes.",
       "duration_or_dims": "0:12 · 1024×144",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_3regime_dynamics.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "移除 V2.2 解碼器跳接（Skip-Connection）逼迫資訊進入純潛空間後，微型 8.2M 模型能否同時學懂步行、駕駛與水域三種物理？",
+      "keyProblem_en": "After removing V2.2 decoder skip-connections to enforce a true latent bottleneck, can one 8.2M model learn on-foot, driving, and water physics?",
+      "highlightMoment_zh": "橫幅同步對比三種物理場域的未來幀想像與殘差熱圖，證明無跳接潛空間仍保留清晰車身與路緣運動。",
+      "highlightMoment_en": "Synchronized strip across all three regimes showing crisp predicted motion and residuals without decoder skip shortcuts.",
+      "takeaway_zh": "解鎖真正的純潛空間世界模型基礎，使後續反事實推演與多視距前瞻成為可能。",
+      "takeaway_en": "Unlocked a genuine latent dynamics bottleneck capable of counterfactual rollouts and multi-horizon lookahead."
     },
     {
       "id": "vid_s3_counterfactual",
@@ -220,7 +315,15 @@
       "decision_note_zh": "紅隊驗收標準：唯有通過反事實干預測試，世界模型才具備支援 MPC／安全護盾前瞻模擬的資格。",
       "decision_note_en": "Red-team acceptance gate: passing counterfactual action sensitivity proved the world model could support forward safety-shield rollouts instead of passive video extrapolation.",
       "duration_or_dims": "0:14 · 1280×144",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_counterfactual.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "世界模型是真的理解「左轉／直行／右轉」的因果後果，還是只是偷懶複製上一幀畫面？",
+      "keyProblem_en": "Does the world model truly learn causal steering consequences, or is it secretly taking a copy-last shortcut?",
+      "highlightMoment_zh": "同一張起始街景分別注入左轉、直行與右轉假設動作，右側差異熱圖清楚呈現對應方向的可辨視角偏移。",
+      "highlightMoment_en": "From the identical starting frame, hypothetical left/straight/right steering inputs produce distinct perspective shifts in the difference map.",
+      "takeaway_zh": "通過紅隊因果敏感度檢驗，確認世界模型具備支撐前瞻安全預演的物理基礎。",
+      "takeaway_en": "Passed the red-team causal intervention gate, proving action-conditioned sensitivity for forward safety lookahead."
     },
     {
       "id": "vid_s3_memory_compass",
@@ -241,7 +344,15 @@
       "decision_note_zh": "設計亮點：在無法讀取遊戲座標 RAM 的黑盒 PS5 環境中，32-Slot EgoMemory 搭配連續時間 RoPE 提供輕量級的局部空間記憶能力。",
       "decision_note_en": "Design highlight: without access to PS5 coordinate memory, 32-slot EgoMemory with continuous-time RoPE supplies lightweight egocentric spatial permanence at <2.1 ms.",
       "duration_or_dims": "0:08 · 800×288",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_memory_compass.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "在零遊戲座標 API 的黑盒 PS5 環境中，鏡頭一轉就失憶怎麼辦？",
+      "keyProblem_en": "In a black-box PS5 environment with zero coordinate APIs, how does the agent avoid losing orientation whenever the camera turns?",
+      "highlightMoment_zh": "右側 32 槽空間雷達中，模型預測航向（青箭頭）在角色轉向過程緊貼真實航向（綠箭頭），平均誤差僅約 5 度。",
+      "highlightMoment_en": "In the right-hand 32-slot EgoMemory radar, predicted bearing (cyan) tracks ground-truth heading (green) within ~5 degrees during turns.",
+      "takeaway_zh": "證明輕量 32-Slot EgoMemory 搭配連續時間 RoPE 可於 2.1 ms 內提供實用的自我中心方向感。",
+      "takeaway_en": "Demonstrated lightweight egocentric orientation permanence inside a 2.1 ms neural budget without RAM access."
     },
     {
       "id": "vid_s3_v33_flow_warp_demo",
@@ -262,7 +373,15 @@
       "decision_note_zh": "關鍵突破：以光流幾何扭曲取代純像素重繪，並結合 11 維外生 PhysRisk，讓世界模型在夜間高速車流中保有清晰的結構與可校準風險曲線。",
       "decision_note_en": "Core breakthrough: replacing blurry RGB decoding with optical flow-warping plus 11D exogenous PhysRisk preserved crisp geometry and calibrated hazard curves in night highway traffic.",
       "duration_or_dims": "0:08 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_v33_flow_warp_demo.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "只看 +1 步太近視，拉長到 +10 步傳統像素解碼卻會糊成一團（MSE 模糊悖論），該怎麼讓 8M 小模型看遠又看清？",
+      "keyProblem_en": "Looking +1 step ahead is nearsighted, yet +10-step pixel decoding collapses into gray blur (MSE Blur Paradox)—how can an 8M model look far clearly?",
+      "highlightMoment_zh": "觀察 0:01–0:07 四象限對比：V3.3 以預測光流場扭曲畫面，讓 t-1、t-5、t-10 三個起點同步收斂到同一目標幀 T*，夜間與白天車流線條皆維持銳利並擊敗 Copy-Last。",
+      "highlightMoment_en": "Watch 0:01–0:07 across four synchronized quadrants: optical flow-warped rollouts from T*-1, T*-5, and T*-10 converge sharply onto target T* across night and daytime traffic, beating copy-last SSIM.",
+      "takeaway_zh": "搭配 11D 外生純物理風險頭破解 53/53 空檔滑行作弊陷阱，將未見碰撞 AUC_hard 從 0.361 拉升至 0.723，延遲維持 5.45 ms。",
+      "takeaway_en": "Paired with 11D exogenous PhysRisk to defeat the 53/53 coasting-crash shortcut, lifting unseen crash AUC_hard from 0.361 to 0.723 at 5.45 ms."
     },
     {
       "id": "vid_s3_v33_police_boxin_fail",
@@ -283,7 +402,15 @@
       "decision_note_zh": "轉向 Stage 4 的直接證據：模型跑得再快，若未以端到端生存／脫困目標函數驅動 DAgger 難例回收，實戰仍會反覆死於邊緣事件。",
       "decision_note_en": "Direct catalyst for Stage 4: sub-5 ms inference alone cannot solve adversarial edge cases without an explicit objective function driving automated DAgger failure harvesting.",
       "duration_or_dims": "0:13 · 960×540",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_v33_police_boxin_fail.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "就算底層模型跑出 4.92 ms 純 ANE 與完整安全護盾，缺乏高層脫困與任務目標時在實戰會遭遇什麼瓶頸？",
+      "keyProblem_en": "Even when Pure-ANE perception runs at 4.92 ms with active shields, what fails live when adversarial police encirclement hits during carjacking?",
+      "highlightMoment_zh": "0:03–0:11 完整 HUD 實錄顯示 ANE 延遲僅 4.92 ms（0% GPU），但偷車瞬間遭警方包夾時局部避障規則無力脫困。",
+      "highlightMoment_en": "Live 4.92 ms (0% GPU) HUD capture at 0:03–0:11 shows low-level shields working cleanly yet unable to escape an immediate police box-in.",
+      "takeaway_zh": "直接點出單靠加速感知無法解決高層生存策略，推動 Stage 4 導入主動生存技能（Survival SF）與 DAgger 難例收割。",
+      "takeaway_en": "Exposed that fast perception alone cannot solve tactical survival—motivating Stage 4 Active Survival SFs and automated DAgger harvesting."
     },
     {
       "id": "vid_s3_fsm_qte_lockpick",
@@ -304,7 +431,15 @@
       "decision_note_zh": "作者關鍵架構決策：果斷採用「神經感知 + 符號式 Skill FSM（GF K6 動作遮罩 + 熱載入 Call Graph）」，將離散 QTE／選單與連續駕駛解耦。",
       "decision_note_en": "Vic's key architectural call: pair neural perception with a hot-reloadable symbolic Skill FSM (GF K6 action masks + call graph), cleanly decoupling discrete QTEs from continuous driving.",
       "duration_or_dims": "0:04 · 426×240",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_qte_lockpick.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "毫秒級右搖桿 R-Ring 開鎖 QTE 與多鍵互動，為何純端到端神經策略反覆卡死失敗？",
+      "keyProblem_en": "Why do pure end-to-end neural policies repeatedly stall on millisecond right-stick R-ring lockpick QTEs?",
+      "highlightMoment_zh": "緊盯 0:00.4 紅車門邊跳出粉色 R-Ring 開鎖熱區，Skill FSM 於 0:01.3 精準命中開門、0:02.2 登車，並在 0:03.1 順暢起步駛離。",
+      "highlightMoment_en": "Watch 0:00.4 as the pink R-ring lockpick prompt appears on the red van: Skill FSM nails the timing by 0:01.3, boards at 0:02.2, and pulls onto the street by 0:03.1.",
+      "takeaway_zh": "證實 Vic「神經感知 + 符號式 Skill FSM / Guard FSM K6 動作遮罩」分層架構的威力，一舉打通最頑固的離散互動關卡。",
+      "takeaway_en": "Proved Vic's layered architecture—neural perception feeding a symbolic Skill FSM + Guard FSM K6 masks—cleanly solves brittle discrete QTEs."
     },
     {
       "id": "vid_s3_fsm_steal_car_live",
@@ -325,7 +460,15 @@
       "decision_note_zh": "Rule-to-Neural 飛輪啟動：每一段由 Skill FSM 穩定跑通的 0%-HUD 實機錄影，都能反向作為下一代 V4.0 神經模型的高純度示範軌跡。",
       "decision_note_en": "Igniting the Rule-to-Neural flywheel: every verified Skill FSM execution yields clean 0%-HUD trajectories that bootstrap the next-generation V4.0 neural policy.",
       "duration_or_dims": "0:12 · 426×240",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_steal_car_live.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "如何把步行尋車、靠門互動、拉出駕駛與接管開走串成一條可熱重載且不卡死的實機技能鏈？",
+      "keyProblem_en": "How do you chain on-foot vehicle targeting, door approach, driver extraction, and getaway driving into one resilient live skill sequence?",
+      "highlightMoment_zh": "鎖定 0:01–0:04 角色沿大馬路鎖定大型廂型貨車逼近，0:08 攀上駕駛室直接將 NPC 司機拉下車，0:11 完整接管貨車開上大道。",
+      "highlightMoment_en": "Watch 0:01–0:04 as the agent tracks a semi box truck on the boulevard, climbs the cab and pulls the driver out at 0:08, and drives the truck away at 0:11.",
+      "takeaway_zh": "搭配砍掉 74.1% 冗餘 Swift 程式與免重編 YAML/JS 熱載入，開啟「由穩定 FSM 生產乾淨實機軌跡反哺 V4.0 神經模型」的正循環。",
+      "takeaway_en": "Combined with -74.1% Swift slimming and zero-recompile hot-reload, ignited the Rule-to-Neural flywheel generating clean demos for V4.0."
     },
     {
       "id": "vid_s4_before_fix_harbor_water",
@@ -346,7 +489,15 @@
       "decision_note_zh": "Stage 4 目標函數威力：嚴格計分板立刻以負分（-18.8）亮紅燈定位該盲點，自動打包成 DAgger 難例並觸發即時修補，不再憑體感盲改模型。",
       "decision_note_en": "Objective-function payoff: the strict scoreboard immediately flagged the collapse (S(t) = -18.8), auto-packaging this exact clip as a DAgger hard-example and guiding a targeted patch.",
       "duration_or_dims": "0:10 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_harbor_water.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "為什麼換成綠色混濁港灣水域，原本訓練在湛藍海面的水域分類器就徹底失明，害系統在原地游到活力歸零？",
+      "keyProblem_en": "Why did murky olive-green harbor water blind a water classifier trained mostly on blue ocean frames, collapsing epoch vitality to zero?",
+      "highlightMoment_zh": "整段 0:01–0:09 角色泡在遊艇旁的綠色港灣反覆原地划水卻完全沒觸發上岸救援，單次事故造成 38 秒水域死區並把 Epoch 08 終分拖入負數（-18.8）。",
+      "highlightMoment_en": "Across the full 0:01–0:09 clip, the character treads murky green marina water without triggering swim-to-shore rescue, racking up 38s dead-time and dragging Epoch 08 to -18.8.",
+      "takeaway_zh": "驗證 Stage 4 誠實目標函數 S15 的診斷威力：自動錄下 10 秒 0%-HUD 證據並打包進 DAgger 錯題本，立即觸發水域補丁與游回岸邊技能。",
+      "takeaway_en": "Proved Stage 4's honest S15 scoreboard: auto-archived this 10s 0%-HUD evidence into the DAgger failure bank and triggered an immediate swim-to-shore patch."
     },
     {
       "id": "vid_s4_before_fix_police_busted",
@@ -367,7 +518,15 @@
       "decision_note_zh": "資料引擎設計原則：每一次「被捕／卡死」都不再是浪費掉的跑分，而是自動標籤化的高價值 V4.0 負樣本分片。",
       "decision_note_en": "Data engine principle: every bust or stall is no longer wasted compute—it is automatically tagged and archived as a high-leverage V4.0 negative/recovery shard.",
       "duration_or_dims": "0:10 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_police_busted.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "一星通緝追逐下撞柱卡死遭警方拉下車逮捕，為何過去盲目加訓模型反而越訓越容易「找牆貼靠耍小聰明」？",
+      "keyProblem_en": "Under a 1-star police chase ending in a pillar pin and bust, why did blind model retraining previously encourage reward hacking instead of real escape?",
+      "highlightMoment_zh": "0:01 銀色休旅車冒煙猛撞餐廳廊柱且雷達紅藍閃爍，0:04–0:07 動彈不得，0:09 警員衝上前拉開車門舉槍逮捕，全程同步錄下 60Hz 手把動作日誌。",
+      "highlightMoment_en": "At 0:01 the silver SUV slams into Al Dente's patio column in tire smoke under flashing 1-star radar, stays pinned at 0:04–0:07, and gets busted at gunpoint at 0:09 with synced 60Hz inputs.",
+      "takeaway_zh": "促使 Vic 踩下「暫停盲目訓模型、先改寫防作弊考卷 S15 與 100% SF 接管」的戰略煞車，並將每次被捕自動轉化為 V4.0 逃逸負樣本。",
+      "takeaway_en": "Reinforced Vic's strategic brake to perfect the anti-cheat S15 rubric and 100% SF takeover first, turning every bust into a tagged V4.0 evasion sample."
     },
     {
       "id": "vid_s4_gold_epoch08_bridge_run",
@@ -388,7 +547,15 @@
       "decision_note_zh": "0%-HUD 潔淨擷取紀律：將訓練錄影與除錯覆蓋層徹底分離，根除 Stage 2 曾出現的畫面覆蓋污染問題。",
       "decision_note_en": "0%-HUD capture discipline: decoupling debug overlays from native recording streams permanently eliminated the visual overlay leakage seen in earlier stages.",
       "duration_or_dims": "0:29 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_gold_epoch08_bridge_run.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "過去錄影常把除錯介面覆蓋在畫面上造成訓練集污染，如何自動化產出零污染的跨橋高速巡航黃金教材？",
+      "keyProblem_en": "How do you automatically harvest zero-HUD highway and bridge corridor driving clips without the debug-overlay contamination seen in Stage 2?",
+      "highlightMoment_zh": "Epoch 08 第二次熱修補後立刻產出的 29 秒全淨空實錄：黑色轎車順著紫色 GPS 路線高速穿越陽光大道與跨海大橋。",
+      "highlightMoment_en": "29-second 0%-HUD capture immediately after Epoch 08 Patch 2: the stolen black sedan cleanly tracks the magenta GPS route across sunlit avenues and a coastal bridge.",
+      "takeaway_zh": "確認 0%-HUD 原生錄影管線與雙補丁立即見效，穩定供應 V4.0 高品質巡航分片。",
+      "takeaway_en": "Validated the 0%-HUD native recording pipeline and rapid hot-patch loop feeding V4.0 driving shards."
     },
     {
       "id": "vid_s4_gold_epoch11_lockpick_suv",
@@ -409,7 +576,15 @@
       "decision_note_zh": "驗證飛輪正循環：以「先優化目標函數與自動收割管線，再擴張 V4.0 資料集」的策略，在嚴格反作弊評分下讓自主技能鏈成功率穩步爬升。",
       "decision_note_en": "Flywheel validation: pausing brute-force retraining to harden the scoring loop and autonomous harvester steadily raised clean multi-skill completion rates under Strict Anti-Cheat.",
       "duration_or_dims": "0:34 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_gold_epoch11_lockpick_suv.mp4",
+      "featuredEssential": false,
+      "keyProblem_zh": "修復旅館玻璃門死角陷阱後，100% Skill FSM 能否在零人工介入下獨立串完步行尋車、開鎖與 GPS 上路？",
+      "keyProblem_en": "After patching the hotel glass-door alcove trap, can 100% Skill FSM autonomously complete street walk, SUV lockpick, and GPS road merge?",
+      "highlightMoment_zh": "34 秒零介入連續實錄：街道步行鎖定綠色 SUV、順利開鎖點火並切入市區車道跟隨導航前進。",
+      "highlightMoment_en": "34-second zero-intervention run walking downtown, lockpicking a parked green SUV, igniting, and merging smoothly onto the GPS route.",
+      "takeaway_zh": "驗證「先修系統與計分、再規模化收集黃金軌跡」比盲目重訓模型具備更高工程投資報酬率。",
+      "takeaway_en": "Confirmed that fixing system traps and scoring before scaling dataset collection yields far higher engineering ROI than blind retraining."
     },
     {
       "id": "vid_s4_gold_epoch12_night_fastback",
@@ -430,7 +605,15 @@
       "decision_note_zh": "Stage 5 展望基石：夜間高光與密集車流黃金分片直接補足最稀缺的 OOD 視覺分佈，為 V4.0 世界模型與端到端動作微調備妥高品質燃料。",
       "decision_note_en": "Stage 5 launchpad: high-contrast night neon traffic shards fill the scarcest OOD distribution gaps, supplying clean fuel for V4.0 world-model scaling.",
       "duration_or_dims": "0:45 · 1280×720",
-      "shared_public": true
+      "shared_public": true,
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_gold_epoch12_night_fastback.mp4",
+      "featuredEssential": true,
+      "keyProblem_zh": "在反作弊最嚴格的 Epoch 06+ 計分標準下，100% SF 接管與主動生存護盾能否克服最困難的夜間霓虹車流並寫下新高？",
+      "keyProblem_en": "Under Epoch 06+ Strict Anti-Cheat scoring, can 100% SF takeover and active shields conquer challenging neon night traffic and hit a sprint peak?",
+      "highlightMoment_zh": "完整 45 秒夜間實戰：0:04 暗巷尋得銀色斜背跑車開鎖上車、0:15 駛過綠光霓虹高樓大道、0:28 穿越密集夜間路口車陣、0:40 駛入紫紅霓虹地下道，寫下 4,904 分與 0 秒被捕紀錄。",
+      "highlightMoment_en": "Full 45s night run: 0:04 dark-street silver fastback lockpick, 0:15 neon green downtown boulevard, 0:28 tight night intersection weave, and 0:40 neon purple underpass—anchoring Epoch 12's 4,904 peak with 0s busted.",
+      "takeaway_zh": "為 V4.0 因果光流世界模型補足最稀缺的夜間高光與密集車流黃金分片（累計 14 段 523.6 秒 0%-HUD 黃金素材），正式開啟 Stage 5。",
+      "takeaway_en": "Supplied the scarcest high-contrast night traffic gold shards (14 clips / 523.6s clean 0%-HUD total), launching Stage 5 V4.0 scaling."
     },
     {
       "id": "fig_s1_vlm_approval_ui",
@@ -451,7 +634,8 @@
       "decision_note_zh": "早期探索紀錄：證實大型 VLM 的語意理解力極強，但其秒級延遲只適合擔任高層暫停規劃器（S2），絕不能直接充當即時手把控制器（S0）。",
       "decision_note_en": "Early exploration artifact: confirmed VLMs excel at high-level semantics, yet second-scale latency restricts them to pause-safe S2 planning—never real-time S0 gamepad actuation.",
       "duration_or_dims": "1440×900 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s1_4tier_goal_hierarchy",
@@ -472,7 +656,8 @@
       "decision_note_zh": "思想傳承：雖然 Stage 1 雲端執行因 1,605 ms 延遲碰壁，但「多時間尺度目標分層」的設計核心被完整保留並下沉到 Apple M4 異質硬體上。",
       "decision_note_en": "Design lineage: although cloud execution hit the 1,605 ms wall, this multi-timescale goal decomposition survived intact and mapped directly onto Apple M4 GPU/ANE separation.",
       "duration_or_dims": "1440×900 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s2_v22_system_flow",
@@ -493,7 +678,8 @@
       "decision_note_zh": "關鍵工程突破：嚴格鎖死 MLComputeUnits.cpuAndNeuralEngine 實現 0% Metal GPU 爭搶，徹底解決 Stage 1 本地 VLM 與 Remote Play 互相拖垮幀率的資源牆。",
       "decision_note_en": "Key systems breakthrough: pinning CoreML to cpuAndNeuralEngine eliminated 100% of Metal GPU contention, breaking the Stage 1 resource wall between Remote Play and local inference.",
       "duration_or_dims": "1880×1000 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s2_v22_netron_arch",
@@ -514,7 +700,8 @@
       "decision_note_zh": "訓練與部署解耦：將高昂的像素重建／輔助監督頭保留在 PyTorch AMP 訓練期作為表徵雕琢工具，部署端徹底剝離以換取極致 ANE 吞吐量。",
       "decision_note_en": "Train-deploy decoupling: expensive auxiliary reconstruction decoders shape latent structure during PyTorch training and are stripped at CoreML export for 0.00 ms runtime overhead.",
       "duration_or_dims": "2020×1620 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s2_v22_training_curves",
@@ -535,7 +722,8 @@
       "decision_note_zh": "經驗觀察：在存在部分自動標籤噪音的 97K 幀資料集上，多任務聯合表徵學習仍能讓視覺編碼器與動作控制同步收斂並大幅勝出早期版本。",
       "decision_note_en": "Empirical finding: even over 97K frames with partial auto-label noise, multi-task representation learning converged cleanly across perception, action accuracy, and confidence calibration.",
       "duration_or_dims": "1440×552 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s2_v22_ablation_bars",
@@ -556,7 +744,8 @@
       "decision_note_zh": "反直覺收穫：模型精細化與抗過擬合校準不僅把控制誤差砍半，連帶透過精簡張量結構讓 ANE 實測延遲反而更快（4.9 ms）。",
       "decision_note_en": "Counterintuitive win: anti-overfitting regularization and confidence calibration cut steering error in half while streamlining tensor ops to trim M4 ANE latency down to 4.9 ms.",
       "duration_or_dims": "1440×822 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s2_golden50_v20_vs_v22",
@@ -577,7 +766,8 @@
       "decision_note_zh": "誠實事後檢討：V2.2 高達 50+ dB 的重建 PSNR 有一部分來自解碼器 Skip-Connection，這項發現促使 Stage 3 V3.0 忍痛移除 Skip 並重估純潛空間保真度。",
       "decision_note_en": "Honest post-mortem: V2.2's 50+ dB RGB PSNR partly benefited from decoder skip-connections—an insight that led Stage 3 V3.0 to remove skips and enforce true latent bottlenecks.",
       "duration_or_dims": "1440×1026 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v22_to_v30_evolution",
@@ -598,7 +788,8 @@
       "decision_note_zh": "系統化迭代紀律：每一次版本升級皆對應明確的實機失敗歸因，而非盲目堆疊參數量。",
       "decision_note_en": "Disciplined iteration: every version bump maps directly to a recorded live-PS5 failure mode rather than blind parameter scaling.",
       "duration_or_dims": "2200×1450 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v3_system_flow",
@@ -619,7 +810,8 @@
       "decision_note_zh": "S2 Pause-to-Plan 安全原則：呼叫高層 VLM 思考時先暫停遊戲，徹底杜絕 Stage 1 思考期間遭車撞或被警逮捕的慘劇。",
       "decision_note_en": "S2 Pause-to-Plan safety principle: pausing PS5 during high-level VLM deliberation eliminated mid-thought crashes and arrests inherited from Stage 1.",
       "duration_or_dims": "2120×1260 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v3_worldmodel_netron",
@@ -640,7 +832,8 @@
       "decision_note_zh": "極致精簡：透過 2.738M 精煉動力學核心搭配 5.461M 視覺編碼器，為後續 V3.2 多步長（+1/+5/+10）與 V3.3 光流頭預留充裕的實時算力餘裕。",
       "decision_note_en": "Compact dynamics core: keeping the world model at 2.738M parameters (2.069 ms) left ample real-time headroom for V3.2 multi-horizon (+1/+5/+10) and V3.3 Flow-Warp heads.",
       "duration_or_dims": "1820×1830 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_fsm_architecture",
@@ -661,7 +854,8 @@
       "decision_note_zh": "工程槓桿轉折點：免重編熱載入 FSM 把每次除錯修復週期從數十分鐘縮短到數十秒，直接撐起 Stage 4 12 小時衝刺的密集熱修補節奏。",
       "decision_note_en": "Engineering leverage point: zero-recompile hot-reload YAML states shrank bug-fix cycles from tens of minutes to seconds, enabling rapid live patching during the Stage 4 12-hour sprint.",
       "duration_or_dims": "1120×470 SVG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_mislead_false_safe",
@@ -682,7 +876,8 @@
       "decision_note_zh": "AI 開發重大發現：這張圖揭穿了「訓練集風險標籤稀疏與過度自信」的根因，直接催生 V3.1 125K 標籤清洗、Sigmoid TTC 風險斜坡，以及 V3.3 11D 外生純物理風險頭。",
       "decision_note_en": "Major AI discovery: this forensic smoking gun exposed sparse risk labels and overconfident false negatives—directly triggering V3.1 125K cleaning, sigmoid TTC ramps, and V3.3 11D exogenous PhysRisk.",
       "duration_or_dims": "1280×754 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v32_multihorizon",
@@ -703,7 +898,8 @@
       "decision_note_zh": "為什麼非做 +1/+5/+10 不可：僅預測 +1 幀（~33 ms）太容易靠複製當前幀偷懶；拉長至 +5/+10 步迫使世界模型真正理解彎道曲率與逼近速度。",
       "decision_note_en": "Why +1/+5/+10 matters: predicting +1 frame (~33 ms) invites copy-last shortcuts; supervising +5 and +10 steps ahead forces genuine understanding of road curvature and closing speed.",
       "duration_or_dims": "1440×1128 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v33_flow_warp_proof",
@@ -724,7 +920,8 @@
       "decision_note_zh": "表徵升級實證：光流場將原本耗費大量容量的紋理重繪轉化為低維幾何位移場，使 8M 級微型世界模型也能在夜間高對比場景產出清晰前瞻畫面。",
       "decision_note_en": "Representation win: predicting dense motion fields instead of redrawing pixels from scratch lets an 8M-parameter model produce crisp multi-horizon rollouts even in high-contrast night scenes.",
       "duration_or_dims": "1440×834 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s3_v33_waveforms_v30_v31_v33",
@@ -745,7 +942,8 @@
       "decision_note_zh": "閉環科學驗證：同一場曾打臉 V3.0 的攔腰事故（對應 Mislead A），在 V3.3 波形圖上獲得了鐵證如山的修復證明。",
       "decision_note_en": "Closed-loop scientific proof: the exact T-bone accident that defeated V3.0 (Mislead A) is cleanly detected and bounded by V3.3's calibrated PhysRisk waveform.",
       "duration_or_dims": "1440×1122 JPG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s4_epoch01_scoreboard",
@@ -766,7 +964,8 @@
       "decision_note_zh": "作者關鍵暫停決策：與其繼續盲目微調模型，不如先把「會說實話的目標函數」打磨到無懈可擊，於 Epoch 06 起全面啟用 Strict Anti-Cheat。",
       "decision_note_en": "Vic's pause-and-measure decision: rather than forcing more blind training cycles, harden the objective function until it cannot be gamed—culminating in Epoch 06 Strict Anti-Cheat.",
       "duration_or_dims": "1400×1000 PNG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s4_epoch08_collapse",
@@ -787,7 +986,8 @@
       "decision_note_zh": "高訊噪比除錯工具：Panel 2 動能導數 dS/dt（紅綠柱）與 Panel 3B 誠實死區拆解，讓團隊一眼抓出「意外暫停 174s」這個頭號殺手並立刻打上雙補丁。",
       "decision_note_en": "High-SNR debugging lens: Panel 2 momentum derivative dS/dt and Panel 3B dead-time breakdown pinpointed 'Unintended Pause (174s)' as the #1 killer for immediate hot-patching.",
       "duration_or_dims": "1400×1000 PNG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     },
     {
       "id": "fig_s4_epoch12_recovery",
@@ -808,7 +1008,8 @@
       "decision_note_zh": "V4.0 資料引擎就緒訊號：誠實目標函數 + 自動化 0%-HUD 黃金／失敗分片管線正式定型，宣告 Stage 5 V4.0 訓練與端到端閉環演化的開始。",
       "decision_note_en": "V4.0 readiness milestone: honest objective scoring paired with automated 0%-HUD gold/failure sharding is now operational, unlocking Stage 5 V4.0 model scaling.",
       "duration_or_dims": "1400×1000 PNG",
-      "shared_public": true
+      "shared_public": true,
+      "featuredEssential": false
     }
   ]
 }

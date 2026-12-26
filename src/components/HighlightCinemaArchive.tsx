@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Film, Image as ImageIcon, Layers, ExternalLink } from 'lucide-react';
+import { Film, Image as ImageIcon, Layers, ExternalLink, Sparkles, Archive } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
 import { MediaCard } from './MediaGallery';
@@ -16,6 +16,13 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
   onExpandImage,
 }) => {
   const { t } = useApp();
+  const hasEssentialMetadata = useMemo(
+    () => items.some((i) => i.featuredEssential === true),
+    [items]
+  );
+
+  // Default to high-signal Essential Signature Clips when manifest marks featuredEssential
+  const [showFullArchive, setShowFullArchive] = useState<boolean>(!hasEssentialMetadata);
   const [stageFilter, setStageFilter] = useState<'all' | number>('all');
   const [kindFilter, setKindFilter] = useState<'all' | 'video' | 'image'>('all');
   const [catFilter, setCatFilter] = useState<string>('all');
@@ -39,44 +46,86 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
     return entry ? t(entry.zh, entry.en) : c;
   };
 
+  const baseItems = useMemo(() => {
+    if (showFullArchive || !hasEssentialMetadata) return items;
+    return items.filter((i) => i.featuredEssential === true);
+  }, [items, showFullArchive, hasEssentialMetadata]);
+
   const categories = useMemo(
-    () => Array.from(new Set(items.map((i) => i.category).filter(Boolean))),
-    [items]
+    () => Array.from(new Set(baseItems.map((i) => i.category).filter(Boolean))),
+    [baseItems]
   );
 
   const filtered = useMemo(() => {
-    return items.filter((item) => {
+    return baseItems.filter((item) => {
       if (stageFilter !== 'all' && item.stage !== stageFilter) return false;
       if (kindFilter === 'video' && !isVideo(item)) return false;
       if (kindFilter === 'image' && isVideo(item)) return false;
       if (catFilter !== 'all' && item.category !== catFilter) return false;
       return true;
     });
-  }, [items, stageFilter, kindFilter, catFilter]);
+  }, [baseItems, stageFilter, kindFilter, catFilter]);
 
   if (!items || items.length === 0) return null;
 
-  const videoCount = items.filter(isVideo).length;
-  const imageCount = items.length - videoCount;
+  const essentialCount = items.filter((i) => i.featuredEssential === true).length;
+  const videoCount = baseItems.filter(isVideo).length;
+  const imageCount = baseItems.length - videoCount;
 
   return (
     <section className="paper-section" id="sec-media-cinema">
-      <div className="section-header">
+      <div className="section-header full-span">
         <div className="section-kicker">
           <Film size={14} />
-          <span>{t('EMPIRICAL ARCHIVE · 實機精華影片與圖庫', 'EMPIRICAL ARCHIVE · HIGHLIGHT CINEMA & FIGURE GALLERY')}</span>
+          <span>{t('EMPIRICAL CINEMA · 精選代表實機影片庫', 'EMPIRICAL CINEMA · CURATED SIGNATURE FOOTAGE')}</span>
         </div>
         <h2 className="section-title">
-          {t('全階段實機精華影片庫與架構圖表（Google Drive 串流）', 'Full-Stage Highlight Cinema & Architectural Figures')}
+          {showFullArchive || !hasEssentialMetadata
+            ? t('全階段研究素材庫（實機影片與原始圖表）', 'Full Research Media Archive (All Footage & Figures)')
+            : t(
+                `精選代表影片庫（${essentialCount} 支核心實機與導讀，每支聚焦關鍵問題與突破）`,
+                `Curated Signature Cinema (${essentialCount} Essential Clips & Explainers)`
+              )}
         </h2>
         <p className="section-lead">
           {t(
-            '依階段、失敗反例或突破驗證篩選全部實機錄影與實驗圖表。為維持網頁秒開體驗，影片僅於點擊「播放」後按需載入 Google Drive 播放器。',
-            'Filter all curated PS5 footage and experimental figures by stage or outcome. For instant page loads, Google Drive iframes mount strictly on-demand upon click.'
+            '所有實機影片皆支援原生 HTML5 播放器（即時拖曳進度、倍速切換、全螢幕），並保留 Google Drive 公開備份。預設僅呈現最具代表性的關鍵轉折片段，可隨時展開全部研究素材。',
+            'Every clip streams via native HTML5 video (instant scrubbing, speed toggle, fullscreen) with Google Drive mirrors. Defaults to essential high-signal clips; expand anytime for the full archive.'
           )}
         </p>
-        {showcaseFolderUrl && (
-          <div style={{ marginTop: 12 }}>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 14 }}>
+          {hasEssentialMetadata && (
+            <button
+              type="button"
+              className={`pill-tab ${!showFullArchive ? 'active' : ''}`}
+              onClick={() => {
+                setShowFullArchive(false);
+                setStageFilter('all');
+                setKindFilter('all');
+                setCatFilter('all');
+              }}
+            >
+              <Sparkles size={13} />
+              {t(`精選代表片段 (${essentialCount})`, `Signature Essential Clips (${essentialCount})`)}
+            </button>
+          )}
+          {hasEssentialMetadata && (
+            <button
+              type="button"
+              className={`pill-tab ${showFullArchive ? 'active' : ''}`}
+              onClick={() => {
+                setShowFullArchive(true);
+                setStageFilter('all');
+                setKindFilter('all');
+                setCatFilter('all');
+              }}
+            >
+              <Archive size={13} />
+              {t(`展開完整研究素材庫 (${items.length} 項)`, `Show Full Archive (${items.length} Items)`)}
+            </button>
+          )}
+          {showcaseFolderUrl && (
             <a
               href={showcaseFolderUrl}
               target="_blank"
@@ -90,11 +139,11 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
               )}
               <ExternalLink size={13} />
             </a>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      <div className="distill-wide">
+      <div className="rail-wide">
         <div
           style={{
             display: 'flex',
@@ -112,10 +161,10 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
           <div className="pill-tabs">
             <button type="button" className={`pill-tab ${stageFilter === 'all' ? 'active' : ''}`} onClick={() => setStageFilter('all')}>
               <Layers size={13} />
-              {t(`全部階段 (${items.length})`, `All Stages (${items.length})`)}
+              {t(`全部階段 (${baseItems.length})`, `All Stages (${baseItems.length})`)}
             </button>
             {[1, 2, 3, 4].map((st) => {
-              const cnt = items.filter((i) => i.stage === st).length;
+              const cnt = baseItems.filter((i) => i.stage === st).length;
               if (cnt === 0) return null;
               return (
                 <button
@@ -131,19 +180,21 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-            <div className="pill-tabs">
-              <button type="button" className={`pill-tab ${kindFilter === 'all' ? 'active' : ''}`} onClick={() => setKindFilter('all')}>
-                {t('全部', 'All')}
-              </button>
-              <button type="button" className={`pill-tab ${kindFilter === 'video' ? 'active' : ''}`} onClick={() => setKindFilter('video')}>
-                <Film size={13} />
-                {t(`影片 (${videoCount})`, `Videos (${videoCount})`)}
-              </button>
-              <button type="button" className={`pill-tab ${kindFilter === 'image' ? 'active' : ''}`} onClick={() => setKindFilter('image')}>
-                <ImageIcon size={13} />
-                {t(`圖表 (${imageCount})`, `Figures (${imageCount})`)}
-              </button>
-            </div>
+            {imageCount > 0 && (
+              <div className="pill-tabs">
+                <button type="button" className={`pill-tab ${kindFilter === 'all' ? 'active' : ''}`} onClick={() => setKindFilter('all')}>
+                  {t('全部', 'All')}
+                </button>
+                <button type="button" className={`pill-tab ${kindFilter === 'video' ? 'active' : ''}`} onClick={() => setKindFilter('video')}>
+                  <Film size={13} />
+                  {t(`影片 (${videoCount})`, `Videos (${videoCount})`)}
+                </button>
+                <button type="button" className={`pill-tab ${kindFilter === 'image' ? 'active' : ''}`} onClick={() => setKindFilter('image')}>
+                  <ImageIcon size={13} />
+                  {t(`圖表 (${imageCount})`, `Figures (${imageCount})`)}
+                </button>
+              </div>
+            )}
 
             {categories.length > 1 && (
               <select

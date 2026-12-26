@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Play, ExternalLink, Maximize2, X, Film, Image as ImageIcon, AlertCircle, Sparkles } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
@@ -115,27 +115,64 @@ interface MediaCardProps {
 export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => {
   const { lang, t } = useApp();
   const [playing, setPlaying] = useState(false);
+  const [streamFailed, setStreamFailed] = useState(false);
+  const [rate, setRate] = useState<number>(1);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const video = isVideoItem(item);
   const title = lang === 'zh' ? item.title_zh : item.title_en;
   const caption = lang === 'zh' ? item.caption_zh : item.caption_en;
   const decisionNote = lang === 'zh' ? item.decision_note_zh : item.decision_note_en;
+  const keyProblem = lang === 'zh' ? item.keyProblem_zh : item.keyProblem_en;
+  const highlightMoment = lang === 'zh' ? item.highlightMoment_zh : item.highlightMoment_en;
+  const takeaway = lang === 'zh' ? item.takeaway_zh : item.takeaway_en;
+  const hasStoryBeats = Boolean(keyProblem || highlightMoment || takeaway);
+  const localPoster = resolveLocalAsset(item.fallbackLocalPath) || item.imageUrl;
+  const useNativeStream = Boolean(video && item.streamUrl && !streamFailed);
+  const canPlayInline = Boolean(video && (item.streamUrl || item.embedUrl));
+
+  const setSpeed = (nextRate: number) => {
+    setRate(nextRate);
+    if (videoRef.current) videoRef.current.playbackRate = nextRate;
+  };
 
   return (
     <article className="media-card">
       <div className="media-poster-wrap">
-        {video && playing && item.embedUrl ? (
-          <iframe
-            className="media-iframe"
-            src={item.embedUrl}
-            title={title}
-            allow="autoplay; fullscreen"
-            allowFullScreen
-          />
+        {canPlayInline && playing ? (
+          useNativeStream && item.streamUrl ? (
+            <video
+              key={item.streamUrl}
+              ref={videoRef}
+              className="media-iframe"
+              controls
+              playsInline
+              autoPlay
+              preload="metadata"
+              poster={localPoster}
+              src={item.streamUrl}
+              onLoadedMetadata={() => {
+                if (videoRef.current) {
+                  videoRef.current.playbackRate = rate;
+                  videoRef.current.play().catch(() => {});
+                }
+              }}
+              onError={() => setStreamFailed(true)}
+              style={{ background: '#05070c', objectFit: 'contain' }}
+            />
+          ) : item.embedUrl ? (
+            <iframe
+              className="media-iframe"
+              src={item.embedUrl}
+              title={title}
+              allow="autoplay; fullscreen"
+              allowFullScreen
+            />
+          ) : null
         ) : (
           <>
             <ResilientMediaImage item={item} alt={title} className="media-poster-img" preferLocalFirst={true} />
-            {video && item.embedUrl ? (
+            {canPlayInline ? (
               <button
                 type="button"
                 className="media-play-overlay"
@@ -146,7 +183,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
                   <Play size={22} fill="#ffffff" style={{ marginLeft: 2 }} />
                 </div>
                 <span style={{ fontSize: '0.78rem', fontWeight: 600, fontFamily: 'var(--font-mono)', letterSpacing: '0.04em' }}>
-                  {t('點擊載入 Google Drive 影片', 'CLICK TO PLAY GOOGLE DRIVE VIDEO')}
+                  {t('點擊立即播放實機影片', 'PLAY VIDEO INLINE')}
                 </span>
               </button>
             ) : (
@@ -182,38 +219,119 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
         </div>
 
         <h4 className="media-card-title">{title}</h4>
-        <p className="media-card-caption">{caption}</p>
 
-        {decisionNote && (
-          <div className="media-decision-note">
-            <strong style={{ color: 'var(--accent-amber)', marginRight: 5 }}>
-              {t('決策筆記：', 'Insight:')}
-            </strong>
-            {decisionNote}
+        {hasStoryBeats ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', flex: 1 }}>
+            {keyProblem && (
+              <div
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--accent-crimson-soft)',
+                  borderLeft: '3px solid var(--accent-crimson)',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.48,
+                  color: 'var(--ink-primary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent-crimson)', marginRight: 5 }}>
+                  {t('關鍵問題點：', 'Key Problem:')}
+                </strong>
+                {keyProblem}
+              </div>
+            )}
+            {highlightMoment && (
+              <div
+                style={{
+                  padding: '7px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--accent-primary-soft)',
+                  borderLeft: '3px solid var(--accent-primary)',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.48,
+                  color: 'var(--ink-primary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent-primary)', marginRight: 5 }}>
+                  {t('必看亮點：', 'Watch For:')}
+                </strong>
+                {highlightMoment}
+              </div>
+            )}
+            {takeaway && (
+              <div
+                style={{
+                  marginTop: 'auto',
+                  padding: '7px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--accent-amber-soft)',
+                  borderLeft: '3px solid var(--accent-amber)',
+                  fontSize: '0.8rem',
+                  lineHeight: 1.48,
+                  color: 'var(--ink-primary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent-amber)', marginRight: 5 }}>
+                  {t('促成決策／結果：', 'Takeaway:')}
+                </strong>
+                {takeaway}
+              </div>
+            )}
           </div>
+        ) : (
+          <>
+            <p className="media-card-caption">{caption}</p>
+
+            {decisionNote && (
+              <div className="media-decision-note">
+                <strong style={{ color: 'var(--accent-amber)', marginRight: 5 }}>
+                  {t('決策筆記：', 'Insight:')}
+                </strong>
+                {decisionNote}
+              </div>
+            )}
+          </>
         )}
 
         <div className="media-card-actions">
-          {video && item.embedUrl ? (
-            <button
-              type="button"
-              className="pill-tab"
-              style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-              onClick={() => setPlaying((p) => !p)}
-            >
-              {playing ? t('收起播放器', 'Close Player') : t('站內播放', 'Play Inline')}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="pill-tab"
-              style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-              onClick={() => onExpandImage(item)}
-            >
-              <Maximize2 size={12} />
-              {t('放大檢視', 'Inspect')}
-            </button>
-          )}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+            {canPlayInline ? (
+              <button
+                type="button"
+                className="pill-tab"
+                style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                onClick={() => setPlaying((p) => !p)}
+              >
+                {playing ? t('收起播放器', 'Close Player') : t('站內播放', 'Play Inline')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="pill-tab"
+                style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                onClick={() => onExpandImage(item)}
+              >
+                <Maximize2 size={12} />
+                {t('放大檢視', 'Inspect')}
+              </button>
+            )}
+
+            {playing && useNativeStream && (
+              <div style={{ display: 'inline-flex', gap: 3 }}>
+                {[1, 1.5, 2].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    className={`pill-tab ${rate === r ? 'active' : ''}`}
+                    style={{ padding: '2px 6px', fontSize: '0.68rem', fontFamily: 'var(--font-mono)' }}
+                    onClick={() => setSpeed(r)}
+                  >
+                    {r}×
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {item.viewUrl && (
             <a
@@ -222,7 +340,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
               rel="noopener noreferrer"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-mono)', fontSize: '0.73rem' }}
             >
-              {t('Google Drive 開啟', 'Open in Drive')}
+              {t('Google Drive 備份', 'Drive Mirror')}
               <ExternalLink size={12} />
             </a>
           )}

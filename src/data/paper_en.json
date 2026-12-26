@@ -437,6 +437,14 @@
         },
         {
           "type": "widget",
+          "widgetId": "stage1_stitched_arch",
+          "id": "w-stage1-stitched-arch",
+          "title": "Interactive Architecture Diagram: Stage 1 4-Tier Stitched Stack & M4 Contention Bottlenecks",
+          "subtitle": "Click any tier to inspect verified latencies, failure rates, and why bolting off-the-shelf models together stalled on black-box PS5 (native HTML/SVG redraw).",
+          "layout": "wide"
+        },
+        {
+          "type": "widget",
           "widgetId": "latency_simulator",
           "title": "Interactive Simulator: Real-Time Latency & Compute Contention Wall (Stage 1 vs. Pure-ANE)",
           "subtitle": "Adjust vehicle speed and toggle between Cloud VLM (1,469–2,693 ms), Local MLX/7B contention, and Apple M4 Pure-ANE (4.4–5.4 ms) to see blind braking distance in real time.",
@@ -447,22 +455,11 @@
           "type": "media_gallery",
           "id": "gal-s1-videos",
           "layout": "grid_2",
-          "title": "Stage 1 Live Highlights: Cloud Latency Wall & Stitched YOLO+Depth Lamppost Crash",
-          "subtitle": "Click any poster thumbnail to stream the curated Google Drive highlight clip (Dec 16–17 captures).",
+          "title": "Stage 1 Signature Evidence (2 Clips): 2.7s Cloud Freeze & Stitched Vision Lamppost Crash",
+          "subtitle": "Two decisive failure clips proving why multi-second cloud loops freeze locomotion and why 10.6 Hz stitched YOLO+Depth still rams a roadside lamppost.",
           "mediaIds": [
             "vid_s1_cloud_vlm_latency",
             "vid_s1_stitched_yolo_depth_crash"
-          ]
-        },
-        {
-          "type": "media_gallery",
-          "id": "gal-s1-ui",
-          "layout": "grid_2",
-          "title": "Stage 1 Native UI Artifacts: Cloud Proposal Approval (1,696 ms) & 4-Tier Goal Hierarchy",
-          "subtitle": "Click either figure to inspect full-resolution telemetry overlays.",
-          "mediaIds": [
-            "fig_s1_vlm_approval_ui",
-            "fig_s1_4tier_goal_hierarchy"
           ]
         },
         {
@@ -570,15 +567,12 @@
           "layout": "wide"
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s2-arch",
-          "layout": "grid_2",
-          "title": "Stage 2 Dual-Hardware Isolation & V2.2-Final Netron Operator Graph",
-          "subtitle": "Pinning MLComputeUnits.cpuAndNeuralEngine (0% Metal GPU) keeps Metal 100% free for Remote Play and S2 VLM planning.",
-          "mediaIds": [
-            "fig_s2_v22_system_flow",
-            "fig_s2_v22_netron_arch"
-          ]
+          "type": "widget",
+          "widgetId": "stage2_dual_lane_arch",
+          "id": "w-stage2-dual-lane-arch",
+          "title": "Interactive System Diagram: M4 3-Lane Hardware Isolation & V2.2-Final Train-vs-Deploy Graph",
+          "subtitle": "Tab A contrasts M4 Metal GPU (S2/S1) against Pure-ANE (0% GPU · 4.87 ms); Tab B toggles training-only decoders stripped to 0.00 ms at CoreML export.",
+          "layout": "wide"
         },
         {
           "type": "heading",
@@ -640,13 +634,11 @@
           "type": "media_gallery",
           "id": "gal-s2-videos",
           "layout": "grid_2",
-          "title": "Stage 2 Live Highlights, Collision Forensics, Post-Fix Proof & Held-Out Side-by-Side",
-          "subtitle": "Balancing the sub-5 ms Pure-ANE breakthrough with honest collision and marathon audits.",
+          "title": "Stage 2 Signature Contrast (2 Clips): Collision & Label-Noise Audit vs. First 4.87 ms Pure-ANE Drive",
+          "subtitle": "One clip exposes residual collision blind spots under noisy labels; the other proves our 600× latency leap into smooth live Pure-ANE driving.",
           "mediaIds": [
-            "vid_s2_v22_live_highlights",
             "vid_s2_v22_collision_audit",
-            "vid_s2_v22_run2b_postfix",
-            "vid_s2_v22_heldout_showcase"
+            "vid_s2_v22_live_highlights"
           ]
         },
         {
@@ -697,30 +689,6 @@
             "label": "Note 4.1",
             "text": "V3.0 Regime C also proved `stuck_prob` averaged just 5.44% on blocked-wall stalls (confirming deterministic K2/K3 watchdogs are mandatory), and caught a Stage 0 `cam_pose` `argmax(|grad|)` bug labeling top-down pickup roofs as +0.95 (sky!)."
           }
-        },
-        {
-          "type": "media_gallery",
-          "id": "gal-s3-v30-arch",
-          "layout": "grid_3",
-          "title": "Stage 3 V3 Architecture: Evolution Flowchart, S2→S1→S0 Loop & WorldModelV3 Contract",
-          "subtitle": "Tracing V2.2 into V3.0's no-skip latent bottleneck, S2 Pause-to-Plan safety, and 2.738M RoPE core.",
-          "mediaIds": [
-            "fig_s3_v22_to_v30_evolution",
-            "fig_s3_v3_system_flow",
-            "fig_s3_v3_worldmodel_netron"
-          ]
-        },
-        {
-          "type": "media_gallery",
-          "id": "gal-s3-v30-proofs",
-          "layout": "grid_3",
-          "title": "Stage 3 V3.0 Physics Proofs: 3-Regime Dynamics, Counterfactual Actions & 32-Slot Compass",
-          "subtitle": "Demonstrating unified on-foot/driving/water dynamics, action sensitivity, and egocentric bearing memory.",
-          "mediaIds": [
-            "vid_s3_3regime_dynamics",
-            "vid_s3_counterfactual",
-            "vid_s3_memory_compass"
-          ]
         },
         {
           "type": "paragraph",
@@ -786,29 +754,77 @@
           ]
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s3-v33-live",
-          "layout": "grid_2",
-          "title": "Stage 3 V3.3 Contrast: 100-Frame Active Flow-Warp vs. Live SUV Police Box-In Failure",
-          "subtitle": "Even at 4.92 ms ANE, live adversarial police box-ins underscored the need for tactical FSMs and objective scoring.",
-          "mediaIds": [
-            "vid_s3_v33_flow_warp_demo",
-            "vid_s3_v33_police_boxin_fail"
-          ]
-        },
-        {
           "type": "heading",
           "id": "h-s3-fsm",
           "level": 2,
-          "text": "Hierarchical Skill FSM (SF / GF K6 Masks), Call Graph & Minimap-3D Synchronization"
+          "text": "Full 5-Tier Control Hierarchy (Goal → S2/S1 → Vision/WM → SF & GF → DualSense), SF vs. GF & 24-Node Call Graph"
+        },
+        {
+          "type": "paragraph",
+          "text": "To harmonize slow semantic planning, 60 Hz neural physics, and zero-violation safety invariants, Stages 3–4 formalized a strict **5-Tier Closed-Loop Control Hierarchy (Goal → S2/S1 → Vision & World Model → Skill FSM & Guard FSM → DualSense)**: **T1 Goal/Objective** defines true progress via $S_{15}$ and 1 Hz Live Vitality (`V3LiveVitalityScoreTracker`), firing `survivalRecommended` when $V(t) < 40$; **T2 S2/S1 Tactical** reserves M4 Metal GPU strictly for event-triggered VLM menu rescue (>3.5s stuck, zero interference during driving) while 60 Hz Swift CPU produces `CLIP-512` intents, 9-bin corridor depth/road profiles, and minimap sync scores; **T3 Vision & World Model** (`VisionV31` + `WorldModelV33`) runs on M4 Pure-ANE in 4.42–5.45 ms (0% GPU), packing 3D depth, optical flow, 11D exogenous PhysRisk, and ego-speed into a 47-field `ctx.obs` sensor bus; **T4 Execution** splits orthogonally into **Slot 2 Skill FSM (SF, hot-reloadable procedural skills)** and **Slot 1 Guard FSM (GF, boot-locked immutable guards)** strictly before **T5 `libchiaki` 60 Hz DualSense** closes the physical PS5 loop.",
+          "sidenote": {
+            "id": "sn-4-hier",
+            "label": "Note 4.2",
+            "text": "Authority shift across Stages 1–4: Stage 1 had slow VLMs pressing keys directly → Stage 2 paired V2.2 with 95K lines of monolithic Swift rules → Stage 3 tried hybrid 0.80 switching (tug-of-war) → **Stage 4 locked 100% SF Takeover (`takeoverActConf = 1.01`)**, cleanly turning Vision/WM into a pure 60 Hz `ctx.obs` physics bus + Shadow DPO evaluator."
+          }
+        },
+        {
+          "type": "table",
+          "id": "tbl-sf-vs-gf",
+          "caption": "Table 3: Orthogonal Split Between Skill FSM (SF, Slot 2) and Guard FSM (GF, Slot 1) — Preventing 17×9×5 State Explosion (Source: fsm_callgraph_hierarchy.json)",
+          "layout": "wide",
+          "headers": [
+            "Architectural Axis",
+            "Skill FSM (SF · Slot 2 Procedural Skills)",
+            "Guard FSM (GF · Slot 1 Safety Envelope)"
+          ],
+          "rows": [
+            [
+              "Core Responsibility",
+              "Procedural goal-seeking (How to achieve): search, approach, lockpick, hotwire, GPS, corridor drive, sell, survive",
+              "Continuous safety invariants (What must NEVER happen): per-tick illegal-input strip, stall/water/hotwire watchdogs"
+            ],
+            [
+              "Slot & Mutability",
+              "Slot 2 (`task.js`) — hot-reloaded atomically via `POST /api/v3/fsm/load` in < 1s (zero Xcode rebuild)",
+              "Slot 1 (`static_guards.js`) — locked immutable at boot; hot-reload API cannot bypass or weaken safety"
+            ],
+            [
+              "60 Hz Priority",
+              "Runs first each tick, reading `ctx.obs` & 0.08 ms `cv.match` to propose candidate action + `stage`",
+              "Runs synchronously post-SF and strictly pre-DualSense with absolute veto & allow-list masking authority"
+            ],
+            [
+              "Control Topology",
+              "Hierarchical Loop / Call-Return stack (`activeCallStack`); atomic skills `return` results to callers",
+              "Always-on lightweight watchdogs (K2–K5) + stateless 9-stage whitelist lookup (K6), call-stack agnostic"
+            ],
+            [
+              "Upward Feedback",
+              "Feeds clean corridor demos (`corridor_dagger_distill`) & verified `stage_done_prob` edges",
+              "`gf_k3` feeds `ctx.flags.k3NeedsHotwire` back to SF; `gf_k6` logs masked actions for `k6_contrastive_dpo`"
+            ]
+          ],
+          "highlightRowIndices": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "hierarchy_fsm_callgraph",
+          "id": "w-hierarchy-fsm-callgraph",
+          "title": "Interactive Architecture: 5-Tier Control Hierarchy, SF vs. GF, Real 24-Node Call Graph & V2.2→V3.3 Flow",
+          "subtitle": "Tab A inspects the 5-tier hardware stack, feedback loops & Stage 1→4 authority shift; Tab B explores the real 24-node/60-edge zero-overlap Call Graph with a 10-step live mission trace; Tab C maps V2.2→V3.3 evolution.",
+          "layout": "wide"
         },
         {
           "type": "paragraph",
           "text": "In parallel, we stopped forcing a compact continuous network to master millisecond-sensitive lockpick QTEs, seat switches, and hard safety invariants. On Dec 24, we archived legacy CV/BEV/Gemini engines to Drive—slashing Swift from 83 files / 95,368 lines down to **24 files / 24,711 lines (-74.1%)**—and introduced a headless menu-bar host paired with a **JavaScriptCore hot-reloadable Minimal Core v0.1 FSM** (`POST /api/v3/fsm/load`), compressing fix cycles from tens of minutes to seconds.",
           "sidenote": {
             "id": "sn-4-2",
-            "label": "Note 4.2",
-            "text": "The canonical Call Graph (`fsm_call_graph.json`) spans 24 nodes, 17 Skill FSMs (SF), 5 Guard FSMs (GF K2–K6), 9 per-stage K6 action masks, and 60 call/return/guard edges."
+            "label": "Note 4.3",
+            "text": "The canonical Call Graph (`fsm_call_graph.json`) spans 24 nodes, 17 SFs, 5 GFs (K2–K6), 9 K6 masks, and 60 directed edges (14 Call, 14 Return, 4 Loop, 17 SF→GF, 5 GF K3→SF, 6 pipeline I/O), extended in Stage 4 with `evade_police_sf` (0.08 ms wanted-star CV) and `swim_to_shore_sf`—verified zero-overlap in `CallGraphLayoutGeometryTests.swift`."
           }
         },
         {
@@ -846,10 +862,10 @@
           "type": "media_gallery",
           "id": "gal-s3-fsm",
           "layout": "grid_3",
-          "title": "Stage 3 Neuro-Symbolic Breakthroughs: 3-Plane Skill FSM & Live Lockpick / Carjack Proofs",
-          "subtitle": "Zero-recompile YAML/JS control plane + 60 Hz GF K6 data plane delivering verified live QTE lockpicking and 12-second carjacking.",
+          "title": "Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & Full Carjack",
+          "subtitle": "Three high-signal proofs: crisp multi-horizon Flow-Warp defeating MSE blur, deterministic lockpick sweet-spot hits, and a 12-second end-to-end carjack chain.",
           "mediaIds": [
-            "fig_s3_fsm_architecture",
+            "vid_s3_v33_flow_warp_demo",
             "vid_s3_fsm_qte_lockpick",
             "vid_s3_fsm_steal_car_live"
           ]
@@ -927,6 +943,14 @@
           "takeaway": "Human intuition on what deserves reward—and the patience to audit data before burning GPU hours—made Stage 4's data flywheel work."
         },
         {
+          "type": "widget",
+          "widgetId": "stage4_objective_flywheel",
+          "id": "w-stage4-objective-flywheel",
+          "title": "Interactive Flywheel Diagram: Anti-Cheat S15 Objective, 100% SF Takeover & 60 Hz V4.0 Data Engine",
+          "subtitle": "Traces how live 100% SF runs flow through 1 Hz Vitality, 4-tier pixel forensics (catching 34 fake-30FPS clips), and DAgger harvesting into V4.0 shards.",
+          "layout": "wide"
+        },
+        {
           "type": "heading",
           "id": "h-s4-sprint",
           "level": 2,
@@ -968,7 +992,7 @@
         {
           "type": "table",
           "id": "tbl-v4-data-engine",
-          "caption": "Table 3: Stage 4 Automated V3.4/V4.0 Harvester (harvest_v34_training_data.py) Categories, Preview Yields & V4.0 Quotas",
+          "caption": "Table 4: Stage 4 Automated V3.4/V4.0 Harvester (harvest_v34_training_data.py) Categories, Preview Yields & V4.0 Quotas",
           "layout": "wide",
           "headers": [
             "Harvest Category",
@@ -1024,24 +1048,13 @@
         },
         {
           "type": "media_gallery",
-          "id": "gal-s4-failures",
-          "layout": "comparison",
-          "title": "Stage 4 Before-Fix Failure Evidence (Auto-Harvested as High-Value DAgger Shards)",
-          "subtitle": "Every harbor drop or police arrest is now automatically captured with 60 Hz actions to harden V4.0.",
-          "mediaIds": [
-            "vid_s4_before_fix_harbor_water",
-            "vid_s4_before_fix_police_busted"
-          ]
-        },
-        {
-          "type": "media_gallery",
           "id": "gal-s4-gold",
           "layout": "grid_3",
-          "title": "Stage 4 Post-Patch 0%-HUD Gold Shards: Bridge Cruise, Autonomous Lockpick & Night Neon",
-          "subtitle": "12 Epochs yielded 94 audited clips, 14 100% 0%-HUD Gold clips (523.6s), 27 Drive-verified archives, and our first 8,969-frame (3.97 GB) V4.0 shard.",
+          "title": "Stage 4 Before-vs-After Evidence (3 Clips): Harbor Water & Police Bust Traps → Epoch 12 Night Gold Run",
+          "subtitle": "Two auto-harvested failure proofs showing why anti-cheat scoring mattered, contrasted against Epoch 12's 4,904-point post-patch night neon recovery.",
           "mediaIds": [
-            "vid_s4_gold_epoch08_bridge_run",
-            "vid_s4_gold_epoch11_lockpick_suv",
+            "vid_s4_before_fix_harbor_water",
+            "vid_s4_before_fix_police_busted",
             "vid_s4_gold_epoch12_night_fastback"
           ]
         },
@@ -1191,7 +1204,7 @@
         {
           "type": "table",
           "id": "tbl-cross-audit",
-          "caption": "Table 4: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints",
+          "caption": "Table 5: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints",
           "layout": "wide",
           "headers": [
             "Subsystem",
@@ -1265,7 +1278,7 @@
         {
           "type": "table",
           "id": "tbl-human-ai-leverage",
-          "caption": "Table 5: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)",
+          "caption": "Table 6: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)",
           "layout": "wide",
           "headers": [
             "Dimension",
@@ -1736,72 +1749,214 @@
   },
   "videoExplainer": {
     "id": "sec-video-explainer",
-    "mediaId": "vid_explainer_15min_zh",
-    "eyebrow": "FEATURED DEEP-DIVE EXPLAINER · 15-MIN ANIMATED VIDEO",
-    "title": "Watch the 15-Minute Deep-Dive: Two-Voice Technical Dialogue × 1080p Motion Graphics × Live PS5 Footage",
-    "subtitle": "A Mandarin (zh-TW) broadcast-style technical conversation with animated architecture diagrams and real GTA VI PS5 captures—tracing all five stages, Vic's human turning points, and our 29-paper SOTA red-team audit.",
-    "durationLabel": "15:21",
-    "formatLabel": "Two-Male-Voice Technical Dialogue (zh-TW) · 1080p Motion Graphics + Gameplay + Subtitles",
-    "pendingNote": "The 15-minute 1080p animated deep-dive video is currently completing final rendering and Google Drive showcase upload; once ready, the playable Drive embed will appear here automatically while all 9 chapters and 6 interactive web widgets are live below.",
+    "mediaId": "vid_explainer_5min_zh",
+    "eyebrow": "FEATURED EXPLAINER VIDEO · NATIVE PLAYBACK & CHAPTER SEEKING",
+    "title": "5-Minute Plain-Language Story: Teaching an AI to Play GTA VI on a Black-Box PS5 in 10 Days",
+    "subtitle": "Single-narrator Mandarin storytelling × ~70% full-screen PS5 gameplay × clean everyday analogies—zero jargon walls, structured cleanly as Problem → Solution → Everyday Analogy → Result.",
+    "durationLabel": "05:11",
+    "formatLabel": "Single Narrator (zh-TW) · Native 1080p HTML5 Video (Speed Control + Chapter Seek) · Subtitles",
+    "pendingNote": "The 5-minute plain-language story video is finishing final render and upload; switch to the 15-Min Deep-Dive tab to watch immediately while it lands.",
     "chapters": [
       {
-        "id": "01_hook",
-        "timeLabel": "00:00–01:06",
-        "title": "Cold Open: 2.7s Cloud Crash vs. 4.4 ms Pure-ANE",
-        "desc": "Opening contrast framing this 10-day sprint as a human-directed architecture journey led by Vic Hsu.",
+        "id": "01_intro",
+        "timeLabel": "00:00–00:43",
+        "startSec": 0,
+        "beatTag": "Intro",
+        "title": "Opening: No Cheats, No APIs—10 Days on a Retail PS5",
+        "desc": "Day 1 lamppost crash vs. Day 10 night neon traffic—like handing someone a controller with no manual.",
         "vicHighlight": true
       },
       {
-        "id": "02_six_walls",
-        "timeLabel": "01:07–02:25",
-        "title": "Why Black-Box PS5 Is 10× Harder: The 6 Structural Walls",
-        "desc": "Unstoppable 1× clock, zero RAM/API, 3D camera coupling, hybrid analog/QTE/menu topology, irreversible penalties, and M4 budgets."
-      },
-      {
-        "id": "03_stage1_stitching",
-        "timeLabel": "02:26–03:57",
-        "title": "Stage 1 Model Stitching Wall & Vic's Decisive Pivot",
-        "desc": "From wrapping native libchiaki to falsifying cloud/MLX/ACT stitching—and Vic pivoting to DualSense world-model capture.",
+        "id": "02_stage1",
+        "timeLabel": "00:43–01:34",
+        "startSec": 43,
+        "beatTag": "Analogy",
+        "title": "Stage 1: Cloud Brains Too Slow—Vic Calls a Clean Stop",
+        "desc": "A 3-second delay is phoning a friend for steering advice at 80 km/h—driving blind across half a football field.",
         "vicHighlight": true
       },
       {
-        "id": "04_stage2_worldmodel",
-        "timeLabel": "03:58–06:12",
-        "title": "Stage 2 Vision Encoder ↔ World Model & Label Contamination",
-        "desc": "Intuitive breakdown of ConvNeXt-Femto dual latents, CLIP-512 intents, USD 8.1 / 4.87 ms Pure-ANE, and the 2.5h marathon wake-up call."
+        "id": "03_stage2",
+        "timeLabel": "01:34–02:27",
+        "startSec": 94,
+        "beatTag": "Solution",
+        "title": "Stage 2: Intuitive Eyes + Predictive Brain (600× Faster)",
+        "desc": "Like a seasoned driver glancing once for spatial feel—shrinking latency to 0.005 s (200×/sec) with 0% GPU clash."
       },
       {
-        "id": "05_stage3_v3_fsm",
-        "timeLabel": "06:13–08:57",
-        "title": "Stage 3 Flow-Warp, 11D Exogenous Risk & Skill FSM",
-        "desc": "125K forensic cleaning, the MSE Blur Paradox, the 53/53 coasting-crash shortcut, plus Vic's K6 hard masks & minimap-3D fusion.",
+        "id": "04_stage3",
+        "timeLabel": "02:27–03:24",
+        "startSec": 147,
+        "beatTag": "Result",
+        "title": "Stage 3: Look 1·5·10 Steps Ahead + Step-by-Step Skill FSM",
+        "desc": "Far lookahead + motion flow for driving, recipe-like Skill FSM + bailout lock for lockpicking/carjacking, and -74% code slimming.",
         "vicHighlight": true
       },
       {
-        "id": "06_stage4_objective",
-        "timeLabel": "08:58–11:02",
-        "title": "Stage 4 Pausing Model Churn: S15 Objective & 12Hr Sprint",
-        "desc": "How the 17:26 overpass pin triggered Vic's 100% SF takeover, anti-cheat S15 formula, 1 Hz Vitality Sparkline, and V4.0 data engine.",
+        "id": "05_stage4",
+        "timeLabel": "03:24–04:18",
+        "startSec": 204,
+        "beatTag": "Problem",
+        "title": "Stage 4: Fix the Anti-Cheat Exam Rubric & Error Notebook",
+        "desc": "Stopping AI from handing in a blank exam (parking against pillars for zero crash penalty)—12 hrs yielding 24 steals & 14 gold clips.",
         "vicHighlight": true
       },
       {
-        "id": "07_sota_redteam",
-        "timeLabel": "11:03–12:55",
-        "title": "Honest Red-Team SOTA Audit: Did We Reinvent the Wheel?",
-        "desc": "Grilling 29 verified 2011–2026 papers: what truly breaks on black-box PS5 versus 8 ready-made shortcuts we should have used earlier."
+        "id": "06_takeaway",
+        "timeLabel": "04:18–05:11",
+        "startSec": 258,
+        "beatTag": "Summary",
+        "title": "Reality Check & Stage 5 (V4.0) Next Steps",
+        "desc": "You can't drop an F1 engine into a commuter scooter—what's truly blocked in 2026 vs. shortcuts we missed, plus 60 FPS V4."
+      }
+    ],
+    "defaultEdition": "story5m",
+    "editions": [
+      {
+        "id": "story5m",
+        "mediaId": "vid_explainer_5min_zh",
+        "tabLabel": "5-Min Plain-Language Story (Recommended)",
+        "badge": "Recommended · Story-First",
+        "title": "5-Minute Plain-Language Story: Teaching an AI to Play GTA VI on a Black-Box PS5 in 10 Days",
+        "subtitle": "Single-narrator Mandarin storytelling × ~70% full-screen PS5 gameplay × clean everyday analogies—zero jargon walls, structured cleanly as Problem → Solution → Everyday Analogy → Result.",
+        "durationLabel": "05:11",
+        "formatLabel": "Single Narrator (zh-TW) · Native 1080p HTML5 Video (Speed Control + Chapter Seek) · Subtitles",
+        "pendingNote": "The 5-minute plain-language story video is finishing final render and upload; switch to the 15-Min Deep-Dive tab to watch immediately while it lands.",
+        "chapters": [
+          {
+            "id": "01_intro",
+            "timeLabel": "00:00–00:43",
+            "startSec": 0,
+            "beatTag": "Intro",
+            "title": "Opening: No Cheats, No APIs—10 Days on a Retail PS5",
+            "desc": "Day 1 lamppost crash vs. Day 10 night neon traffic—like handing someone a controller with no manual.",
+            "vicHighlight": true
+          },
+          {
+            "id": "02_stage1",
+            "timeLabel": "00:43–01:34",
+            "startSec": 43,
+            "beatTag": "Analogy",
+            "title": "Stage 1: Cloud Brains Too Slow—Vic Calls a Clean Stop",
+            "desc": "A 3-second delay is phoning a friend for steering advice at 80 km/h—driving blind across half a football field.",
+            "vicHighlight": true
+          },
+          {
+            "id": "03_stage2",
+            "timeLabel": "01:34–02:27",
+            "startSec": 94,
+            "beatTag": "Solution",
+            "title": "Stage 2: Intuitive Eyes + Predictive Brain (600× Faster)",
+            "desc": "Like a seasoned driver glancing once for spatial feel—shrinking latency to 0.005 s (200×/sec) with 0% GPU clash."
+          },
+          {
+            "id": "04_stage3",
+            "timeLabel": "02:27–03:24",
+            "startSec": 147,
+            "beatTag": "Result",
+            "title": "Stage 3: Look 1·5·10 Steps Ahead + Step-by-Step Skill FSM",
+            "desc": "Far lookahead + motion flow for driving, recipe-like Skill FSM + bailout lock for lockpicking/carjacking, and -74% code slimming.",
+            "vicHighlight": true
+          },
+          {
+            "id": "05_stage4",
+            "timeLabel": "03:24–04:18",
+            "startSec": 204,
+            "beatTag": "Problem",
+            "title": "Stage 4: Fix the Anti-Cheat Exam Rubric & Error Notebook",
+            "desc": "Stopping AI from handing in a blank exam (parking against pillars for zero crash penalty)—12 hrs yielding 24 steals & 14 gold clips.",
+            "vicHighlight": true
+          },
+          {
+            "id": "06_takeaway",
+            "timeLabel": "04:18–05:11",
+            "startSec": 258,
+            "beatTag": "Summary",
+            "title": "Reality Check & Stage 5 (V4.0) Next Steps",
+            "desc": "You can't drop an F1 engine into a commuter scooter—what's truly blocked in 2026 vs. shortcuts we missed, plus 60 FPS V4."
+          }
+        ]
       },
       {
-        "id": "08_human_ai_playbook",
-        "timeLabel": "12:56–14:18",
-        "title": "Human–AI Co-Design & the Day 0 → Day 7 Playbook",
-        "desc": "Where Vic's human judgment rescued AI blind spots, distilled into a reusable next-time game-agent sequence.",
-        "vicHighlight": true
-      },
-      {
-        "id": "09_stage5_v4_outro",
-        "timeLabel": "14:19–15:21",
-        "title": "Stage 5 V4.0 CausalFlow Blueprint & Interactive Paper Tour",
-        "desc": "Previewing zero-at-zero action-causal flow decomposition, H=4 ActionChunk, 60 Hz Performance Mode, and the living roadmap."
+        "id": "deep15m",
+        "mediaId": "vid_explainer_15min_zh",
+        "tabLabel": "15-Min Deep-Dive Dialogue",
+        "badge": "Deep Dive · Technical",
+        "title": "Watch the 15-Minute Deep-Dive: Two-Voice Technical Dialogue × 1080p Motion Graphics × Live PS5 Footage",
+        "subtitle": "A Mandarin (zh-TW) broadcast-style technical conversation with animated architecture diagrams and real GTA VI PS5 captures—tracing all five stages, Vic's human turning points, and our 29-paper SOTA red-team audit.",
+        "durationLabel": "15:21",
+        "formatLabel": "Two-Male-Voice Technical Dialogue (zh-TW) · 1080p Motion Graphics + Gameplay + Subtitles",
+        "pendingNote": "The 15-minute 1080p animated deep-dive video is currently completing final rendering and Google Drive showcase upload; once ready, the playable Drive embed will appear here automatically while all 9 chapters and 6 interactive web widgets are live below.",
+        "chapters": [
+          {
+            "id": "01_hook",
+            "timeLabel": "00:00–01:06",
+            "title": "Cold Open: 2.7s Cloud Crash vs. 4.4 ms Pure-ANE",
+            "desc": "Opening contrast framing this 10-day sprint as a human-directed architecture journey led by Vic Hsu.",
+            "vicHighlight": true,
+            "startSec": 0
+          },
+          {
+            "id": "02_six_walls",
+            "timeLabel": "01:07–02:25",
+            "title": "Why Black-Box PS5 Is 10× Harder: The 6 Structural Walls",
+            "desc": "Unstoppable 1× clock, zero RAM/API, 3D camera coupling, hybrid analog/QTE/menu topology, irreversible penalties, and M4 budgets.",
+            "startSec": 67
+          },
+          {
+            "id": "03_stage1_stitching",
+            "timeLabel": "02:26–03:57",
+            "title": "Stage 1 Model Stitching Wall & Vic's Decisive Pivot",
+            "desc": "From wrapping native libchiaki to falsifying cloud/MLX/ACT stitching—and Vic pivoting to DualSense world-model capture.",
+            "vicHighlight": true,
+            "startSec": 146
+          },
+          {
+            "id": "04_stage2_worldmodel",
+            "timeLabel": "03:58–06:12",
+            "title": "Stage 2 Vision Encoder ↔ World Model & Label Contamination",
+            "desc": "Intuitive breakdown of ConvNeXt-Femto dual latents, CLIP-512 intents, USD 8.1 / 4.87 ms Pure-ANE, and the 2.5h marathon wake-up call.",
+            "startSec": 238
+          },
+          {
+            "id": "05_stage3_v3_fsm",
+            "timeLabel": "06:13–08:57",
+            "title": "Stage 3 Flow-Warp, 11D Exogenous Risk & Skill FSM",
+            "desc": "125K forensic cleaning, the MSE Blur Paradox, the 53/53 coasting-crash shortcut, plus Vic's K6 hard masks & minimap-3D fusion.",
+            "vicHighlight": true,
+            "startSec": 373
+          },
+          {
+            "id": "06_stage4_objective",
+            "timeLabel": "08:58–11:02",
+            "title": "Stage 4 Pausing Model Churn: S15 Objective & 12Hr Sprint",
+            "desc": "How the 17:26 overpass pin triggered Vic's 100% SF takeover, anti-cheat S15 formula, 1 Hz Vitality Sparkline, and V4.0 data engine.",
+            "vicHighlight": true,
+            "startSec": 538
+          },
+          {
+            "id": "07_sota_redteam",
+            "timeLabel": "11:03–12:55",
+            "title": "Honest Red-Team SOTA Audit: Did We Reinvent the Wheel?",
+            "desc": "Grilling 29 verified 2011–2026 papers: what truly breaks on black-box PS5 versus 8 ready-made shortcuts we should have used earlier.",
+            "startSec": 663
+          },
+          {
+            "id": "08_human_ai_playbook",
+            "timeLabel": "12:56–14:18",
+            "title": "Human–AI Co-Design & the Day 0 → Day 7 Playbook",
+            "desc": "Where Vic's human judgment rescued AI blind spots, distilled into a reusable next-time game-agent sequence.",
+            "vicHighlight": true,
+            "startSec": 776
+          },
+          {
+            "id": "09_stage5_v4_outro",
+            "timeLabel": "14:19–15:21",
+            "title": "Stage 5 V4.0 CausalFlow Blueprint & Interactive Paper Tour",
+            "desc": "Previewing zero-at-zero action-causal flow decomposition, H=4 ActionChunk, 60 Hz Performance Mode, and the living roadmap.",
+            "startSec": 859
+          }
+        ]
       }
     ]
   },

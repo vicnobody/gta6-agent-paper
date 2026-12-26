@@ -27,12 +27,29 @@ export interface HumanVsAiLedger {
   pivots: HumanPivotEntry[];
 }
 
+export type VideoEditionId = 'story5m' | 'deep15m';
+
 export interface VideoChapter {
   id: string;
   timeLabel?: string;
+  startSec?: number;
   title: string;
   desc: string;
   vicHighlight?: boolean;
+  beatTag?: string;
+}
+
+export interface VideoExplainerEdition {
+  id: VideoEditionId;
+  mediaId: string;
+  tabLabel: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  durationLabel: string;
+  formatLabel: string;
+  pendingNote?: string;
+  chapters: VideoChapter[];
 }
 
 export interface VideoExplainerConfig {
@@ -45,6 +62,8 @@ export interface VideoExplainerConfig {
   formatLabel: string;
   pendingNote?: string;
   chapters: VideoChapter[];
+  defaultEdition?: VideoEditionId;
+  editions?: VideoExplainerEdition[];
 }
 
 export interface PaperDocument {
@@ -211,9 +230,13 @@ export interface EquationBlock {
 
 export type InteractiveWidgetId =
   | 'latency_simulator'
+  | 'stage1_stitched_arch'
   | 'world_model_explorer'
+  | 'stage2_dual_lane_arch'
   | 'stage3_control_sandbox'
+  | 'hierarchy_fsm_callgraph'
   | 'benchmarks_sprint_dashboard'
+  | 'stage4_objective_flywheel'
   | 'literature_audit_matrix'
   | 'roadmap_v4_board';
 
@@ -347,6 +370,7 @@ export interface MediaItem {
   stage: number;
   category: 'failure' | 'breakthrough' | 'architecture' | 'benchmark' | 'sprint' | string;
   driveFileId?: string;
+  streamUrl?: string;
   embedUrl?: string;
   viewUrl?: string;
   imageUrl?: string;
@@ -357,6 +381,13 @@ export interface MediaItem {
   caption_en: string;
   decision_note_zh?: string;
   decision_note_en?: string;
+  featuredEssential?: boolean;
+  keyProblem_zh?: string;
+  keyProblem_en?: string;
+  highlightMoment_zh?: string;
+  highlightMoment_en?: string;
+  takeaway_zh?: string;
+  takeaway_en?: string;
   duration_or_dims?: string;
   shared_public?: boolean;
 }

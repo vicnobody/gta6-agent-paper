@@ -4,18 +4,20 @@
 
 [![Live Interactive Paper](https://img.shields.io/badge/Live%20Paper-GitHub%20Pages-1e40af?style=for-the-badge)](https://vicnobody.github.io/gta6-agent-paper/)
 [![Bilingual](https://img.shields.io/badge/Language-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20English-047857?style=for-the-badge)](https://vicnobody.github.io/gta6-agent-paper/?lang=en)
-[![Showcase Media](https://img.shields.io/badge/Highlight%20Cinema-Google%20Drive%20(37%20Assets)-b45309?style=for-the-badge)](https://drive.google.com/drive/folders/1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r)
-[![15-Min Deep-Dive Video](https://img.shields.io/badge/15:21%20Explainer-1080p%20ZH%20Video-be123c?style=for-the-badge)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view)
+[![5-Min Plain-Language Video](https://img.shields.io/badge/5:11%20Story%20Video-1080p%20Plain%20ZH-be123c?style=for-the-badge)](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view)
+[![15-Min Deep-Dive Video](https://img.shields.io/badge/15:21%20Deep%20Dive-1080p%20Tech%20ZH-b45309?style=for-the-badge)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view)
+[![Showcase Media](https://img.shields.io/badge/Highlight%20Cinema-38%20Curated%20Assets-6d28d9?style=for-the-badge)](https://drive.google.com/drive/folders/1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r)
 
 ---
 
 ## Read the Paper · 閱讀論文
 
 - **Live Interactive Paper (繁體中文 / English)**: [https://vicnobody.github.io/gta6-agent-paper/](https://vicnobody.github.io/gta6-agent-paper/)
-  - Traditional Chinese default (`?lang=zh`) & English edition (`?lang=en`), Warm Paper Light & Dark Lab themes, unified Distill.pub grid rail, Vic Hsu Human-vs-AI decision ledger, 6 interactive empirical labs, 101 KaTeX equations/symbols, Featured 15-minute animated explainer video, and 37 curated real PS5 footage & diagnostic figures.
-- **15-Minute Animated Deep-Dive Video (雙男聲繁中深度導讀 · 1080p · 15:21)**: [Watch on Google Drive](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view)
+  - Traditional Chinese default (`?lang=zh`) & English edition (`?lang=en`), Warm Paper Light & Dark Lab themes, unified 1060px Distill.pub grid rail, Vic Hsu Human-vs-AI decision ledger, **10 interactive HTML/SVG labs & architecture diagrams** (including the 5-Tier Control Hierarchy & 24-node / 60-edge Real FSM Call Graph), 101 KaTeX equations/symbols, and **native HTML5 `<video>` streaming via GitHub Releases CDN (`media-v1`)** with clickable chapter seeking and speed controls.
+- **5-Minute Plain-Language Story Video (白話實機版 · 單人導讀 · 1080p · 05:11)**: [Watch on Google Drive](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view) (Default featured player on the site!)
+- **15-Minute Technical Deep-Dive Video (深度技術版 · 雙男聲對談 · 1080p · 15:21)**: [Watch on Google Drive](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view)
 - **Standalone Offline Bilingual Markdown Edition**: [`GTA6_Agent_Research_Paper_Bilingual.md`](./GTA6_Agent_Research_Paper_Bilingual.md)
-- **Public Google Drive Highlight Cinema Folder (19 Videos + 18 Figures)**: [GTA6_Agent_Paper_Public_Showcase](https://drive.google.com/drive/folders/1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r)
+- **Public Google Drive Highlight Cinema Folder (20 Videos + 18 Figures)**: [GTA6_Agent_Paper_Public_Showcase](https://drive.google.com/drive/folders/1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r)
 
 ## Key Empirical Highlights (Dec 16 – Dec 25, 2026 · 10 Days · 5 Stages)
 

@@ -24,6 +24,12 @@ import { LatencyWallSimulator } from '../widgets/LatencyWallSimulator';
 import { ArchitectureExplorer } from '../widgets/ArchitectureExplorer';
 import { ControlSandbox } from '../widgets/ControlSandbox';
 import {
+  Stage1StitchedArchDiagram,
+  Stage2DualLaneArchDiagram,
+  Stage4ObjectiveFlywheelDiagram,
+} from '../widgets/ArchitectureDiagrams';
+import { ControlHierarchyAndCallGraph } from '../widgets/ControlHierarchyAndCallGraph';
+import {
   BenchmarksSprintDashboard,
   type NormalizedMetricsData,
 } from '../widgets/BenchmarksSprintDashboard';
@@ -41,6 +47,7 @@ interface BlockRendererProps {
   references: ReferenceEntry[];
   mediaMap: Map<string, MediaItem>;
   metricsData: NormalizedMetricsData;
+  fsmHierarchyData: any | null;
   literatureEntries: LiteratureEntry[];
   literatureDecisionTree: DecisionTreeNode[];
   literatureHydrated: boolean;
@@ -62,6 +69,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   references,
   mediaMap,
   metricsData,
+  fsmHierarchyData,
   literatureEntries,
   literatureDecisionTree,
   literatureHydrated,
@@ -210,11 +218,44 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
         case 'latency_simulator':
           node = <LatencyWallSimulator />;
           break;
+        case 'stage1_stitched_arch':
+          node = (
+            <Stage1StitchedArchDiagram
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'world_model_explorer':
           node = <ArchitectureExplorer />;
           break;
+        case 'stage2_dual_lane_arch':
+          node = (
+            <Stage2DualLaneArchDiagram
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'stage3_control_sandbox':
           node = <ControlSandbox />;
+          break;
+        case 'hierarchy_fsm_callgraph':
+          node = (
+            <ControlHierarchyAndCallGraph
+              data={fsmHierarchyData}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'stage4_objective_flywheel':
+          node = (
+            <Stage4ObjectiveFlywheelDiagram
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
           break;
         case 'benchmarks_sprint_dashboard':
           node = (

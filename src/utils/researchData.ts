@@ -136,6 +136,7 @@ export function loadMediaManifest(): {
         stage: Number(it.stage) || 1,
         category: String(it.category || 'benchmark'),
         driveFileId: it.driveFileId || it.drive_file_id,
+        streamUrl: it.streamUrl || it.stream_url,
         embedUrl: it.embedUrl || it.embed_url,
         viewUrl: it.viewUrl || it.view_url,
         imageUrl: it.imageUrl || it.image_url,
@@ -146,6 +147,13 @@ export function loadMediaManifest(): {
         caption_en: it.caption_en || it.caption || '',
         decision_note_zh: it.decision_note_zh,
         decision_note_en: it.decision_note_en,
+        featuredEssential: typeof it.featuredEssential === 'boolean' ? it.featuredEssential : undefined,
+        keyProblem_zh: it.keyProblem_zh,
+        keyProblem_en: it.keyProblem_en,
+        highlightMoment_zh: it.highlightMoment_zh,
+        highlightMoment_en: it.highlightMoment_en,
+        takeaway_zh: it.takeaway_zh,
+        takeaway_en: it.takeaway_en,
         duration_or_dims: it.duration_or_dims,
         shared_public: Boolean(it.shared_public ?? true),
       });
@@ -526,4 +534,11 @@ export function loadMetricsData(): NormalizedMetricsData {
     datasetStats,
     sourceNote: `Source: research/metrics_data.json (PS5GeminiAgent 34,712 events + PS5AIStudio 46,228 events · commit dd9ac30)`,
   };
+}
+
+// ======================================================
+// 4. Control Hierarchy & Real 24-Node FSM Call Graph Loader
+// ======================================================
+export function loadFsmHierarchyData(): any | null {
+  return getResearchJson('fsm_callgraph_hierarchy.json');
 }
