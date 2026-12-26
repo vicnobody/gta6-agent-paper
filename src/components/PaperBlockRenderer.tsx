@@ -74,43 +74,60 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
     case 'heading': {
       const Tag = block.level === 2 ? 'h3' : 'h4';
       return (
-        <div className="distill-prose">
-          <Tag
-            id={block.id}
-            className="subsection-title"
-            style={block.level === 3 ? { fontSize: '1.12rem', marginTop: 26 } : undefined}
-          >
-            {block.text}
-          </Tag>
-        </div>
+        <Tag
+          id={block.id}
+          className="subsection-title rail-prose"
+          style={block.level === 3 ? { fontSize: '1.12rem', marginTop: 24 } : undefined}
+        >
+          {block.text}
+        </Tag>
       );
     }
 
     case 'paragraph':
       return (
-        <div className="distill-prose">
-          <p className="prose-p">
+        <>
+          <p className="prose-p rail-prose">
             <RichText text={block.text} references={references} />
           </p>
           {block.sidenote && (
-            <aside className="sidenote-box" id={block.sidenote.id}>
+            <aside className="sidenote-marginalia rail-margin" id={block.sidenote.id}>
               <span className="sidenote-label">{block.sidenote.label || 'Note'}</span>
               <RichText text={block.sidenote.text} references={references} />
             </aside>
           )}
-        </div>
+        </>
       );
 
     case 'callout': {
       const st = CALLOUT_STYLE[block.variant] ?? CALLOUT_STYLE.key_insight;
       const badgeLabel = block.badge || ui.calloutLabels[block.variant] || block.variant;
+      const isVic = block.variant === 'vic_decision';
       return (
-        <aside className={`callout-card ${st.cssClass}`} id={block.id}>
-          <div className="callout-header" style={{ flexWrap: 'wrap' }}>
-            <span className="callout-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              {st.icon}
-              {badgeLabel}
-            </span>
+        <aside
+          className={`callout-card rail-prose ${st.cssClass}`}
+          id={block.id}
+          data-vic-decision={isVic ? 'true' : undefined}
+        >
+          <div className="callout-header" style={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span className="callout-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                {st.icon}
+                {badgeLabel}
+              </span>
+              {isVic && (
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    color: 'var(--accent-amber)',
+                  }}
+                >
+                  {t('Vic Hsu · 人類作者原創判斷', 'Vic Hsu · Human Author Insight')}
+                </span>
+              )}
+            </div>
             {block.date && (
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
                 {block.date}
@@ -147,7 +164,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
 
     case 'equation':
       return (
-        <div className="equation-block" id={block.id}>
+        <div className="equation-block rail-prose" id={block.id}>
           <div className="equation-inner">
             <div className="equation-math">
               <LatexEquation latex={block.latex} displayMode={true} />
@@ -166,7 +183,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
                 paddingTop: 10,
                 borderTop: '1px solid var(--border-hairline)',
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                 gap: '8px 16px',
                 fontSize: '0.82rem',
                 color: 'var(--ink-secondary)',
@@ -230,12 +247,16 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           break;
       }
       return (
-        <div id={block.id}>
+        <div className="rail-wide" id={block.id}>
           {node}
           {block.caption && (
             <p
-              className="distill-prose"
-              style={{ fontSize: '0.84rem', color: 'var(--ink-muted)', marginTop: -24, marginBottom: 28, textAlign: 'center' }}
+              style={{
+                fontSize: '0.84rem',
+                color: 'var(--ink-muted)',
+                marginTop: -20,
+                marginBottom: 24,
+              }}
             >
               <RichText text={block.caption} references={references} />
             </p>
@@ -250,7 +271,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
         .filter((x): x is MediaItem => Boolean(x));
       if (resolved.length === 0) return null;
       return (
-        <div id={block.id}>
+        <div className="rail-wide" id={block.id}>
           <InlineMediaGallery
             title={block.title}
             subtitle={block.subtitle}
@@ -266,10 +287,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
       return (
         <figure
           id={block.id}
-          style={{
-            margin: '26px auto 32px',
-            maxWidth: block.layout === 'normal' ? 'var(--prose-max)' : 'var(--wide-max)',
-          }}
+          className={`paper-table-figure ${block.layout === 'normal' ? 'normal-col' : ''}`}
         >
           <figcaption
             style={{
@@ -282,7 +300,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           >
             {block.caption}
           </figcaption>
-          <div className="paper-table-wrap" style={{ margin: 0 }}>
+          <div className="paper-table-wrap">
             <table className="paper-table">
               <thead>
                 <tr>
@@ -326,7 +344,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
 
     case 'list':
       return (
-        <div className="distill-prose" style={{ margin: '20px auto 26px' }}>
+        <div className="rail-prose" style={{ margin: '16px 0 24px' }}>
           {block.title && (
             <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, fontSize: '1.06rem', marginBottom: 12 }}>
               {block.title}
@@ -359,18 +377,12 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
                   }}
                 >
                   {block.style === 'numbered' || block.style === 'timeline' ? (
-                    <span
-                      className="mono-badge primary"
-                      style={{ flexShrink: 0, marginTop: 1 }}
-                    >
+                    <span className="mono-badge primary" style={{ flexShrink: 0, marginTop: 1 }}>
                       {item.badge || String(idx + 1).padStart(2, '0')}
                     </span>
                   ) : (
                     statusIcon || (
-                      <span
-                        className="mono-badge muted"
-                        style={{ flexShrink: 0, marginTop: 1 }}
-                      >
+                      <span className="mono-badge muted" style={{ flexShrink: 0, marginTop: 1 }}>
                         {item.badge || '•'}
                       </span>
                     )
@@ -392,7 +404,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
 
     case 'playbook_cards':
       return (
-        <div className="distill-wide" id={block.id} style={{ marginTop: 28, marginBottom: 36 }}>
+        <div className="rail-wide" id={block.id} style={{ marginTop: 26, marginBottom: 34 }}>
           <div style={{ marginBottom: 16 }}>
             <div className="widget-eyebrow" style={{ marginBottom: 4 }}>
               <span>{t('實戰劇本 · NEXT-TIME GAME AGENT PLAYBOOK', 'ENGINEERING BLUEPRINT · NEXT-TIME GAME AGENT PLAYBOOK')}</span>
@@ -405,7 +417,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+          <div className="media-grid cols-2">
             {block.steps.map((st, idx) => (
               <div
                 key={idx}

@@ -316,10 +316,19 @@ export const InlineMediaGallery: React.FC<InlineMediaGalleryProps> = ({
   const { t } = useApp();
   if (!items || items.length === 0) return null;
 
-  const minWidth = layout === 'grid_3' ? '280px' : layout === 'spotlight' ? '480px' : '330px';
+  // Smart balanced column count so 2 or 4 items ALWAYS span 100% of the unified 1060px rail with ZERO right-side gap
+  const count = items.length;
+  let colClass = 'cols-2';
+  if (count === 1 || layout === 'spotlight') {
+    colClass = 'cols-1';
+  } else if (count === 2 || count === 4 || layout === 'grid_2' || layout === 'comparison') {
+    colClass = 'cols-2';
+  } else if (layout === 'grid_3' && count >= 3) {
+    colClass = 'cols-3';
+  }
 
   return (
-    <div className="distill-wide" style={{ marginTop: 28, marginBottom: 34 }}>
+    <div className="rail-wide" style={{ marginTop: 24, marginBottom: 34 }}>
       <div style={{ marginBottom: 14 }}>
         <div className="widget-eyebrow" style={{ marginBottom: 4 }}>
           <Film size={13} />
@@ -333,10 +342,7 @@ export const InlineMediaGallery: React.FC<InlineMediaGalleryProps> = ({
         )}
       </div>
 
-      <div
-        className="media-grid"
-        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}, 1fr))` }}
-      >
+      <div className={`media-grid ${colClass}`}>
         {items.map((item) => (
           <MediaCard key={item.id} item={item} onExpandImage={onExpandImage} />
         ))}

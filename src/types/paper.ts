@@ -1,5 +1,52 @@
 export type PaperLang = 'zh' | 'en';
 
+export interface HumanPivotEntry {
+  id: string;
+  stage: string;
+  date?: string;
+  title: string;
+  vicQuote?: string;
+  aiBlindSpot: string;
+  vicInsight: string;
+  outcome: string;
+  sectionAnchor: string;
+}
+
+export interface HumanVsAiLedger {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  divisionOfLabor?: {
+    humanRoleTitle: string;
+    humanRoleTraits: string[];
+    aiRoleTitle: string;
+    aiRoleTraits: string[];
+  };
+  pivots: HumanPivotEntry[];
+}
+
+export interface VideoChapter {
+  id: string;
+  timeLabel?: string;
+  title: string;
+  desc: string;
+  vicHighlight?: boolean;
+}
+
+export interface VideoExplainerConfig {
+  id: string;
+  mediaId: string;
+  eyebrow?: string;
+  title: string;
+  subtitle: string;
+  durationLabel: string;
+  formatLabel: string;
+  pendingNote?: string;
+  chapters: VideoChapter[];
+}
+
 export interface PaperDocument {
   lang: PaperLang;
   meta: PaperMeta;
@@ -13,6 +60,8 @@ export interface PaperDocument {
     subtitle: string;
     takeaways: ExecutiveTakeaway[];
   };
+  humanVsAiLedger?: HumanVsAiLedger;
+  videoExplainer?: VideoExplainerConfig;
   sections: PaperSection[];
   glossary: GlossaryEntry[];
   references: ReferenceEntry[];

@@ -34,6 +34,10 @@ export interface PaperDocument {
     subtitle: string;
     takeaways: ExecutiveTakeaway[];
   };
+  /** Featured 15-min deep-dive animated explainer video metadata (renders near top of paper) */
+  videoExplainer: VideoExplainerBlock;
+  /** Dedicated Human Author's Thinking vs. AI Execution ledger spotlighting Vic Hsu's pivots */
+  humanVsAiLedger: HumanVsAiLedger;
   sections: PaperSection[]; // Exactly 8 canonical sections (sec-1-problem .. sec-8-reflections)
   glossary: GlossaryEntry[];
   references: ReferenceEntry[];
@@ -43,6 +47,53 @@ export interface PaperDocument {
     citationHeading: string;
     citationBibtex: string;
   };
+}
+
+export interface VideoExplainerChapter {
+  id: string;            // Matches @script-tts scene IDs ("01_hook" .. "09_stage5_v4_outro")
+  timeLabel: string;     // e.g. "00:00", "01:15"
+  title: string;
+  desc: string;
+  vicHighlight?: boolean;
+}
+
+export interface VideoExplainerBlock {
+  id: string;            // "sec-video-explainer"
+  mediaId: "vid_explainer_15min_zh";
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  durationLabel: string; // e.g. "~15 min" / "約 15 分鐘"
+  formatLabel: string;   // e.g. "雙男聲技術對談 · 1080p 動態動畫 + 實機精華"
+  pendingNote: string;   // Graceful fallback message if vid_explainer_15min_zh is not yet in media_manifest.json
+  chapters: VideoExplainerChapter[];
+}
+
+export interface HumanPivotItem {
+  id: string;            // e.g. "pivot-01-libchiaki"
+  stage: string;         // e.g. "Stage 1" .. "Stage 5"
+  date: string;          // e.g. "2026-12-16"
+  title: string;
+  vicQuote?: string;     // Redacted verbatim/translated quote grounded in project_dossier.md §6.1
+  aiBlindSpot: string;   // Where AI was stuck, tunnel-visioned, or gaming proxy metrics
+  vicInsight: string;    // Vic's exact human intuition, diagnostic question, or directive
+  outcome: string;       // Verified empirical/architectural result
+  sectionAnchor: string; // Target element id (callout id or PaperSection.id) for smooth jump
+}
+
+export interface HumanVsAiLedger {
+  id: string;            // "sec-human-vs-ai"
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  divisionOfLabor: {
+    humanRoleTitle: string;
+    humanRoleTraits: string[];
+    aiRoleTitle: string;
+    aiRoleTraits: string[];
+  };
+  pivots: HumanPivotItem[]; // 10 signature transcript-backed Vic turning points
 }
 
 export interface PaperMeta {

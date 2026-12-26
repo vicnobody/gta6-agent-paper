@@ -2,6 +2,9 @@
 node_modules/
 dist/
 
+# Video Production Studio (large local clips, TTS venv, rendered MP4s)
+video_studio/
+
 # Environment & Secrets
 .env
 .env.*

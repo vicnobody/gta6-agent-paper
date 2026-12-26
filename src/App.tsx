@@ -13,6 +13,11 @@ import {
   Film,
   Layers,
   FileText,
+  User,
+  Tv,
+  ChevronDown,
+  ChevronUp,
+  X,
 } from 'lucide-react';
 import paperZhRaw from '@data/paper_zh.json';
 import paperEnRaw from '@data/paper_en.json';
@@ -24,6 +29,8 @@ import { LatexEquation, RichText } from './components/MathText';
 import { PaperBlockRenderer } from './components/PaperBlockRenderer';
 import { FigureLightbox } from './components/MediaGallery';
 import { HighlightCinemaArchive } from './components/HighlightCinemaArchive';
+import { HumanVsAiSpotlight } from './components/HumanVsAiSpotlight';
+import { FeaturedVideoExplainer } from './components/FeaturedVideoExplainer';
 
 const paperZh = paperZhRaw as unknown as PaperDocument;
 const paperEn = paperEnRaw as unknown as PaperDocument;
@@ -38,12 +45,34 @@ export const App: React.FC = () => {
   const mediaData = useMemo(() => loadMediaManifest(), []);
 
   const [tocOpen, setTocOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth > 1120 : true
+    typeof window !== 'undefined' ? window.innerWidth > 1180 : true
   );
   const [activeSectionId, setActiveSectionId] = useState<string>(doc.sections[0]?.id || '');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
   const [copiedBib, setCopiedBib] = useState<boolean>(false);
+
+  // Highlight Vic's Human Decisions mode + quick-jump stepper
+  const [highlightVic, setHighlightVic] = useState<boolean>(false);
+  const [vicJumpIdx, setVicJumpIdx] = useState<number>(0);
+
+  const vicCalloutCount = useMemo(() => {
+    let n = 0;
+    doc.sections.forEach((sec) => {
+      sec.blocks.forEach((b) => {
+        if (b.type === 'callout' && b.variant === 'vic_decision') n += 1;
+      });
+    });
+    return n;
+  }, [doc.sections]);
+
+  const jumpToVicDecision = (delta: number) => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-vic-decision="true"]'));
+    if (els.length === 0) return;
+    const nextIdx = (vicJumpIdx + delta + els.length) % els.length;
+    setVicJumpIdx(nextIdx);
+    els[nextIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   // Reading progress bar & active section scrollspy
   useEffect(() => {
@@ -53,6 +82,8 @@ export const App: React.FC = () => {
       setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0);
 
       const ids = [
+        ...(doc.videoExplainer ? [doc.videoExplainer.id || 'sec-video-explainer'] : []),
+        ...(doc.humanVsAiLedger ? [doc.humanVsAiLedger.id || 'sec-human-vs-ai'] : []),
         ...doc.sections.map((s) => s.id),
         ...(mediaData.items.length > 0 ? ['sec-media-cinema'] : []),
         'sec-glossary',
@@ -72,7 +103,7 @@ export const App: React.FC = () => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [doc.sections, mediaData.items.length]);
+  }, [doc.sections, doc.videoExplainer, doc.humanVsAiLedger, mediaData.items.length]);
 
   const handleCopyBibtex = async () => {
     try {
@@ -84,8 +115,12 @@ export const App: React.FC = () => {
     }
   };
 
+  const explainerMediaItem = doc.videoExplainer?.mediaId
+    ? mediaData.map.get(doc.videoExplainer.mediaId)
+    : undefined;
+
   return (
-    <div id="top">
+    <div id="top" data-highlight-vic={highlightVic ? 'true' : 'false'}>
       {/* Top Sticky Editorial Header */}
       <header className="paper-header">
         <div className="paper-header-inner">
@@ -106,18 +141,41 @@ export const App: React.FC = () => {
           </div>
 
           <nav className="header-nav-links" aria-label="Quick navigation">
-            <a href="#sec-2-stage1">Stage 1</a>
-            <a href="#sec-3-stage2">Stage 2</a>
-            <a href="#sec-4-stage3">Stage 3</a>
-            <a href="#sec-5-stage4">Stage 4</a>
+            {doc.videoExplainer && (
+              <a href={`#${doc.videoExplainer.id || 'sec-video-explainer'}`}>
+                {t('15分鐘導讀', '15m Video')}
+              </a>
+            )}
+            {doc.humanVsAiLedger && (
+              <a href={`#${doc.humanVsAiLedger.id || 'sec-human-vs-ai'}`}>
+                {t('Vic 思路', "Vic's Pivots")}
+              </a>
+            )}
+            <a href="#sec-2-stage1">S1</a>
+            <a href="#sec-3-stage2">S2</a>
+            <a href="#sec-4-stage3">S3</a>
+            <a href="#sec-5-stage4">S4</a>
             <a href="#sec-6-stage5">V4.0</a>
             <a href="#sec-7-related-work">{t('文獻審計', 'Audit')}</a>
             {mediaData.items.length > 0 && (
-              <a href="#sec-media-cinema">{t('精華影片庫', 'Cinema')}</a>
+              <a href="#sec-media-cinema">{t('影片庫', 'Cinema')}</a>
             )}
           </nav>
 
           <div className="header-controls">
+            <button
+              type="button"
+              className={`vic-toggle-btn ${highlightVic ? 'active' : ''}`}
+              onClick={() => setHighlightVic((v) => !v)}
+              title={t('突顯全文中人類作者 Vic 的關鍵思考與決策卡', "Highlight all of Vic Hsu's human decisions across the paper")}
+              aria-pressed={highlightVic}
+            >
+              <User size={13} />
+              <span className="vic-btn-text">
+                {t('突顯 Vic 決策', "Vic's Decisions")}
+              </span>
+            </button>
+
             <div className="lang-switch" role="group" aria-label="Language switch">
               <button
                 type="button"
@@ -257,7 +315,7 @@ export const App: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="exec-summary-grid" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+                <div className="exec-summary-grid">
                   {doc.executiveSummary.takeaways.map((tk, idx) => (
                     <div
                       key={idx}
@@ -295,12 +353,46 @@ export const App: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Reading Shell: Sticky Left TOC + Distill Canvas */}
+      {/* Main Reading Shell: Sticky Left TOC + Unified 1060px Distill Grid Canvas */}
       <div className="paper-shell">
         <aside className={`toc-sidebar ${tocOpen ? '' : 'collapsed'}`} aria-label="Table of Contents">
           <div className="toc-title">
             {doc.ui.tocTitle} · {Math.round(scrollProgress)}%
           </div>
+
+          <ul className="toc-list">
+            {doc.videoExplainer && (
+              <li>
+                <a
+                  href={`#${doc.videoExplainer.id || 'sec-video-explainer'}`}
+                  className={`toc-link ${activeSectionId === (doc.videoExplainer.id || 'sec-video-explainer') ? 'active' : ''}`}
+                  onClick={() => {
+                    if (window.innerWidth <= 1180) setTocOpen(false);
+                  }}
+                >
+                  <Tv size={13} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-primary)' }} />
+                  <span>{t('15 分鐘動畫深度導讀', '15-Min Video Explainer')}</span>
+                </a>
+              </li>
+            )}
+            {doc.humanVsAiLedger && (
+              <li>
+                <a
+                  href={`#${doc.humanVsAiLedger.id || 'sec-human-vs-ai'}`}
+                  className={`toc-link ${activeSectionId === (doc.humanVsAiLedger.id || 'sec-human-vs-ai') ? 'active' : ''}`}
+                  onClick={() => {
+                    if (window.innerWidth <= 1180) setTocOpen(false);
+                  }}
+                >
+                  <User size={13} style={{ flexShrink: 0, marginTop: 2, color: 'var(--accent-amber)' }} />
+                  <span>{t('作者 Vic 的核心思考帳本', "Vic's Human Pivots Ledger")}</span>
+                </a>
+              </li>
+            )}
+          </ul>
+
+          {(doc.videoExplainer || doc.humanVsAiLedger) && <div className="toc-divider" />}
+
           <ul className="toc-list">
             {doc.sections.map((sec) => (
               <li key={sec.id}>
@@ -308,7 +400,7 @@ export const App: React.FC = () => {
                   href={`#${sec.id}`}
                   className={`toc-link ${activeSectionId === sec.id ? 'active' : ''}`}
                   onClick={() => {
-                    if (window.innerWidth <= 1120) setTocOpen(false);
+                    if (window.innerWidth <= 1180) setTocOpen(false);
                   }}
                 >
                   <span className="toc-num">{sec.number}</span>
@@ -327,7 +419,7 @@ export const App: React.FC = () => {
                   href="#sec-media-cinema"
                   className={`toc-link ${activeSectionId === 'sec-media-cinema' ? 'active' : ''}`}
                   onClick={() => {
-                    if (window.innerWidth <= 1120) setTocOpen(false);
+                    if (window.innerWidth <= 1180) setTocOpen(false);
                   }}
                 >
                   <Film size={13} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -340,7 +432,7 @@ export const App: React.FC = () => {
                 href="#sec-glossary"
                 className={`toc-link ${activeSectionId === 'sec-glossary' ? 'active' : ''}`}
                 onClick={() => {
-                  if (window.innerWidth <= 1120) setTocOpen(false);
+                  if (window.innerWidth <= 1180) setTocOpen(false);
                 }}
               >
                 <Layers size={13} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -352,7 +444,7 @@ export const App: React.FC = () => {
                 href="#sec-references"
                 className={`toc-link ${activeSectionId === 'sec-references' ? 'active' : ''}`}
                 onClick={() => {
-                  if (window.innerWidth <= 1120) setTocOpen(false);
+                  if (window.innerWidth <= 1180) setTocOpen(false);
                 }}
               >
                 <BookOpen size={13} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -363,9 +455,28 @@ export const App: React.FC = () => {
         </aside>
 
         <main className="paper-main">
-          {/* 8 Canonical Research Paper Sections */}
-          {doc.sections.map((section) => (
-            <section className="paper-section" key={section.id} id={section.id}>
+          {/* Featured 15-Minute Deep-Dive Video Explainer (Unified 1060px Rail) */}
+          {doc.videoExplainer && (
+            <FeaturedVideoExplainer config={doc.videoExplainer} mediaItem={explainerMediaItem} />
+          )}
+
+          {/* Human Author Thinking vs. AI Execution Spotlight (Unified 1060px Rail) */}
+          {doc.humanVsAiLedger && (
+            <HumanVsAiSpotlight
+              ledger={doc.humanVsAiLedger}
+              references={doc.references}
+              highlightVic={highlightVic}
+              onToggleHighlightVic={() => setHighlightVic((v) => !v)}
+            />
+          )}
+
+          {/* 8 Canonical Research Paper Sections (Each uses Unified Two-Track Distill Grid Rail) */}
+          {doc.sections.map((section, sIdx) => (
+            <section
+              className={`paper-section ${sIdx === 0 && !doc.videoExplainer && !doc.humanVsAiLedger ? 'first-block' : ''}`}
+              key={section.id}
+              id={section.id}
+            >
               <div className="section-header">
                 <div className="section-kicker">
                   <span>SECTION {section.number}</span>
@@ -403,7 +514,7 @@ export const App: React.FC = () => {
 
               {/* Insert Literature Honest Verdict Banner right inside Section 7 if hydrated */}
               {section.id === 'sec-7-related-work' && literatureData.hydrated && (literatureData.verdictZh || literatureData.verdictEn) && (
-                <aside className="callout-card key_takeaway" style={{ marginTop: 18 }}>
+                <aside className="callout-card rail-prose key_takeaway" style={{ marginTop: 18 }}>
                   <div className="callout-header">
                     <span className="callout-badge">
                       <Sparkles size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} />
@@ -436,15 +547,7 @@ export const App: React.FC = () => {
                 <h2 className="section-title">{doc.ui.glossaryHeading}</h2>
               </div>
 
-              <div
-                className="distill-wide"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-                  gap: '12px',
-                  marginTop: 16,
-                }}
-              >
+              <div className="rail-wide media-grid cols-2" style={{ marginTop: 8 }}>
                 {doc.glossary.map((g, idx) => (
                   <div
                     key={idx}
@@ -477,7 +580,7 @@ export const App: React.FC = () => {
             <div className="section-header">
               <div className="section-kicker">
                 <BookOpen size={14} />
-                <span>BIBLIOGRAPHY & CITATION</span>
+                <span>BIBLIOGRAPHY &amp; CITATION</span>
               </div>
               <h2 className="section-title">{doc.ui.referencesHeading}</h2>
             </div>
@@ -509,9 +612,9 @@ export const App: React.FC = () => {
 
             {/* Acknowledgments & BibTeX */}
             <div
-              className="distill-prose"
+              className="rail-prose"
               style={{
-                marginTop: 36,
+                marginTop: 32,
                 padding: '20px 22px',
                 borderRadius: 'var(--radius-md)',
                 background: 'var(--bg-surface)',
@@ -554,6 +657,29 @@ export const App: React.FC = () => {
           </section>
         </main>
       </div>
+
+      {/* Floating Vic Decision Quick-Jump Stepper when Highlight Mode is Active */}
+      {highlightVic && vicCalloutCount > 0 && (
+        <div className="vic-spotlight-bar" role="region" aria-label="Vic decision navigator">
+          <span className="mono-badge amber">
+            <User size={12} />
+            {t(`Vic 決策導覽 (${vicJumpIdx + 1}/${vicCalloutCount})`, `Vic's Pivots (${vicJumpIdx + 1}/${vicCalloutCount})`)}
+          </span>
+          <div style={{ display: 'inline-flex', gap: 4 }}>
+            <button type="button" className="pill-tab" style={{ padding: '4px 9px', fontSize: '0.74rem' }} onClick={() => jumpToVicDecision(-1)}>
+              <ChevronUp size={13} />
+              {t('上一則', 'Prev')}
+            </button>
+            <button type="button" className="pill-tab active" style={{ padding: '4px 9px', fontSize: '0.74rem' }} onClick={() => jumpToVicDecision(1)}>
+              <ChevronDown size={13} />
+              {t('下一則', 'Next')}
+            </button>
+            <button type="button" className="icon-btn" style={{ width: 28, height: 28, padding: 0 }} onClick={() => setHighlightVic(false)} aria-label={t('關閉突顯', 'Close highlight')}>
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="paper-footer">

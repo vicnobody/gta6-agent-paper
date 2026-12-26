@@ -167,7 +167,7 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
           </div>
         </div>
 
-        <div className="media-grid">
+        <div className={`media-grid ${filtered.length === 1 ? 'cols-1' : filtered.length === 2 || filtered.length === 4 ? 'cols-2' : 'cols-3'}`}>
           {filtered.map((item) => (
             <MediaCard key={item.id} item={item} onExpandImage={onExpandImage} />
           ))}
