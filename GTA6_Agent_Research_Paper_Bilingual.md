@@ -23,23 +23,24 @@
 
 本互動研究論文以 Distill.pub 視覺敘事，完整公開 2026 年 12 月 16 日至 25 日橫跨五個階段的實測數據與**人機協作真實分工**——明確還原哪些關鍵轉折源於人類作者 Vic Hsu 的第一線物理直覺、除錯眼光與戰略決策，哪些則由 AI 團隊在高速實作與資料法證中發掘：(1) **Stage 1 模型拼裝**（`PS5GeminiAgent`）撞上雲端延遲牆（P50 1,469–2,693 ms）與本地算力爭搶牆（`d1-omni-600M` P50 2,516 ms、LeRobot ACT 147 ms）；(2) **Stage 2 自訓世界模型 V2**（V2.0 → V2.2-Final）以 ConvNeXt-Femto（5.315M）與因果潛在世界模型（2.437M）在 Apple M4 Pure-ANE 壓出 4.867 ms（205.5 FPS、0% Metal GPU），並剖析標籤污染為何未阻擋表徵躍升卻在 2.5 小時實機馬拉松爆發離線與實機鴻溝；(3) **Stage 3 擴容硬化 V3 + Skill FSM**（V3.0 → V3.3）透過 USD 0 的 125K 資料法證清洗、$+1/+5/+10$ 顯式光流扭曲（Flow-Warp）破解長視距 MSE 模糊悖論、以 **11D 純物理外生風險頭**逃離「放手滑行撞車捷徑」（未見實撞 `AUC_hard` 由 0.3611 拉升至 0.7226，攔腰撞擊達 0.9733），結合熱載入階層式 Skill FSM 與 GF K6 硬動作遮罩將誤跳車率鎖死在 0.00%；(4) **Stage 4 目標函數優先**暫停盲目疊代模型，以 Vic 設計的反作弊 $S_{15}$ 評分公式、1 Hz 即時活力曲線 $V(t)$ 與 12 小時 F1 進站節奏衝刺（Epochs 01–12）建立自動化 DAgger 與 0%-HUD V4.0 資料引擎；以及 (5) **Stage 5 V4.0 活路線圖**與涵蓋 29 篇 2011–2026 SOTA 論文的誠實紅隊審計——明確區分哪些現成方法早該套用，哪些則物理上註定在黑箱 PS5 失效。
 
-## 用 15 分鐘聽懂整篇論文：雙男聲深度技術對談 × 1080p 動態圖解 × PS5 實機精華 (約 15 分鐘)
+## 用 15 分鐘聽懂整篇論文：雙男聲深度技術對談 × 1080p 動態圖解 × PS5 實機精華 (15:21)
 
 *以兩位工程師的自然對談，搭配即時動畫與 GTA VI 實機影片，完整拆解十天五階段的架構難題、Vic 的人類關鍵決策，以及對 29 篇頂會論文的誠實紅隊審計。*
 
+- **線上觀看（Google Drive 1080p 公開版）**: [GTA6_Agent_15min_DeepDive_ZH.mp4 (15:21 · 1920×1080)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) (`vid_explainer_15min_zh`)
 - **Format**: 雙男聲繁體中文對談 · 1080p 動態動畫 + 實機畫面 + 繁中字幕
 
 | Time | Chapter | Highlights |
 |---|---|---|
-| `00:00` | **開場對決：2.7 秒雲端撞牆 vs. 4.4 毫秒純 ANE** 👤 | 以實機震撼對比破題，點明這是一場由 Vic 掌舵、AI 群協作的十天工程實驗。 |
-| `01:15` | **為什麼黑箱 PS5 比想像中難 10 倍？六道結構高牆** | 拆解 1× 即時時鐘、零 RAM/API、3D 鏡頭耦合、混合控制域、不可逆懲罰與單機 M4 算力牆。 |
-| `02:45` | **Stage 1 模型拼裝撞牆與 Vic 的關鍵止損** 👤 | 從原生 libchiaki 封裝到實測雲端/MLX/ACT 全面超時，看 Vic 如何果斷轉向 DualSense 自訓。 |
-| `04:30` | **Stage 2 視覺編碼器 ↔ 世界模型與污染標籤之謎** | 白話拆解 ConvNeXt-Femto 雙潛空間與 CLIP-512 意圖庫、USD 8.1 跑出 4.87 ms 純 ANE，以及 2.5 小時馬拉松教訓。 |
-| `06:45` | **Stage 3 光流扭曲、11D 純物理風險與 Skill FSM** 👤 | 揭密 125K 資料清洗、MSE 模糊悖論、放手滑行捷徑，以及 Vic 催生的 K6 硬動作遮罩與小地圖 3D 融合。 |
-| `09:15` | **Stage 4 暫停改模型：S15 目標函數與 12 小時衝刺** 👤 | 還原 17:26 橋柱事件後 Vic 鎖定 100% SF 接管、設計 S15 反作弊計分與 12 輪衝刺資料引擎。 |
-| `11:15` | **誠實紅隊審計：我們是不是在重造輪子？** | 正面對質 29 篇 2011–2026 頂會論文：哪些確實無法在 PS5 落地，哪 8 個現成方法我們早該套用。 |
-| `13:15` | **人機協作復盤與下次做遊戲代理的七日劇本** 👤 | 總結 Vic 的人類洞察如何補上 AI 盲點，並給出可直接複用的 Day 0 → Day 7 實戰順序。 |
-| `14:30` | **Stage 5 V4.0 因果光流藍圖與互動論文導覽** | 預告零點齊次動作光流分解、H=4 ActionChunk、60Hz 效能模式與活路線圖看板。 |
+| `00:00–01:06` | **開場對決：2.7 秒雲端撞牆 vs. 4.4 毫秒純 ANE** 👤 | 以實機震撼對比破題，點明這是一場由 Vic 掌舵、AI 群協作的十天工程實驗。 |
+| `01:07–02:25` | **為什麼黑箱 PS5 比想像中難 10 倍？六道結構高牆** | 拆解 1× 即時時鐘、零 RAM/API、3D 鏡頭耦合、混合控制域、不可逆懲罰與單機 M4 算力牆。 |
+| `02:26–03:57` | **Stage 1 模型拼裝撞牆與 Vic 的關鍵止損** 👤 | 從原生 libchiaki 封裝到實測雲端/MLX/ACT 全面超時，看 Vic 如何果斷轉向 DualSense 自訓。 |
+| `03:58–06:12` | **Stage 2 視覺編碼器 ↔ 世界模型與污染標籤之謎** | 白話拆解 ConvNeXt-Femto 雙潛空間與 CLIP-512 意圖庫、USD 8.1 跑出 4.87 ms 純 ANE，以及 2.5 小時馬拉松教訓。 |
+| `06:13–08:57` | **Stage 3 光流扭曲、11D 純物理風險與 Skill FSM** 👤 | 揭密 125K 資料清洗、MSE 模糊悖論、放手滑行捷徑，以及 Vic 催生的 K6 硬動作遮罩與小地圖 3D 融合。 |
+| `08:58–11:02` | **Stage 4 暫停改模型：S15 目標函數與 12 小時衝刺** 👤 | 還原 17:26 橋柱事件後 Vic 鎖定 100% SF 接管、設計 S15 反作弊計分與 12 輪衝刺資料引擎。 |
+| `11:03–12:55` | **誠實紅隊審計：我們是不是在重造輪子？** | 正面對質 29 篇 2011–2026 頂會論文：哪些確實無法在 PS5 落地，哪 8 個現成方法我們早該套用。 |
+| `12:56–14:18` | **人機協作復盤與下次做遊戲代理的七日劇本** 👤 | 總結 Vic 的人類洞察如何補上 AI 盲點，並給出可直接複用的 Day 0 → Day 7 實戰順序。 |
+| `14:19–15:21` | **Stage 5 V4.0 因果光流藍圖與互動論文導覽** | 預告零點齊次動作光流分解、H=4 ActionChunk、60Hz 效能模式與活路線圖看板。 |
 
 ## 這不是 AI 自己想出來的：十個由人類作者 Vic Hsu 親自拍板的關鍵轉折
 
@@ -757,23 +758,24 @@ Building a real-time autonomous agent capable of locating vehicles on foot, comp
 
 Written in an interactive Distill.pub format, this technical paper chronicles our unvarnished 10-day journey (Dec 16–25, 2026) while making the **true human-AI division of labor unmistakable**—tracing which breakthroughs came directly from Vic Hsu's human intuition and architectural decisions versus what the AI swarm uncovered during rapid execution and forensic sweeps: (1) **Stage 1 Model Stitching** (`PS5GeminiAgent`), where cloud VLMs (P50 1,469–2,693 ms) and stitched local models (`d1-omni-600M` P50 2,516 ms, LeRobot ACT 147 ms) hit dual latency and Metal GPU contention walls; (2) **Stage 2 Custom World Model V2** (V2.0 → V2.2-Final), achieving 4.867 ms P50 (205.5 FPS, 0% Metal GPU) on Apple M4 Pure-ANE for USD 8.1 in cloud compute while illuminating how multi-task geometry overcame noisy labels yet failed a 2.5-hour live marathon; (3) **Stage 3 Scaling & Hardening V3 + Skill FSM** (V3.0 → V3.3), combining USD 0 125K forensic cleaning (4.423 ms), $+1/+5/+10$ explicit Optical Flow-Warp beating the MSE Blur Paradox, an **11D Exogenous Pure-Physics Risk Head** overcoming the coasting-crash shortcut (unseen `ep=48` `AUC_hard` 0.3611 → 0.7226; T-bone 0.9733), and a hot-reloadable hierarchical Skill FSM + GF K6 hard action masks (-74.1% Swift code, 0.00% `TriLeak`); (4) **Stage 4 Objective-Function-First**, pausing blind model churn to build Vic's anti-hacking $S_{15}$ objective, 1 Hz Vitality Sparkline $V(t)$, and a 12-Epoch F1 pit-stop DAgger data engine; and (5) **Stage 5 V4.0 Living Roadmap** alongside a candid red-team audit against 29 verified papers (2011–2026) separating missed off-the-shelf shortcuts from methods physically blocked on PS5.
 
-## Watch the 15-Minute Deep-Dive: Two-Voice Technical Dialogue × 1080p Motion Graphics × Live PS5 Footage (~15 min)
+## Watch the 15-Minute Deep-Dive: Two-Voice Technical Dialogue × 1080p Motion Graphics × Live PS5 Footage (15:21)
 
 *A Mandarin (zh-TW) broadcast-style technical conversation with animated architecture diagrams and real GTA VI PS5 captures—tracing all five stages, Vic's human turning points, and our 29-paper SOTA red-team audit.*
 
+- **Watch Online (Google Drive 1080p Public Stream)**: [GTA6_Agent_15min_DeepDive_ZH.mp4 (15:21 · 1920×1080)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) (`vid_explainer_15min_zh`)
 - **Format**: Two-Male-Voice Technical Dialogue (zh-TW) · 1080p Motion Graphics + Gameplay + Subtitles
 
 | Time | Chapter | Highlights |
 |---|---|---|
-| `00:00` | **Cold Open: 2.7s Cloud Crash vs. 4.4 ms Pure-ANE** 👤 | Opening contrast framing this 10-day sprint as a human-directed architecture journey led by Vic Hsu. |
-| `01:15` | **Why Black-Box PS5 Is 10× Harder: The 6 Structural Walls** | Unstoppable 1× clock, zero RAM/API, 3D camera coupling, hybrid analog/QTE/menu topology, irreversible penalties, and M4 budgets. |
-| `02:45` | **Stage 1 Model Stitching Wall & Vic's Decisive Pivot** 👤 | From wrapping native libchiaki to falsifying cloud/MLX/ACT stitching—and Vic pivoting to DualSense world-model capture. |
-| `04:30` | **Stage 2 Vision Encoder ↔ World Model & Label Contamination** | Intuitive breakdown of ConvNeXt-Femto dual latents, CLIP-512 intents, USD 8.1 / 4.87 ms Pure-ANE, and the 2.5h marathon wake-up call. |
-| `06:45` | **Stage 3 Flow-Warp, 11D Exogenous Risk & Skill FSM** 👤 | 125K forensic cleaning, the MSE Blur Paradox, the 53/53 coasting-crash shortcut, plus Vic's K6 hard masks & minimap-3D fusion. |
-| `09:15` | **Stage 4 Pausing Model Churn: S15 Objective & 12Hr Sprint** 👤 | How the 17:26 overpass pin triggered Vic's 100% SF takeover, anti-cheat S15 formula, 1 Hz Vitality Sparkline, and V4.0 data engine. |
-| `11:15` | **Honest Red-Team SOTA Audit: Did We Reinvent the Wheel?** | Grilling 29 verified 2011–2026 papers: what truly breaks on black-box PS5 versus 8 ready-made shortcuts we should have used earlier. |
-| `13:15` | **Human–AI Co-Design & the Day 0 → Day 7 Playbook** 👤 | Where Vic's human judgment rescued AI blind spots, distilled into a reusable next-time game-agent sequence. |
-| `14:30` | **Stage 5 V4.0 CausalFlow Blueprint & Interactive Paper Tour** | Previewing zero-at-zero action-causal flow decomposition, H=4 ActionChunk, 60 Hz Performance Mode, and the living roadmap. |
+| `00:00–01:06` | **Cold Open: 2.7s Cloud Crash vs. 4.4 ms Pure-ANE** 👤 | Opening contrast framing this 10-day sprint as a human-directed architecture journey led by Vic Hsu. |
+| `01:07–02:25` | **Why Black-Box PS5 Is 10× Harder: The 6 Structural Walls** | Unstoppable 1× clock, zero RAM/API, 3D camera coupling, hybrid analog/QTE/menu topology, irreversible penalties, and M4 budgets. |
+| `02:26–03:57` | **Stage 1 Model Stitching Wall & Vic's Decisive Pivot** 👤 | From wrapping native libchiaki to falsifying cloud/MLX/ACT stitching—and Vic pivoting to DualSense world-model capture. |
+| `03:58–06:12` | **Stage 2 Vision Encoder ↔ World Model & Label Contamination** | Intuitive breakdown of ConvNeXt-Femto dual latents, CLIP-512 intents, USD 8.1 / 4.87 ms Pure-ANE, and the 2.5h marathon wake-up call. |
+| `06:13–08:57` | **Stage 3 Flow-Warp, 11D Exogenous Risk & Skill FSM** 👤 | 125K forensic cleaning, the MSE Blur Paradox, the 53/53 coasting-crash shortcut, plus Vic's K6 hard masks & minimap-3D fusion. |
+| `08:58–11:02` | **Stage 4 Pausing Model Churn: S15 Objective & 12Hr Sprint** 👤 | How the 17:26 overpass pin triggered Vic's 100% SF takeover, anti-cheat S15 formula, 1 Hz Vitality Sparkline, and V4.0 data engine. |
+| `11:03–12:55` | **Honest Red-Team SOTA Audit: Did We Reinvent the Wheel?** | Grilling 29 verified 2011–2026 papers: what truly breaks on black-box PS5 versus 8 ready-made shortcuts we should have used earlier. |
+| `12:56–14:18` | **Human–AI Co-Design & the Day 0 → Day 7 Playbook** 👤 | Where Vic's human judgment rescued AI blind spots, distilled into a reusable next-time game-agent sequence. |
+| `14:19–15:21` | **Stage 5 V4.0 CausalFlow Blueprint & Interactive Paper Tour** | Previewing zero-at-zero action-causal flow decomposition, H=4 ActionChunk, 60 Hz Performance Mode, and the living roadmap. |
 
 ## AI Didn't Think of This Alone: 10 Pivotal Decisions Driven Directly by Vic Hsu
 

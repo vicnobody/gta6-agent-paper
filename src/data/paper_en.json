@@ -1740,66 +1740,66 @@
     "eyebrow": "FEATURED DEEP-DIVE EXPLAINER · 15-MIN ANIMATED VIDEO",
     "title": "Watch the 15-Minute Deep-Dive: Two-Voice Technical Dialogue × 1080p Motion Graphics × Live PS5 Footage",
     "subtitle": "A Mandarin (zh-TW) broadcast-style technical conversation with animated architecture diagrams and real GTA VI PS5 captures—tracing all five stages, Vic's human turning points, and our 29-paper SOTA red-team audit.",
-    "durationLabel": "~15 min",
+    "durationLabel": "15:21",
     "formatLabel": "Two-Male-Voice Technical Dialogue (zh-TW) · 1080p Motion Graphics + Gameplay + Subtitles",
     "pendingNote": "The 15-minute 1080p animated deep-dive video is currently completing final rendering and Google Drive showcase upload; once ready, the playable Drive embed will appear here automatically while all 9 chapters and 6 interactive web widgets are live below.",
     "chapters": [
       {
         "id": "01_hook",
-        "timeLabel": "00:00",
+        "timeLabel": "00:00–01:06",
         "title": "Cold Open: 2.7s Cloud Crash vs. 4.4 ms Pure-ANE",
         "desc": "Opening contrast framing this 10-day sprint as a human-directed architecture journey led by Vic Hsu.",
         "vicHighlight": true
       },
       {
         "id": "02_six_walls",
-        "timeLabel": "01:15",
+        "timeLabel": "01:07–02:25",
         "title": "Why Black-Box PS5 Is 10× Harder: The 6 Structural Walls",
         "desc": "Unstoppable 1× clock, zero RAM/API, 3D camera coupling, hybrid analog/QTE/menu topology, irreversible penalties, and M4 budgets."
       },
       {
         "id": "03_stage1_stitching",
-        "timeLabel": "02:45",
+        "timeLabel": "02:26–03:57",
         "title": "Stage 1 Model Stitching Wall & Vic's Decisive Pivot",
         "desc": "From wrapping native libchiaki to falsifying cloud/MLX/ACT stitching—and Vic pivoting to DualSense world-model capture.",
         "vicHighlight": true
       },
       {
         "id": "04_stage2_worldmodel",
-        "timeLabel": "04:30",
+        "timeLabel": "03:58–06:12",
         "title": "Stage 2 Vision Encoder ↔ World Model & Label Contamination",
         "desc": "Intuitive breakdown of ConvNeXt-Femto dual latents, CLIP-512 intents, USD 8.1 / 4.87 ms Pure-ANE, and the 2.5h marathon wake-up call."
       },
       {
         "id": "05_stage3_v3_fsm",
-        "timeLabel": "06:45",
+        "timeLabel": "06:13–08:57",
         "title": "Stage 3 Flow-Warp, 11D Exogenous Risk & Skill FSM",
         "desc": "125K forensic cleaning, the MSE Blur Paradox, the 53/53 coasting-crash shortcut, plus Vic's K6 hard masks & minimap-3D fusion.",
         "vicHighlight": true
       },
       {
         "id": "06_stage4_objective",
-        "timeLabel": "09:15",
+        "timeLabel": "08:58–11:02",
         "title": "Stage 4 Pausing Model Churn: S15 Objective & 12Hr Sprint",
         "desc": "How the 17:26 overpass pin triggered Vic's 100% SF takeover, anti-cheat S15 formula, 1 Hz Vitality Sparkline, and V4.0 data engine.",
         "vicHighlight": true
       },
       {
         "id": "07_sota_redteam",
-        "timeLabel": "11:15",
+        "timeLabel": "11:03–12:55",
         "title": "Honest Red-Team SOTA Audit: Did We Reinvent the Wheel?",
         "desc": "Grilling 29 verified 2011–2026 papers: what truly breaks on black-box PS5 versus 8 ready-made shortcuts we should have used earlier."
       },
       {
         "id": "08_human_ai_playbook",
-        "timeLabel": "13:15",
+        "timeLabel": "12:56–14:18",
         "title": "Human–AI Co-Design & the Day 0 → Day 7 Playbook",
         "desc": "Where Vic's human judgment rescued AI blind spots, distilled into a reusable next-time game-agent sequence.",
         "vicHighlight": true
       },
       {
         "id": "09_stage5_v4_outro",
-        "timeLabel": "14:30",
+        "timeLabel": "14:19–15:21",
         "title": "Stage 5 V4.0 CausalFlow Blueprint & Interactive Paper Tour",
         "desc": "Previewing zero-at-zero action-causal flow decomposition, H=4 ActionChunk, 60 Hz Performance Mode, and the living roadmap."
       }

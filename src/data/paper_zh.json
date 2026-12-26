@@ -1740,66 +1740,66 @@
     "eyebrow": "FEATURED DEEP-DIVE EXPLAINER · 15 分鐘深度動畫導讀影片",
     "title": "用 15 分鐘聽懂整篇論文：雙男聲深度技術對談 × 1080p 動態圖解 × PS5 實機精華",
     "subtitle": "以兩位工程師的自然對談，搭配即時動畫與 GTA VI 實機影片，完整拆解十天五階段的架構難題、Vic 的人類關鍵決策，以及對 29 篇頂會論文的誠實紅隊審計。",
-    "durationLabel": "約 15 分鐘",
+    "durationLabel": "15:21",
     "formatLabel": "雙男聲繁體中文對談 · 1080p 動態動畫 + 實機畫面 + 繁中字幕",
     "pendingNote": "15 分鐘 1080p 雙男聲深度導讀影片正在最後渲染與上傳 Google Drive 展示資料夾中，完成後將自動在此內嵌播放（下方 9 大章節大綱與全文互動模擬器皆已可完整體驗）。",
     "chapters": [
       {
         "id": "01_hook",
-        "timeLabel": "00:00",
+        "timeLabel": "00:00–01:06",
         "title": "開場對決：2.7 秒雲端撞牆 vs. 4.4 毫秒純 ANE",
         "desc": "以實機震撼對比破題，點明這是一場由 Vic 掌舵、AI 群協作的十天工程實驗。",
         "vicHighlight": true
       },
       {
         "id": "02_six_walls",
-        "timeLabel": "01:15",
+        "timeLabel": "01:07–02:25",
         "title": "為什麼黑箱 PS5 比想像中難 10 倍？六道結構高牆",
         "desc": "拆解 1× 即時時鐘、零 RAM/API、3D 鏡頭耦合、混合控制域、不可逆懲罰與單機 M4 算力牆。"
       },
       {
         "id": "03_stage1_stitching",
-        "timeLabel": "02:45",
+        "timeLabel": "02:26–03:57",
         "title": "Stage 1 模型拼裝撞牆與 Vic 的關鍵止損",
         "desc": "從原生 libchiaki 封裝到實測雲端/MLX/ACT 全面超時，看 Vic 如何果斷轉向 DualSense 自訓。",
         "vicHighlight": true
       },
       {
         "id": "04_stage2_worldmodel",
-        "timeLabel": "04:30",
+        "timeLabel": "03:58–06:12",
         "title": "Stage 2 視覺編碼器 ↔ 世界模型與污染標籤之謎",
         "desc": "白話拆解 ConvNeXt-Femto 雙潛空間與 CLIP-512 意圖庫、USD 8.1 跑出 4.87 ms 純 ANE，以及 2.5 小時馬拉松教訓。"
       },
       {
         "id": "05_stage3_v3_fsm",
-        "timeLabel": "06:45",
+        "timeLabel": "06:13–08:57",
         "title": "Stage 3 光流扭曲、11D 純物理風險與 Skill FSM",
         "desc": "揭密 125K 資料清洗、MSE 模糊悖論、放手滑行捷徑，以及 Vic 催生的 K6 硬動作遮罩與小地圖 3D 融合。",
         "vicHighlight": true
       },
       {
         "id": "06_stage4_objective",
-        "timeLabel": "09:15",
+        "timeLabel": "08:58–11:02",
         "title": "Stage 4 暫停改模型：S15 目標函數與 12 小時衝刺",
         "desc": "還原 17:26 橋柱事件後 Vic 鎖定 100% SF 接管、設計 S15 反作弊計分與 12 輪衝刺資料引擎。",
         "vicHighlight": true
       },
       {
         "id": "07_sota_redteam",
-        "timeLabel": "11:15",
+        "timeLabel": "11:03–12:55",
         "title": "誠實紅隊審計：我們是不是在重造輪子？",
         "desc": "正面對質 29 篇 2011–2026 頂會論文：哪些確實無法在 PS5 落地，哪 8 個現成方法我們早該套用。"
       },
       {
         "id": "08_human_ai_playbook",
-        "timeLabel": "13:15",
+        "timeLabel": "12:56–14:18",
         "title": "人機協作復盤與下次做遊戲代理的七日劇本",
         "desc": "總結 Vic 的人類洞察如何補上 AI 盲點，並給出可直接複用的 Day 0 → Day 7 實戰順序。",
         "vicHighlight": true
       },
       {
         "id": "09_stage5_v4_outro",
-        "timeLabel": "14:30",
+        "timeLabel": "14:19–15:21",
         "title": "Stage 5 V4.0 因果光流藍圖與互動論文導覽",
         "desc": "預告零點齊次動作光流分解、H=4 ActionChunk、60Hz 效能模式與活路線圖看板。"
       }

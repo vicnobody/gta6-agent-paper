@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "generatedAt": "2026-12-25",
+  "version": "1.1",
+  "generatedAt": "2026-12-26",
   "showcaseFolder": {
     "name": "GTA6_Agent_Paper_Public_Showcase",
     "driveFolderId": "1P4zu4Q9XSvaWqxlZIxA0V_1IImnd5j7r",
@@ -11,28 +11,49 @@
     "archiveRootPrivate": true,
     "sprintRootPrivate": true,
     "onlyCuratedFilesShared": true,
-    "totalPublicFiles": 36
+    "totalPublicFiles": 37
   },
   "summary": {
-    "totalItems": 36,
-    "videoCount": 18,
+    "totalItems": 37,
+    "videoCount": 19,
     "imageCount": 18,
     "byStage": {
-      "1": 4,
+      "1": 5,
       "2": 9,
       "3": 15,
       "4": 8
     },
     "byCategory": {
       "failure": 9,
-      "breakthrough": 10,
+      "breakthrough": 11,
       "architecture": 7,
       "benchmark": 5,
       "sprint": 5
     },
-    "fallbackTotalSizeMB": 3.89
+    "fallbackTotalSizeMB": 4.05
   },
   "items": [
+    {
+      "id": "vid_explainer_15min_zh",
+      "mediaType": "video",
+      "stage": 1,
+      "recommendedSection": "sec-video-explainer",
+      "category": "breakthrough",
+      "fileName": "GTA6_Agent_15min_DeepDive_ZH.mp4",
+      "driveFileId": "1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy",
+      "embedUrl": "https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/preview",
+      "viewUrl": "https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy&sz=w1600",
+      "fallbackLocalPath": "media_fallback/posters/vid_explainer_15min_zh.jpg",
+      "title_zh": "15 分鐘雙男聲繁中動畫深度導讀：GTA VI PS5 Agent 十天五階段全解",
+      "title_en": "15-Min Animated Deep-Dive Explainer (Mandarin Dual-Host): GTA VI PS5 Agent Across 5 Stages",
+      "caption_zh": "1080p 30fps 雙男聲繁體中文（台灣）技術對談與動畫圖解影片，融合 12 段真實 PS5 GTA VI 實機精華、即時架構數據動畫與作者 Vic Hsu 關鍵決策聚光燈，15 分鐘完整拆解六大結構壁壘、V1 至 V3.3 演進、Skill FSM、12 小時衝刺目標函數與 29 篇 SOTA 紅隊審計。",
+      "caption_en": "1080p 30fps two-male-host Traditional Chinese animated research explainer combining 12 real PS5 GTA VI gameplay clips, motion-graphics architecture telemetry, and Vic Hsu decision spotlights across all 5 stages, the 6 structural walls, Skill FSM, 12-hour sprint objective function, and 29-paper SOTA red-team audit.",
+      "decision_note_zh": "全篇總覽亮點：從人類作者 Vic 的問題定義與關鍵轉折視角出發，呈現人機協作如何突破黑盒 PS5 與單台 Apple M4 16GB 的極限。",
+      "decision_note_en": "Full-paper synthesis: framed around human author Vic Hsu's diagnostic instincts and pivots, showing how human-AI collaboration overcame black-box PS5 and single Apple M4 16GB constraints.",
+      "duration_or_dims": "15:21 · 1920×1080",
+      "shared_public": true
+    },
     {
       "id": "vid_s1_cloud_vlm_latency",
       "mediaType": "video",

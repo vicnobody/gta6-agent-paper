@@ -84,7 +84,10 @@ export const HighlightCinemaArchive: React.FC<HighlightCinemaArchiveProps> = ({
               className="pill-tab"
               style={{ textDecoration: 'none' }}
             >
-              {t('開啟公開 Google Drive 精華資料夾 (36 項素材)', 'Open Public Google Drive Showcase Folder (36 Curated Assets)')}
+              {t(
+                `開啟公開 Google Drive 精華資料夾 (${items.length} 項素材)`,
+                `Open Public Google Drive Showcase Folder (${items.length} Curated Assets)`
+              )}
               <ExternalLink size={13} />
             </a>
           </div>
