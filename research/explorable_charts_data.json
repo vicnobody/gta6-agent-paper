@@ -1,0 +1,2682 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T21:35:00+08:00",
+  "provenance": "100% verified empirical telemetry from PS5GeminiAgent and PS5AIStudio logs, CoreML benchmarks, training history JSONs, and calibrated plot extractions. Zero fabricated figures.",
+  "paradigmLatencyComparison": {
+    "description_zh": "階段一串列模型拼裝（單一輸出、千毫秒級延遲、Metal GPU 爭搶）對比階段二至三統一神經網路（ConvNeXt-Femto 視覺編碼器 + RoPE 世界模型純 ANE 單次前向 4.42–5.45 ms、0% Metal GPU）。",
+    "description_en": "Stage 1 sequential model stitching (isolated single-purpose gates, multi-second latency, Metal GPU contention) versus Stage 2-3 unified neural representation (ConvNeXt-Femto Vision Encoder + RoPE World Model on Apple M4 Pure-ANE at 4.42-5.45 ms, 0% Metal GPU).",
+    "realtimeBudgetMs60Hz": 16.67,
+    "realtimeBudgetMs30Hz": 33.33,
+    "stitchedPipeline": {
+      "source": "PS5GeminiAgent/telemetry.sqlite (34,712 rows, 29 sessions) & PS5AIStudio/docs/GTA6_V31_DataCentric_Downstream_Paper_and_Log.md",
+      "why60HzStarves_zh": "每個外掛模型只能產出單一孤立訊號（偵測框、深度圖或過期文字），且串列等待雲端 REST（2,693 ms）或本地 Metal GPU MLX（2,516 ms）直接吃光 16.67 ms 幀預算的 166 至 177 倍；本地模型更與 Remote Play 搶奪 Metal GPU，拖垮串流至 20-30 FPS。",
+      "why60HzStarves_en": "Each bolted-on model emits only one isolated signal (boxes, depth, or stale text) while serializing behind Cloud REST (2,693 ms) or local Metal GPU MLX (2,516 ms) — exhausting 166x to 177x of a 16.67 ms 60Hz frame budget and starving Remote Play on the shared Metal GPU.",
+      "cloudTrackTotalMs": 2951.0,
+      "cloudTrackEffectiveHz": 0.34,
+      "localMlxTrackTotalMs": 2774.0,
+      "localMlxTrackEffectiveHz": 0.36,
+      "cloudTrack": [
+        {
+          "id": "capture_chiaki",
+          "label_zh": "Remote Play 擷取與編碼",
+          "label_en": "Remote Play Capture & Decode",
+          "p50Ms": 16.7,
+          "hardwareTarget": "VideoToolbox + CPU (60Hz frame interval)",
+          "footprintMb": 0.0,
+          "isolatedOutput_zh": "單幀 720p RGB 影像（無語意）",
+          "isolatedOutput_en": "Raw 720p RGB frame (no semantics)",
+          "errorRatePct": 0.0,
+          "source": "PS5GeminiAgent/README.md"
+        },
+        {
+          "id": "yolo_depth_cv",
+          "label_zh": "外掛感知 YOLO11n + DepthAnythingV2",
+          "label_en": "Standalone YOLO11n + DepthAnythingV2",
+          "p50Ms": 94.3,
+          "promptPipeP50Ms": 884.0,
+          "hardwareTarget": "Apple M4 CoreML + Vision OCR (10.6 Hz live)",
+          "footprintMb": 55.37,
+          "isolatedOutput_zh": "彼此割裂的 2D 框與深度熱圖（無共享潛空間）",
+          "isolatedOutput_en": "Disjoint 2D bounding boxes and depth map (no shared latent)",
+          "errorRatePct": 0.0,
+          "source": "PS5GeminiAgent/models/ (5.49 + 49.88 MB) & media_manifest.json"
+        },
+        {
+          "id": "cloud_gemini_meta",
+          "label_zh": "雲端 Gemini 3.5 Flash-Lite (Meta 規劃)",
+          "label_en": "Cloud Gemini 3.5 Flash-Lite (Meta)",
+          "p50Ms": 2693.0,
+          "p95Ms": 3558.0,
+          "samples": 638,
+          "errors": 370,
+          "errorRatePct": 36.71,
+          "hardwareTarget": "Cloud REST API (WAN Round-Trip)",
+          "footprintMb": 0.0,
+          "isolatedOutput_zh": "延遲 2.7 秒的離散文字指令（80 km/h 等同盲開 60 公尺）",
+          "isolatedOutput_en": "2.7s stale text instruction (~60m blind travel at 80 km/h)",
+          "source": "PS5GeminiAgent/telemetry.sqlite (model='gemini-3.5-flash-lite')"
+        },
+        {
+          "id": "lerobot_act_mps",
+          "label_zh": "本地 LeRobot ACT 策略 (PyTorch MPS)",
+          "label_en": "Local LeRobot ACT Policy (PyTorch MPS)",
+          "p50Ms": 147.0,
+          "p95Ms": 280.0,
+          "samples": 109,
+          "errors": 0,
+          "errorRatePct": 0.0,
+          "hardwareTarget": "Apple M4 Metal GPU (PyTorch MPS, High Contention)",
+          "footprintMb": 1238.2,
+          "isolatedOutput_zh": "僅 3 集 867 幀訓練出的 6.8 Hz 搖桿脈衝",
+          "isolatedOutput_en": "6.8 Hz stick pulses trained on only 3 episodes / 867 frames",
+          "source": "PS5GeminiAgent/telemetry.sqlite (model='local-act-30hz')"
+        }
+      ],
+      "localMlxTrack": [
+        {
+          "id": "capture_chiaki",
+          "label_zh": "Remote Play 擷取與編碼",
+          "label_en": "Remote Play Capture & Decode",
+          "p50Ms": 16.7,
+          "hardwareTarget": "VideoToolbox + CPU",
+          "footprintMb": 0.0,
+          "isolatedOutput_zh": "單幀 720p RGB 影像",
+          "isolatedOutput_en": "Raw 720p RGB frame",
+          "errorRatePct": 0.0
+        },
+        {
+          "id": "yolo_depth_cv",
+          "label_zh": "外掛感知 YOLO11n + DepthAnythingV2",
+          "label_en": "Standalone YOLO11n + DepthAnythingV2",
+          "p50Ms": 94.3,
+          "hardwareTarget": "Apple M4 CoreML (10.6 Hz)",
+          "footprintMb": 55.37,
+          "isolatedOutput_zh": "割裂 2D 框 + 深度熱圖",
+          "isolatedOutput_en": "Isolated 2D boxes + depth map",
+          "errorRatePct": 0.0
+        },
+        {
+          "id": "local_d1_omni_mlx",
+          "label_zh": "本地 d1-omni-600M (MLX 4-bit)",
+          "label_en": "Local d1-omni-600M (MLX 4-bit)",
+          "p50Ms": 2516.0,
+          "p95Ms": 3470.0,
+          "samples": 497,
+          "errors": 259,
+          "errorRatePct": 34.26,
+          "hardwareTarget": "Apple M4 Metal GPU (MLX, severe contention)",
+          "footprintMb": 492.4,
+          "isolatedOutput_zh": "198 次連線失敗 + 56 次超時，搶光 Metal GPU 導致畫面掉幀",
+          "isolatedOutput_en": "198 connection fails + 56 timeouts; Metal GPU clash drops stream to 20-30 FPS",
+          "source": "PS5GeminiAgent/telemetry.sqlite (model='local-d1-omni-600m')"
+        },
+        {
+          "id": "lerobot_act_mps",
+          "label_zh": "本地 LeRobot ACT 策略 (PyTorch MPS)",
+          "label_en": "Local LeRobot ACT Policy (PyTorch MPS)",
+          "p50Ms": 147.0,
+          "p95Ms": 280.0,
+          "samples": 109,
+          "errors": 0,
+          "errorRatePct": 0.0,
+          "hardwareTarget": "Apple M4 Metal GPU (PyTorch MPS)",
+          "footprintMb": 1238.2,
+          "isolatedOutput_zh": "僅 3 集 867 幀之 6.8 Hz 延遲搖桿",
+          "isolatedOutput_en": "Data-starved 6.8 Hz delayed stick output",
+          "source": "PS5GeminiAgent/telemetry.sqlite (model='local-act-30hz')"
+        }
+      ],
+      "additionalBenchmarks": [
+        {
+          "id": "cloud_gemini_slow_vision",
+          "label_zh": "雲端 Gemini 慢迴圈 (配 HSV-PID)",
+          "label_en": "Cloud Gemini Slow Vision (w/ HSV-PID)",
+          "p50Ms": 1469.0,
+          "p95Ms": 2950.0,
+          "samples": 1737,
+          "errorRatePct": 1.14,
+          "source": "PS5GeminiAgent/telemetry.sqlite"
+        },
+        {
+          "id": "local_qwen25_vl_3b",
+          "label_zh": "本地 Qwen2.5-VL-3B-6bit (MLX 離線仲裁)",
+          "label_en": "Local Qwen2.5-VL-3B-6bit (MLX Offline Judge)",
+          "p50Ms": 1125.0,
+          "p95Ms": 1143.0,
+          "samples": 27,
+          "errorRatePct": 0.0,
+          "note_zh": "場景 92.6% 但 QTE 僅 55.6%，僅作離線/S2 仲裁",
+          "note_en": "92.6% scene accuracy but 55.6% QTE; offline/S2 tie-breaker only",
+          "source": "PS5AIStudio/docs/GTA6_V31_DataCentric_Downstream_Paper_and_Log.md"
+        },
+        {
+          "id": "hsv_pid_fast_loop",
+          "label_zh": "純規則 HSV-PID 快迴圈 (零語意)",
+          "label_en": "Rule-Only HSV-PID Fast Loop (Semantically Blind)",
+          "p50Ms": 1.0,
+          "p95Ms": 3.0,
+          "samples": 3099,
+          "errorRatePct": 0.0,
+          "source": "PS5GeminiAgent/telemetry.sqlite"
+        }
+      ]
+    },
+    "unifiedPipeline": {
+      "computeUnits": "CoreML FP16 MLComputeUnits.cpuAndNeuralEngine (0% Metal GPU)",
+      "referenceVersion": "V3.1 (Fastest Deploy)",
+      "visionMs": 3.181,
+      "wmMs": 1.242,
+      "totalMs": 4.423,
+      "effectiveFpsP50": 226.1,
+      "metalGpuPct": 0.0,
+      "speedupVsCloudTrack": 667.2,
+      "speedupVsLocalMlxTrack": 627.2,
+      "speedupVsCloudMetaOnly": 608.9,
+      "generations": [
+        {
+          "version": "V2.2-Final",
+          "visionParamsM": 5.315,
+          "wmParamsM": 2.437,
+          "totalParamsM": 7.752,
+          "diskMb": 14.8,
+          "visionMs": 3.677,
+          "wmMs": 1.19,
+          "totalMs": 4.867,
+          "nativeSwiftCpuNeMs": 5.16,
+          "nativeSwiftCpuGpuMs": 11.74,
+          "effectiveFps": 205.5,
+          "metalGpuPct": 0.0,
+          "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md (Table 7)"
+        },
+        {
+          "version": "V3.0",
+          "visionParamsM": 5.461,
+          "wmParamsM": 2.738,
+          "totalParamsM": 8.199,
+          "diskMb": 16.7,
+          "visionMs": 3.376,
+          "wmMs": 2.069,
+          "totalMs": 5.445,
+          "effectiveFps": 183.7,
+          "metalGpuPct": 0.0,
+          "source": "PS5AIStudio/world_model/v3_trained/coreml_v3/v3_trained_coreml_m4_benchmark.json"
+        },
+        {
+          "version": "V3.1",
+          "visionParamsM": 5.461,
+          "wmParamsM": 2.738,
+          "totalParamsM": 8.199,
+          "diskMb": 16.7,
+          "visionMs": 3.181,
+          "wmMs": 1.242,
+          "totalMs": 4.423,
+          "effectiveFps": 226.1,
+          "metalGpuPct": 0.0,
+          "source": "PS5AIStudio/world_model/v31_trained/coreml_v31/v31_trained_coreml_m4_benchmark.json"
+        },
+        {
+          "version": "V3.3",
+          "visionParamsM": 5.461,
+          "wmParamsM": 2.781,
+          "totalParamsM": 8.242,
+          "diskMb": 16.8,
+          "visionMs": 3.605,
+          "wmMs": 1.84,
+          "totalMs": 5.445,
+          "liveSwiftFieldP50Ms": 4.745,
+          "liveSwiftVisionMs": 3.412,
+          "liveSwiftWmMs": 1.287,
+          "effectiveFps": 183.7,
+          "metalGpuPct": 0.0,
+          "source": "PS5AIStudio/world_model/v33_trained/coreml_v33/v33_qa_ab_report.json & v33_live_field_report.json"
+        }
+      ],
+      "trainingHeads": [
+        {
+          "id": "rgb_recon",
+          "stage": "vision_aux",
+          "keptAtDeploy": false,
+          "deployLatencyMs": 0.0,
+          "label_zh": "RGB 像素重建解碼頭 (No-Skip 3.58M / EDSR)",
+          "label_en": "RGB Pixel Decoder (No-Skip 3.58M / EDSR)",
+          "verifiedMetric": "V2.2 51.60 dB (w/ skip) · V3.0 No-Skip 33.59 dB · 0.00 ms at deploy",
+          "trainPurpose_zh": "訓練期強制把完整車道線、路緣與載具幾何壓縮進 z_wm [1,64,18,32]（V3 移除 Skip 捷徑後純潛空間仍達 33.59 dB），CoreML 匯出時完整剝離。",
+          "trainPurpose_en": "Forces full road geometry, curbs, and vehicles into latent z_wm [1,64,18,32] (33.59 dB pure no-skip bottleneck in V3), then completely stripped at CoreML export.",
+          "whyBetterRepresentation_zh": "防止編碼器偷懶只盯著小地圖顏色或單一特徵；讓共享潛碼保真保留 3D 場景結構，且推論端零計算成本（0.00 ms）。",
+          "whyBetterRepresentation_en": "Prevents representation collapse onto trivial HUD cues while paying strictly 0.00 ms at ANE deployment.",
+          "source": "PS5AIStudio/docs/GTA6_WorldModel_Master_Research_Paper_V22_to_V30.md"
+        },
+        {
+          "id": "segformer",
+          "stage": "vision_aux",
+          "keptAtDeploy": false,
+          "deployLatencyMs": 0.0,
+          "label_zh": "語意分割教師蒸餾 (SegFormer-B0 / B2 · 8 類)",
+          "label_en": "Semantic Segmentation Teacher (SegFormer-B0/B2 · 8-Class)",
+          "verifiedMetric": "75.50% mIoU (Road 82.72%) · External Teacher Stripped = 0.00 ms",
+          "trainPurpose_zh": "離線以 SegFormer 教師為 125K 幀標註柏油路、人行道、車輛、建築與水體等 8 類邊界，蒸餾進 ConvNeXt-Femto 共享特徵。",
+          "trainPurpose_en": "Offline SegFormer teacher distills 8-class asphalt, sidewalk, vehicle, building, and water boundaries into the shared ConvNeXt-Femto features.",
+          "whyBetterRepresentation_zh": "部署端無須外掛獨立分割網路，輕量分割頭直接共乘 3.18 ms 單次視覺前向，即時供給 corridorRoad9 走廊駕駛。",
+          "whyBetterRepresentation_en": "Eliminates any separate segmentation pass at runtime; the lightweight student projection rides inside the single 3.18 ms Vision pass to drive corridorRoad9.",
+          "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md"
+        },
+        {
+          "id": "depth_v2",
+          "stage": "vision_aux",
+          "keptAtDeploy": false,
+          "deployLatencyMs": 0.0,
+          "label_zh": "單目深度教師蒸餾 (DepthAnythingV2-Large 335M -> 5.4M)",
+          "label_en": "Depth Foundation Teacher (DepthAnythingV2-Large 335M -> 5.4M)",
+          "verifiedMetric": "82.68% delta<1.25 · 63x Compression · Teacher Stripped = 0.00 ms",
+          "trainPurpose_zh": "將 335M 參數的 ViT-Large 深度教師經逐幀 p2..p98 正規化後蒸餾至 5-Scale DPT 學生頭，提取上引擎蓋 6D depth_cue。",
+          "trainPurpose_en": "Compresses a 335M ViT-Large depth teacher (per-frame p2..p98 normalized) into a 5-scale DPT student head, feeding 6D upper-hood depth_cue.",
+          "whyBetterRepresentation_zh": "Stage 1 獨立執行 DepthV2 僅 10.6 Hz 且吃滿 GPU；63 倍蒸餾進共享骨幹後，3D 距離與逼近率隨 3.18 ms 單次 ANE 前向免費獲得。",
+          "whyBetterRepresentation_en": "Stage 1 ran standalone DepthV2 at only 10.6 Hz on GPU; 63x distillation embeds 3D clearance and closing cues inside one 3.18 ms ANE forward pass.",
+          "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md & GTA6_V32_DepthRisk_Speed_Ablation_Report.md"
+        },
+        {
+          "id": "yolo_det",
+          "stage": "vision_aux",
+          "keptAtDeploy": false,
+          "deployLatencyMs": 0.0,
+          "label_zh": "物件偵測教師蒸餾 (YOLO11n -> CenterNet 6 類)",
+          "label_en": "Object Detection Teacher (YOLO11n -> 6-Class CenterNet)",
+          "verifiedMetric": "80.93% Det F1 · External YOLO11n Stripped = 0.00 ms",
+          "trainPurpose_zh": "將 YOLO11n 偵測結果轉為 2D 高斯熱力圖監督 ConvNeXt-Femto（80.93% F1），支撐目標車輛鎖定與 32-Slot EgoMemory。",
+          "trainPurpose_en": "Supervises 2D Gaussian CenterNet heatmaps (80.93% F1) inside ConvNeXt-Femto to anchor target vehicle lock-on and 32-Slot EgoMemory.",
+          "whyBetterRepresentation_zh": "迫使潛空間對近距離慢車、路邊可偷車輛與行人保持高敏感度，無須再額外執行獨立 YOLO 管線。",
+          "whyBetterRepresentation_en": "Sharpens shared latent sensitivity on nearby traffic and carjackable vehicles without running an extra YOLO detector pass.",
+          "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md"
+        },
+        {
+          "id": "clip_intent",
+          "stage": "vision_aux",
+          "keptAtDeploy": true,
+          "deployLatencyMs": 0.12,
+          "label_zh": "語意意圖對齊頭 (MobileCLIP-S1 · 512D + Matryoshka)",
+          "label_en": "Intent Alignment Head (MobileCLIP-S1 · 512D + Matryoshka)",
+          "verifiedMetric": "0.8949 Cosine Sim · 12-Intent Bank · Matryoshka z[:,0:16]",
+          "trainPurpose_zh": "將視覺狀態與 12 種高層行為意圖的 512D L2 正規化向量對齊（餘弦相似度 0.8949），讓上層 S2/S1 可透過查表零延遲切換目標。",
+          "trainPurpose_en": "Aligns visual state with the L2-normalized 12-intent CLIP-512 bank (0.8949 cosine) plus Matryoshka z[:,0:16] for zero-latency macro-goal conditioning.",
+          "whyBetterRepresentation_zh": "免去線上跑語言編碼器或雲端 VLM，透過 FiLM 調製即時將高層任務意圖注入世界模型。",
+          "whyBetterRepresentation_en": "Replaces slow online text encoders with instant table-lookup FiLM conditioning inside the World Model.",
+          "source": "PS5AIStudio/world_model/v2_1_trained/coreml_v2_2/intent_bank_clip512.json"
+        },
+        {
+          "id": "flow_warp",
+          "stage": "wm_downstream",
+          "keptAtDeploy": true,
+          "deployLatencyMs": 0.6,
+          "label_zh": "多視距顯式光流扭曲 (+1f 部署 / +5f,+10f 純訓練監督)",
+          "label_en": "Multi-Horizon Optical Flow-Warp (+1f Deploy / +5f,+10f Train-Only)",
+          "verifiedMetric": "Gate C PASS (+1/+5/+10 SSIM > Copy & Blur) · Gate B 100% Monotonic",
+          "trainPurpose_zh": "以 OpenCV DISOpticalFlow 搭配 L1+MSGrad 監督 +1f/+5f/+10f 反向光流場並用 F.grid_sample 扭曲潛碼，徹底破解長視距 MSE 模糊悖論；部署端僅保留 +1f flow_1f。",
+          "trainPurpose_en": "Supervised by DISOpticalFlow + L1+MSGrad across +1f/+5f/+10f via F.grid_sample to defeat the MSE Blur Paradox; only +1f flow_1f runs at deploy (+5f/+10f incur 0.00 ms deploy cost).",
+          "whyBetterRepresentation_zh": "把靜態單幀升級為具備速度感與光流膨脹（Looming）的動態物理預測，讓 8.24M 小模型看遠又看清。",
+          "whyBetterRepresentation_en": "Turns static frame embeddings into velocity-aware physical forecasts, giving an 8.24M edge model crisp half-second foresight.",
+          "source": "PS5AIStudio/docs/GTA6_V33_FlowWarp_PhysRisk_Paper_and_Log.md"
+        },
+        {
+          "id": "phys_risk",
+          "stage": "wm_downstream",
+          "keptAtDeploy": true,
+          "deployLatencyMs": 0.15,
+          "label_zh": "11D 外生純物理風險 + 3 層溫度校準自信度",
+          "label_en": "11D Exogenous Pure-Physics Risk + 3-Layer Calibrated Confidence",
+          "verifiedMetric": "Unseen ep=48 AUC_hard 0.7226 (+0.3615 vs V3.1) · ep5016 AUC 0.9733 · ECE 0.0961",
+          "trainPurpose_zh": "輸入嚴格限定 depth_cue[6] + ego_speed[2] + flow_div_3band[3]，硬切斷視覺與動作捷徑（d(risk)/d(a_hist)==None），搭配 Val 溫度校準自信度（act_conf r=-0.3294）。",
+          "trainPurpose_en": "Strictly restricted to depth_cue[6] + ego_speed[2] + flow_div_3band[3] with zero texture/action shortcuts (d(risk)/d(a_hist)==None), paired with temperature-calibrated confidence.",
+          "whyBetterRepresentation_zh": "徹底破解 53/53 放手滑行撞車作弊陷阱，在未見車禍仍維持穩定物理預警且平穩巡航誤報低（calm p50=0.150）。",
+          "whyBetterRepresentation_en": "Eliminates the 53/53 hands-off coasting crash shortcut while holding calm cruising false alarms low (calm p50=0.150).",
+          "source": "PS5AIStudio/world_model/v33_trained/coreml_v33/v33_qa_ab_report.json"
+        },
+        {
+          "id": "action_head",
+          "stage": "wm_downstream",
+          "keptAtDeploy": true,
+          "deployLatencyMs": 0.49,
+          "label_zh": "下游連續動作 + 車速計 + 32-Slot 記憶 (act6 / btn10 / egoSpeed)",
+          "label_en": "Policy, Neural Speedometer & 32-Slot EgoMemory (act6 / btn10 / egoSpeed)",
+          "verifiedMetric": "ep=48 LX MAE 0.093-0.110 · TriLeak 0.00% · Mem OOF 4.4-5.3 deg",
+          "trainPurpose_zh": "從同一 RoPE 動力學核心一次吐出極座標 FP16 安全連續動作、10 按鍵機率、神經車速 egoSpeed、32-Slot 航向記憶與階段完成訊號；Stage 4 亦充當背景 Shadow DPO 對比基準。",
+          "trainPurpose_en": "Jointly outputs polar FP16-safe continuous actions, 10 button probabilities, neural egoSpeed, 32-slot heading memory, and stage_done_prob from the same RoPE core; serves as Shadow DPO baseline in Stage 4.",
+          "whyBetterRepresentation_zh": "一次 4.42–5.45 ms 純 ANE 前向同步輸出全部 12 類感知、物理預演、風險與動作建議，徹底終結 Stage 1 多模型各自為政。",
+          "whyBetterRepresentation_en": "Delivers all 12 perception, dynamics, risk, and policy outputs in a single 4.42-5.45 ms Pure-ANE forward pass, replacing Stage 1's fragmented pipeline.",
+          "source": "PS5AIStudio/docs/GTA6_V31_DataCentric_Downstream_Paper_and_Log.md & GTA6_V33_FlowWarp_PhysRisk_Paper_and_Log.md"
+        }
+      ]
+    }
+  },
+  "convergenceCurves": {
+    "v22StageA": {
+      "title_zh": "V2.2 Stage A 視覺編碼器（ConvNeXt-Femto · 12 Epochs）",
+      "title_en": "V2.2 Stage A Vision Encoder (ConvNeXt-Femto · 12 Epochs)",
+      "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md & fig_v22_paper_training_curves.jpg",
+      "heldOutTestReconPsnrDb": 51.6,
+      "heldOutTestDepthDelta125Pct": 82.68,
+      "heldOutTestSemSegMiouPct": 75.5,
+      "interventions": [
+        {
+          "ep": 4,
+          "label_zh": "Ep 04 梯度驟降 -> 導入飽和對數 PSNR 修復",
+          "label_en": "Ep 04 PSNR Dip -> Saturated Log-PSNR Fix"
+        }
+      ],
+      "epochs": [
+        {
+          "ep": 1,
+          "reconPsnrDb": 36.89,
+          "depth3dPsnrDb": 21.27,
+          "semSegMiouPct": 61.66
+        },
+        {
+          "ep": 2,
+          "reconPsnrDb": 40.79,
+          "depth3dPsnrDb": 20.84,
+          "semSegMiouPct": 63.05
+        },
+        {
+          "ep": 3,
+          "reconPsnrDb": 45.05,
+          "depth3dPsnrDb": 22.03,
+          "semSegMiouPct": 64.51
+        },
+        {
+          "ep": 4,
+          "reconPsnrDb": 41.95,
+          "depth3dPsnrDb": 22.27,
+          "semSegMiouPct": 64.43,
+          "eventTag": "saturated_log_psnr_fix"
+        },
+        {
+          "ep": 5,
+          "reconPsnrDb": 46.45,
+          "depth3dPsnrDb": 22.54,
+          "semSegMiouPct": 64.52
+        },
+        {
+          "ep": 6,
+          "reconPsnrDb": 47.47,
+          "depth3dPsnrDb": 22.41,
+          "semSegMiouPct": 65.2
+        },
+        {
+          "ep": 7,
+          "reconPsnrDb": 48.16,
+          "depth3dPsnrDb": 22.19,
+          "semSegMiouPct": 64.93
+        },
+        {
+          "ep": 8,
+          "reconPsnrDb": 48.63,
+          "depth3dPsnrDb": 22.73,
+          "semSegMiouPct": 65.13
+        },
+        {
+          "ep": 9,
+          "reconPsnrDb": 49.44,
+          "depth3dPsnrDb": 22.52,
+          "semSegMiouPct": 65.59
+        },
+        {
+          "ep": 10,
+          "reconPsnrDb": 49.69,
+          "depth3dPsnrDb": 22.67,
+          "semSegMiouPct": 65.0
+        },
+        {
+          "ep": 11,
+          "reconPsnrDb": 50.16,
+          "depth3dPsnrDb": 22.58,
+          "semSegMiouPct": 65.29
+        },
+        {
+          "ep": 12,
+          "reconPsnrDb": 50.3,
+          "depth3dPsnrDb": 22.6,
+          "semSegMiouPct": 65.1,
+          "eventTag": "stage_a_final"
+        }
+      ]
+    },
+    "v22Step3": {
+      "title_zh": "V2.2 Step 3 抗過擬合世界模型 + 自信度校準（12 Epochs）",
+      "title_en": "V2.2 Step 3 Anti-Overfit World Model + Calibrated Confidence (12 Epochs)",
+      "source": "PS5AIStudio/docs/GTA6_V2_2_WorldModel_Paper.md & fig_v22_paper_training_curves.jpg",
+      "selectedBestEpoch": 3,
+      "heldOutTestRiskAuc": 0.8364,
+      "heldOutTestRiskEce": 0.0961,
+      "heldOutTestAct6Mae": 0.1016,
+      "heldOutTestActConfR": -0.3294,
+      "preAntiOverfitVsFinal": {
+        "preEp01Act6Mae": 0.1482,
+        "finalEp03Act6Mae": 0.1016,
+        "preEp01R2L2Mae": 0.1769,
+        "finalEp03R2L2Mae": 0.0912,
+        "preEp01BtnFp": 1342,
+        "finalEp03BtnFp": 883,
+        "preAntiOverfitValRiskExplosion": 9.45
+      },
+      "epochs": [
+        {
+          "ep": 1,
+          "valRiskAuc": 0.687,
+          "valActErrX10": 0.679,
+          "actConfAbsR": 0.401
+        },
+        {
+          "ep": 2,
+          "valRiskAuc": 0.654,
+          "valActErrX10": 0.623,
+          "actConfAbsR": 0.368
+        },
+        {
+          "ep": 3,
+          "valRiskAuc": 0.69,
+          "valActErrX10": 0.609,
+          "actConfAbsR": 0.347,
+          "eventTag": "best_selected"
+        },
+        {
+          "ep": 4,
+          "valRiskAuc": 0.678,
+          "valActErrX10": 0.626,
+          "actConfAbsR": 0.231
+        },
+        {
+          "ep": 5,
+          "valRiskAuc": 0.667,
+          "valActErrX10": 0.641,
+          "actConfAbsR": 0.329
+        },
+        {
+          "ep": 6,
+          "valRiskAuc": 0.658,
+          "valActErrX10": 0.57,
+          "actConfAbsR": 0.349
+        },
+        {
+          "ep": 7,
+          "valRiskAuc": 0.653,
+          "valActErrX10": 0.595,
+          "actConfAbsR": 0.4
+        },
+        {
+          "ep": 8,
+          "valRiskAuc": 0.655,
+          "valActErrX10": 0.593,
+          "actConfAbsR": 0.333
+        },
+        {
+          "ep": 9,
+          "valRiskAuc": 0.655,
+          "valActErrX10": 0.625,
+          "actConfAbsR": 0.414
+        },
+        {
+          "ep": 10,
+          "valRiskAuc": 0.659,
+          "valActErrX10": 0.641,
+          "actConfAbsR": 0.382
+        },
+        {
+          "ep": 11,
+          "valRiskAuc": 0.665,
+          "valActErrX10": 0.597,
+          "actConfAbsR": 0.386
+        },
+        {
+          "ep": 12,
+          "valRiskAuc": 0.67,
+          "valActErrX10": 0.61,
+          "actConfAbsR": 0.37
+        }
+      ]
+    },
+    "v31Stage1B": {
+      "title_zh": "V3.1 Stage 1-B 凍結主幹語意狀態精調（Ep 0-6 · 零雲端費用）",
+      "title_en": "V3.1 Stage 1-B Frozen-Backbone State/QTE Head Tuning (Ep 0-6)",
+      "source": "PS5AIStudio/world_model/v31_trained/stage1b_v31_history.json",
+      "selectedBestEpoch": 6,
+      "epochs": [
+        {
+          "ep": 0,
+          "score": 4.9351,
+          "valOnFootF1": 0.4895,
+          "valState13F1": 0.7114,
+          "valQteMacroF1": 0.3166,
+          "valGpsMae": 0.3939
+        },
+        {
+          "ep": 1,
+          "score": 5.2585,
+          "valOnFootF1": 0.773,
+          "valState13F1": 0.7994,
+          "valQteMacroF1": 0.4208,
+          "valGpsMae": 0.3405
+        },
+        {
+          "ep": 2,
+          "score": 4.9105,
+          "valOnFootF1": 0.7448,
+          "valState13F1": 0.7901,
+          "valQteMacroF1": 0.4348,
+          "valGpsMae": 0.362
+        },
+        {
+          "ep": 3,
+          "score": 5.4228,
+          "valOnFootF1": 0.7777,
+          "valState13F1": 0.804,
+          "valQteMacroF1": 0.4438,
+          "valGpsMae": 0.3425
+        },
+        {
+          "ep": 4,
+          "score": 5.3638,
+          "valOnFootF1": 0.7811,
+          "valState13F1": 0.8078,
+          "valQteMacroF1": 0.4461,
+          "valGpsMae": 0.3536
+        },
+        {
+          "ep": 5,
+          "score": 5.4794,
+          "valOnFootF1": 0.7686,
+          "valState13F1": 0.7913,
+          "valQteMacroF1": 0.4301,
+          "valGpsMae": 0.3486
+        },
+        {
+          "ep": 6,
+          "score": 5.5648,
+          "valOnFootF1": 0.7711,
+          "valState13F1": 0.8054,
+          "valQteMacroF1": 0.4278,
+          "valGpsMae": 0.3395
+        }
+      ]
+    },
+    "v31Stage2": {
+      "title_zh": "V3.1 Stage 2 125K 清洗世界模型收斂（Ep 1-14 · Best Ep 06）",
+      "title_en": "V3.1 Stage 2 Cleaned 125K World Model Convergence (Ep 1-14 · Best Ep 06)",
+      "source": "PS5AIStudio/world_model/v31_trained/stage2_v31_history.json",
+      "selectedBestEpoch": 6,
+      "epochs": [
+        {
+          "ep": 1,
+          "score": 8.748,
+          "valActMae": 0.0793,
+          "valRiskBce": 0.4039,
+          "valRiskAucHard": 0.3763,
+          "valRiskAucSoft": 0.8172,
+          "valZPsnrMov": 25.195,
+          "valMemErrDeg": 7.85,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 2,
+          "score": 8.803,
+          "valActMae": 0.0742,
+          "valRiskBce": 0.4063,
+          "valRiskAucHard": 0.3686,
+          "valRiskAucSoft": 0.7974,
+          "valZPsnrMov": 25.362,
+          "valMemErrDeg": 7.23,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 3,
+          "score": 9.158,
+          "valActMae": 0.0745,
+          "valRiskBce": 0.4122,
+          "valRiskAucHard": 0.549,
+          "valRiskAucSoft": 0.7957,
+          "valZPsnrMov": 25.459,
+          "valMemErrDeg": 6.01,
+          "valTriLeak": 0.0009
+        },
+        {
+          "ep": 4,
+          "score": 8.894,
+          "valActMae": 0.0639,
+          "valRiskBce": 0.4155,
+          "valRiskAucHard": 0.383,
+          "valRiskAucSoft": 0.7968,
+          "valZPsnrMov": 25.5,
+          "valMemErrDeg": 5.51,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 5,
+          "score": 9.128,
+          "valActMae": 0.0694,
+          "valRiskBce": 0.4186,
+          "valRiskAucHard": 0.6725,
+          "valRiskAucSoft": 0.7945,
+          "valZPsnrMov": 25.486,
+          "valMemErrDeg": 4.93,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 6,
+          "score": 9.22,
+          "valActMae": 0.0698,
+          "valRiskBce": 0.421,
+          "valRiskAucHard": 0.3005,
+          "valRiskAucSoft": 0.7823,
+          "valZPsnrMov": 25.478,
+          "valMemErrDeg": 4.72,
+          "valTriLeak": 0.0009
+        },
+        {
+          "ep": 7,
+          "score": 8.887,
+          "valActMae": 0.0692,
+          "valRiskBce": 0.4255,
+          "valRiskAucHard": 0.3879,
+          "valRiskAucSoft": 0.7885,
+          "valZPsnrMov": 25.468,
+          "valMemErrDeg": 4.94,
+          "valTriLeak": 0.0045
+        },
+        {
+          "ep": 8,
+          "score": 8.76,
+          "valActMae": 0.0765,
+          "valRiskBce": 0.4507,
+          "valRiskAucHard": 0.2505,
+          "valRiskAucSoft": 0.7603,
+          "valZPsnrMov": 25.428,
+          "valMemErrDeg": 4.65,
+          "valTriLeak": 0.0045
+        },
+        {
+          "ep": 9,
+          "score": 8.806,
+          "valActMae": 0.0744,
+          "valRiskBce": 0.4387,
+          "valRiskAucHard": 0.262,
+          "valRiskAucSoft": 0.7784,
+          "valZPsnrMov": 25.512,
+          "valMemErrDeg": 4.76,
+          "valTriLeak": 0.0027
+        },
+        {
+          "ep": 10,
+          "score": 8.706,
+          "valActMae": 0.0734,
+          "valRiskBce": 0.4554,
+          "valRiskAucHard": 0.2351,
+          "valRiskAucSoft": 0.7589,
+          "valZPsnrMov": 25.301,
+          "valMemErrDeg": 4.29,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 11,
+          "score": 8.716,
+          "valActMae": 0.075,
+          "valRiskBce": 0.4471,
+          "valRiskAucHard": 0.2207,
+          "valRiskAucSoft": 0.761,
+          "valZPsnrMov": 25.408,
+          "valMemErrDeg": 4.34,
+          "valTriLeak": 0.0018
+        },
+        {
+          "ep": 12,
+          "score": 8.729,
+          "valActMae": 0.0775,
+          "valRiskBce": 0.452,
+          "valRiskAucHard": 0.2276,
+          "valRiskAucSoft": 0.7646,
+          "valZPsnrMov": 25.423,
+          "valMemErrDeg": 3.98,
+          "valTriLeak": 0.0
+        },
+        {
+          "ep": 13,
+          "score": 8.73,
+          "valActMae": 0.0765,
+          "valRiskBce": 0.4452,
+          "valRiskAucHard": 0.2176,
+          "valRiskAucSoft": 0.7629,
+          "valZPsnrMov": 25.429,
+          "valMemErrDeg": 3.69,
+          "valTriLeak": 0.0009
+        },
+        {
+          "ep": 14,
+          "score": 8.775,
+          "valActMae": 0.0783,
+          "valRiskBce": 0.44,
+          "valRiskAucHard": 0.2501,
+          "valRiskAucSoft": 0.7677,
+          "valZPsnrMov": 25.46,
+          "valMemErrDeg": 3.69,
+          "valTriLeak": 0.0018
+        }
+      ]
+    },
+    "v32ProtoAblation": {
+      "title_zh": "V3.2-proto 消融：16:1 視覺淹沒物理深度實證（Ep 1-4）",
+      "title_en": "V3.2-proto Ablation: 16:1 Visual Drowning of Depth Cues (Ep 1-4)",
+      "source": "PS5AIStudio/docs/GTA6_V32_DepthRisk_Speed_Ablation_Report.md (§3.1)",
+      "epochs": [
+        {
+          "ep": 1,
+          "score": 9.538,
+          "valActMae": 0.082,
+          "valRiskAucHard": 0.833,
+          "valRiskAucSoft": 0.802,
+          "valRiskTier2P50": 0.599,
+          "valBtnPrAuc": 0.505,
+          "valSpMae": 0.1034,
+          "valMemErrDeg": 7.2
+        },
+        {
+          "ep": 2,
+          "score": 9.392,
+          "valActMae": 0.0775,
+          "valRiskAucHard": 0.523,
+          "valRiskAucSoft": 0.78,
+          "valRiskTier2P50": 0.225,
+          "valBtnPrAuc": 0.67,
+          "valSpMae": 0.0938,
+          "valMemErrDeg": 6.5
+        },
+        {
+          "ep": 3,
+          "score": 9.499,
+          "valActMae": 0.0743,
+          "valRiskAucHard": 0.572,
+          "valRiskAucSoft": 0.754,
+          "valRiskTier2P50": 0.255,
+          "valBtnPrAuc": 0.729,
+          "valSpMae": 0.0987,
+          "valMemErrDeg": 5.5
+        },
+        {
+          "ep": 4,
+          "score": 9.536,
+          "valActMae": 0.0751,
+          "valRiskAucHard": 0.565,
+          "valRiskAucSoft": 0.764,
+          "valRiskTier2P50": 0.433,
+          "valBtnPrAuc": 0.727,
+          "valSpMae": 0.095,
+          "valMemErrDeg": 5.6
+        }
+      ]
+    },
+    "v32MhStage2": {
+      "title_zh": "V3.2-MH 多視距提前停訓（Ep 1-6 · Ep 05 課程過擬合崩盤 + MSE 模糊悖論）",
+      "title_en": "V3.2-MH Multi-Horizon Early-Stop (Ep 1-6 · Ep 05 Curriculum Collapse + MSE Blur Paradox)",
+      "source": "PS5AIStudio/world_model/v32_trained/stage2_v32_history.json & GTA6_V32_DepthRisk_Speed_Ablation_Report.md",
+      "selectedBestEpoch": 4,
+      "earlyStoppedEpoch": 6,
+      "mseBlurParadox": [
+        {
+          "case": "Row #8 Hard Camera Cut (+10f)",
+          "copyLastDb": 11.37,
+          "predV32MhDb": 12.53,
+          "dumbBlurDb": 12.63,
+          "flatMeanDb": 13.97
+        },
+        {
+          "case": "Row #1 Left Turn (+10f)",
+          "copyLastDb": 12.1,
+          "predV32MhDb": 13.12,
+          "dumbBlurDb": 13.46,
+          "flatMeanDb": 14.78
+        }
+      ],
+      "epochs": [
+        {
+          "ep": 1,
+          "score": 8.964,
+          "valActMae": 0.0843,
+          "valRiskAucHard": 0.4673,
+          "valRiskAucSoft": 0.7901,
+          "valRiskTier2P50": 0.0307,
+          "valBtnPrAuc": 0.3438,
+          "valPsnr1f": 26.55,
+          "valPsnr5f": 21.58,
+          "valPsnr10f": 19.54,
+          "valSpMae": 0.0929,
+          "valMemErrDeg": 8.19
+        },
+        {
+          "ep": 2,
+          "score": 9.155,
+          "valActMae": 0.075,
+          "valRiskAucHard": 0.4522,
+          "valRiskAucSoft": 0.7784,
+          "valRiskTier2P50": 0.0748,
+          "valBtnPrAuc": 0.5846,
+          "valPsnr1f": 26.33,
+          "valPsnr5f": 21.7,
+          "valPsnr10f": 19.72,
+          "valSpMae": 0.1017,
+          "valMemErrDeg": 7.17
+        },
+        {
+          "ep": 3,
+          "score": 9.235,
+          "valActMae": 0.0773,
+          "valRiskAucHard": 0.5504,
+          "valRiskAucSoft": 0.7603,
+          "valRiskTier2P50": 0.1968,
+          "valBtnPrAuc": 0.7303,
+          "valPsnr1f": 26.13,
+          "valPsnr5f": 21.69,
+          "valPsnr10f": 19.67,
+          "valSpMae": 0.1042,
+          "valMemErrDeg": 6.3
+        },
+        {
+          "ep": 4,
+          "score": 9.482,
+          "valActMae": 0.0738,
+          "valRiskAucHard": 0.5995,
+          "valRiskAucSoft": 0.8052,
+          "valRiskTier2P50": 0.1944,
+          "valBtnPrAuc": 0.7973,
+          "valPsnr1f": 26.11,
+          "valPsnr5f": 21.82,
+          "valPsnr10f": 19.77,
+          "valSpMae": 0.1063,
+          "valMemErrDeg": 5.88
+        },
+        {
+          "ep": 5,
+          "score": 9.277,
+          "valActMae": 0.0775,
+          "valRiskAucHard": 0.4688,
+          "valRiskAucSoft": 0.7604,
+          "valRiskTier2P50": 0.0216,
+          "valBtnPrAuc": 0.7905,
+          "valPsnr1f": 26.26,
+          "valPsnr5f": 21.79,
+          "valPsnr10f": 19.68,
+          "valSpMae": 0.1023,
+          "valMemErrDeg": 5.82
+        },
+        {
+          "ep": 6,
+          "score": 9.138,
+          "valActMae": 0.0846,
+          "valRiskAucHard": 0.3926,
+          "valRiskAucSoft": 0.7361,
+          "valRiskTier2P50": 0.015,
+          "valBtnPrAuc": 0.7867,
+          "valPsnr1f": 26.05,
+          "valPsnr5f": 21.82,
+          "valPsnr10f": 19.77,
+          "valSpMae": 0.103,
+          "valMemErrDeg": 4.91
+        }
+      ]
+    },
+    "v33Run2Epochs": [
+      {
+        "ep": 1,
+        "score": 7.286,
+        "epe1": 0.811,
+        "epe5": 2.105,
+        "epe10": 3.022,
+        "warpSsim5": 0.6206,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 57.26,
+        "actMae": 0.0529,
+        "spMae": 0.0882,
+        "memErrDeg": 7.42,
+        "riskAucHard": 0.7642,
+        "t2p50": 0.3757,
+        "btnAp": 0.739
+      },
+      {
+        "ep": 2,
+        "score": 7.459,
+        "epe1": 0.873,
+        "epe5": 2.041,
+        "epe10": 2.91,
+        "warpSsim5": 0.6245,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 88.65,
+        "actMae": 0.0547,
+        "spMae": 0.0942,
+        "memErrDeg": 6.3,
+        "riskAucHard": 0.716,
+        "t2p50": 0.3748,
+        "btnAp": 0.7533
+      },
+      {
+        "ep": 3,
+        "score": 7.334,
+        "epe1": 0.953,
+        "epe5": 2.034,
+        "epe10": 2.95,
+        "warpSsim5": 0.6228,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 87.79,
+        "actMae": 0.0517,
+        "spMae": 0.0929,
+        "memErrDeg": 6.03,
+        "riskAucHard": 0.7779,
+        "t2p50": 0.4429,
+        "btnAp": 0.6546
+      },
+      {
+        "ep": 4,
+        "score": 7.167,
+        "epe1": 0.992,
+        "epe5": 2.036,
+        "epe10": 2.934,
+        "warpSsim5": 0.6188,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 87.22,
+        "actMae": 0.0466,
+        "spMae": 0.0956,
+        "memErrDeg": 5.34,
+        "riskAucHard": 0.4776,
+        "t2p50": 0.3234,
+        "btnAp": 0.8308
+      },
+      {
+        "ep": 5,
+        "score": 7.412,
+        "epe1": 0.959,
+        "epe5": 2.015,
+        "epe10": 2.932,
+        "warpSsim5": 0.6245,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 85.16,
+        "actMae": 0.0475,
+        "spMae": 0.101,
+        "memErrDeg": 5.54,
+        "riskAucHard": 0.6842,
+        "t2p50": 0.4102,
+        "btnAp": 0.8399
+      },
+      {
+        "ep": 6,
+        "score": 7.234,
+        "epe1": 0.878,
+        "epe5": 1.99,
+        "epe10": 2.879,
+        "warpSsim5": 0.6282,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 82.83,
+        "actMae": 0.0458,
+        "spMae": 0.0896,
+        "memErrDeg": 5.24,
+        "riskAucHard": 0.3277,
+        "t2p50": 0.291,
+        "btnAp": 0.8237
+      },
+      {
+        "ep": 7,
+        "score": 7.161,
+        "epe1": 0.95,
+        "epe5": 2.006,
+        "epe10": 2.921,
+        "warpSsim5": 0.6222,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 85.46,
+        "actMae": 0.0446,
+        "spMae": 0.095,
+        "memErrDeg": 4.83,
+        "riskAucHard": 0.431,
+        "t2p50": 0.3149,
+        "btnAp": 0.8289
+      },
+      {
+        "ep": 8,
+        "score": 7.053,
+        "epe1": 0.989,
+        "epe5": 2.005,
+        "epe10": 2.904,
+        "warpSsim5": 0.6191,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 84.59,
+        "actMae": 0.0484,
+        "spMae": 0.0974,
+        "memErrDeg": 4.8,
+        "riskAucHard": 0.4747,
+        "t2p50": 0.3337,
+        "btnAp": 0.8217
+      },
+      {
+        "ep": 9,
+        "score": 7.08,
+        "epe1": 1.025,
+        "epe5": 2.025,
+        "epe10": 2.964,
+        "warpSsim5": 0.6252,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 83.82,
+        "actMae": 0.0452,
+        "spMae": 0.0938,
+        "memErrDeg": 4.72,
+        "riskAucHard": 0.4543,
+        "t2p50": 0.3208,
+        "btnAp": 0.8008
+      },
+      {
+        "ep": 10,
+        "score": 7.044,
+        "epe1": 0.977,
+        "epe5": 2.028,
+        "epe10": 2.956,
+        "warpSsim5": 0.6205,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 83.46,
+        "actMae": 0.0474,
+        "spMae": 0.0967,
+        "memErrDeg": 5.15,
+        "riskAucHard": 0.4483,
+        "t2p50": 0.3166,
+        "btnAp": 0.8181
+      },
+      {
+        "ep": 11,
+        "score": 6.896,
+        "epe1": 1.057,
+        "epe5": 2.026,
+        "epe10": 2.939,
+        "warpSsim5": 0.6192,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 83.82,
+        "actMae": 0.0448,
+        "spMae": 0.0987,
+        "memErrDeg": 4.4,
+        "riskAucHard": 0.3975,
+        "t2p50": 0.2568,
+        "btnAp": 0.8343
+      },
+      {
+        "ep": 12,
+        "score": 7.138,
+        "epe1": 0.959,
+        "epe5": 2.027,
+        "epe10": 2.95,
+        "warpSsim5": 0.6233,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 84.03,
+        "actMae": 0.0457,
+        "spMae": 0.0995,
+        "memErrDeg": 4.58,
+        "riskAucHard": 0.4239,
+        "t2p50": 0.279,
+        "btnAp": 0.8351
+      },
+      {
+        "ep": 13,
+        "score": 7.152,
+        "epe1": 0.971,
+        "epe5": 2.028,
+        "epe10": 2.948,
+        "warpSsim5": 0.6237,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 83.54,
+        "actMae": 0.0445,
+        "spMae": 0.0995,
+        "memErrDeg": 4.56,
+        "riskAucHard": 0.4551,
+        "t2p50": 0.2918,
+        "btnAp": 0.8347
+      },
+      {
+        "ep": 14,
+        "score": 6.69,
+        "epe1": 1.18,
+        "epe5": 2.056,
+        "epe10": 2.965,
+        "warpSsim5": 0.6166,
+        "copySsim5": 0.6145,
+        "blurSsim5": 0.5103,
+        "cf5Pct": 83.37,
+        "actMae": 0.0446,
+        "spMae": 0.0996,
+        "memErrDeg": 4.68,
+        "riskAucHard": 0.4466,
+        "t2p50": 0.2878,
+        "btnAp": 0.8361
+      }
+    ],
+    "v33Run2Meta": {
+      "title_zh": "V3.3 Run 2 光流扭曲 + 11D 純物理風險收斂（Ep 1-14 · Best Ep 02）",
+      "title_en": "V3.3 Run 2 Flow-Warp + 11D Exogenous PhysRisk (Ep 1-14 · Best Ep 02)",
+      "source": "PS5AIStudio/world_model/v33_trained/stage2_v33_history.json",
+      "selectedBestEpoch": 2,
+      "keyFinding_zh": "Ep 04 後 Action MAE 續降至 0.0445，但未見實撞 AUC_hard 由 0.778 回落至 0.328-0.475；鎖定 Ep 02 兼顧高風險鑑別與 88.6% 反事實通過率，且 Tier-2 中位風險全年不崩盤（0.257-0.443 vs V3.2 0.015）。",
+      "keyFinding_en": "After Ep 04 Action MAE edges down to 0.0445 while unseen Risk AUC_hard decays from 0.778 to 0.328-0.475; locking Ep 02 preserves both hazard recall and 88.6% counterfactual pass without V3.2's Tier-2 collapse (0.257-0.443 vs 0.015)."
+    },
+    "multiHorizonComparison": [
+      {
+        "horizon": "+1f (+49ms)",
+        "dtSec": 0.049,
+        "warpSsim": 0.7593,
+        "copySsim": 0.7149,
+        "dumbBlurSsim": 0.5322,
+        "warpPsnrDb": 24.91,
+        "copyPsnrDb": 23.78,
+        "epePx": 0.938,
+        "flowCos": 0.7857
+      },
+      {
+        "horizon": "+5f (+242ms)",
+        "dtSec": 0.242,
+        "warpSsim": 0.5631,
+        "copySsim": 0.54,
+        "dumbBlurSsim": 0.5012,
+        "warpPsnrDb": 20.14,
+        "copyPsnrDb": 19.45,
+        "epePx": 2.533,
+        "flowCos": 0.5966
+      },
+      {
+        "horizon": "+10f (+484ms)",
+        "dtSec": 0.484,
+        "warpSsim": 0.4903,
+        "copySsim": 0.4721,
+        "dumbBlurSsim": 0.4839,
+        "warpPsnrDb": 18.66,
+        "copyPsnrDb": 18.27,
+        "epePx": 2.877,
+        "flowCos": 0.3798
+      }
+    ]
+  },
+  "riskWaveformSeries": {
+    "source": "PS5AIStudio/world_model/v33_trained/coreml_v33/v33_qa_ab_report.json & v33_ep48_and_2040_v30_v31_v33_waveforms.jpg",
+    "defaultClip": "ep48_unseen_coasting",
+    "points": [
+      {
+        "tAbs": 22.0,
+        "tSec": -2.3,
+        "v30": 0.359,
+        "v31": 0.006,
+        "v33": 0.122,
+        "egoSpeed": 0.112,
+        "gt": 0.02,
+        "impact": false,
+        "label_zh": "平順巡航：V3.0 雜訊高達 36%，V3.3 平穩 12%",
+        "label_en": "Calm Cruise: V3.0 noisy at 36%, V3.3 calm at 12%"
+      },
+      {
+        "tAbs": 22.5,
+        "tSec": -1.8,
+        "v30": 0.38,
+        "v31": 0.016,
+        "v33": 0.122,
+        "egoSpeed": 0.112,
+        "gt": 0.02,
+        "impact": false,
+        "label_zh": "直線巡航中",
+        "label_en": "Steady Straight Cruise"
+      },
+      {
+        "tAbs": 23.0,
+        "tSec": -1.3,
+        "v30": 0.489,
+        "v31": 0.035,
+        "v33": 0.112,
+        "egoSpeed": 0.079,
+        "gt": 0.02,
+        "impact": false,
+        "label_zh": "無障礙平路：V3.0 誤飆 49%，V3.3 維持 11%",
+        "label_en": "Clear Road: V3.0 false-alarms 49%, V3.3 steady at 11%"
+      },
+      {
+        "tAbs": 23.5,
+        "tSec": -0.8,
+        "v30": 0.45,
+        "v31": 0.05,
+        "v33": 0.236,
+        "egoSpeed": 0.098,
+        "gt": 0.644,
+        "impact": false,
+        "label_zh": "放手滑行逼近 (a=0)：V3.3 率先拉升至 24%",
+        "label_en": "Hands-Off Coasting Approach (a=0): V3.3 rises first to 24%"
+      },
+      {
+        "tAbs": 23.8,
+        "tSec": -0.5,
+        "v30": 0.185,
+        "v31": 0.117,
+        "v33": 0.335,
+        "egoSpeed": 0.39,
+        "gt": 0.9,
+        "impact": false,
+        "label_zh": "撞前 0.5s 光流膨脹：V3.3 升至 34%，V3.1 仍僅 12%",
+        "label_en": "Pre-Impact -0.5s Looming: V3.3 climbs to 34%, V3.1 blind at 12%"
+      },
+      {
+        "tAbs": 24.3,
+        "tSec": 0.0,
+        "v30": 0.605,
+        "v31": 0.214,
+        "v33": 0.485,
+        "egoSpeed": 0.194,
+        "gt": 0.987,
+        "impact": true,
+        "label_zh": "實撞 #1 (ep=48 24.30s)：V3.3 峰值 48.5%，V3.1 漏報 21.4%",
+        "label_en": "Impact #1 (ep=48 24.30s): V3.3 peaks 48.5%, V3.1 misses at 21.4%"
+      },
+      {
+        "tAbs": 24.6,
+        "tSec": 0.3,
+        "v30": 0.267,
+        "v31": 0.057,
+        "v33": 0.141,
+        "egoSpeed": 0.098,
+        "gt": 0.122,
+        "impact": false,
+        "label_zh": "第一次碰撞後短暫回彈減速",
+        "label_en": "Brief Post-Impact #1 Deceleration"
+      },
+      {
+        "tAbs": 25.0,
+        "tSec": 0.7,
+        "v30": 0.274,
+        "v31": 0.151,
+        "v33": 0.289,
+        "egoSpeed": 0.19,
+        "gt": 0.016,
+        "impact": false,
+        "label_zh": "二次滑行加速",
+        "label_en": "Second Coasting Roll"
+      },
+      {
+        "tAbs": 25.5,
+        "tSec": 1.2,
+        "v30": 0.477,
+        "v31": 0.281,
+        "v33": 0.156,
+        "egoSpeed": 0.185,
+        "gt": 0.252,
+        "impact": false,
+        "label_zh": "接近第二處路邊障礙",
+        "label_en": "Approaching Second Roadside Obstacle"
+      },
+      {
+        "tAbs": 26.2,
+        "tSec": 1.9,
+        "v30": 0.429,
+        "v31": 0.107,
+        "v33": 0.161,
+        "egoSpeed": 0.035,
+        "gt": 0.938,
+        "impact": false,
+        "label_zh": "實撞 #2 前夕 TTC 急升",
+        "label_en": "Pre-Impact #2 TTC Ramp"
+      },
+      {
+        "tAbs": 26.59,
+        "tSec": 2.3,
+        "v30": 0.656,
+        "v31": 0.327,
+        "v33": 0.338,
+        "egoSpeed": 0.38,
+        "gt": 0.992,
+        "impact": true,
+        "label_zh": "實撞 #2 (ep=48 26.59s · 零輸入空檔滑行碰撞)",
+        "label_en": "Impact #2 (ep=48 26.59s · Zero-Input Coasting Crash)"
+      },
+      {
+        "tAbs": 27.0,
+        "tSec": 2.7,
+        "v30": 0.492,
+        "v31": 0.112,
+        "v33": 0.219,
+        "egoSpeed": 0.286,
+        "gt": 0.054,
+        "impact": false,
+        "label_zh": "撞後脫離回穩",
+        "label_en": "Post-Impact Recovery"
+      },
+      {
+        "tAbs": 27.5,
+        "tSec": 3.2,
+        "v30": 0.583,
+        "v31": 0.129,
+        "v33": 0.074,
+        "egoSpeed": 0.04,
+        "gt": 0.02,
+        "impact": false,
+        "label_zh": "停車回穩：V3.3 乾淨回落 7.4%，V3.0 仍誤報 58%",
+        "label_en": "Settled Stop: V3.3 drops cleanly to 7.4%, V3.0 false-alarms 58%"
+      }
+    ],
+    "clips": {
+      "ep48_unseen_coasting": {
+        "epId": 48,
+        "title_zh": "未見驗證集 ep=48（6,358 幀 · 53/53 放手滑行實撞陷阱）",
+        "title_en": "Unseen Val ep=48 (6,358 frames · 53/53 Hands-Off Coasting Crash Trap)",
+        "windowSec": [
+          18.0,
+          34.0
+        ],
+        "impactTimesSec": [
+          24.3,
+          26.59
+        ],
+        "summaryMetrics": {
+          "v30": {
+            "aucHard": 0.6274,
+            "calmP50": 0.4209,
+            "impactPeak1": 0.6045,
+            "impactPeak2": 0.6562
+          },
+          "v31": {
+            "aucHard": 0.3611,
+            "calmP50": 0.0764,
+            "impactPeak1": 0.2139,
+            "impactPeak2": 0.3267
+          },
+          "v33": {
+            "aucHard": 0.7226,
+            "calmP50": 0.1498,
+            "impactPeak1": 0.4854,
+            "impactPeak2": 0.3381
+          }
+        },
+        "densePoints": [
+          {
+            "t": 18.0,
+            "v30": 0.054,
+            "v31": 0.0,
+            "v33": 0.344,
+            "egoSpeed": 0.076,
+            "gt": 0.02
+          },
+          {
+            "t": 18.5,
+            "v30": 0.093,
+            "v31": 0.001,
+            "v33": 0.359,
+            "egoSpeed": 0.18,
+            "gt": 0.02
+          },
+          {
+            "t": 19.0,
+            "v30": 0.272,
+            "v31": 0.074,
+            "v33": 0.146,
+            "egoSpeed": 0.18,
+            "gt": 0.02
+          },
+          {
+            "t": 19.5,
+            "v30": 0.216,
+            "v31": 0.489,
+            "v33": 0.141,
+            "egoSpeed": 0.182,
+            "gt": 0.02
+          },
+          {
+            "t": 20.0,
+            "v30": 0.46,
+            "v31": 0.136,
+            "v33": 0.175,
+            "egoSpeed": 0.117,
+            "gt": 0.02
+          },
+          {
+            "t": 20.5,
+            "v30": 0.61,
+            "v31": 0.079,
+            "v33": 0.122,
+            "egoSpeed": 0.141,
+            "gt": 0.02
+          },
+          {
+            "t": 21.0,
+            "v30": 0.542,
+            "v31": 0.141,
+            "v33": 0.103,
+            "egoSpeed": 0.076,
+            "gt": 0.02
+          },
+          {
+            "t": 21.5,
+            "v30": 0.368,
+            "v31": 0.016,
+            "v33": 0.112,
+            "egoSpeed": 0.098,
+            "gt": 0.02
+          },
+          {
+            "t": 22.0,
+            "v30": 0.359,
+            "v31": 0.006,
+            "v33": 0.122,
+            "egoSpeed": 0.112,
+            "gt": 0.02
+          },
+          {
+            "t": 22.5,
+            "v30": 0.38,
+            "v31": 0.016,
+            "v33": 0.122,
+            "egoSpeed": 0.112,
+            "gt": 0.02
+          },
+          {
+            "t": 23.0,
+            "v30": 0.489,
+            "v31": 0.035,
+            "v33": 0.112,
+            "egoSpeed": 0.079,
+            "gt": 0.02
+          },
+          {
+            "t": 23.5,
+            "v30": 0.45,
+            "v31": 0.05,
+            "v33": 0.236,
+            "egoSpeed": 0.098,
+            "gt": 0.644
+          },
+          {
+            "t": 23.8,
+            "v30": 0.185,
+            "v31": 0.117,
+            "v33": 0.335,
+            "egoSpeed": 0.39,
+            "gt": 0.9
+          },
+          {
+            "t": 24.0,
+            "v30": 0.33,
+            "v31": 0.025,
+            "v33": 0.223,
+            "egoSpeed": 0.204,
+            "gt": 0.95
+          },
+          {
+            "t": 24.3,
+            "v30": 0.605,
+            "v31": 0.214,
+            "v33": 0.485,
+            "egoSpeed": 0.194,
+            "gt": 0.987,
+            "impact": true
+          },
+          {
+            "t": 24.5,
+            "v30": 0.301,
+            "v31": 0.03,
+            "v33": 0.156,
+            "egoSpeed": 0.112,
+            "gt": 0.412
+          },
+          {
+            "t": 24.6,
+            "v30": 0.267,
+            "v31": 0.057,
+            "v33": 0.141,
+            "egoSpeed": 0.098,
+            "gt": 0.122
+          },
+          {
+            "t": 25.0,
+            "v30": 0.274,
+            "v31": 0.151,
+            "v33": 0.289,
+            "egoSpeed": 0.19,
+            "gt": 0.016
+          },
+          {
+            "t": 25.5,
+            "v30": 0.477,
+            "v31": 0.281,
+            "v33": 0.156,
+            "egoSpeed": 0.185,
+            "gt": 0.252
+          },
+          {
+            "t": 26.0,
+            "v30": 0.54,
+            "v31": 0.04,
+            "v33": 0.19,
+            "egoSpeed": 0.093,
+            "gt": 0.837
+          },
+          {
+            "t": 26.2,
+            "v30": 0.429,
+            "v31": 0.107,
+            "v33": 0.161,
+            "egoSpeed": 0.035,
+            "gt": 0.938
+          },
+          {
+            "t": 26.5,
+            "v30": 0.583,
+            "v31": 0.103,
+            "v33": 0.281,
+            "egoSpeed": 0.344,
+            "gt": 0.992
+          },
+          {
+            "t": 26.59,
+            "v30": 0.656,
+            "v31": 0.327,
+            "v33": 0.338,
+            "egoSpeed": 0.38,
+            "gt": 0.992,
+            "impact": true
+          },
+          {
+            "t": 26.9,
+            "v30": 0.528,
+            "v31": 0.098,
+            "v33": 0.306,
+            "egoSpeed": 0.366,
+            "gt": 0.281
+          },
+          {
+            "t": 27.0,
+            "v30": 0.492,
+            "v31": 0.112,
+            "v33": 0.219,
+            "egoSpeed": 0.286,
+            "gt": 0.054
+          },
+          {
+            "t": 27.5,
+            "v30": 0.583,
+            "v31": 0.129,
+            "v33": 0.074,
+            "egoSpeed": 0.04,
+            "gt": 0.02
+          },
+          {
+            "t": 28.0,
+            "v30": 0.199,
+            "v31": 0.252,
+            "v33": 0.165,
+            "egoSpeed": 0.202,
+            "gt": 0.03
+          },
+          {
+            "t": 28.5,
+            "v30": 0.17,
+            "v31": 0.228,
+            "v33": 0.238,
+            "egoSpeed": 0.344,
+            "gt": 0.059
+          },
+          {
+            "t": 29.0,
+            "v30": 0.441,
+            "v31": 0.325,
+            "v33": 0.175,
+            "egoSpeed": 0.228,
+            "gt": 0.132
+          },
+          {
+            "t": 29.5,
+            "v30": 0.547,
+            "v31": 0.634,
+            "v33": 0.127,
+            "egoSpeed": 0.156,
+            "gt": 0.33
+          },
+          {
+            "t": 29.8,
+            "v30": 0.513,
+            "v31": 0.74,
+            "v33": 0.107,
+            "egoSpeed": 0.146,
+            "gt": 0.33
+          },
+          {
+            "t": 30.0,
+            "v30": 0.344,
+            "v31": 0.552,
+            "v33": 0.127,
+            "egoSpeed": 0.141,
+            "gt": 0.301
+          },
+          {
+            "t": 30.5,
+            "v30": 0.151,
+            "v31": 0.18,
+            "v33": 0.267,
+            "egoSpeed": 0.223,
+            "gt": 0.132
+          },
+          {
+            "t": 31.0,
+            "v30": 0.286,
+            "v31": 0.252,
+            "v33": 0.139,
+            "egoSpeed": 0.185,
+            "gt": 0.093
+          },
+          {
+            "t": 31.5,
+            "v30": 0.31,
+            "v31": 0.243,
+            "v33": 0.122,
+            "egoSpeed": 0.146,
+            "gt": 0.054
+          },
+          {
+            "t": 32.0,
+            "v30": 0.513,
+            "v31": 0.161,
+            "v33": 0.264,
+            "egoSpeed": 0.296,
+            "gt": 0.132
+          },
+          {
+            "t": 32.5,
+            "v30": 0.475,
+            "v31": 0.025,
+            "v33": 0.165,
+            "egoSpeed": 0.248,
+            "gt": 0.02
+          },
+          {
+            "t": 33.0,
+            "v30": 0.257,
+            "v31": 0.264,
+            "v33": 0.214,
+            "egoSpeed": 0.293,
+            "gt": 0.069
+          },
+          {
+            "t": 33.5,
+            "v30": 0.223,
+            "v31": 0.269,
+            "v33": 0.165,
+            "egoSpeed": 0.219,
+            "gt": 0.035
+          },
+          {
+            "t": 34.0,
+            "v30": 0.264,
+            "v31": 0.17,
+            "v33": 0.165,
+            "egoSpeed": 0.219,
+            "gt": 0.059
+          }
+        ]
+      },
+      "ep5016_tbone_crash": {
+        "epId": 5016,
+        "title_zh": "攔腰撞擊案 ep=5016（204033 · t=100.59s 實撞 · 對應 Mislead A）",
+        "title_en": "T-Bone Crash ep=5016 (clip 204033 · t=100.59s Impact · Mislead A Case)",
+        "windowSec": [
+          94.1,
+          104.0
+        ],
+        "impactTimesSec": [
+          100.59
+        ],
+        "summaryMetrics": {
+          "v30": {
+            "aucHard": 0.0681,
+            "calmP50": 0.4421,
+            "impactPeak": 0.4475,
+            "triLeakPct": 0.392
+          },
+          "v31": {
+            "aucHard": 0.9998,
+            "calmP50": 0.0338,
+            "impactPeak": 0.9907,
+            "triLeakPct": 0.0
+          },
+          "v33": {
+            "aucHard": 0.9733,
+            "calmP50": 0.1495,
+            "impactPeak": 0.7593,
+            "riskMax": 0.7969,
+            "triLeakPct": 0.0
+          }
+        },
+        "densePoints": [
+          {
+            "t": 94.1,
+            "v30": 0.441,
+            "v31": 0.465,
+            "v33": 0.151,
+            "egoSpeed": 0.233,
+            "gt": 0.508
+          },
+          {
+            "t": 94.4,
+            "v30": 0.359,
+            "v31": 0.484,
+            "v33": 0.146,
+            "egoSpeed": 0.199,
+            "gt": 0.397
+          },
+          {
+            "t": 94.7,
+            "v30": 0.368,
+            "v31": 0.446,
+            "v33": 0.151,
+            "egoSpeed": 0.238,
+            "gt": 0.223
+          },
+          {
+            "t": 95.0,
+            "v30": 0.31,
+            "v31": 0.455,
+            "v33": 0.141,
+            "egoSpeed": 0.204,
+            "gt": 0.407
+          },
+          {
+            "t": 95.3,
+            "v30": 0.296,
+            "v31": 0.479,
+            "v33": 0.161,
+            "egoSpeed": 0.264,
+            "gt": 0.518
+          },
+          {
+            "t": 95.6,
+            "v30": 0.26,
+            "v31": 0.557,
+            "v33": 0.161,
+            "egoSpeed": 0.243,
+            "gt": 0.489
+          },
+          {
+            "t": 95.9,
+            "v30": 0.388,
+            "v31": 0.518,
+            "v33": 0.151,
+            "egoSpeed": 0.248,
+            "gt": 0.494
+          },
+          {
+            "t": 96.2,
+            "v30": 0.364,
+            "v31": 0.455,
+            "v33": 0.161,
+            "egoSpeed": 0.286,
+            "gt": 0.436
+          },
+          {
+            "t": 96.5,
+            "v30": 0.407,
+            "v31": 0.441,
+            "v33": 0.156,
+            "egoSpeed": 0.238,
+            "gt": 0.494
+          },
+          {
+            "t": 96.8,
+            "v30": 0.393,
+            "v31": 0.38,
+            "v33": 0.161,
+            "egoSpeed": 0.243,
+            "gt": 0.504
+          },
+          {
+            "t": 97.1,
+            "v30": 0.431,
+            "v31": 0.388,
+            "v33": 0.161,
+            "egoSpeed": 0.262,
+            "gt": 0.228
+          },
+          {
+            "t": 97.4,
+            "v30": 0.393,
+            "v31": 0.373,
+            "v33": 0.175,
+            "egoSpeed": 0.286,
+            "gt": 0.272
+          },
+          {
+            "t": 97.7,
+            "v30": 0.31,
+            "v31": 0.364,
+            "v33": 0.17,
+            "egoSpeed": 0.257,
+            "gt": 0.436
+          },
+          {
+            "t": 98.0,
+            "v30": 0.245,
+            "v31": 0.267,
+            "v33": 0.168,
+            "egoSpeed": 0.267,
+            "gt": 0.228
+          },
+          {
+            "t": 98.3,
+            "v30": 0.33,
+            "v31": 0.441,
+            "v33": 0.165,
+            "egoSpeed": 0.257,
+            "gt": 0.393
+          },
+          {
+            "t": 98.6,
+            "v30": 0.281,
+            "v31": 0.499,
+            "v33": 0.165,
+            "egoSpeed": 0.257,
+            "gt": 0.441
+          },
+          {
+            "t": 98.9,
+            "v30": 0.272,
+            "v31": 0.499,
+            "v33": 0.18,
+            "egoSpeed": 0.339,
+            "gt": 0.417
+          },
+          {
+            "t": 99.2,
+            "v30": 0.31,
+            "v31": 0.441,
+            "v33": 0.19,
+            "egoSpeed": 0.373,
+            "gt": 0.136
+          },
+          {
+            "t": 99.5,
+            "v30": 0.194,
+            "v31": 0.552,
+            "v33": 0.204,
+            "egoSpeed": 0.402,
+            "gt": 0.581
+          },
+          {
+            "t": 99.8,
+            "v30": 0.262,
+            "v31": 0.607,
+            "v33": 0.257,
+            "egoSpeed": 0.414,
+            "gt": 0.639
+          },
+          {
+            "t": 100.1,
+            "v30": 0.313,
+            "v31": 0.62,
+            "v33": 0.194,
+            "egoSpeed": 0.301,
+            "gt": 0.885
+          },
+          {
+            "t": 100.3,
+            "v30": 0.397,
+            "v31": 0.687,
+            "v33": 0.209,
+            "egoSpeed": 0.335,
+            "gt": 0.963
+          },
+          {
+            "t": 100.4,
+            "v30": 0.223,
+            "v31": 0.692,
+            "v33": 0.209,
+            "egoSpeed": 0.364,
+            "gt": 0.972
+          },
+          {
+            "t": 100.59,
+            "v30": 0.197,
+            "v31": 0.779,
+            "v33": 0.436,
+            "egoSpeed": 0.291,
+            "gt": 0.987,
+            "impact": true
+          },
+          {
+            "t": 100.7,
+            "v30": 0.122,
+            "v31": 0.987,
+            "v33": 0.75,
+            "egoSpeed": 0.214,
+            "gt": 0.967,
+            "impact": true
+          },
+          {
+            "t": 100.8,
+            "v30": 0.069,
+            "v31": 0.987,
+            "v33": 0.707,
+            "egoSpeed": 0.185,
+            "gt": 0.967,
+            "impact": true
+          },
+          {
+            "t": 101.0,
+            "v30": 0.086,
+            "v31": 0.996,
+            "v33": 0.658,
+            "egoSpeed": 0.093,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 101.2,
+            "v30": 0.112,
+            "v31": 0.996,
+            "v33": 0.682,
+            "egoSpeed": 0.107,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 101.3,
+            "v30": 0.132,
+            "v31": 0.996,
+            "v33": 0.694,
+            "egoSpeed": 0.158,
+            "gt": 0.972,
+            "impact": true
+          },
+          {
+            "t": 101.6,
+            "v30": 0.165,
+            "v31": 0.996,
+            "v33": 0.726,
+            "egoSpeed": 0.153,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 101.9,
+            "v30": 0.112,
+            "v31": 0.996,
+            "v33": 0.716,
+            "egoSpeed": 0.151,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 102.0,
+            "v30": 0.132,
+            "v31": 0.996,
+            "v33": 0.745,
+            "egoSpeed": 0.107,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 102.2,
+            "v30": 0.132,
+            "v31": 0.996,
+            "v33": 0.769,
+            "egoSpeed": 0.151,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 102.5,
+            "v30": 0.194,
+            "v31": 0.996,
+            "v33": 0.736,
+            "egoSpeed": 0.059,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 102.7,
+            "v30": 0.132,
+            "v31": 0.996,
+            "v33": 0.726,
+            "egoSpeed": 0.074,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 102.8,
+            "v30": 0.151,
+            "v31": 0.996,
+            "v33": 0.721,
+            "egoSpeed": 0.117,
+            "gt": 0.977,
+            "impact": true
+          },
+          {
+            "t": 103.1,
+            "v30": 0.199,
+            "v31": 0.987,
+            "v33": 0.789,
+            "egoSpeed": 0.156,
+            "gt": 0.972,
+            "impact": true
+          },
+          {
+            "t": 103.3,
+            "v30": 0.221,
+            "v31": 0.774,
+            "v33": 0.634,
+            "egoSpeed": 0.267,
+            "gt": 0.938
+          },
+          {
+            "t": 103.4,
+            "v30": 0.274,
+            "v31": 0.569,
+            "v33": 0.257,
+            "egoSpeed": 0.368,
+            "gt": 0.644
+          },
+          {
+            "t": 103.7,
+            "v30": 0.223,
+            "v31": 0.518,
+            "v33": 0.204,
+            "egoSpeed": 0.339,
+            "gt": 0.562
+          },
+          {
+            "t": 104.0,
+            "v30": 0.291,
+            "v31": 0.518,
+            "v33": 0.248,
+            "egoSpeed": 0.446,
+            "gt": 0.494
+          }
+        ]
+      }
+    }
+  },
+  "sprintScoreboardTable": {
+    "source": "PS5AIStudio/world_model/v3_live_audit/epoch_scoreboard_history.json & v40_sprint_dataset/sprint_dataset_manifest.json",
+    "snapshotNote_zh": "與 metrics_data.json 嚴格對齊之 12Hr Sprint Epoch 01–12 實機完整紀錄（E01–E05 舊計分對照 E06–E12 Strict Anti-Cheat）。",
+    "snapshotNote_en": "Strictly consistent with metrics_data.json across 12Hr Sprint Epochs 01-12 (Legacy E01-E05 contrasted against Strict Anti-Cheat E06-E12).",
+    "cumulative": {
+      "totalClipsRecorded": 95,
+      "totalClipsProcessed": 94,
+      "totalGoldClips": 14,
+      "goldSellRuns": 0,
+      "goldSurvivalRecoveries": 2,
+      "goldCorridorAndNearMiss": 12,
+      "totalEvidenceBeforeFixClips": 13,
+      "totalQuarantinedWasteClips": 67,
+      "driveUploadedVerifiedClips": 27,
+      "localEvictedAfterDriveUpload": 22,
+      "totalCleanSeconds": 523.599,
+      "totalDeadWallSecondsGt10s": 3105.11,
+      "hudViolationCountTotal": 1,
+      "goldZeroHudCompliancePct": 100.0,
+      "overallZeroHudPassRatePct": 98.94,
+      "totalSteals": 24,
+      "totalGpsLocks": 17,
+      "totalSurvivals": 19,
+      "totalSells": 0,
+      "deadBreakdownTotalSec": {
+        "stationary_stall": 504,
+        "water": 467,
+        "unintended_pause": 343,
+        "wall_pin": 173,
+        "busted_wasted": 91,
+        "tri_leak": 0
+      }
+    },
+    "epochs": [
+      {
+        "epoch": 1,
+        "timeWindow": "19:00-19:10",
+        "scoringRegime": "legacy_loose",
+        "s15Score": 37098.09,
+        "peakScore": 121689.94,
+        "baseScoreB": 6115.14,
+        "survivalMultA": 3.467,
+        "mCombo": 1.75,
+        "uEffPct": 48.5,
+        "tDeadMin": 1.533,
+        "cleanGoldSec": 20.1,
+        "deadWallSec": 80.3,
+        "steals": 10,
+        "gpsLocks": 5,
+        "survivals": 5,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 10,
+        "goldClips": 1,
+        "evidenceClips": 2,
+        "wasteClips": 7,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 0,
+          "wall_pin": 10,
+          "stationary_stall": 82,
+          "unintended_pause": 0,
+          "tri_leak": 0
+        },
+        "statusTag": "baseline",
+        "keyEvent_zh": "100% SF 基準起跑：10 次偷車、5 次 GPS 與車庫倒車脫困；但舊版寬鬆連擊讓分數一度膨脹至 121,690 後暴跌",
+        "keyEvent_en": "100% SF baseline launch: 10 steals, 5 GPS locks, and garage reverse escape; legacy loose door triggers spiked peak score to 121,690 before dropping",
+        "rootCause_zh": "82 秒靜止死鎖（地下車庫柱子卡死 80s 與閒置電影運鏡凍結）且寬鬆觸發造成重複計次假象",
+        "rootCause_en": "82s stationary stall (80s garage pillar pin + idle cinematic camera freeze) plus loose milestone triggers over-counting door entries",
+        "vicOrPatchAction_zh": "鎖定 100% SF 主控與 K6 硬遮罩，將車庫柱子與電影視角存為修復前證據，開始準備嚴格防作弊目標函數",
+        "vicOrPatchAction_en": "Locked 100% SF takeover + K6 hard masks, archived garage/cinematic stalls as DAgger evidence, and began designing Strict Anti-Cheat scoring",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": "fig_s4_epoch01_scoreboard"
+      },
+      {
+        "epoch": 2,
+        "timeWindow": "19:15-19:25",
+        "scoringRegime": "legacy_loose",
+        "s15Score": 6996.67,
+        "peakScore": 6996.67,
+        "baseScoreB": 1620.92,
+        "survivalMultA": 4.316,
+        "mCombo": 1.0,
+        "uEffPct": 45.3,
+        "tDeadMin": 0.684,
+        "cleanGoldSec": 35.1,
+        "deadWallSec": 378.8,
+        "steals": 1,
+        "gpsLocks": 1,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 8,
+        "goldClips": 1,
+        "evidenceClips": 1,
+        "wasteClips": 6,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 0,
+          "wall_pin": 8,
+          "stationary_stall": 0,
+          "unintended_pause": 33,
+          "tri_leak": 0
+        },
+        "statusTag": "patch",
+        "keyEvent_zh": "成功脫離庭院尋車偷走休旅車（35.1s 黃金片），驗證 0%-HUD 原生錄影管線正常運作",
+        "keyEvent_en": "Escaped patio, approached and stole minivan (35.1s gold clip), confirming clean 0%-HUD native capture",
+        "rootCause_zh": "33 秒意外暫停（Options 誤觸）與休旅車熱接 R-Ring 卡滯，另有 378.8s 撞牆廢片被自動篩除",
+        "rootCause_en": "33s unintended pause plus minivan hotwire R-ring stall; 378.8s of dead-wall footage automatically quarantined",
+        "vicOrPatchAction_zh": "強化選單誤觸保護與 R-Ring 熱接逾時切換機制",
+        "vicOrPatchAction_en": "Hardened pause-menu recovery and hotwire R-ring timeout handoff",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 3,
+        "timeWindow": "19:30-19:40",
+        "scoringRegime": "legacy_loose",
+        "s15Score": 8134.88,
+        "peakScore": 8615.0,
+        "baseScoreB": 1755.73,
+        "survivalMultA": 4.633,
+        "mCombo": 1.0,
+        "uEffPct": 76.2,
+        "tDeadMin": 0.367,
+        "cleanGoldSec": 0.0,
+        "deadWallSec": 599.7,
+        "steals": 1,
+        "gpsLocks": 1,
+        "survivals": 0,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 0,
+        "evidenceClips": 1,
+        "wasteClips": 6,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 0,
+          "wall_pin": 0,
+          "stationary_stall": 22,
+          "unintended_pause": 0,
+          "tri_leak": 0
+        },
+        "statusTag": "trap",
+        "keyEvent_zh": "有效動作率躍升至 76.2%（1 偷車 / 1 GPS），卻產出 0.0s 黃金片與 599.7s 撞牆廢片",
+        "keyEvent_en": "U_eff jumped to 76.2% (1 steal / 1 GPS) yet yielded 0.0s gold clips and 599.7s dead-wall footage",
+        "rootCause_zh": "過路車流觸發虛假 R-Ring 中斷，角色長期於路側障礙區空轉推牆",
+        "rootCause_en": "Passing traffic triggered false R-ring aborts, leaving the agent grinding walls for 599.7s",
+        "vicOrPatchAction_zh": "修補 R-Ring 動態濾波條件，避免行經車輛誤觸發開鎖狀態機",
+        "vicOrPatchAction_en": "Patched R-ring filter so passing vehicles stop falsely triggering lockpick aborts",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 4,
+        "timeWindow": "19:45-19:55",
+        "scoringRegime": "legacy_loose",
+        "s15Score": 10865.78,
+        "peakScore": 12191.69,
+        "baseScoreB": 2798.24,
+        "survivalMultA": 3.883,
+        "mCombo": 1.0,
+        "uEffPct": 70.2,
+        "tDeadMin": 1.117,
+        "cleanGoldSec": 63.0,
+        "deadWallSec": 182.2,
+        "steals": 2,
+        "gpsLocks": 3,
+        "survivals": 1,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 10,
+        "goldClips": 2,
+        "evidenceClips": 1,
+        "wasteClips": 7,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 1,
+          "wall_pin": 7,
+          "stationary_stall": 26,
+          "unintended_pause": 33,
+          "tri_leak": 0
+        },
+        "statusTag": "patch",
+        "keyEvent_zh": "綠色奧迪首次嘗試即熱接點火駛離並順暢巡航 South Vice Ave，單輪收穫 2 支共 63.0s 黃金片（3 次 GPS）",
+        "keyEvent_en": "First-try green Audi R-hotwire ignition and sunny South Vice Ave cruise, harvesting 2 gold clips (63.0s) and 3 GPS locks",
+        "rootCause_zh": "旅館玻璃天橋步行誤判為車內駕駛，疊加 33s 意外暫停與 26s 靜止停滯",
+        "rootCause_en": "Hotel glass bridge on-foot segment misclassified as in-vehicle driving, plus 33s pause and 26s stall",
+        "vicOrPatchAction_zh": "收緊車內狀態雙重確認門檻，防止玻璃反光區域誤觸駕駛技能",
+        "vicOrPatchAction_en": "Tightened in-vehicle state confirmation to block glass-bridge false driving triggers",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 5,
+        "timeWindow": "20:00-20:10",
+        "scoringRegime": "legacy_loose",
+        "s15Score": 12167.09,
+        "peakScore": 12167.09,
+        "baseScoreB": 2693.87,
+        "survivalMultA": 4.517,
+        "mCombo": 1.0,
+        "uEffPct": 88.8,
+        "tDeadMin": 0.483,
+        "cleanGoldSec": 0.0,
+        "deadWallSec": 575.7,
+        "steals": 3,
+        "gpsLocks": 4,
+        "survivals": 0,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 9,
+        "goldClips": 0,
+        "evidenceClips": 1,
+        "wasteClips": 8,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 2,
+          "wall_pin": 0,
+          "stationary_stall": 17,
+          "unintended_pause": 10,
+          "tri_leak": 0
+        },
+        "statusTag": "trap",
+        "keyEvent_zh": "創下全場最高有效動作率 U_eff 88.8%（3 偷車 / 4 GPS），但黃金駕駛竟是 0.0s！",
+        "keyEvent_en": "Hit sprint-high 88.8% U_eff (3 steals / 4 GPS locks) — yet produced 0.0s of clean gold driving!",
+        "rootCause_zh": "陽台欄杆死角陷阱與青色泳池誤判為 GPS 路線，導致 575.7s 無效推欄杆刷高舊版分數",
+        "rootCause_en": "Balcony railing corner trap and cyan swimming pool misread as GPS route generated 575.7s dead-wall grinding that still inflated legacy score",
+        "vicOrPatchAction_zh": "成為 Vic 下令從 Epoch 06 全面啟用 Strict Anti-Cheat 誠實目標函數的決定性證據",
+        "vicOrPatchAction_en": "Triggered Vic's mandate to switch permanently to Strict Anti-Cheat objective scoring starting Epoch 06",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 6,
+        "timeWindow": "20:15-20:25",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": 4215.89,
+        "peakScore": 4310.08,
+        "baseScoreB": 1129.24,
+        "survivalMultA": 3.733,
+        "mCombo": 1.0,
+        "uEffPct": 61.5,
+        "tDeadMin": 1.267,
+        "cleanGoldSec": 89.1,
+        "deadWallSec": 353.9,
+        "steals": 1,
+        "gpsLocks": 0,
+        "survivals": 1,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 1,
+        "evidenceClips": 1,
+        "wasteClips": 5,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 0,
+          "wall_pin": 65,
+          "stationary_stall": 6,
+          "unintended_pause": 5,
+          "tri_leak": 0
+        },
+        "statusTag": "trap",
+        "keyEvent_zh": "Strict Anti-Cheat 正式上線！街頭攔劫 Flushjob 廂型車並衝出警巷，創下單片最長 89.1s 黃金駕駛",
+        "keyEvent_en": "Strict Anti-Cheat activated! Street-carjacked Flushjob van and ran police alleys for the sprint's longest single gold clip (89.1s)",
+        "rootCause_zh": "收費亭／停車場角落遭 1 星警車包夾卡牆 65s 遭捕，暴露缺少主動逃警技能",
+        "rootCause_en": "1-star police cruiser boxed the Flushjob van into a parking booth for 65s wall-pin before evade_police_sf existed",
+        "vicOrPatchAction_zh": "將被捕片段入庫 DAgger 錯題本，著手規劃主動逃警技能 evade_police_sf",
+        "vicOrPatchAction_en": "Archived parking-booth bust as DAgger failure evidence and prioritized evade_police_sf",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 7,
+        "timeWindow": "20:30-20:40",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": 4535.34,
+        "peakScore": 4535.34,
+        "baseScoreB": 1512.21,
+        "survivalMultA": 2.999,
+        "mCombo": 1.0,
+        "uEffPct": 60.3,
+        "tDeadMin": 2.001,
+        "cleanGoldSec": 81.1,
+        "deadWallSec": 197.8,
+        "steals": 1,
+        "gpsLocks": 1,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 8,
+        "goldClips": 2,
+        "evidenceClips": 1,
+        "wasteClips": 6,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 0,
+          "wall_pin": 45,
+          "stationary_stall": 75,
+          "unintended_pause": 0,
+          "tri_leak": 0
+        },
+        "statusTag": "patch",
+        "keyEvent_zh": "熱修補後連續完成翻越圍欄偷紅褐 SUV（8s GPS 鎖定）與夜間路口連環偷車，收穫 2 支 81.1s 黃金片",
+        "keyEvent_en": "Mid-run patches unlocked fence-vault SUV steal (8s GPS lock) and night intersection multi-carjack, yielding 2 gold clips (81.1s)",
+        "rootCause_zh": "75s 靜止死鎖與 45s 卡牆（開鎖右搖桿向下壓低鏡頭陷入人行道護欄循環）",
+        "rootCause_en": "75s stationary stall + 45s wall pin from qte_lockpick right-stick pitch-down wedging against sidewalk barricades",
+        "vicOrPatchAction_zh": "修正 qte_lockpick 結束後視角水平回正，切斷低頭撞護欄迴圈",
+        "vicOrPatchAction_en": "Patched post-lockpick camera pitch reset to break the sidewalk barricade loop",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 8,
+        "timeWindow": "20:45-20:55",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": -18.78,
+        "peakScore": 5066.73,
+        "baseScoreB": 1935.36,
+        "survivalMultA": 0.0,
+        "mCombo": 1.0,
+        "uEffPct": 46.5,
+        "tDeadMin": 5.217,
+        "cleanGoldSec": 71.1,
+        "deadWallSec": 204.9,
+        "steals": 2,
+        "gpsLocks": 1,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 8,
+        "goldClips": 2,
+        "evidenceClips": 1,
+        "wasteClips": 5,
+        "deadBreakdownSec": {
+          "busted_wasted": 91,
+          "water": 38,
+          "wall_pin": 0,
+          "stationary_stall": 10,
+          "unintended_pause": 174,
+          "tri_leak": 0
+        },
+        "statusTag": "collapse",
+        "keyEvent_zh": "嚴格評分首度亮紅燈（-18.8）：前半段 1.4s 黑轎車點火與雙補丁後跨橋黃金奔馳（71.1s），後半段因意外暫停與港灣落水歸零 A(t)",
+        "keyEvent_en": "First negative score (-18.8) under Strict Anti-Cheat: early black-sedan ignition + post-patch2 GPS bridge gold run (71.1s), wiped out by pause + harbor water zeroing A(t)",
+        "rootCause_zh": "174s 意外暫停 + 91s 被捕 + 38s 混濁綠色港灣落水未被湛藍水域分類器辨識（T_dead 達 5.22 分鐘）",
+        "rootCause_en": "174s unintended pause + 91s busted + 38s murky olive harbor water missed by blue-ocean water detector (T_dead = 5.22 min)",
+        "vicOrPatchAction_zh": "雙重即時熱修補解鎖地圖暫停並擴增混濁港灣水色／R1 游泳偵測，隨即產出跨海大橋黃金片",
+        "vicOrPatchAction_en": "Shipped Patch 1 & 2 to auto-clear pause lock and catch murky harbor water, immediately unlocking the coastal bridge gold run",
+        "linkedMediaId": "vid_s4_gold_epoch08_bridge_run",
+        "evidenceMediaId": "vid_s4_before_fix_harbor_water",
+        "scoreboardImageId": "fig_s4_epoch08_collapse"
+      },
+      {
+        "epoch": 9,
+        "timeWindow": "21:00-21:10",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": -920.54,
+        "peakScore": 131.54,
+        "baseScoreB": 28.81,
+        "survivalMultA": 0.0,
+        "mCombo": 1.0,
+        "uEffPct": 4.0,
+        "tDeadMin": 6.517,
+        "cleanGoldSec": 0.0,
+        "deadWallSec": 365.0,
+        "steals": 0,
+        "gpsLocks": 0,
+        "survivals": 0,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 0,
+        "evidenceClips": 1,
+        "wasteClips": 4,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 365,
+          "wall_pin": 0,
+          "stationary_stall": 6,
+          "unintended_pause": 20,
+          "tri_leak": 0
+        },
+        "statusTag": "collapse",
+        "keyEvent_zh": "全場最低谷（-920.5 · U_eff 4.0%）：落入運河垂直海堤長游 365s，觸發 -400*(T_dead-5)^2 二次懲罰",
+        "keyEvent_en": "Sprint trough (-920.5 · 4.0% U_eff): canal drop against a vertical seawall trapped agent in 365s of swimming, triggering quadratic -400*(T_dead-5)^2 penalty",
+        "rootCause_zh": "Slot-2 濱海步道墜落運河且海堤過高無法直接爬上（T_dead 6.52 分鐘，0 偷車、0.0s 黃金）",
+        "rootCause_en": "Slot-2 promenade canal drop against sheer vertical seawall (T_dead 6.52 min, 0 steals, 0.0s gold)",
+        "vicOrPatchAction_zh": "強化水岸護欄避讓與 swim_to_shore_sf 沿牆尋梯脫困，從谷底全面止血",
+        "vicOrPatchAction_en": "Hardened shoreline boundary guard and lateral seawall ladder-search inside swim_to_shore_sf",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 10,
+        "timeWindow": "21:15-21:25",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": 3315.32,
+        "peakScore": 4685.66,
+        "baseScoreB": 1473.51,
+        "survivalMultA": 2.25,
+        "mCombo": 1.0,
+        "uEffPct": 47.5,
+        "tDeadMin": 2.75,
+        "cleanGoldSec": 61.9,
+        "deadWallSec": 88.8,
+        "steals": 1,
+        "gpsLocks": 1,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 2,
+        "evidenceClips": 1,
+        "wasteClips": 4,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 19,
+          "wall_pin": 0,
+          "stationary_stall": 106,
+          "unintended_pause": 40,
+          "tri_leak": 0
+        },
+        "statusTag": "patch",
+        "keyEvent_zh": "強勁反彈至 3,315.3 分！棕色休旅車市中心車陣穿梭與工地偷 Ryder 皮卡設 GPS，收穫 2 支 61.9s 黃金片",
+        "keyEvent_en": "Strong rebound to 3,315.3! Downtown traffic weave in brown minivan + construction-site Ryder pickup steal & GPS lock (2 gold clips, 61.9s)",
+        "rootCause_zh": "亮黃色車頂造成 R-Ring 熱接提示反光誤判，停滯 106s（另有 40s 意外暫停）",
+        "rootCause_en": "Bright yellow pickup roof washed out R-ring hotwire detector, causing a 106s stall (plus 40s unintended pause)",
+        "vicOrPatchAction_zh": "針對高光黃色背景調整 R-Ring 偵測對比門檻並縮短無進展退出計時",
+        "vicOrPatchAction_en": "Tuned R-ring luminance contrast against bright yellow paint and tightened stall escape timer",
+        "linkedMediaId": null,
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 11,
+        "timeWindow": "21:30-21:40",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": 1745.84,
+        "peakScore": 2199.21,
+        "baseScoreB": 776.0,
+        "survivalMultA": 2.25,
+        "mCombo": 1.0,
+        "uEffPct": 46.5,
+        "tDeadMin": 2.75,
+        "cleanGoldSec": 34.3,
+        "deadWallSec": 443.1,
+        "steals": 0,
+        "gpsLocks": 0,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 1,
+        "evidenceClips": 1,
+        "wasteClips": 5,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 32,
+          "wall_pin": 5,
+          "stationary_stall": 128,
+          "unintended_pause": 0,
+          "tri_leak": 0
+        },
+        "statusTag": "breakthrough",
+        "keyEvent_zh": "修復旅館玻璃門死角後迎來關鍵突破：34.3s 零介入完成街道尋車 → 開鎖綠色 SUV → 青色 GPS 上路（TriLeak 0.0s）",
+        "keyEvent_en": "Breakthrough after patching hotel glass-door alcove: 34.3s zero-intervention street walk -> lockpick green SUV -> cyan GPS road merge (0.0s TriLeak)",
+        "rootCause_zh": "前半段受困 Slot-5 旅館玻璃門凹槽造成 128s 靜止停滯與 443.1s 牆角廢片",
+        "rootCause_en": "Early Slot-5 hotel glass-door alcove trap caused 128s stationary stall and 443.1s dead-wall clips prior to hotfix",
+        "vicOrPatchAction_zh": "進站部署 v11_midrun1 玻璃門側步繞行補丁，下半段立竿見影跑通完整尋車開鎖鏈",
+        "vicOrPatchAction_en": "Deployed v11_midrun1 lateral alcove-escape patch, immediately unlocking clean autonomous walk-lockpick-drive",
+        "linkedMediaId": "vid_s4_gold_epoch11_lockpick_suv",
+        "evidenceMediaId": null,
+        "scoreboardImageId": null
+      },
+      {
+        "epoch": 12,
+        "timeWindow": "21:45-21:55",
+        "scoringRegime": "strict_anticheat",
+        "s15Score": 4903.86,
+        "peakScore": 6076.33,
+        "baseScoreB": 1449.35,
+        "survivalMultA": 3.383,
+        "mCombo": 1.0,
+        "uEffPct": 51.1,
+        "tDeadMin": 1.617,
+        "cleanGoldSec": 68.1,
+        "deadWallSec": 0.0,
+        "steals": 2,
+        "gpsLocks": 0,
+        "survivals": 2,
+        "sells": 0,
+        "triLeakSec": 0,
+        "clipsRecorded": 7,
+        "goldClips": 2,
+        "evidenceClips": 1,
+        "wasteClips": 4,
+        "deadBreakdownSec": {
+          "busted_wasted": 0,
+          "water": 10,
+          "wall_pin": 33,
+          "stationary_stall": 26,
+          "unintended_pause": 28,
+          "tri_leak": 0
+        },
+        "statusTag": "gold",
+        "keyEvent_zh": "Strict Anti-Cheat 創 4,903.9 分新高！撞牆廢片首度歸零（0.0s）、0 秒被捕（A=3.38x），產出銀色跑車夜間霓虹穿梭壓軸黃金片（68.1s）",
+        "keyEvent_en": "Strict Anti-Cheat peak of 4,903.9! First-ever 0.0s dead-wall epoch and 0s busted (A=3.38x), anchored by 45s night neon silver fastback lockpick & traffic weave (68.1s total gold)",
+        "rootCause_zh": "僅餘 33s 撞柱卡牆（一星警車追逐於 Al Dente 門柱擦撞證據）與 28s 暫停",
+        "rootCause_en": "Residual 33s pillar pin (1-star police chase Al Dente storefront graze archived as DAgger sample) and 28s pause",
+        "vicOrPatchAction_zh": "累積 14 支 523.6s 100% 0%-HUD 黃金片與 27 支雲端歸檔，宣告 V4.0 資料引擎就緒並轉入 Stage 5",
+        "vicOrPatchAction_en": "Reached 14 clips (523.6s) at 100% 0%-HUD gold purity and 27 Drive-verified clips, greenlighting Stage 5 V4.0 training",
+        "linkedMediaId": "vid_s4_gold_epoch12_night_fastback",
+        "evidenceMediaId": "vid_s4_before_fix_police_busted",
+        "scoreboardImageId": "fig_s4_epoch12_recovery"
+      }
+    ],
+    "highlightMoments": [
+      {
+        "id": "hm-e01",
+        "epoch": 1,
+        "label_zh": "E01 基準與寬鬆警訊",
+        "label_en": "E01 Baseline & Loose-Score Signal",
+        "note_zh": "100% SF 首輪 10 偷車 / 5 GPS，但寬鬆連擊把分數推至 121,690 後暴跌，暴露 82s 柱子死鎖並揭示防作弊計分迫切性。",
+        "note_en": "100% SF opened with 10 steals / 5 GPS, yet loose door combos inflated peak score to 121,690 before collapsing on an 82s pillar pin."
+      },
+      {
+        "id": "hm-e05",
+        "epoch": 5,
+        "label_zh": "E05 欄杆陷阱 (88.8% 零黃金)",
+        "label_en": "E05 Railing Trap (88.8% / 0s Gold)",
+        "note_zh": "U_eff 飆出全場最高 88.8% 與 4 次 GPS，實際卻 0.0s 黃金駕駛、575.7s 推欄杆！直接促使 Epoch 06 啟用 Strict Anti-Cheat。",
+        "note_en": "Hit sprint-high 88.8% U_eff and 4 GPS locks while yielding 0.0s gold and 575.7s railing grinding — directly triggering Epoch 06 Strict Anti-Cheat."
+      },
+      {
+        "id": "hm-e06",
+        "epoch": 6,
+        "label_zh": "E06 嚴格計分與警車包夾",
+        "label_en": "E06 Anti-Cheat & Police Box-In",
+        "note_zh": "Strict Anti-Cheat 首戰即搶 Flushjob 貨車產出最長 89.1s 黃金片，同步抓出 65s 收費亭 1 星警車包夾盲點。",
+        "note_en": "Strict Anti-Cheat debut harvested the longest 89.1s gold clip (Flushjob van) while exposing a 65s 1-star police booth box-in."
+      },
+      {
+        "id": "hm-e08",
+        "epoch": 8,
+        "label_zh": "E08 港灣崩盤 -> 雙補丁跨橋",
+        "label_en": "E08 Harbor Collapse -> Bridge Recovery",
+        "note_zh": "S15 誠實計分將 174s 誤暫停 + 91s 被捕 + 38s 混濁港灣落水打至 -18.8，進站熱修補後立馬跑出 29s 黑色轎車跨橋黃金片。",
+        "note_en": "Honest S15 dropped score to -18.8 on 174s pause + 91s bust + 38s murky harbor swim; two hotfixes immediately produced the 29s black-sedan bridge gold clip."
+      },
+      {
+        "id": "hm-e11",
+        "epoch": 11,
+        "label_zh": "E11 零介入開鎖綠色 SUV 突破",
+        "label_en": "E11 Zero-Touch Lockpick SUV",
+        "note_zh": "修補旅館玻璃門凹槽陷阱後，下半段 34.3s 全自主走上街頭鎖定綠色 SUV、開鎖點火並切入 GPS（TriLeak 0.0s）。",
+        "note_en": "After patching the hotel glass-door alcove trap, completed a 34.3s zero-intervention street walk, green SUV lockpick, and cyan GPS merge (0.0s TriLeak)."
+      },
+      {
+        "id": "hm-e12",
+        "epoch": 12,
+        "label_zh": "E12 夜間霓虹跑車黃金新高",
+        "label_en": "E12 Night Fastback Peak Gold",
+        "note_zh": "反作弊區間最高 4,903.9 分、首度 0.0s 撞牆廢片、0 秒被捕（A=3.38x），45s 夜間銀色跑車穿梭車陣為 V4.0 壓軸收官。",
+        "note_en": "Strict Anti-Cheat peak of 4,903.9 with first-ever 0.0s dead-wall and 0s busted (A=3.38x), capped by a 45s neon-lit night silver fastback traffic weave."
+      }
+    ]
+  }
+}

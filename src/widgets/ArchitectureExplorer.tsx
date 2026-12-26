@@ -173,7 +173,16 @@ export const ArchitectureExplorer: React.FC = () => {
   const { t } = useApp();
   const [selected, setSelected] = useState<NodeId>('wm');
   const [contaminated, setContaminated] = useState<boolean>(false);
+  const [archMode, setArchMode] = useState<'selfsup' | 'noisy' | 'deploy'>('selfsup');
   const [noisePct, setNoisePct] = useState<number>(22);
+
+  const selectMode = (m: 'selfsup' | 'noisy' | 'deploy') => {
+    setArchMode(m);
+    setContaminated(m === 'noisy');
+    if (m === 'noisy') setSelected('action');
+    else if (m === 'deploy') setSelected('heads');
+    else setSelected('wm');
+  };
 
   const activeNode = NODES.find((n) => n.id === selected) ?? NODES[0];
 
@@ -213,6 +222,20 @@ export const ArchitectureExplorer: React.FC = () => {
       </div>
 
       <div className="widget-body">
+        {/* Role Mode Bar */}
+        <div className="role-bar-row">
+          <span className="role-bar-label">{t('切換運作視角：', 'HIGHLIGHT MODE:')}</span>
+          <button type="button" className={`pill-tab ${archMode === 'selfsup' ? 'active' : ''}`} style={{ padding: '4px 11px', fontSize: '0.76rem' }} onClick={() => selectMode('selfsup')}>
+            {t('🟢 乾淨自監督表徵 (Clean Dynamics)', '🟢 Clean Self-Sup Dynamics')}
+          </button>
+          <button type="button" className={`pill-tab ${archMode === 'noisy' ? 'active' : ''}`} style={{ padding: '4px 11px', fontSize: '0.76rem' }} onClick={() => selectMode('noisy')}>
+            {t('🔴 污染標籤干擾 (Label Noise)', '🔴 Label Contamination')}
+          </button>
+          <button type="button" className={`pill-tab ${archMode === 'deploy' ? 'active' : ''}`} style={{ padding: '4px 11px', fontSize: '0.76rem' }} onClick={() => selectMode('deploy')}>
+            {t('⚡ M4 純 ANE 部署 (剝離解碼頭 4.87ms)', '⚡ Pure-ANE Deploy (4.87ms)')}
+          </button>
+        </div>
+
         {/* Interactive Pipeline SVG */}
         <div
           style={{
@@ -236,39 +259,36 @@ export const ArchitectureExplorer: React.FC = () => {
               </marker>
             </defs>
 
-            {/* Connecting Paths */}
-            {/* Frame -> Encoder */}
-            <path d="M 138 129 L 166 129" stroke="var(--accent-emerald)" strokeWidth="2.4" markerEnd="url(#arrowClean)" />
-            {/* Encoder -> Latent */}
-            <path d="M 322 129 L 352 129" stroke="var(--accent-emerald)" strokeWidth="2.4" markerEnd="url(#arrowClean)" />
-            {/* Latent -> WM */}
-            <path d="M 468 129 L 502 129" stroke="var(--accent-emerald)" strokeWidth="2.4" markerEnd="url(#arrowClean)" />
-            {/* Intent -> WM */}
-            <path d="M 468 41 C 490 41, 486 96, 502 96" fill="none" stroke="var(--ink-muted)" strokeWidth="2" markerEnd="url(#arrowMain)" />
-            {/* Action -> WM (red dashed if contaminated!) */}
+            {/* Connecting Paths (Live animated signal flow!) */}
+            <path d="M 138 129 L 166 129" className="svg-flow-animated" stroke="var(--accent-emerald)" strokeWidth="2.6" markerEnd="url(#arrowClean)" />
+            <path d="M 322 129 L 352 129" className="svg-flow-animated" stroke="var(--accent-emerald)" strokeWidth="2.6" markerEnd="url(#arrowClean)" />
+            <path d="M 468 129 L 502 129" className="svg-flow-animated" stroke="var(--accent-emerald)" strokeWidth="2.6" markerEnd="url(#arrowClean)" />
+            <path d="M 468 41 C 490 41, 486 96, 502 96" fill="none" className={archMode === 'deploy' ? 'svg-flow-animated' : undefined} stroke="var(--ink-muted)" strokeWidth="2" markerEnd="url(#arrowMain)" />
             <path
               d="M 468 219 C 490 219, 486 164, 502 164"
               fill="none"
+              className="svg-flow-animated"
               stroke={contaminated ? 'var(--accent-crimson)' : 'var(--accent-amber)'}
-              strokeWidth={contaminated ? '2.8' : '2.2'}
-              strokeDasharray={contaminated ? '5 4' : 'none'}
+              strokeWidth={contaminated ? '3' : '2.2'}
               markerEnd={contaminated ? 'url(#arrowNoisy)' : 'url(#arrowMain)'}
             />
-            {/* WM -> Heads */}
-            <path d="M 668 129 L 698 129" stroke="var(--accent-primary)" strokeWidth="2.4" markerEnd="url(#arrowMain)" />
+            <path d="M 668 129 L 698 129" className="svg-flow-animated" stroke="var(--accent-primary)" strokeWidth="2.6" markerEnd="url(#arrowMain)" />
 
-            {/* Self-supervised clean dynamics feedback arc from future z_{t+1} */}
+            {/* Self-supervised clean dynamics feedback arc from future z(t+1) (hidden/dimmed in pure deploy mode!) */}
             <path
               d="M 780 66 C 780 18, 246 18, 246 80"
               fill="none"
+              className={archMode !== 'deploy' ? 'svg-flow-animated' : undefined}
               stroke="var(--accent-emerald)"
-              strokeWidth="2"
-              strokeDasharray="6 4"
+              strokeWidth="2.2"
+              opacity={archMode === 'deploy' ? 0.2 : 1}
               markerEnd="url(#arrowClean)"
             />
-            <rect x="440" y="8" width="330" height="22" rx="11" fill="var(--bg-surface)" stroke="var(--accent-emerald)" strokeWidth="1" />
-            <text x="605" y="23" textAnchor="middle" fill="var(--accent-emerald)" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-              {t('乾淨自監督梯度: ||ẑ(t+1) - sg(z(t+1))||²', 'Clean Self-Sup Grad: ||ẑ(t+1) - sg(z(t+1))||²')}
+            <rect x="440" y="8" width="330" height="22" rx="11" fill="var(--bg-surface)" stroke="var(--accent-emerald)" strokeWidth="1" opacity={archMode === 'deploy' ? 0.35 : 1} />
+            <text x="605" y="23" textAnchor="middle" fill="var(--accent-emerald)" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono, monospace" opacity={archMode === 'deploy' ? 0.4 : 1}>
+              {archMode === 'deploy'
+                ? t('部署期：訓練解碼頭已剝離 (0.00 ms · 純前向推論)', 'Deploy Mode: Train Decoders Stripped (0.00 ms)')
+                : t('乾淨自監督梯度: ||ẑ(t+1) - sg(z(t+1))||²', 'Clean Self-Sup Grad: ||ẑ(t+1) - sg(z(t+1))||²')}
             </text>
 
             {/* Contamination warning badge near Action node when ON */}

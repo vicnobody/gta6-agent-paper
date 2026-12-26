@@ -267,6 +267,16 @@ export const Stage2DualLaneArchDiagram: React.FC<{ titleOverride?: string; subti
   const [tab, setTab] = useState<'lanes' | 'compute'>('lanes');
   const [selectedLane, setSelectedLane] = useState<'lane1' | 'lane2' | 'lane3'>('lane2');
   const [showTrainOnly, setShowTrainOnly] = useState<boolean>(true);
+  const [laneRole, setLaneRole] = useState<'all' | 'cruise' | 'menu' | 'train'>('all');
+
+  const activeLaneIds: string[] =
+    laneRole === 'cruise'
+      ? ['lane2', 'lane3']
+      : laneRole === 'menu'
+      ? ['lane1', 'lane3']
+      : laneRole === 'train'
+      ? ['lane2']
+      : ['lane1', 'lane2', 'lane3'];
 
   const lanes = [
     {
@@ -348,28 +358,62 @@ export const Stage2DualLaneArchDiagram: React.FC<{ titleOverride?: string; subti
       </div>
 
       <div className="widget-body">
+        <div className="role-bar-row">
+          <span className="role-bar-label">{t('點亮運作情境：', 'HIGHLIGHT ROLE:')}</span>
+          {[
+            { id: 'all' as const, zh: '全部總覽', en: 'All Lanes' },
+            { id: 'cruise' as const, zh: '🚗 高速巡航 (0% GPU)', en: '🚗 Highway Cruise (0% GPU)' },
+            { id: 'menu' as const, zh: '🗺️ 暫停選單喚醒 S2', en: '🗺️ Pause Menu S2 Wake' },
+            { id: 'train' as const, zh: '🧪 GCP 訓練蒸餾期', en: '🧪 GCP Training Distillation' },
+          ].map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`pill-tab ${laneRole === r.id ? 'active' : ''}`}
+              style={{ padding: '4px 11px', fontSize: '0.76rem' }}
+              onClick={() => {
+                setLaneRole(r.id);
+                if (r.id === 'train') {
+                  setTab('compute');
+                  setShowTrainOnly(true);
+                } else if (r.id === 'cruise') {
+                  setSelectedLane('lane2');
+                  if (tab === 'compute') setShowTrainOnly(false);
+                } else if (r.id === 'menu') {
+                  setTab('lanes');
+                  setSelectedLane('lane1');
+                }
+              }}
+            >
+              {t(r.zh, r.en)}
+            </button>
+          ))}
+        </div>
+
         {tab === 'lanes' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
               {lanes.map((lane) => {
                 const isSel = lane.id === selectedLane;
+                const roleOn = laneRole === 'all' || activeLaneIds.includes(lane.id);
                 return (
                   <button
                     key={lane.id}
                     type="button"
                     onClick={() => setSelectedLane(lane.id)}
+                    className={laneRole !== 'all' ? (roleOn ? 'role-card-active' : 'role-card-dimmed') : undefined}
                     style={{
                       textAlign: 'left',
                       padding: '16px',
                       borderRadius: 'var(--radius-md)',
-                      border: `1.5px solid ${isSel ? lane.color : 'var(--border-hairline)'}`,
+                      border: `1.5px solid ${isSel || (laneRole !== 'all' && roleOn) ? lane.color : 'var(--border-hairline)'}`,
                       borderTop: `4px solid ${lane.color}`,
                       background: isSel ? 'var(--bg-elevated)' : 'var(--bg-surface)',
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '10px',
-                      transition: 'all 0.15s ease',
+                      transition: 'all 0.2s ease',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -466,7 +510,7 @@ export const Stage2DualLaneArchDiagram: React.FC<{ titleOverride?: string; subti
                 <text x="76" y="157" textAnchor="middle" fill="var(--accent-primary)" fontSize="9.5" fontFamily="JetBrains Mono, monospace">[1, 3, 288, 512]</text>
                 <text x="76" y="173" textAnchor="middle" fill="var(--ink-muted)" fontSize="9" fontFamily="JetBrains Mono, monospace">FP16 · 0% HUD</text>
 
-                <path d="M 138 150 L 164 150" stroke="var(--accent-primary)" strokeWidth="2.2" markerEnd="url(#s2Arr)" />
+                <path d="M 138 150 L 164 150" className="svg-flow-animated" stroke="var(--accent-primary)" strokeWidth="2.4" markerEnd="url(#s2Arr)" />
 
                 {/* VisionV2_2 ConvNeXt-Femto */}
                 <rect x="168" y="104" width="166" height="92" rx="10" fill="var(--bg-surface)" stroke="#1e40af" strokeWidth="2.2" />
@@ -491,13 +535,13 @@ export const Stage2DualLaneArchDiagram: React.FC<{ titleOverride?: string; subti
                 )}
 
                 {/* Dual-Latent Bridge to World Model */}
-                <path d="M 334 150 L 376 150" stroke="var(--accent-primary)" strokeWidth="2.2" markerEnd="url(#s2Arr)" />
+                <path d="M 334 150 L 376 150" className="svg-flow-animated" stroke="var(--accent-primary)" strokeWidth="2.4" markerEnd="url(#s2Arr)" />
                 <rect x="380" y="114" width="134" height="72" rx="9" fill="var(--bg-surface)" stroke="#6d28d9" strokeWidth="1.8" />
                 <text x="447" y="138" textAnchor="middle" fill="var(--ink-primary)" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">8-Frame Buffer</text>
                 <text x="447" y="155" textAnchor="middle" fill="#6d28d9" fontSize="9.3" fontFamily="JetBrains Mono, monospace">z_seq [1,8,64,18,32]</text>
                 <text x="447" y="171" textAnchor="middle" fill="var(--ink-muted)" fontSize="8.8" fontFamily="JetBrains Mono, monospace">+ causal a[t-1] + CLIP-512</text>
 
-                <path d="M 514 150 L 546 150" stroke="var(--accent-primary)" strokeWidth="2.2" markerEnd="url(#s2Arr)" />
+                <path d="M 514 150 L 546 150" className="svg-flow-animated" stroke="var(--accent-primary)" strokeWidth="2.4" markerEnd="url(#s2Arr)" />
 
                 {/* WorldModelV2_2 */}
                 <rect x="550" y="104" width="166" height="92" rx="10" fill="var(--bg-surface)" stroke="#047857" strokeWidth="2.2" />
@@ -507,7 +551,7 @@ export const Stage2DualLaneArchDiagram: React.FC<{ titleOverride?: string; subti
                 <text x="633" y="166" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">1.190 ms ANE · 4.7 MB</text>
                 <text x="633" y="182" textAnchor="middle" fill="var(--ink-muted)" fontSize="8.8" fontFamily="JetBrains Mono, monospace">75% drop-frame zero loss</text>
 
-                <path d="M 716 150 L 744 150" stroke="var(--accent-primary)" strokeWidth="2.2" markerEnd="url(#s2Arr)" />
+                <path d="M 716 150 L 744 150" className="svg-flow-animated" stroke="var(--accent-primary)" strokeWidth="2.4" markerEnd="url(#s2Arr)" />
 
                 {/* Calibrated Multi-Head Outputs */}
                 <rect x="748" y="96" width="158" height="108" rx="10" fill="var(--bg-surface)" stroke="#be123c" strokeWidth="2" />
@@ -627,7 +671,17 @@ export const Stage4ObjectiveFlywheelDiagram: React.FC<{ titleOverride?: string; 
 }) => {
   const { t } = useApp();
   const [selectedId, setSelectedId] = useState<string>('s15_score');
+  const [fwRole, setFwRole] = useState<'all' | 'progress' | 'cheat' | 'fake30' | 'gold'>('all');
   const active = FLYWHEEL_NODES.find((n) => n.id === selectedId) ?? FLYWHEEL_NODES[2];
+
+  const fwRoleSteps: Record<typeof fwRole, string[]> = {
+    all: [],
+    progress: ['capture', 'sf_exec', 's15_score'],
+    cheat: ['sf_exec', 's15_score', 'dagger'],
+    fake30: ['capture', 'forensic'],
+    gold: ['capture', 'forensic', 'dagger', 'shards'],
+  };
+  const fwActiveSet = new Set(fwRoleSteps[fwRole]);
 
   return (
     <div className="widget-frame" id="widget-stage4-flywheel">
@@ -655,27 +709,54 @@ export const Stage4ObjectiveFlywheelDiagram: React.FC<{ titleOverride?: string; 
       </div>
 
       <div className="widget-body">
+        <div className="role-bar-row">
+          <span className="role-bar-label">{t('點亮運作情境：', 'HIGHLIGHT ROLE:')}</span>
+          {[
+            { id: 'all' as const, zh: '完整飛輪', en: 'Full Flywheel' },
+            { id: 'progress' as const, zh: '🚀 正常推進賺分', en: '🚀 Live Progress' },
+            { id: 'cheat' as const, zh: '🚨 抓出卡牆作弊 (T_dead 歸零)', en: '🚨 Catch Stall Hacking' },
+            { id: 'fake30' as const, zh: '🔍 過濾假 30FPS 影片', en: '🔍 Filter Fake-30FPS' },
+            { id: 'gold' as const, zh: '💎 收割 V4 黃金教材', en: '💎 Harvest Gold Shards' },
+          ].map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`pill-tab ${fwRole === r.id ? 'active' : ''}`}
+              style={{ padding: '4px 11px', fontSize: '0.76rem' }}
+              onClick={() => {
+                setFwRole(r.id);
+                const target = fwRoleSteps[r.id][fwRoleSteps[r.id].length - 1];
+                if (target) setSelectedId(target);
+              }}
+            >
+              {t(r.zh, r.en)}
+            </button>
+          ))}
+        </div>
+
         {/* 6-Step Interactive Grid Loop */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', marginBottom: '16px' }}>
           {FLYWHEEL_NODES.map((node) => {
             const isSel = node.id === selectedId;
+            const roleOn = fwRole === 'all' || fwActiveSet.has(node.id);
             return (
               <button
                 key={node.id}
                 type="button"
                 onClick={() => setSelectedId(node.id)}
+                className={fwRole !== 'all' ? (roleOn ? 'role-card-active' : 'role-card-dimmed') : undefined}
                 style={{
                   textAlign: 'left',
                   padding: '14px 15px',
                   borderRadius: 'var(--radius-md)',
-                  border: `1.5px solid ${isSel ? node.color : 'var(--border-hairline)'}`,
+                  border: `1.5px solid ${isSel || (fwRole !== 'all' && roleOn) ? node.color : 'var(--border-hairline)'}`,
                   borderTop: `3.5px solid ${node.color}`,
                   background: isSel ? 'var(--bg-elevated)' : 'var(--bg-surface)',
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '6px',
-                  transition: 'all 0.15s ease',
+                  transition: 'all 0.2s ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>

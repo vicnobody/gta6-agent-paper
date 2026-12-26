@@ -514,6 +514,18 @@
         },
         {
           "type": "paragraph",
+          "text": "這套架構最反直覺、也最關鍵的設計哲學是**「訓練期重裝監督、部署期零毫秒剝離」**：在訓練階段，我們刻意讓單一視覺編碼器產出的共享潛在表徵 `z_wm` 同時接受 **8 組多任務與四教師監督頭**的聯合雕琢——包含 RGB 像素重建解碼器、SegFormer-B0 語意分割、335M DepthAnythingV2-Large 幾何深度、YOLO11n 目標偵測、MobileCLIP-S1 意圖對齊，以及下游世界模型的 $+1/+5/+10$ 光流預演、11D 純物理風險與動作策略頭。為什麼多掛這麼多訓練頭反而讓核心更強？因為單靠稀疏的手把標籤極易死記背景紋理，而稠密的像素重建、3D 深度與語意梯度會像雕刻刀一樣，強迫有限的 `z_wm` 壓縮進「哪裡是路面、誰是來車、距離多近、下一秒往哪流」的真實物理幾何。等到匯出 CoreML 上 Apple M4 Pure-ANE 部署時，所有笨重的像素與教師解碼器全數剝離（**部署成本 0.00 ms**），只保留精煉的單一視覺前傳加上並行多頭世界模型，一舉將 Stage 1 串聯拼裝的 2,774–2,951 ms 龜速壓縮至 **4.42–4.87 ms（快逾 600 倍、嚴格 0% Metal GPU）**！"
+        },
+        {
+          "type": "widget",
+          "widgetId": "model_paradigm_race",
+          "id": "w-model-paradigm-race",
+          "title": "互動同比例速度與架構對決：舊版串聯拼裝（2,951 ms）vs. 新版多頭世界模型（4.42 ms）",
+          "subtitle": "點擊「開始同比例速度對決」親眼感受 667 倍延遲差距，並切換「訓練期（8 頭蒸餾與 Pixel Decode）」與「部署期（剝離重型頭 0.00 ms）」點選每個輔助頭看它如何鍛造更強表徵。",
+          "layout": "wide"
+        },
+        {
+          "type": "paragraph",
           "text": "為了徹底消除「語義分割需要高解析細節、世界模型需要緊湊空間格」的多任務梯度打架，我們在 VisionV2_2（ImageNet-1K 預訓練 ConvNeXt-Femto，部署參數僅 5.315M，M4 ANE 3.677 ms）中設計了**雙潛空間橋接（Dual Latent Bridge）**：一條高解析分流 `f8 [1, 64, 36, 64]` 專責語義分割（8 類 144×256）、CenterNet 物體偵測與**僅在訓練期存在、部署時完全剝離（0.00 ms 成本）**的像素重建解碼器；另一條則透過有界平滑映射輸出 `z_wm [1, 64, 18, 32]` 進入 WorldModelV2_1（部署 2.437M，M4 ANE 1.190 ms）。",
           "sidenote": {
             "id": "sn-3-2",
@@ -617,18 +629,6 @@
         {
           "type": "paragraph",
           "text": "那**為什麼在資料仍存在部分標籤污染的前提下，V2.2-Final 的整體表現依然出現壓倒性躍升？** 答案藏在表徵學習的結構優勢裡：(1) **多任務強幾何監督的濾噪效應**——335M DepthAnythingV2-Large 單目深度與稠密語義分割為每個像素提供高度一致的 3D 幾何梯度，強迫 ConvNeXt-Femto 學到道路、車輛與空間遠近的真實物理結構，而不是去背誦少數錯誤按鍵標籤；(2) **跨 400 倍延遲壓縮帶來的閉環質變**——在 Apple M4 四後端實測中，`CPU_AND_NE` 僅需 **5.16 ms（193.8 Hz、0% Metal GPU）**，比 `CPU_AND_GPU`（11.74 ms）快 **2.28×** 且不搶 Remote Play 資源（純 Python `coremltools` 測得 **4.867 ms P50 / 205.5 FPS**）；(3) **極端掉幀免疫性**——在 7,656 條盲測序列上把歷史輸入砍掉 75%（`k=8 → k=2`），`act6_mae`（0.1016 → 0.1010）與 `z_next cos`（0.9441 紋風不動）幾乎零衰退！"
-        },
-        {
-          "type": "media_gallery",
-          "id": "gal-s2-bench",
-          "layout": "grid_3",
-          "title": "Stage 2 消融與定性驗證：收斂曲線、四維消融與 Golden-50 盲測",
-          "subtitle": "V2.0 → V2.2-Final：重建 +28.21 dB（51.60 dB）、深度 82.68% δ<1.25、SemSeg 75.50% mIoU、ObjDet 80.93% F1。",
-          "mediaIds": [
-            "fig_s2_v22_training_curves",
-            "fig_s2_v22_ablation_bars",
-            "fig_s2_golden50_v20_vs_v22"
-          ]
         },
         {
           "type": "media_gallery",
@@ -741,17 +741,20 @@
           "text": "升級後的 **V3.3（`v33_run2`，總參 8.242M，M4 Pure-ANE 5.445 ms P50 / 183.7 FPS，Swift 實機 4.745 ms，全 12 項輸出 FP16 誤差 < 0.0034）** 交出了決定性的科學驗證：(1) 在完全未見且 100% 放手滑行的 `ep=48` 上，11D 純物理風險將 **`AUC_hard` 由 V3.1 的 0.3611 翻倍至 0.7226（+0.3615）**，而在曾打臉 V3.0 的 `ep=5016` 攔腰事故上不看任何 RGB 紋理就飆出 **`AUC_hard = 0.9733`**；(2) **Gate C 三視距收斂測試**（`N=100` 主動移動未見幀）同時擊敗 Copy-Last 與 Dumb-Blur（+1f Warp SSIM **0.7593** > 0.7149 > 0.5322；+5f **0.5631** > 0.5400 > 0.5012；+10f **0.4903** > 0.4721 > 0.4839）；(3) **Gate B 多倍速縮放單調性**達 **100.0%**（1.324 < 1.507 < 1.755 px）；(4) **誠實揭露 Gate A 剩餘瓶頸**：油門 vs 煞車徑向逼近通過率高達 **97.0% (+1f) / 100.0% (+5f)**，但凍結視覺歷史下把左轉 `LX=-1` 切換成右轉 `LX=+1`，+5f 光流只偏移了 **0.236 px**（真實 DIS GT 為 2.435 px），因為約 95% 的光流仍被視覺慣性 `[z_now, z_vel, h_now]` 主導——這正是 Stage 5 **V4.0 因果光流分解**的直接起點！"
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s3-forensics",
-          "layout": "grid_2",
-          "title": "Stage 3 破案四連圖：Mislead A 漏報 → V3.2 多步前瞻 → V3.3 光流扭曲 → 跨代風險波形",
-          "subtitle": "從 V3.0 攔腰撞擊仍報 SAFE 8.5% 的鐵證，一路追蹤至 V3.3 11D 純物理波形精準拉升。",
-          "mediaIds": [
-            "fig_s3_mislead_false_safe",
-            "fig_s3_v32_multihorizon",
-            "fig_s3_v33_flow_warp_proof",
-            "fig_s3_v33_waveforms_v30_v31_v33"
-          ]
+          "type": "widget",
+          "widgetId": "visual_ab_loupe",
+          "id": "w-visual-ab-loupe",
+          "title": "互動放大鏡前後比對：Origin / Teacher / Golden / 舊版 vs. 蒸餾與光流扭曲（2× / 4× 同步檢視）",
+          "subtitle": "橫跨 5 大實測場景、24 層像素對齊影像與 15 個診斷熱點：自由配對任意兩層拉桿比對或開啟 2×/4× 同步放大鏡，親眼檢驗 63 倍教師壓縮、暗夜樹幹復活、+10f 光流扭曲與同場攔腰撞擊前後差異。",
+          "layout": "wide"
+        },
+        {
+          "type": "widget",
+          "widgetId": "convergence_comparator",
+          "id": "w-convergence-comparator",
+          "title": "動態重繪收斂與風險波形比較器：V2.0 → V3.3 跨代收斂與攔腰事故時間軸檢核",
+          "subtitle": "取代靜態訓練折線截圖：Tab A 互動檢視 V2.2 飽和對數 PSNR／抗過擬合與 V3.1–V3.3 多視距收斂曲線；Tab B 拖曳真實事故時間軸，親眼對比 V3.0 致命貼底與 V3.3 11D 純物理風險精準預警。",
+          "layout": "wide"
         },
         {
           "type": "heading",
@@ -968,16 +971,12 @@
           "layout": "wide"
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s4-charts",
-          "layout": "grid_3",
-          "title": "Stage 4 計分板演進鐵證：E01 寬鬆警示 → E08 嚴格崩跌定位 → E12 谷底反彈新高",
-          "subtitle": "Panel 2 動能導數 dS/dt 與 Panel 3B 誠實死區拆解讓每一次熱修補都有憑有據。",
-          "mediaIds": [
-            "fig_s4_epoch01_scoreboard",
-            "fig_s4_epoch08_collapse",
-            "fig_s4_epoch12_recovery"
-          ]
+          "type": "widget",
+          "widgetId": "sprint_scoreboard_table",
+          "id": "w-sprint-scoreboard-table",
+          "title": "嵌入式 12 小時衝刺互動計分板（Epoch 01–12）：動態趨勢、6 大重點時光與可排序詳表",
+          "subtitle": "取代三張靜態計分截圖：點擊上方「重點時光」書籤瞬間定位 Ep 01 寬鬆警示、Ep 05 護欄陷阱、Ep 08 港灣崩跌與 Ep 12 夜間 4,904 分反彈，展開任意列即可查看根因、Vic 決策與關聯實機影片。",
+          "layout": "wide"
         },
         {
           "type": "heading",

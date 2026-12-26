@@ -1,0 +1,536 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-26",
+  "totalSets": 5,
+  "totalLayers": 24,
+  "totalSizeMB": 1.29,
+  "sets": [
+    {
+      "id": "cmp_v2_day_origin_teacher_distill",
+      "stage": 2,
+      "title_zh": "日間未見停車場：V2.0 模糊基線 vs. V2.2-Final 蒸餾與多頭語意對照",
+      "title_en": "Unseen Daytime Lot (ep47 #158): V2.0 Blurry Baseline vs. V2.2-Final Distilled & Multi-Head",
+      "subtitle_zh": "同一幀零洩漏未見白晝畫面，自由切換 Origin、V2.0 舊版、V2.2 蒸餾還原、8 類語意分割與 335M 教師蒸餾深度，放大 2×／4× 檢視車身輪廓與標線還原度。",
+      "subtitle_en": "Six pixel-aligned layers from the exact same leak-free unseen daytime frame (ep47 #158). Drag the slider or activate the 2x/4x loupe to compare V2.0 blur against V2.2-Final distilled fidelity at 4.87 ms on Apple M4 ANE.",
+      "scenarioTag_zh": "Stage 2 · 日間未見盲測 (ep47)",
+      "scenarioTag_en": "Stage 2 · Unseen Daytime Val (ep47)",
+      "aspectRatio": "844 / 434",
+      "defaultLeftLayerId": "old_v20",
+      "defaultRightLayerId": "distilled_v22",
+      "layers": [
+        {
+          "id": "origin",
+          "role": "origin",
+          "label_zh": "Origin 原始畫面",
+          "label_en": "Origin RGB (Ground Truth)",
+          "badge_zh": "ORIGIN · PS5 原圖",
+          "badge_en": "ORIGIN · RAW PS5",
+          "imagePath": "media_fallback/compare/s1_day_origin.jpg",
+          "metricsSummary_zh": "未見測試集 ep47 #158 · 100% 原始像素基準",
+          "metricsSummary_en": "Unseen validation ep47 #158 · 100% raw pixel reference",
+          "diagnosis_zh": "包含步行主角白色連帽衣、三輛停放休旅車、斜向停車白線與強烈陽光陰影，考驗表徵對邊界與遮擋的分辨力。",
+          "diagnosis_en": "Features the walking player in a white hoodie, three parked SUVs, crisp painted parking stripes, and harsh sunlight shadows."
+        },
+        {
+          "id": "old_v20",
+          "role": "old_model",
+          "label_zh": "V2.0 舊版基線 (21.5 dB)",
+          "label_en": "V2.0 Old Baseline (21.5 dB)",
+          "badge_zh": "OLD V2.0 · 21.5 dB",
+          "badge_en": "OLD V2.0 · 21.5 dB",
+          "imagePath": "media_fallback/compare/s1_day_v20_old.jpg",
+          "metricsSummary_zh": "PSNR 21.5 dB · 過擬合與弱教師導致嚴重糊化",
+          "metricsSummary_en": "PSNR 21.5 dB · Severe blur before ConvNeXt-Femto & anti-overfit fixes",
+          "diagnosis_zh": "三輛背景休旅車糊成色塊、白色停車線幾乎斷裂消失，人物手臂與地面陰影混在一起，無法提供可靠靠門距離感。",
+          "diagnosis_en": "All three background SUVs collapse into blurry smudges, painted parking lines break apart, and the player silhouette bleeds into cast shadows."
+        },
+        {
+          "id": "distilled_v22",
+          "role": "distilled",
+          "label_zh": "V2.2-Final 蒸餾還原 (52.5 dB)",
+          "label_en": "V2.2-Final Distilled (52.5 dB)",
+          "badge_zh": "DISTILLED V2.2 · +31.0 dB",
+          "badge_en": "DISTILLED V2.2 · +31.0 dB",
+          "imagePath": "media_fallback/compare/s1_day_v22_distilled.jpg",
+          "metricsSummary_zh": "PSNR 52.5 dB (+31.0 dB) · 5.315M 視覺編碼 · M4 ANE 4.87 ms",
+          "metricsSummary_en": "PSNR 52.5 dB (+31.0 dB gain) · 5.315M Vision Encoder · 4.87 ms M4 ANE",
+          "diagnosis_zh": "停車線、休旅車輪框與車窗反光、人物衣褶幾乎無損保留，證明 ConvNeXt-Femto 預訓練主幹與飽和 Log-PSNR 修正徹底釋放了表徵銳利度。",
+          "diagnosis_en": "Parking stripes, SUV wheel rims, window glare, and hoodie folds are recovered crisply—validating ImageNet-pretrained ConvNeXt-Femto and saturated log-PSNR supervision."
+        },
+        {
+          "id": "golden_semseg",
+          "role": "golden",
+          "label_zh": "V2.2 多頭語意分割 (75.5% mIoU)",
+          "label_en": "V2.2 Multi-Head SemSeg (75.5% mIoU)",
+          "badge_zh": "MULTI-HEAD · 75.5% mIoU",
+          "badge_en": "MULTI-HEAD · 75.5% mIoU",
+          "imagePath": "media_fallback/compare/s1_day_v22_semseg.jpg",
+          "metricsSummary_zh": "8 類語意分割 mIoU 75.5% · 與動作頭共享同一潛空間",
+          "metricsSummary_en": "8-class semantic segmentation 75.5% mIoU from shared encoder features",
+          "diagnosis_zh": "同一套編碼特徵同時精準切出黃色主角輪廓與三輛綠色可偷取休旅車，完全不受地面強烈黑影誤導。",
+          "diagnosis_en": "The exact same shared latent separates the yellow player silhouette and all three green target SUVs cleanly while ignoring harsh asphalt shadows."
+        },
+        {
+          "id": "old_v20_depth",
+          "role": "old_model",
+          "label_zh": "V2.0 舊版深度 (小教師)",
+          "label_en": "V2.0 Old Depth (Small Teacher)",
+          "badge_zh": "OLD DEPTH · 弱教師",
+          "badge_en": "OLD DEPTH · SMALL TEACHER",
+          "imagePath": "media_fallback/compare/s1_day_v20_depth.jpg",
+          "metricsSummary_zh": "V2.0 16-Scene Depth 僅 14.7 dB · 背景車輛輪廓消散",
+          "metricsSummary_en": "V2.0 16-Scene Depth 14.7 dB · Background vehicle volumes dissolve",
+          "diagnosis_zh": "早期小模型教師產生的深度監督噪音極大，三輛休旅車在深度圖中幾乎與遠處圍牆混為一體。",
+          "diagnosis_en": "Supervision from the small early depth teacher bled heavily, merging the three parked SUVs into background clutter."
+        },
+        {
+          "id": "distilled_v22_depth",
+          "role": "distilled",
+          "label_zh": "V2.2 深度蒸餾 (335M 大教師)",
+          "label_en": "V2.2 Distilled Depth (335M Teacher)",
+          "badge_zh": "DISTILLED DEPTH · 28.0 dB",
+          "badge_en": "DISTILLED DEPTH · 28.0 dB",
+          "imagePath": "media_fallback/compare/s1_day_v22_depth.jpg",
+          "metricsSummary_zh": "16-Scene Depth 躍升至 28.0 dB (+13.3 dB) · δ<1.25 達 82.68%",
+          "metricsSummary_en": "16-Scene Depth 28.0 dB (+13.3 dB) · δ<1.25 reaches 82.68%",
+          "diagnosis_zh": "改用離線 335M DepthAnythingV2-Large 蒸餾後，5.3M 小學生即可於毫秒級輸出俐落的主角深度輪廓與三輛車各自獨立的空間距離層次。",
+          "diagnosis_en": "Distilling from offline 335M DepthAnythingV2-Large lets the 5.3M student produce razor-sharp human silhouettes and three distinct SUV depth planes."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 44,
+          "yPct": 58,
+          "label_zh": "主角輪廓與陰影分離",
+          "label_en": "Player Silhouette vs. Shadow",
+          "note_zh": "放大 4× 比對：V2.0 人物腿部與白色連帽衣邊緣嚴重發糊，V2.2 還原與深度層均切出銳利人形邊界。",
+          "note_en": "Zoom to 4x: V2.0 blurs the player limbs into the pavement, while V2.2 recon and depth preserve crisp human boundaries."
+        },
+        {
+          "xPct": 22,
+          "yPct": 28,
+          "label_zh": "左側深色 SUV 結構",
+          "label_en": "Left Dark SUV Geometry",
+          "note_zh": "V2.0 完全抹平輪胎與車窗邊界；V2.2 完整保留車身反光並在語意頭精準標定整車區域。",
+          "note_en": "V2.0 wipes out wheel wells and glass lines; V2.2 restores reflections and masks the entire vehicle cleanly in SemSeg."
+        },
+        {
+          "xPct": 68,
+          "yPct": 25,
+          "label_zh": "白色休旅車群與停車格線",
+          "label_en": "Parked White SUV & Stripes",
+          "note_zh": "觀察 335M 蒸餾深度圖：左右兩輛並排車輛的縱深斷層清晰可見，對步行避障與尋車至關重要。",
+          "note_en": "Inspect the 335M-distilled depth layer: clean depth separation between adjacent vehicles aids on-foot approach."
+        }
+      ],
+      "keyTakeaway_zh": "換上 ImageNet 預訓練 ConvNeXt-Femto 並改以 335M 大模型離線蒸餾後，同一顆 5.315M 視覺編碼器在未見日間場景同時達成 +31.0 dB 重建躍升、75.5% 語意分割與 82.68% 深度精度，全部壓在 4.87 ms 純 ANE 內完成。",
+      "keyTakeaway_en": "Combining pretrained ConvNeXt-Femto with offline 335M teacher distillation lifted unseen daytime reconstruction by +31.0 dB alongside 75.5% SemSeg mIoU and 82.68% depth accuracy inside a single 4.87 ms Pure-ANE pass."
+    },
+    {
+      "id": "cmp_v2_teacher_vs_distill_boulevard",
+      "stage": 2,
+      "title_zh": "335M 離線大教師 vs. 5.3M 純 ANE 蒸餾學生（陽光大道會車）",
+      "title_en": "335M Offline Teacher vs. 5.3M Pure-ANE Student (Sunny Vice Boulevard)",
+      "subtitle_zh": "直接把笨重的 335M DepthAnythingV2-Large 離線教師與 63 倍小的本地蒸餾學生疊在一起放大比對，驗證為什麼「離線大教師蒸餾＋單一多頭編碼器」能在零 GPU 爭搶下逼近大模型幾何理解。",
+      "subtitle_en": "Overlay the heavy 335M offline DepthAnythingV2-Large teacher directly against our 63x smaller 5.3M CoreML student, plus origin RGB, semantic head, and next-frame world-model rollout on the exact same boulevard frame.",
+      "scenarioTag_zh": "Stage 2 · Teacher vs. Distilled (63× 壓縮)",
+      "scenarioTag_en": "Stage 2 · Teacher vs. Distilled (63x Compression)",
+      "aspectRatio": "768 / 432",
+      "defaultLeftLayerId": "teacher_335m",
+      "defaultRightLayerId": "student_5m_depth",
+      "layers": [
+        {
+          "id": "origin",
+          "role": "origin",
+          "label_zh": "Origin 街景原圖",
+          "label_en": "Origin RGB Boulevard",
+          "badge_zh": "ORIGIN · 實駕原圖",
+          "badge_en": "ORIGIN · LIVE FRAME",
+          "imagePath": "media_fallback/compare/s2_blvd_origin.jpg",
+          "metricsSummary_zh": "藍車主視角 + 橫向白色跑車 + 棕櫚樹與高樓建築",
+          "metricsSummary_en": "Ego blue coupe + crossing white sports car + palms and hotel facade",
+          "diagnosis_zh": "強日照下高對比車道與右側橫切白色跑車，屬於高風險會車場景，極度考驗橫向距離判斷。",
+          "diagnosis_en": "Sunlit boulevard with a crossing white sports car on the right—a high-stakes lateral clearance scenario."
+        },
+        {
+          "id": "teacher_335m",
+          "role": "teacher",
+          "label_zh": "Teacher Depth-Large (335M 離線)",
+          "label_en": "Teacher Depth-Large (335M Offline)",
+          "badge_zh": "TEACHER · 335M 離線黃金",
+          "badge_en": "TEACHER · 335M ORACLE",
+          "imagePath": "media_fallback/compare/s2_blvd_teacher_depth.jpg",
+          "metricsSummary_zh": "335M 參數 · 無法在單機 M4 與遊戲並跑（僅作離線教師）",
+          "metricsSummary_en": "335M params · Too heavy for live 60Hz PS5 loop (offline labeler only)",
+          "diagnosis_zh": "能極細緻切出棕櫚樹葉、右側橫切白車車頭與高樓退深層次，是我們為 97K–125K 資料集生成的離線幾何黃金標準。",
+          "diagnosis_en": "Resolves fine palm fronds, the crossing white car nose, and deep hotel perspective—serving as our offline geometric golden target."
+        },
+        {
+          "id": "student_5m_depth",
+          "role": "distilled",
+          "label_zh": "Distilled Student 深度 (5.3M ANE)",
+          "label_en": "Distilled Student Depth (5.3M ANE)",
+          "badge_zh": "DISTILLED · 63× 更小 · >30 dB",
+          "badge_en": "DISTILLED · 63x SMALLER",
+          "imagePath": "media_fallback/compare/s2_blvd_student_depth.jpg",
+          "metricsSummary_zh": "僅 5.3M 參數（體積縮減 63×）· 單幀深度還原 >30 dB · 0% GPU",
+          "metricsSummary_en": "Only 5.3M params (63x smaller) · >30 dB teacher fidelity · 0% GPU",
+          "diagnosis_zh": "放大比對幾乎與 335M 教師重疊：主車尾輪廓、右側橫向白車與建築景深全數完整繼承，推理卻只需幾毫秒純 ANE。",
+          "diagnosis_en": "At 4x zoom, vehicle silhouettes, the crossing white car, and building depth gradients track the 335M teacher almost pixel-for-pixel at millisecond ANE speed."
+        },
+        {
+          "id": "golden_semseg",
+          "role": "golden",
+          "label_zh": "多頭語意輸出 (SegFormer 蒸餾)",
+          "label_en": "Multi-Head SemSeg (SegFormer Distilled)",
+          "badge_zh": "MULTI-HEAD · 語意對齊",
+          "badge_en": "MULTI-HEAD · SEMSEG",
+          "imagePath": "media_fallback/compare/s2_blvd_semseg.jpg",
+          "metricsSummary_zh": "同時蒸餾 SegFormer-B0：道路（紫）、車輛（藍）、植被（綠）",
+          "metricsSummary_en": "Simultaneous SegFormer-B0 distillation: road, vehicles, vegetation",
+          "diagnosis_zh": "橫向白車與自車皆被穩固標為藍色載具，路面與路緣樹叢清楚分離，迫使編碼器潛空間同時具備「哪裡能開」與「誰是車」的雙重認知。",
+          "diagnosis_en": "Cleanly tags both ego and crossing cars (blue), drivable asphalt (purple), and sidewalk trees (green), enriching the shared latent."
+        },
+        {
+          "id": "wm_pred",
+          "role": "old_model",
+          "label_zh": "World Model 下一幀想像",
+          "label_en": "World Model Next-Frame Prediction",
+          "badge_zh": "WM ROLLOUT · 潛空間預演",
+          "badge_en": "WM ROLLOUT · NEXT FRAME",
+          "imagePath": "media_fallback/compare/s2_blvd_wm_pred.jpg",
+          "metricsSummary_zh": "由壓縮潛向量 z_wm 解碼之未來畫面（訓練期監督用，部署期剝離 0 ms）",
+          "metricsSummary_en": "Future frame decoded from compact latent z_wm (train-only decoder, 0 ms at deploy)",
+          "diagnosis_zh": "雖因純像素 MSE 略顯柔和，但準確保留兩車相對位置與大道透視，證明動作條件潛向量已吸收真實場景幾何。",
+          "diagnosis_en": "Softer due to pixel MSE—a limitation later fixed by V3.3 Flow-Warp—yet accurately preserves relative car positions and road perspective."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 78,
+          "yPct": 68,
+          "label_zh": "右側橫切白色跑車",
+          "label_en": "Crossing White Sports Car",
+          "note_zh": "將拉桿停在 78% 處放大比對 Teacher 335M 與 Distilled 5.3M：小學生完美學會白車深度斷層，避免會車盲撞。",
+          "note_en": "Park the slider at 78% and zoom 4x: the 5.3M student nails the crossing car's depth boundary just like the 335M teacher."
+        },
+        {
+          "xPct": 53,
+          "yPct": 72,
+          "label_zh": "自車車尾近景邊界",
+          "label_en": "Ego Coupe Rear Contours",
+          "note_zh": "確認近距離高亮紅橘色深度遮罩緊貼車身外緣，無溢出至地面車道。",
+          "note_en": "Near-field orange depth mask hugs the ego vehicle tightly without bleeding onto adjacent asphalt."
+        },
+        {
+          "xPct": 16,
+          "yPct": 48,
+          "label_zh": "棕櫚樹冠與遠方旅館景深",
+          "label_en": "Palm Canopy & Far Hotel Depth",
+          "note_zh": "僅極細樹葉絲略微平滑化，換來 63 倍參數壓縮與 Apple M4 零 GPU 爭搶即時運作。",
+          "note_en": "Only sub-pixel palm twigs smooth slightly—a tiny trade-off for 63x compression and 0% GPU real-time execution."
+        }
+      ],
+      "keyTakeaway_zh": "不必把 335M 大模型硬塞進即時迴圈：離線用多教師產出黃金幾何與語意標註，蒸餾進 5.3M ConvNeXt-Femto 單一骨幹，即可用 1/63 體積同時換得幾乎同等級的 3D 空間理解與毫秒級純 ANE 速度。",
+      "keyTakeaway_en": "Never force a 335M model into a live loop: offline multi-teacher distillation compresses teacher-grade 3D depth and semantics into one 5.3M Pure-ANE backbone at 1/63 the size."
+    },
+    {
+      "id": "cmp_v2_night_hard_case",
+      "stage": 2,
+      "title_zh": "夜間低光高難場景 (ep29 #143)：暗部反光與夜間深度崩潰修復",
+      "title_en": "Hard Night Low-Light Case (ep29 #143): Reflections & Dark-Scene Depth Recovery",
+      "subtitle_zh": "夜間低光與深色車漆是最容易讓視覺編碼器失明的極端案例。放大檢視敞開車門、地庫藍光反光與暗處棕櫚樹幹在 V2.0 與 V2.2 之間的戲劇性差距。",
+      "subtitle_en": "Dark reflections and open vehicle doors in low-light lots are notorious failure cases. Inspect V2.0 vs. V2.2-Final across RGB recovery and night depth estimation on unseen test frame ep29 #143.",
+      "scenarioTag_zh": "Stage 2 · 夜間低光極端測試 (ep29)",
+      "scenarioTag_en": "Stage 2 · Unseen Night Hard Case (ep29)",
+      "aspectRatio": "844 / 434",
+      "defaultLeftLayerId": "old_v20",
+      "defaultRightLayerId": "distilled_v22",
+      "layers": [
+        {
+          "id": "origin",
+          "role": "origin",
+          "label_zh": "Origin 夜間原圖",
+          "label_en": "Origin Night RGB",
+          "badge_zh": "ORIGIN · 夜間盲測",
+          "badge_en": "ORIGIN · NIGHT TEST",
+          "imagePath": "media_fallback/compare/s3_night_origin.jpg",
+          "metricsSummary_zh": "未見夜間測試集 ep29 #143 · 深藍車漆 + 敞開車門 + 暗處樹幹",
+          "metricsSummary_en": "Unseen night test ep29 #143 · Dark metallic paint + open door + shadowy palm",
+          "diagnosis_zh": "右側深色棕櫚樹幾乎融入夜幕，前景藍車車門半開且車頂帶冷色反光，對深度與邊界辨識極不友善。",
+          "diagnosis_en": "The right-hand palm trunk nearly disappears into night shadow while the foreground blue sedan sits with an open door and specular roof glare."
+        },
+        {
+          "id": "old_v20",
+          "role": "old_model",
+          "label_zh": "V2.0 舊版夜間還原 (24.5 dB)",
+          "label_en": "V2.0 Old Night Recon (24.5 dB)",
+          "badge_zh": "OLD V2.0 · 24.5 dB",
+          "badge_en": "OLD V2.0 · 24.5 dB",
+          "imagePath": "media_fallback/compare/s3_night_v20_old.jpg",
+          "metricsSummary_zh": "PSNR 24.5 dB · 敞開車門與遠處休旅車全數糊成黑團",
+          "metricsSummary_en": "PSNR 24.5 dB · Open door and background vans melt into dark haze",
+          "diagnosis_zh": "暗部訊號幾乎遺失，敞開的右側車門邊框與後排停放車輛完全無法辨認。",
+          "diagnosis_en": "Low-light details collapse: the open passenger door frame and parked vans in the upper lot become unreadable smudges."
+        },
+        {
+          "id": "distilled_v22",
+          "role": "distilled",
+          "label_zh": "V2.2-Final 夜間蒸餾還原 (51.2 dB)",
+          "label_en": "V2.2-Final Distilled Night (51.2 dB)",
+          "badge_zh": "DISTILLED V2.2 · +26.7 dB",
+          "badge_en": "DISTILLED V2.2 · +26.7 dB",
+          "imagePath": "media_fallback/compare/s3_night_v22_distilled.jpg",
+          "metricsSummary_zh": "PSNR 51.2 dB (+26.7 dB) · 暗部細節與反光層次完整留存",
+          "metricsSummary_en": "PSNR 51.2 dB (+26.7 dB gain) · Crisp night reflections and door contours",
+          "diagnosis_zh": "車門內飾、藍色停車格線與上方三台銀白廂型車輪廓全數清晰可辨，展現強健的低光泛化力。",
+          "diagnosis_en": "Recovers the open door interior, blue curb markings, and all three upper-lot vans cleanly under harsh low-light contrast."
+        },
+        {
+          "id": "old_v20_depth",
+          "role": "old_model",
+          "label_zh": "V2.0 夜間深度 (盲區雜訊)",
+          "label_en": "V2.0 Old Night Depth (Washout)",
+          "badge_zh": "OLD DEPTH · 暗處失明",
+          "badge_en": "OLD DEPTH · NIGHT FAILURE",
+          "imagePath": "media_fallback/compare/s3_night_v20_depth.jpg",
+          "metricsSummary_zh": "前景車體與右側近距離樹幹完全消失在紫色雜訊中",
+          "metricsSummary_en": "Foreground vehicle and right-side palm obstacle vanish into purple noise",
+          "diagnosis_zh": "極危險的夜間失明現象：右側近在咫尺的粗壯棕櫚樹在舊版深度圖中完全看不見，極易造成夜間撞樹。",
+          "diagnosis_en": "Critical night failure: the close right-side palm trunk vanishes completely, explaining why early night runs clipped roadside obstacles."
+        },
+        {
+          "id": "distilled_v22_depth",
+          "role": "distilled",
+          "label_zh": "V2.2 夜間深度 (335M 蒸餾)",
+          "label_en": "V2.2 Distilled Night Depth (335M)",
+          "badge_zh": "DISTILLED DEPTH · 暗部障礙復活",
+          "badge_en": "DISTILLED DEPTH · OBSTACLE RECOVERED",
+          "imagePath": "media_fallback/compare/s3_night_v22_depth.jpg",
+          "metricsSummary_zh": "近距離棕櫚樹幹（右橘柱）與敞開車門車體立體浮現",
+          "metricsSummary_en": "Close right palm trunk (bright orange column) and open sedan cleanly resolved",
+          "diagnosis_zh": "切到這層瞬間一目了然：即使人眼在夜間原圖都很難看清的右側棕櫚樹幹，經 335M 蒸餾後在深度圖中亮橘色清晰標定，成為夜間避障的救命訊號。",
+          "diagnosis_en": "Switch to this layer for an instant revelation: the dark right-side palm trunk—barely visible even to human eyes—lights up cleanly in bright orange depth."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 86,
+          "yPct": 55,
+          "label_zh": "暗夜隱形樹幹障礙（關鍵！）",
+          "label_en": "Near-Invisible Night Palm Trunk",
+          "note_zh": "切換對比 V2.0 夜間深度 vs. V2.2 夜間深度：右側樹幹從完全失明變成清晰高亮的近距垂直障礙柱。",
+          "note_en": "Toggle Old Night Depth vs. V2.2 Distilled Depth: the dark palm trunk transforms from total blindness into a sharp near-field vertical barrier."
+        },
+        {
+          "xPct": 58,
+          "yPct": 68,
+          "label_zh": "敞開藍車車門與金屬反光",
+          "label_en": "Open Sedan Door & Specular Glare",
+          "note_zh": "放大 4× 觀察車門開啟夾角：V2.0 糊成黑影，V2.2 精準還原車窗玻璃反光與門框幾何。",
+          "note_en": "Zoom 4x on the open door angle: V2.0 melts it into shadow while V2.2 preserves glass reflections and door-frame geometry."
+        },
+        {
+          "xPct": 24,
+          "yPct": 19,
+          "label_zh": "遠處夜間停車場廂型車群",
+          "label_en": "Far Night Parking Lot Vans",
+          "note_zh": "即使在暗部遠景，V2.2 仍保留多輛車之間的間隙與車頂輪廓，避免空間結構塌縮。",
+          "note_en": "Even in dark far-field zones, V2.2 retains gaps between parked vans instead of collapsing background geometry."
+        }
+      ],
+      "keyTakeaway_zh": "夜間低光是純 RGB 模型最致命的阿基里斯腱；透過 335M 深度蒸餾與高保真編碼訓練，V2.2 讓暗處幾乎隱形的樹幹與敞開車門在 4.87 ms 內立體浮現。",
+      "keyTakeaway_en": "Night low-light scenes expose hidden perception blind spots; 335M teacher distillation lets V2.2 surface near-invisible dark tree trunks and open doors within 4.87 ms."
+    },
+    {
+      "id": "cmp_v33_flow_warp_horizon",
+      "stage": 3,
+      "title_zh": "V3.3 多視距光流扭曲收斂 (+10f / +5f / +1f → 同一目標幀 T*)",
+      "title_en": "V3.3 Multi-Horizon Flow-Warp Convergence (+10f / +5f / +1f → Target T*)",
+      "subtitle_zh": "破除 V3.2 長視距「MSE 模糊悖論」的核心實證：從 0.69 秒前 (+10f)、0.36 秒前 (+5f) 與 0.07 秒前 (+1f) 三個起點出發，以預測光流場扭曲畫面收斂到同一張未見高速駕駛目標幀 T*（ep=5017），放大對比真實 DIS 光流箭頭與車體銳利度。",
+      "subtitle_en": "Empirical defeat of the V3.2 MSE Blur Paradox on unseen active driving (ep=5017): rollouts launched from T*-10 (0.69s), T*-5 (0.36s), and T*-1 (0.07s) warp pixels via predicted optical flow to converge on identical target frame T*.",
+      "scenarioTag_zh": "Stage 3 · V3.3 光流扭曲多視距 (ep=5017)",
+      "scenarioTag_en": "Stage 3 · V3.3 Flow-Warp Multi-Horizon (ep=5017)",
+      "aspectRatio": "930 / 424",
+      "defaultLeftLayerId": "warp_10f",
+      "defaultRightLayerId": "golden_gt",
+      "layers": [
+        {
+          "id": "golden_gt",
+          "role": "golden",
+          "label_zh": "Ground Truth 目標幀 T* + 真實 DIS 光流",
+          "label_en": "Ground Truth Target T* + Real DIS Flow",
+          "badge_zh": "GOLDEN GT · 真實目標 T*",
+          "badge_en": "GOLDEN GT · REAL TARGET T*",
+          "imagePath": "media_fallback/compare/s4_fw_gt_target.jpg",
+          "metricsSummary_zh": "ep=5017 Unseen Val Frame 061 · ego_speed=0.25 · 真實光流 2.49 px",
+          "metricsSummary_en": "Unseen Val ep=5017 Frame 061 · ego_speed=0.25 · Real DIS |flow|=2.49 px",
+          "diagnosis_zh": "皮卡在開闊十字路口高速右偏行駛，畫面左右兩側景物呈現清晰的放射狀外擴光流箭頭（黃箭頭表示高速路面與路緣流動）。",
+          "diagnosis_en": "Active-motion pickup truck sweeping through an open intersection with radial outward yellow optical-flow vectors along the asphalt and curbs."
+        },
+        {
+          "id": "warp_1f",
+          "role": "distilled",
+          "label_zh": "V3.3 Flow-Warp 從 T*-1 (+1f 預測)",
+          "label_en": "V3.3 Flow-Warp from T*-1 (+1f)",
+          "badge_zh": "WARP +1f · SSIM 0.690 (勝 Copy 0.583)",
+          "badge_en": "WARP +1f · SSIM 0.690 vs 0.583",
+          "imagePath": "media_fallback/compare/s4_fw_horizon1.jpg",
+          "metricsSummary_zh": "dt=0.07s · SSIM 0.690（大勝 Copy-Last 0.583）· 光流誤差 EPE 僅 1.05 px",
+          "metricsSummary_en": "dt=0.07s · SSIM 0.690 (beats Copy-Last 0.583) · Flow EPE 1.05 px",
+          "diagnosis_zh": "與真實目標 T* 疊加滑動幾乎零位移誤差，皮卡尾燈、車斗邊線與路口橫向光流方向完全吻合，徹底告別像素重繪模糊。",
+          "diagnosis_en": "Dragging the wipe against GT T* shows near-zero spatial drift: pickup taillights, truck bed edges, and lateral flow vectors align crisply."
+        },
+        {
+          "id": "warp_5f",
+          "role": "distilled",
+          "label_zh": "V3.3 Flow-Warp 從 T*-5 (+5f 預測)",
+          "label_en": "V3.3 Flow-Warp from T*-5 (+5f)",
+          "badge_zh": "WARP +5f · dt=0.36s",
+          "badge_en": "WARP +5f · dt=0.36s",
+          "imagePath": "media_fallback/compare/s4_fw_horizon5.jpg",
+          "metricsSummary_zh": "提前 0.36 秒啟動前瞻扭曲 · SSIM 0.410 · 保留完整車輛與路緣幾何",
+          "metricsSummary_en": "Launched 0.36s ahead · SSIM 0.410 · Preserves vehicle and curb geometry",
+          "diagnosis_zh": "提前超過三分之一秒預測未來畫面，車體與道路標線仍維持清晰可讀的幾何結構，沒有傳統 MSE 預測常見的灰色霧化塌縮。",
+          "diagnosis_en": "Launched over a third of a second early, the truck body and lane markings stay geometrically coherent rather than melting into gray MSE blur."
+        },
+        {
+          "id": "warp_10f",
+          "role": "old_model",
+          "label_zh": "V3.3 Flow-Warp 從 T*-10 (+10f 長距)",
+          "label_en": "V3.3 Flow-Warp from T*-10 (+10f Long Horizon)",
+          "badge_zh": "WARP +10f · dt=0.69s (勝 Copy)",
+          "badge_en": "WARP +10f · dt=0.69s (Beats Copy)",
+          "imagePath": "media_fallback/compare/s4_fw_horizon10.jpg",
+          "metricsSummary_zh": "提前 0.69 秒長視距前瞻 · SSIM 0.366（勝 Copy-Last 0.364）· EPE 4.18 px",
+          "metricsSummary_en": "0.69s long-horizon launch · SSIM 0.366 (beats Copy-Last 0.364) · EPE 4.18 px",
+          "diagnosis_zh": "在接近 0.7 秒的大幅移動跨度下，邊緣雖因大位移拉伸出現輕微扭曲，但仍清楚追蹤皮卡方位與路口透視收斂方向，並於全部三個視距同時擊敗 Copy-Last 與 Dumb-Blur。",
+          "diagnosis_en": "Across nearly 0.7s of active motion, outer borders stretch slightly under large displacement yet track vehicle heading cleanly—beating both Copy-Last and Dumb-Blur on all three horizons."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 49,
+          "yPct": 68,
+          "label_zh": "皮卡車斗與尾燈像素對齊",
+          "label_en": "Pickup Bed & Taillight Alignment",
+          "note_zh": "切換 +1f 與 GT T* 並放大 4×：車尾輪廓與陰影幾乎無縫重合，EPE 誤差僅 1.05 像素。",
+          "note_en": "Compare +1f vs. GT T* at 4x: truck tail contours and shadow edges align within 1.05 px EPE."
+        },
+        {
+          "xPct": 82,
+          "yPct": 58,
+          "label_zh": "右側路面高速光流場",
+          "label_en": "Right-Lane High-Speed Flow Field",
+          "note_zh": "觀察右側黃色向量箭頭：預測光流場正確捕捉車速帶來的橫向景物流動方向與振幅。",
+          "note_en": "Check the right-hand yellow vectors: predicted flow captures both direction and magnitude of lateral asphalt motion."
+        },
+        {
+          "xPct": 18,
+          "yPct": 80,
+          "label_zh": "左下小地圖靜態區域穩定性",
+          "label_en": "Static Minimap Anchor Stability",
+          "note_zh": "相對於高速移動的 3D 路面，固定 HUD 小地圖區光流自動趨近零（綠點），展現前景／介面運動解耦能力。",
+          "note_en": "While 3D asphalt rushes past, the fixed minimap region drops near zero flow (green dots), proving dynamic-vs-static separation."
+        }
+      ],
+      "keyTakeaway_zh": "將未來幀預測從「憑空重畫所有像素」改為「預測光流場再做 F.grid_sample 幾何扭曲」，徹底解決 V3.2 的 MSE 模糊悖論，讓微型 8.2M 世界模型在 +1f、+5f、+10f 三個視距全面勝過複製基線與盲糊基線。",
+      "keyTakeaway_en": "Shifting from raw pixel redrawing to optical flow warping (F.grid_sample) defeated the V3.2 MSE Blur Paradox, beating Copy-Last and Dumb-Blur across +1f, +5f, and +10f inside an 8.2M footprint."
+    },
+    {
+      "id": "cmp_v3_false_safe_vs_physrisk",
+      "stage": 3,
+      "title_zh": "同場攔腰撞擊對決 (clip 204033)：V3.0 致命假安全 vs. V3.3 11D 純物理風險警報",
+      "title_en": "Identical T-Bone Crash Showdown (clip 204033): V3.0 False-Safe Blindness vs. V3.3 11D PhysRisk",
+      "subtitle_zh": "鎖定完全同一場攔腰碰撞事故（t = 58.0s 至 58.6s）：左側 V3.0 在車頭已撞進來車瞬間竟以 98% 信心亮綠燈 SAFE 8.5%；右側 V3.3 透過 11 維外生純物理風險（PhysRisk）提前 0.3 秒預警並於撞擊瞬間飆升至 67.3%–74.0%！",
+      "subtitle_en": "The exact same T-bone collision (clip 204033, t = 58.0s–58.6s): drag the divider to watch old V3.0 flash green SAFE 8.5% at 98% confidence during impact while V3.3 11D Exogenous PhysRisk warns 0.3s early (38.5%) and spikes to 67.3%–74.0% on impact.",
+      "scenarioTag_zh": "Stage 3 · 同場撞擊前後鐵證 (ep=5016)",
+      "scenarioTag_en": "Stage 3 · Same-Crash A/B Proof (ep=5016)",
+      "aspectRatio": "1024 / 576",
+      "defaultLeftLayerId": "old_v30_false_safe",
+      "defaultRightLayerId": "distilled_v33_detect",
+      "layers": [
+        {
+          "id": "old_v30_false_safe",
+          "role": "old_model",
+          "label_zh": "V3.0 致命誤報：SAFE 8.5% (t=58.28s)",
+          "label_en": "V3.0 False-Safe Failure: SAFE 8.5% (t=58.28s)",
+          "badge_zh": "OLD V3.0 · 漏報 SAFE 8.5%",
+          "badge_en": "OLD V3.0 · FALSE SAFE 8.5%",
+          "imagePath": "media_fallback/compare/s5_v30_false_safe.jpg",
+          "metricsSummary_zh": "撞擊瞬間風險僅 8.5%（綠燈 SAFE）· Action Conf 98.0% · 持續猛踩 88% 油門",
+          "metricsSummary_en": "Reports green SAFE 8.5% mid-impact · Action Conf 98.0% · Holds 88% R2 throttle",
+          "diagnosis_zh": "紅隊法醫審計抓出的頭號死穴（Mislead A）：皮卡車頭已緊貼紅車側面（clrC = 0.02），V3.0 卻因訓練集空檔滑行捷徑與風險標籤稀疏而完全無動於衷。",
+          "diagnosis_en": "Red-team forensic smoking gun (Mislead A): with center clearance clrC = 0.02 mid-crash, V3.0 stays flat at 8.5% due to sparse risk labels and the coasting-crash shortcut."
+        },
+        {
+          "id": "v33_pre_impact",
+          "role": "origin",
+          "label_zh": "V3.3 提前 0.3 秒預警 (t=58.02s)",
+          "label_en": "V3.3 0.3s Pre-Impact Early Warning (t=58.02s)",
+          "badge_zh": "V3.3 EARLY · 提前預警 38.5%",
+          "badge_en": "V3.3 EARLY · 38.5% WARNING",
+          "imagePath": "media_fallback/compare/s5_v33_pre_impact.jpg",
+          "metricsSummary_zh": "撞擊前 0.3 秒已切橘燈 EVASION / RISK 38.5%（Loom C +0.11）· 反觀 V3.0 僅 24.4%",
+          "metricsSummary_en": "Flips amber EVASION / RISK 38.5% 0.3s before impact (Loom C +0.11) while V3.0 drops to 24.4%",
+          "diagnosis_zh": "切到此層可見撞擊發生前橫向紅車正切入車道：V3.3 光流膨脹率（Loom C = +0.11）與接近速度立刻觸發橘色閃避預警，爭取寶貴制動反應時間。",
+          "diagnosis_en": "0.3 seconds before impact as the crossing car enters the lane, V3.3 closing-rate and optical looming (+0.11) immediately trigger amber EVASION / RISK."
+        },
+        {
+          "id": "distilled_v33_detect",
+          "role": "distilled",
+          "label_zh": "V3.3 11D PhysRisk 命中：67.3% (t=58.34s)",
+          "label_en": "V3.3 11D PhysRisk Hit: 67.3% (t=58.34s)",
+          "badge_zh": "V3.3 PHYSRISK · 67.3% 警報",
+          "badge_en": "V3.3 PHYSRISK · 67.3% ALERT",
+          "imagePath": "media_fallback/compare/s5_v33_tbone_detect.jpg",
+          "metricsSummary_zh": "同場對比條鐵證：V3.0 紅條 10.1%（裝死）vs. V3.3 綠條 67.3%（EVASION / RISK）",
+          "metricsSummary_en": "Live A/B bar proof on screen: V3.0 red bar 10.1% vs. V3.3 green bar 67.3% EVASION / RISK",
+          "diagnosis_zh": "就在完全相同的撞擊位置，右側 LIVE RISK 對比條同時跑三代模型：V3.0 仍躺在 10.1%，而 V3.3 外生純物理風險直接拉升至 67.3% 並點亮上方橘色警報橫幅。",
+          "diagnosis_en": "At the exact same crash frame, the live right-hand A/B bars run all three generations simultaneously: V3.0 flatlines at 10.1% while V3.3 11D PhysRisk surges to 67.3%."
+        },
+        {
+          "id": "v33_peak_lock",
+          "role": "golden",
+          "label_zh": "V3.3 撞擊峰值鎖定：74.0% (t=58.62s)",
+          "label_en": "V3.3 Impact Peak Lock: 74.0% (t=58.62s)",
+          "badge_zh": "V3.3 PEAK · 74.0% 鎖定",
+          "badge_en": "V3.3 PEAK · 74.0% LOCKED",
+          "imagePath": "media_fallback/compare/s5_v33_peak_lock.jpg",
+          "metricsSummary_zh": "V3.3 衝上 74.0% · V3.1 達 99.9% · V3.0 卻仍只有 16.8% · 全程 0% GPU 純 ANE",
+          "metricsSummary_en": "V3.3 hits 74.0% · V3.1 hits 99.9% · V3.0 still 16.8% · Pure-ANE 0% GPU",
+          "diagnosis_zh": "左下 6 秒示波器清楚顯示綠線（V3.3）與藍線（V3.1）在撞擊區段形成銳利階躍，而紅線（V3.0）全程貼底；解除 53/53 空檔滑行捷徑後，未見碰撞 AUC_hard 從 0.361 翻倍至 0.723。",
+          "diagnosis_en": "Bottom oscilloscope shows V3.3 (green) and V3.1 (blue) stepping cleanly on impact while V3.0 (red) stays flat—matching the unseen AUC_hard jump from 0.361 to 0.723."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 50,
+          "yPct": 3,
+          "label_zh": "頂部安全狀態橫幅翻轉",
+          "label_en": "Top Safety Banner Flip",
+          "note_zh": "左右拖動分割線直觀比較：V3.0 顯示綠色 SAFE 8.5%，V3.3 立即翻轉為橘色 V3.3 PHYS-RISK 67.3% [EVASION / RISK]。",
+          "note_en": "Drag across the top header: V3.0 flashes green SAFE 8.5%, flipping straight into amber V3.3 PHYS-RISK 67.3% [EVASION / RISK]."
+        },
+        {
+          "xPct": 83,
+          "yPct": 41,
+          "label_zh": "三代即時風險對比條 (V3.0 / V3.1 / V3.3)",
+          "label_en": "Live 3-Gen Risk Comparison Bars",
+          "note_zh": "放大 2× 檢視右側儀表：同一幀輸入下 V3.0 僅 10.1%，V3.1 與 V3.3 分別拉升至 99.8% 與 67.3%，證實外生純物理風險徹底消滅盲區。",
+          "note_en": "Zoom 2x on the right panel: on the identical frame, V3.0 reads 10.1% while V3.1 (99.8%) and V3.3 (67.3%) fire immediately."
+        },
+        {
+          "xPct": 42,
+          "yPct": 85,
+          "label_zh": "底部 6 秒風險波形示波器",
+          "label_en": "Bottom 6-Second Risk Oscilloscope",
+          "note_zh": "對照紅線（V3.0 貼底無感）與綠線（V3.3 平穩巡航低誤報、撞擊瞬間精準抬升），這正是破解 53/53 空檔滑行捷徑後的實測波形。",
+          "note_en": "Compare red (V3.0 flatline) against green (V3.3 quiet during safe cruising, sharp spike on impact) after closing the 53/53 coasting-crash trap."
+        }
+      ],
+      "keyTakeaway_zh": "切斷風險頭對玩家油門訊號的偷懶依賴、改以純外生 11 維物理特徵（接近率、光流膨脹、深度淨空、神經車速）預測碰撞風險後，曾讓 V3.0 致命漏報的攔腰撞擊被提前 0.3 秒預警並精準鎖定。",
+      "keyTakeaway_en": "Removing throttle shortcuts and grounding risk strictly in 11 exogenous physics cues (closing rate, optical looming, depth clearance, neural ego-speed) turned V3.0's fatal T-bone blind spot into a 0.3s early warning and 67%–74% impact lock."
+    }
+  ]
+}

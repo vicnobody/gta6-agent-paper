@@ -536,9 +536,24 @@ export function loadMetricsData(): NormalizedMetricsData {
   };
 }
 
+export function loadMetricsRaw(): any | null {
+  return getResearchJson('metrics_data.json');
+}
+
 // ======================================================
 // 4. Control Hierarchy & Real 24-Node FSM Call Graph Loader
 // ======================================================
 export function loadFsmHierarchyData(): any | null {
   return getResearchJson('fsm_callgraph_hierarchy.json');
+}
+
+// ======================================================
+// 5. Phase 4 Explorable Charts & Visual Compare Loaders
+// ======================================================
+export function loadExplorableChartsData(): any | null {
+  return getResearchJson('explorable_charts_data.json');
+}
+
+export function loadVisualCompareManifest(): any | null {
+  return getResearchJson('visual_compare_manifest.json');
 }

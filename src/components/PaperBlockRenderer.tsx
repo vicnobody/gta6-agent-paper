@@ -29,6 +29,10 @@ import {
   Stage4ObjectiveFlywheelDiagram,
 } from '../widgets/ArchitectureDiagrams';
 import { ControlHierarchyAndCallGraph } from '../widgets/ControlHierarchyAndCallGraph';
+import { ModelParadigmRace } from '../widgets/ModelParadigmRace';
+import { ConvergenceComparator } from '../widgets/ConvergenceComparator';
+import { VisualComparisonLoupe } from '../widgets/VisualComparisonLoupe';
+import { SprintScoreboardTable } from '../widgets/SprintScoreboardTable';
 import {
   BenchmarksSprintDashboard,
   type NormalizedMetricsData,
@@ -47,7 +51,10 @@ interface BlockRendererProps {
   references: ReferenceEntry[];
   mediaMap: Map<string, MediaItem>;
   metricsData: NormalizedMetricsData;
+  metricsRaw: any | null;
   fsmHierarchyData: any | null;
+  explorableChartsData: any | null;
+  visualCompareManifest: any | null;
   literatureEntries: LiteratureEntry[];
   literatureDecisionTree: DecisionTreeNode[];
   literatureHydrated: boolean;
@@ -69,7 +76,10 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   references,
   mediaMap,
   metricsData,
+  metricsRaw,
   fsmHierarchyData,
+  explorableChartsData,
+  visualCompareManifest,
   literatureEntries,
   literatureDecisionTree,
   literatureHydrated,
@@ -226,12 +236,40 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             />
           );
           break;
+        case 'model_paradigm_race':
+          node = (
+            <ModelParadigmRace
+              data={explorableChartsData}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'world_model_explorer':
           node = <ArchitectureExplorer />;
           break;
         case 'stage2_dual_lane_arch':
           node = (
             <Stage2DualLaneArchDiagram
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'convergence_comparator':
+          node = (
+            <ConvergenceComparator
+              explorableData={explorableChartsData}
+              metricsRaw={metricsRaw}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'visual_ab_loupe':
+          node = (
+            <VisualComparisonLoupe
+              manifest={visualCompareManifest}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />
@@ -252,6 +290,17 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
         case 'stage4_objective_flywheel':
           node = (
             <Stage4ObjectiveFlywheelDiagram
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'sprint_scoreboard_table':
+          node = (
+            <SprintScoreboardTable
+              explorableData={explorableChartsData}
+              metricsRaw={metricsRaw}
+              mediaMap={mediaMap}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

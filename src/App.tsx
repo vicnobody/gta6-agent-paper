@@ -25,10 +25,13 @@ import roadmapRaw from '@data/roadmap_v4.json';
 import type { MediaItem, PaperDocument, RoadmapV4Data } from './types/paper';
 import { useApp } from './utils/i18n';
 import {
+  loadExplorableChartsData,
   loadFsmHierarchyData,
   loadLiteratureData,
   loadMediaManifest,
   loadMetricsData,
+  loadMetricsRaw,
+  loadVisualCompareManifest,
 } from './utils/researchData';
 import { LatexEquation, RichText } from './components/MathText';
 import { PaperBlockRenderer } from './components/PaperBlockRenderer';
@@ -46,7 +49,10 @@ export const App: React.FC = () => {
   const doc: PaperDocument = lang === 'zh' ? paperZh : paperEn;
 
   const metricsData = useMemo(() => loadMetricsData(), []);
+  const metricsRaw = useMemo(() => loadMetricsRaw(), []);
   const fsmHierarchyData = useMemo(() => loadFsmHierarchyData(), []);
+  const explorableChartsData = useMemo(() => loadExplorableChartsData(), []);
+  const visualCompareManifest = useMemo(() => loadVisualCompareManifest(), []);
   const literatureData = useMemo(() => loadLiteratureData(), []);
   const mediaData = useMemo(() => loadMediaManifest(), []);
 
@@ -506,7 +512,10 @@ export const App: React.FC = () => {
                   references={doc.references}
                   mediaMap={mediaData.map}
                   metricsData={metricsData}
+                  metricsRaw={metricsRaw}
                   fsmHierarchyData={fsmHierarchyData}
+                  explorableChartsData={explorableChartsData}
+                  visualCompareManifest={visualCompareManifest}
                   literatureEntries={literatureData.entries}
                   literatureDecisionTree={literatureData.decisionTree}
                   literatureHydrated={literatureData.hydrated}

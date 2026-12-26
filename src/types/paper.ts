@@ -231,12 +231,16 @@ export interface EquationBlock {
 export type InteractiveWidgetId =
   | 'latency_simulator'
   | 'stage1_stitched_arch'
+  | 'model_paradigm_race'
   | 'world_model_explorer'
   | 'stage2_dual_lane_arch'
+  | 'convergence_comparator'
+  | 'visual_ab_loupe'
   | 'stage3_control_sandbox'
   | 'hierarchy_fsm_callgraph'
   | 'benchmarks_sprint_dashboard'
   | 'stage4_objective_flywheel'
+  | 'sprint_scoreboard_table'
   | 'literature_audit_matrix'
   | 'roadmap_v4_board';
 

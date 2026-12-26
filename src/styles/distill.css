@@ -1524,6 +1524,129 @@ code {
 }
 
 /* ===========================
+   Phase 4 Explorable Animations (prefers-reduced-motion safe)
+   =========================== */
+@keyframes svgDashFlow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulseBeacon {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.35;
+  }
+}
+
+@keyframes drawLineIn {
+  from {
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-flow-animated {
+  stroke-dasharray: 8 6;
+  animation: svgDashFlow 1.05s linear infinite;
+}
+
+.svg-draw-line {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 0;
+  animation: drawLineIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.role-card-active {
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent-primary) 34%, transparent),
+    0 8px 24px color-mix(in srgb, var(--accent-primary) 14%, transparent) !important;
+  opacity: 1 !important;
+  transform: translateY(-1px);
+}
+
+.role-card-dimmed {
+  opacity: 0.34 !important;
+  filter: saturate(0.45);
+}
+
+.role-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 16px;
+}
+
+.role-bar-label {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-primary);
+  margin-right: 4px;
+}
+
+.loupe-split-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-medium);
+  background: #0b0f17;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.loupe-layer-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 14px;
+}
+
+.loupe-zoom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .loupe-layer-picker,
+  .loupe-zoom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-flow-animated,
+  .svg-draw-line {
+    animation: none !important;
+  }
+}
+
+/* ===========================
    Responsive Breakpoints
    =========================== */
 @media (max-width: 1180px) {

@@ -94,6 +94,75 @@ const V2_TO_V4_EVOLUTION = [
   },
 ];
 
+type HierarchyRoleId = 'all' | 'corridor' | 'qte' | 'crisis' | 'menu_s2' | 'dagger_v4';
+
+interface HierarchyRoleSpec {
+  id: HierarchyRoleId;
+  labelZh: string;
+  labelEn: string;
+  tierIds: string[];
+  nodeIds: string[];
+  bannerZh: string;
+  bannerEn: string;
+}
+
+const HIERARCHY_ROLES: HierarchyRoleSpec[] = [
+  {
+    id: 'all',
+    labelZh: '全部總覽',
+    labelEn: 'Overview',
+    tierIds: [],
+    nodeIds: [],
+    bannerZh: '點選任一真實運作情境，立即點亮該情境啟動的層級與 24 節點 Call Graph 活躍路徑，其餘休眠模組自動退淡。',
+    bannerEn: 'Select any live operating scenario to illuminate active tiers and animate flowing edges in the 24-node Call Graph.',
+  },
+  {
+    id: 'corridor',
+    labelZh: '🚗 正常高速巡航',
+    labelEn: '🚗 Corridor Driving',
+    tierIds: ['tier3_vision_world_model', 'tier4a_skill_fsm', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
+    nodeIds: ['obs_input', 'main_loop', 'steal_and_sell_car', 'opt_a_toggle_shield', 'opt_a_driving_shield', 'gf_k6', 'dualsense_output'],
+    bannerZh: '高速巡航時 T2 S2 VLM 完全休眠 (0% Metal GPU)！M4 Pure-ANE 以 4.75 ms 輸出 egoSpeed/flow/PhysRisk → 3合1走廊 SF → GF K6 driving 遮罩封鎖 △ 跳車 → 60Hz 手把。',
+    bannerEn: 'S2 VLM stays completely asleep (0% Metal GPU)! M4 Pure-ANE emits ctx.obs in 4.75 ms -> Corridor SF -> GF K6 driving mask (blocks △ bailout) -> 60Hz DualSense.',
+  },
+  {
+    id: 'qte',
+    labelZh: '🔓 撬鎖偷車 QTE',
+    labelEn: '🔓 Lockpick / Hotwire QTE',
+    tierIds: ['tier2_s2_s1_tactical', 'tier3_vision_world_model', 'tier4a_skill_fsm', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
+    nodeIds: ['obs_input', 'main_loop', 'steal_and_sell_car', 'steal_car', 'lock_and_approach_target', 'qte_lockpick', 'k3_hotwire', 'switch_seat', 'qte_mash_square', 'qte_prompt_guard', 'gf_k3', 'gf_k6', 'dualsense_output'],
+    bannerZh: '離散互動小遊戲全權交給 0.08 ms 純 CPU cv.match + Skill FSM 狀態機；若進車踩油門 8 秒不動，GF K3 向上觸發 k3_hotwire 接電發動！',
+    bannerEn: 'Discrete QTEs run via 0.08 ms CPU cv.match + Skill FSM; if R2 is held at zero speed for 8s, GF K3 fires k3NeedsHotwire back up to k3_hotwire!',
+  },
+  {
+    id: 'crisis',
+    labelZh: '🚨 危機攔截與求生',
+    labelEn: '🚨 Guard Preemption & Survival',
+    tierIds: ['tier1_goal_objective', 'tier3_vision_world_model', 'tier4a_skill_fsm', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
+    nodeIds: ['obs_input', 'main_loop', 'gf_k2', 'gf_k4', 'gf_k5', 'gf_k6', 'dualsense_output'],
+    bannerZh: '當 1 Hz 生命力 V(t) < 40、落水或死鎖逾時，Slot 1 唯讀 Guard FSM (K2/K4/K5/K6) 最高優先權接管並喚醒活命 SF（逃警 / 游回岸邊），12 輪衝刺達成 19 次脫困！',
+    bannerEn: 'When 1 Hz Vitality V(t) < 40 or water/stall hits timeout, Slot 1 Guard FSM (K2/K4/K5/K6) preempts and invokes Survival SF (19 live escapes across Ep 01–12).',
+  },
+  {
+    id: 'menu_s2',
+    labelZh: '🗺️ 卡選單喚醒慢思考 S2',
+    labelEn: '🗺️ S2 Slow Menu Escalation',
+    tierIds: ['tier1_goal_objective', 'tier2_s2_s1_tactical', 'tier4a_skill_fsm', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
+    nodeIds: ['obs_input', 'main_loop', 'steal_and_sell_car', 'set_paynspray_waypoint', 'navigate_menu_atlas', 'sell_car_menu', 'gf_k6', 'dualsense_output'],
+    bannerZh: '日常零 VLM；僅在導航設點或選單卡住 >3.5s 時才按需喚醒 M4 Metal GPU S2 VLM 搭配 Menu Atlas，並由 K6 map_waypoint/sell_car_menu 嚴防誤觸存檔！',
+    bannerEn: 'Zero VLM during cruising; only escalates to M4 GPU S2 VLM + Menu Atlas on >3.5s menu stalls, with K6 masks shielding user save slots!',
+  },
+  {
+    id: 'dagger_v4',
+    labelZh: '📦 V4 教材無 HUD 收割',
+    labelEn: '📦 V4 Shadow DPO & Capture',
+    tierIds: ['tier1_goal_objective', 'tier3_vision_world_model', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
+    nodeIds: ['obs_input', 'opt_a_toggle_shield', 'sysid_pack_a_nearmiss_brake_swerve', 'sysid_pack_b_scurve_accel', 'sysid_pack_c_curb_parallel', 'gf_k6', 'dualsense_output'],
+    bannerZh: '100% SF 跑圖時，V3.3 背景輸出 Shadow mlAct、GF K6 記錄每次被攔截的違規鍵（K6-DPO 負樣本），搭配 0%-HUD 雙軌錄影與自動 SysID 包產出 V4.0 分片！',
+    bannerEn: 'While SF drives, V3.3 logs shadow mlAct and GF K6 captures every masked action as K6-DPO negatives alongside 0%-HUD raw video & Auto-SysID packs.',
+  },
+];
+
 interface Pos {
   x: number;
   y: number;
@@ -108,6 +177,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
 }) => {
   const { lang, t } = useApp();
   const [activeTab, setActiveTab] = useState<'hierarchy' | 'callgraph' | 'evolution'>('hierarchy');
+  const [roleId, setRoleId] = useState<HierarchyRoleId>('all');
 
   // Tab A state
   const [selectedTierIdx, setSelectedTierIdx] = useState<number>(2); // Tier 3 Vision/WM default
@@ -232,6 +302,11 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
     setSelectedNodeId(trace[next].nodeId);
   };
 
+  const activeRole = HIERARCHY_ROLES.find((r) => r.id === roleId) ?? HIERARCHY_ROLES[0];
+  const roleFiltering = roleId !== 'all';
+  const roleTierSet = new Set(activeRole.tierIds);
+  const roleNodeSet = new Set(activeRole.nodeIds);
+
   const tierColors = ['#1e40af', '#6d28d9', '#0f766e', '#047857', '#be123c', '#334155'];
 
   return (
@@ -280,6 +355,39 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
       </div>
 
       <div className="widget-body">
+        {/* Global Scenario Role Highlighting Bar (syncs across Tab A & Tab B!) */}
+        {activeTab !== 'evolution' && (
+          <div className="role-bar-row">
+            <span className="role-bar-label">
+              {t('選擇運作情境・點亮對應模組：', 'HIGHLIGHT ACTIVE ROLE:')}
+            </span>
+            {HIERARCHY_ROLES.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                className={`pill-tab ${roleId === r.id ? 'active' : ''}`}
+                style={{ padding: '4px 11px', fontSize: '0.76rem' }}
+                onClick={() => {
+                  setRoleId(r.id);
+                  if (r.id !== 'all') {
+                    setTraceActive(false);
+                    setClusterFilter('all');
+                    const firstTierIdx = tiers.findIndex((tr: any) => r.tierIds.includes(tr.id));
+                    if (firstTierIdx >= 0) setSelectedTierIdx(firstTierIdx);
+                    if (r.nodeIds[1]) setSelectedNodeId(r.nodeIds[1]);
+                  }
+                }}
+              >
+                {t(r.labelZh, r.labelEn)}
+              </button>
+            ))}
+            <div style={{ width: '100%', fontSize: '0.8rem', color: roleFiltering ? 'var(--ink-primary)' : 'var(--ink-muted)', marginTop: 4, lineHeight: 1.48 }}>
+              {roleFiltering && <strong style={{ color: 'var(--accent-primary)', marginRight: 6 }}>● {t(activeRole.labelZh, activeRole.labelEn)}:</strong>}
+              {t(activeRole.bannerZh, activeRole.bannerEn)}
+            </div>
+          </div>
+        )}
+
         {/* ============================================================
             TAB A: 5-TIER CONTROL HIERARCHY + STAGE 1-4 EVOLUTION + SF vs GF
            ============================================================ */}
@@ -296,21 +404,23 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                 {tiers.map((tier: any, idx: number) => {
                   const isSel = idx === selectedTierIdx;
                   const col = tierColors[idx % tierColors.length];
+                  const isRoleActive = !roleFiltering || roleTierSet.has(tier.id);
                   return (
                     <React.Fragment key={tier.id}>
                       <button
                         type="button"
                         onClick={() => setSelectedTierIdx(idx)}
+                        className={roleFiltering ? (isRoleActive ? 'role-card-active' : 'role-card-dimmed') : undefined}
                         style={{
                           width: '100%',
                           textAlign: 'left',
                           padding: '11px 14px',
                           borderRadius: 'var(--radius-md)',
-                          border: `1.5px solid ${isSel ? col : 'var(--border-hairline)'}`,
+                          border: `1.5px solid ${isSel || (roleFiltering && isRoleActive) ? col : 'var(--border-hairline)'}`,
                           borderLeft: `5px solid ${col}`,
                           background: isSel ? 'var(--bg-elevated)' : 'var(--bg-surface)',
                           cursor: 'pointer',
-                          transition: 'all 0.15s ease',
+                          transition: 'all 0.2s ease',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
@@ -695,24 +805,27 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                   const kind = e.kind || 'call';
                   const cfg = EDGE_COLORS[kind] ?? EDGE_COLORS.call;
                   const isTraceEdge = activeTraceStep?.activeEdge === e.id;
-                  const touchesFocused = e.from === focusedNodeId || e.to === focusedNodeId;
+                  const isRoleEdge = roleFiltering && roleNodeSet.has(e.from) && roleNodeSet.has(e.to);
+                  const touchesFocused = !roleFiltering && (e.from === focusedNodeId || e.to === focusedNodeId);
 
-                  // Keep default view razor-clean while preserving all 60 real edges
-                  let opacity = 0.08;
+                  // Keep default view razor-clean while lighting up animated flow strictly on active scenario/trace edges!
+                  let opacity = roleFiltering ? 0.04 : 0.08;
                   let strokeW = 1.1;
-                  if (isTraceEdge) {
-                    opacity = 1;
-                    strokeW = 3.2;
+                  if (isTraceEdge || isRoleEdge) {
+                    opacity = 0.96;
+                    strokeW = isTraceEdge ? 3.2 : 2.3;
                   } else if (touchesFocused) {
                     opacity = 0.92;
                     strokeW = 2.1;
-                  } else if (showAllEdges) {
+                  } else if (showAllEdges && !roleFiltering) {
                     opacity = kind === 'guard_interrupt' ? 0.25 : 0.45;
                     strokeW = 1.25;
-                  } else if (kind === 'pipeline' || kind === 'call' || kind === 'fallback') {
+                  } else if (!roleFiltering && (kind === 'pipeline' || kind === 'call' || kind === 'fallback')) {
                     opacity = 0.34;
                     strokeW = 1.3;
                   }
+
+                  const animateEdge = isTraceEdge || isRoleEdge;
 
                   // Self-loop arc
                   if (e.from === e.to) {
@@ -723,11 +836,12 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                         key={e.id}
                         d={`M ${rx} ${ry - 8} C ${rx + 26} ${ry - 24}, ${rx + 26} ${ry + 24}, ${rx} ${ry + 8}`}
                         fill="none"
+                        className={animateEdge ? 'svg-flow-animated' : undefined}
                         stroke={cfg.color}
                         strokeWidth={strokeW}
-                        strokeDasharray={cfg.dash}
+                        strokeDasharray={animateEdge ? undefined : cfg.dash}
                         opacity={opacity}
-                        markerEnd={touchesFocused || isTraceEdge ? `url(#cgArr-${kind})` : undefined}
+                        markerEnd={touchesFocused || animateEdge ? `url(#cgArr-${kind})` : undefined}
                       />
                     );
                   }
@@ -754,11 +868,12 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                       key={e.id}
                       d={d}
                       fill="none"
+                      className={animateEdge ? 'svg-flow-animated' : undefined}
                       stroke={cfg.color}
                       strokeWidth={strokeW}
-                      strokeDasharray={cfg.dash}
+                      strokeDasharray={animateEdge ? undefined : cfg.dash}
                       opacity={opacity}
-                      markerEnd={touchesFocused || isTraceEdge || kind === 'pipeline' ? `url(#cgArr-${kind})` : undefined}
+                      markerEnd={touchesFocused || animateEdge || (!roleFiltering && kind === 'pipeline') ? `url(#cgArr-${kind})` : undefined}
                     />
                   );
                 })}
@@ -768,10 +883,11 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                   const pos = layoutMap.get(n.id);
                   if (!pos) return null;
                   const isFocused = n.id === focusedNodeId;
-                  const isNeighbor = connectedNodeIds.has(n.id);
+                  const isRoleNode = roleFiltering && roleNodeSet.has(n.id);
+                  const isNeighbor = !roleFiltering && connectedNodeIds.has(n.id);
                   const inCluster = clusterFilter === 'all' || n.cluster === clusterFilter;
                   const col = clusterColorMap.get(n.cluster) || '#1e40af';
-                  const dimmed = !inCluster && !isFocused;
+                  const dimmed = roleFiltering ? !isRoleNode : !inCluster && !isFocused;
 
                   const rawLabel = lang === 'zh' ? n.label_zh : n.label_en;
                   const shortLabel = rawLabel.length > 22 ? rawLabel.slice(0, 21) + '…' : rawLabel;
@@ -784,7 +900,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                         setTraceAutoPlay(false);
                         setSelectedNodeId(n.id);
                       }}
-                      style={{ cursor: 'pointer', opacity: dimmed ? 0.25 : 1, transition: 'opacity 0.15s ease' }}
+                      style={{ cursor: 'pointer', opacity: dimmed ? 0.2 : 1, transition: 'opacity 0.2s ease' }}
                     >
                       <rect
                         x={pos.x}
@@ -793,8 +909,8 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                         height={pos.h}
                         rx={8}
                         fill="var(--bg-surface)"
-                        stroke={isFocused ? 'var(--accent-amber)' : isNeighbor ? col : 'var(--border-medium)'}
-                        strokeWidth={isFocused ? 3 : isNeighbor ? 1.8 : 1.1}
+                        stroke={isFocused || isRoleNode ? 'var(--accent-amber)' : isNeighbor ? col : 'var(--border-medium)'}
+                        strokeWidth={isFocused ? 3 : isRoleNode ? 2.4 : isNeighbor ? 1.8 : 1.1}
                       />
                       <rect x={pos.x + 1} y={pos.y + 1} width={pos.w - 2} height={5} rx={3} fill={col} />
                       <text

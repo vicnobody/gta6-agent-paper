@@ -264,14 +264,18 @@ export interface EquationBlock {
 }
 
 export type InteractiveWidgetId =
-  | "latency_simulator"            // Widget 1: Stage 1 Real-Time Latency & Resource Wall Simulator
+  | "latency_simulator"            // Widget 1A: Stage 1 Real-Time Latency & Resource Wall Simulator
   | "stage1_stitched_arch"         // Widget 1B: Stage 1 Interactive HTML/SVG 4-Tier Stitched Architecture & Contention Map
-  | "world_model_explorer"         // Widget 2: Stage 2 Vision Encoder <-> World Model Explorer + Contamination Toggle
-  | "stage2_dual_lane_arch"        // Widget 2B: Stage 2 Interactive HTML/SVG 3-Lane Hardware Isolation & V2.2 Train-vs-Deploy Compute Graph
-  | "stage3_control_sandbox"       // Widget 3: Stage 3 Multi-Horizon (+1/+5/+10) + Flow-Warp + Confidence Gate + Skill FSM
-  | "hierarchy_fsm_callgraph"      // Widget 3B: Full 5-Tier Control Hierarchy (Goal -> S2/S1 -> Vision/WM -> SF/GF -> DualSense) + Real 24-Node FSM Call Graph + V2.2->V3.3 Evolution
+  | "model_paradigm_race"          // Widget 2A: Two-Track Proportional-Time Stitched vs Unified Vision/WM Multi-Head Race (Training vs Deploy)
+  | "world_model_explorer"         // Widget 2B: Stage 2 Vision Encoder <-> World Model Explorer + Contamination Toggle
+  | "stage2_dual_lane_arch"        // Widget 2C: Stage 2 Interactive HTML/SVG 3-Lane Hardware Isolation & V2.2 Train-vs-Deploy Compute Graph
+  | "visual_ab_loupe"              // Widget 3A: Zoomable 2x/4x Split-Slider Origin / Teacher / Golden / Old vs Distilled Comparator
+  | "convergence_comparator"       // Widget 3B: Animated Redrawn Multi-Model Convergence & V3.0/V3.1/V3.3 Collision Risk Waveform Scrubber
+  | "hierarchy_fsm_callgraph"      // Widget 3C: Full 5-Tier Control Hierarchy (Goal -> S2/S1 -> Vision/WM -> SF/GF -> DualSense) + Real 24-Node FSM Call Graph + Scenario Highlighting
+  | "stage3_control_sandbox"       // Widget 3D: Stage 3 Multi-Horizon (+1/+5/+10) + Flow-Warp + Confidence Gate + Skill FSM
   | "stage4_objective_flywheel"    // Widget 4A: Stage 4 Interactive HTML/SVG Anti-Reward-Hacking S15 Objective & V4.0 DAgger Data Flywheel
-  | "benchmarks_sprint_dashboard"  // Widget 4B: Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard
+  | "sprint_scoreboard_table"      // Widget 4B: Embedded Interactive Epoch 01–12 Sprint Scoreboard Table + Animated Trend + Highlight Moments
+  | "benchmarks_sprint_dashboard"  // Widget 4C: Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard
   | "literature_audit_matrix"      // Widget 5A: Filterable SOTA Literature Audit Matrix (Section 7)
   | "roadmap_v4_board";            // Widget 5B: Living Stage 5 (V4.0) Roadmap Board with Export JSON (Section 6)
 
@@ -361,9 +365,9 @@ export interface ReferenceEntry {
 |---|---|---|---|
 | 01 | `sec-1-problem` | Problem Formulation & The 6 Structural Walls | — |
 | 02 | `sec-2-stage1` | Stage 1: Model Stitching (`PS5GeminiAgent`) | `stage1_stitched_arch`, `latency_simulator` |
-| 03 | `sec-3-stage2` | Stage 2: Custom World Model V2 (`V2.0 → V2.2`) | `stage2_dual_lane_arch`, `world_model_explorer` |
-| 04 | `sec-4-stage3` | Stage 3: Scaling & Hardening V3 (`V3.0 → V3.3`) + Skill FSM & Call Graph | `stage3_control_sandbox`, `hierarchy_fsm_callgraph` |
-| 05 | `sec-5-stage4` | Stage 4: Objective-Function-First Scoring, 12Hr Sprint & V4.0 Data Engine | `stage4_objective_flywheel`, `benchmarks_sprint_dashboard` |
+| 03 | `sec-3-stage2` | Stage 2: Custom World Model V2 (`V2.0 → V2.2`) | `model_paradigm_race`, `world_model_explorer`, `stage2_dual_lane_arch` |
+| 04 | `sec-4-stage3` | Stage 3: Scaling & Hardening V3 (`V3.0 → V3.3`) + Skill FSM & Call Graph | `visual_ab_loupe`, `convergence_comparator`, `hierarchy_fsm_callgraph`, `stage3_control_sandbox` |
+| 05 | `sec-5-stage4` | Stage 4: Objective-Function-First Scoring, 12Hr Sprint & V4.0 Data Engine | `stage4_objective_flywheel`, `sprint_scoreboard_table`, `benchmarks_sprint_dashboard` |
 | 06 | `sec-6-stage5` | Stage 5: V4.0 Blueprint & Living Roadmap | `roadmap_v4_board` |
 | 07 | `sec-7-related-work` | Related Work & Honest Red-Team Academic Audit | `literature_audit_matrix` |
 | 08 | `sec-8-reflections` | Human–AI Reflections & Next-Time Game Agent Playbook | *(Playbook cards block)* |

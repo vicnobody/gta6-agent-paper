@@ -178,10 +178,10 @@ $$
 | `local-hsv-pid-60fps` (規則快迴圈) | Apple M4 CPU | 3,099 | 0.0% | **1.0 ms** | 3.0 ms | 1,000 Hz | 極快但零語意，遇選單、暗巷、路燈直接撞毀 |
 | *對照：Stage 2/3 自訓世界模型* | M4 Pure-ANE (14.8–16.8 MB) | 250 | 0.0% | **4.42–5.45 ms** | 4.75–6.00 ms | 183.7–226.1 Hz | 0% Metal GPU 爭搶，統一視覺與時序動態 |
 
-> **[Interactive HTML/SVG Web Module: `stage1_stitched_arch`]** — **互動架構重繪：Stage 1 四層拼裝系統與 M4 GPU／記憶體爭搶瓶頸**
+> **[Interactive Explorable Module: `stage1_stitched_arch`]** — **互動架構重繪：Stage 1 四層拼裝系統與 M4 GPU／記憶體爭搶瓶頸**
 > 點擊任一層級檢視實測延遲、錯誤率與為何單純外掛現成模型會在黑箱 PS5 全面崩潰（原生 HTML/SVG 互動重繪，取代靜態截圖）。
 
-> **[Interactive HTML/SVG Web Module: `latency_simulator`]** — **互動模擬器：即時推論延遲牆與盲駕距離（Stage 1 vs. Pure-ANE）**
+> **[Interactive Explorable Module: `latency_simulator`]** — **互動模擬器：即時推論延遲牆與盲駕距離（Stage 1 vs. Pure-ANE）**
 > 拖動車速滑桿並切換不同架構，親眼看見 1,469–2,693 ms 雲端延遲、本地 7B/MLX 算力爭搶與 4.4–5.4 ms 純 ANE 在緊急閃避時的生死差距。
 
 #### Stage 1 關鍵問題實證（2 支代表片段）：雲端 2.7 秒卡頓與拼裝視覺直撞路燈
@@ -229,6 +229,11 @@ $$
 
 > *註 3.1*: 在進階到神經世界模型前，我們於 12/18–12/21 先歷經約 85 次古典幾何嘗試（60Hz 小地圖 BEV、Smith 預測器與 Pacejka 1.5 噸反打模擬器達成 100/100 躲障），驗證了實機延遲物理，卻也發現維持 95,368 行規則 Swift 無法擴展。
 
+這套架構最反直覺、也最關鍵的設計哲學是**「訓練期重裝監督、部署期零毫秒剝離」**：在訓練階段，我們刻意讓單一視覺編碼器產出的共享潛在表徵 `z_wm` 同時接受 **8 組多任務與四教師監督頭**的聯合雕琢——包含 RGB 像素重建解碼器、SegFormer-B0 語意分割、335M DepthAnythingV2-Large 幾何深度、YOLO11n 目標偵測、MobileCLIP-S1 意圖對齊，以及下游世界模型的 $+1/+5/+10$ 光流預演、11D 純物理風險與動作策略頭。為什麼多掛這麼多訓練頭反而讓核心更強？因為單靠稀疏的手把標籤極易死記背景紋理，而稠密的像素重建、3D 深度與語意梯度會像雕刻刀一樣，強迫有限的 `z_wm` 壓縮進「哪裡是路面、誰是來車、距離多近、下一秒往哪流」的真實物理幾何。等到匯出 CoreML 上 Apple M4 Pure-ANE 部署時，所有笨重的像素與教師解碼器全數剝離（**部署成本 0.00 ms**），只保留精煉的單一視覺前傳加上並行多頭世界模型，一舉將 Stage 1 串聯拼裝的 2,774–2,951 ms 龜速壓縮至 **4.42–4.87 ms（快逾 600 倍、嚴格 0% Metal GPU）**！
+
+> **[Interactive Explorable Module: `model_paradigm_race`]** — **互動同比例速度與架構對決：舊版串聯拼裝（2,951 ms）vs. 新版多頭世界模型（4.42 ms）**
+> 點擊「開始同比例速度對決」親眼感受 667 倍延遲差距，並切換「訓練期（8 頭蒸餾與 Pixel Decode）」與「部署期（剝離重型頭 0.00 ms）」點選每個輔助頭看它如何鍛造更強表徵。
+
 為了徹底消除「語義分割需要高解析細節、世界模型需要緊湊空間格」的多任務梯度打架，我們在 VisionV2_2（ImageNet-1K 預訓練 ConvNeXt-Femto，部署參數僅 5.315M，M4 ANE 3.677 ms）中設計了**雙潛空間橋接（Dual Latent Bridge）**：一條高解析分流 `f8 [1, 64, 36, 64]` 專責語義分割（8 類 144×256）、CenterNet 物體偵測與**僅在訓練期存在、部署時完全剝離（0.00 ms 成本）**的像素重建解碼器；另一條則透過有界平滑映射輸出 `z_wm [1, 64, 18, 32]` 進入 WorldModelV2_1（部署 2.437M，M4 ANE 1.190 ms）。
 
 > *註 3.2*: 為什麼一定要用 ImageNet-1K 預訓練？消融實驗 V2.1.1（從零訓練）雖靠背誦紋理跑出 36.10 dB 重建，但在未見的 Bonus 場景 3D 深度狂崩 -9.58 dB（24.81 → 15.23 dB）；換回預訓練 ConvNeXt-Femto 立刻解鎖跨域幾何泛化。
@@ -256,10 +261,10 @@ $$
 - `$\mathcal{L}_{\text{dB}}$`: 將對數分母下限從 $2\times 10^{-5}$ 抬升至 $2.5\times 10^{-4}$，使 VisionV2_2 穩定收斂至 51.60 dB 而不崩潰。
 - `$\text{OOD\_conf}_t$`: 比較上一拍預測的潛空間 $\hat{\mathbf{z}}_t$ 與剛抵達真實觀測 $\mathbf{z}_t$ 的誤差；搭配異方差動作信心（`act_conf`，與真實測試誤差相關係數 $r = -0.3294$）與驗證集溫度縮放（`T_risk = 2.3667`，測試 `ECE = 0.0961`），僅增加 1.2K 參數、+0.00 ms ANE 延遲。
 
-> **[Interactive HTML/SVG Web Module: `world_model_explorer`]** — **互動架構探索器：Vision Encoder ↔ World Model 張量流與「污染標籤」模擬**
+> **[Interactive Explorable Module: `world_model_explorer`]** — **互動架構探索器：Vision Encoder ↔ World Model 張量流與「污染標籤」模擬**
 > 點擊流程中任一模組檢查真實維度與 M4 ANE 毫秒成本，並開啟「污染標籤模擬」直觀理解標籤雜訊如何扭曲監督卻未抵銷表徵躍升。
 
-> **[Interactive HTML/SVG Web Module: `stage2_dual_lane_arch`]** — **互動系統圖：Apple M4 三泳道硬體零爭搶隔離與 V2.2-Final 訓練／部署張量計算圖**
+> **[Interactive Explorable Module: `stage2_dual_lane_arch`]** — **互動系統圖：Apple M4 三泳道硬體零爭搶隔離與 V2.2-Final 訓練／部署張量計算圖**
 > Tab A 展示 M4 Metal GPU（S2/S1）與 Pure-ANE（0% GPU · 4.87 ms）如何徹底隔離；Tab B 互動檢視訓練專用像素解碼器如何於部署端 0.00 ms 剝離。
 
 ### 「污染標籤」剖析：為什麼資料有雜訊，整體表現卻依然大幅飛躍？
@@ -275,14 +280,6 @@ $$
 - **Cityscapes 教師缺少「水體」類別與早期按鍵雜訊** `[Latent Noise]`: SegFormer-B0 Cityscapes 詞表裡沒有 Water 類別，加上當時尚未發現的舊資料按鍵噪點（見 Stage 3 V3.1 法證清洗），在單獨看某些細部頭時仍會出錯。
 
 那**為什麼在資料仍存在部分標籤污染的前提下，V2.2-Final 的整體表現依然出現壓倒性躍升？** 答案藏在表徵學習的結構優勢裡：(1) **多任務強幾何監督的濾噪效應**——335M DepthAnythingV2-Large 單目深度與稠密語義分割為每個像素提供高度一致的 3D 幾何梯度，強迫 ConvNeXt-Femto 學到道路、車輛與空間遠近的真實物理結構，而不是去背誦少數錯誤按鍵標籤；(2) **跨 400 倍延遲壓縮帶來的閉環質變**——在 Apple M4 四後端實測中，`CPU_AND_NE` 僅需 **5.16 ms（193.8 Hz、0% Metal GPU）**，比 `CPU_AND_GPU`（11.74 ms）快 **2.28×** 且不搶 Remote Play 資源（純 Python `coremltools` 測得 **4.867 ms P50 / 205.5 FPS**）；(3) **極端掉幀免疫性**——在 7,656 條盲測序列上把歷史輸入砍掉 75%（`k=8 → k=2`），`act6_mae`（0.1016 → 0.1010）與 `z_next cos`（0.9441 紋風不動）幾乎零衰退！
-
-#### Stage 2 消融與定性驗證：收斂曲線、四維消融與 Golden-50 盲測
-
-*V2.0 → V2.2-Final：重建 +28.21 dB（51.60 dB）、深度 82.68% δ<1.25、SemSeg 75.50% mIoU、ObjDet 80.93% F1。*
-
-- **[Figure · 1440×552 JPG] [Stage 2 訓練收斂曲線：Stage A 視覺編碼器與 Step 3 反過擬合世界模型](https://drive.google.com/file/d/1ddKiHbCQV7YiVnGDLRnD_eAYF3fRlbxq/view)** (`fig_s2_v22_training_curves`): 左圖顯示 ConvNeXt-Femto 在 12 個 Epoch 內將重建 PSNR 由 36.7 推升至 50.3 dB（Depth3D 22.6 dB、SemSeg 65.1% mIoU）；右圖呈現 V2.2-Final 世界模型在抗過擬合正則下穩定維持低動作誤差並建立信心度相關性（|r| = 0.37）。 *(Note: 經驗觀察：在存在部分自動標籤噪音的 97K 幀資料集上，多任務聯合表徵學習仍能讓視覺編碼器與動作控制同步收斂並大幅勝出早期版本。)*
-- **[Figure · 1440×822 JPG] [Stage 2 四維消融對照：V2.0 → V2.1.1 → V2.2（Ep01）→ V2.2-Final](https://drive.google.com/file/d/1DNZuu4i_QDLC8us9cJnSBjcue4gr9Joa/view)** (`fig_s2_v22_ablation_bars`): 於嚴格無洩漏盲測集（7,808 幀／7,656 序列）全面評估四代演進：重建 PSNR（23.4 → 51.6 dB）、SemSeg mIoU（58.1% → 75.5%）、左搖桿角度誤差（26.5° → 12.6°）、Risk05 AUC（50.0% → 83.6%）、信心度 |r|（0.0% → 32.9%）與 M4 ANE 耗時（5.7 → 4.9 ms）。 *(Note: 反直覺收穫：模型精細化與抗過擬合校準不僅把控制誤差砍半，連帶透過精簡張量結構讓 ANE 實測延遲反而更快（4.9 ms）。)*
-- **[Figure · 1440×1026 JPG] [Stage 2 Golden-50 定性對照表：V2.0 初版 vs V2.2-Final（RGB／深度／世界模型）](https://drive.google.com/file/d/1K426I_7wVYwsE7hmqKoSfkbtLLphftcf/view)** (`fig_s2_golden50_v20_vs_v22`): 逐幀並排展示 10 個未見實駕場景的 RGB 重建、對齊 335M Teacher Depth-Large 的單目深度圖與世界模型未來幀預測（含預測風險值），肉眼即可清晰對比 V2.0 糊塊到 V2.2 銳利邊界的質變。 *(Note: 誠實事後檢討：V2.2 高達 50+ dB 的重建 PSNR 有一部分來自解碼器 Skip-Connection，這項發現促使 Stage 3 V3.0 忍痛移除 Skip 並重估純潛空間保真度。)*
 
 #### Stage 2 關鍵對照實證（2 支代表片段）：碰撞與標籤雜訊審計 vs. 首度 4.87 ms 純 ANE 上路
 
@@ -355,14 +352,11 @@ $$
 
 升級後的 **V3.3（`v33_run2`，總參 8.242M，M4 Pure-ANE 5.445 ms P50 / 183.7 FPS，Swift 實機 4.745 ms，全 12 項輸出 FP16 誤差 < 0.0034）** 交出了決定性的科學驗證：(1) 在完全未見且 100% 放手滑行的 `ep=48` 上，11D 純物理風險將 **`AUC_hard` 由 V3.1 的 0.3611 翻倍至 0.7226（+0.3615）**，而在曾打臉 V3.0 的 `ep=5016` 攔腰事故上不看任何 RGB 紋理就飆出 **`AUC_hard = 0.9733`**；(2) **Gate C 三視距收斂測試**（`N=100` 主動移動未見幀）同時擊敗 Copy-Last 與 Dumb-Blur（+1f Warp SSIM **0.7593** > 0.7149 > 0.5322；+5f **0.5631** > 0.5400 > 0.5012；+10f **0.4903** > 0.4721 > 0.4839）；(3) **Gate B 多倍速縮放單調性**達 **100.0%**（1.324 < 1.507 < 1.755 px）；(4) **誠實揭露 Gate A 剩餘瓶頸**：油門 vs 煞車徑向逼近通過率高達 **97.0% (+1f) / 100.0% (+5f)**，但凍結視覺歷史下把左轉 `LX=-1` 切換成右轉 `LX=+1`，+5f 光流只偏移了 **0.236 px**（真實 DIS GT 為 2.435 px），因為約 95% 的光流仍被視覺慣性 `[z_now, z_vel, h_now]` 主導——這正是 Stage 5 **V4.0 因果光流分解**的直接起點！
 
-#### Stage 3 破案四連圖：Mislead A 漏報 → V3.2 多步前瞻 → V3.3 光流扭曲 → 跨代風險波形
+> **[Interactive Explorable Module: `visual_ab_loupe`]** — **互動放大鏡前後比對：Origin / Teacher / Golden / 舊版 vs. 蒸餾與光流扭曲（2× / 4× 同步檢視）**
+> 橫跨 5 大實測場景、24 層像素對齊影像與 15 個診斷熱點：自由配對任意兩層拉桿比對或開啟 2×/4× 同步放大鏡，親眼檢驗 63 倍教師壓縮、暗夜樹幹復活、+10f 光流扭曲與同場攔腰撞擊前後差異。
 
-*從 V3.0 攔腰撞擊仍報 SAFE 8.5% 的鐵證，一路追蹤至 V3.3 11D 純物理波形精準拉升。*
-
-- **[Figure · 1280×754 JPG] [Stage 3 紅隊法醫剖析（Mislead A）：攔腰撞擊瞬間仍以 98% 信心誤報 SAFE 8.5%](https://drive.google.com/file/d/1luEyQblI60D-CG4U6zkqjL0ByEy6fhRX/view)** (`fig_s3_mislead_false_safe`): V3.0 離線 7 片段駕駛 HUD 審計抓出的致命盲點（clip 204033, t = 58.28s）：皮卡與來車已發生攔腰碰撞且前方淨空 clrC = 0.02，V3.0 卻以 98.0% Action Conf 輸出 SAFE 8.5% 並持續給 88% 油門。 *(Note: AI 開發重大發現：這張圖揭穿了「訓練集風險標籤稀疏與過度自信」的根因，直接催生 V3.1 125K 標籤清洗、Sigmoid TTC 風險斜坡，以及 V3.3 11D 外生純物理風險頭。)*
-- **[Figure · 1440×1128 JPG] [Stage 3 V3.2 多步前瞻預測：+1 / +5 / +10 步未見主動駕駛全面超越複製基線](https://drive.google.com/file/d/1Ya9ez3DbaDibPNodPfnJz_7GeSg2sckS/view)** (`fig_s3_v32_multihorizon`): 在 8 段未見主動運動駕駛片段（含急彎、夜間過彎、高速煞停與車流會車）上，V3.2 同時預測 +1f、+5f（均值 15.78 vs Copy 14.47, +1.30 dB）與 +10f（13.53 vs 12.51, +1.02 dB），徹底打破單步複製捷徑。 *(Note: 為什麼非做 +1/+5/+10 不可：僅預測 +1 幀（~33 ms）太容易靠複製當前幀偷懶；拉長至 +5/+10 步迫使世界模型真正理解彎道曲率與逼近速度。)*
-- **[Figure · 1440×834 JPG] [Stage 3 V3.3 光流扭曲驗證：未見夜間車道 +1f / +5f / +10f 銳利幾何預測](https://drive.google.com/file/d/190m8glpqvEEK-T2MkMBUZBwTKrCDWh7B/view)** (`fig_s3_v33_flow_warp_proof`): 於未見驗證集 ep48 六組夜間動態駕駛案例中，對比 V3.3 Optical Flow-Warp 與真實未來幀（GT +1f/+5f/+10f），所有 +5f 與 +10f 預測皆以高結構相似度（SSIM 0.72–0.83 @ +5f、0.60–0.73 @ +10f）全面勝出複製基線。 *(Note: 表徵升級實證：光流場將原本耗費大量容量的紋理重繪轉化為低維幾何位移場，使 8M 級微型世界模型也能在夜間高對比場景產出清晰前瞻畫面。)*
-- **[Figure · 1440×1122 JPG] [Stage 3 跨代波形對決：V3.0 vs V3.1 vs V3.3 Pure-Physics PhysRisk（ep48 & 攔腰撞擊 ep5016）](https://drive.google.com/file/d/1Zggrlpwes4KBaKspCUx7_r0Z8ZMhbzu7/view)** (`fig_s3_v33_waveforms_v30_v31_v33`): 四面板 CoreML 實測波形對比：上兩圖為未見驗證集 ep48（6,358 幀），下兩圖聚焦曾讓 V3.0 漏報的 ep5016 攔腰撞擊（100.6s）。V3.0（紅線）在撞擊瞬間毫無反應，而 V3.1（藍線）與 V3.3 11D 純物理風險（綠線）均精準於撞擊前拉升並在低風險平穩行駛時維持低誤報。 *(Note: 閉環科學驗證：同一場曾打臉 V3.0 的攔腰事故（對應 Mislead A），在 V3.3 波形圖上獲得了鐵證如山的修復證明。)*
+> **[Interactive Explorable Module: `convergence_comparator`]** — **動態重繪收斂與風險波形比較器：V2.0 → V3.3 跨代收斂與攔腰事故時間軸檢核**
+> 取代靜態訓練折線截圖：Tab A 互動檢視 V2.2 飽和對數 PSNR／抗過擬合與 V3.1–V3.3 多視距收斂曲線；Tab B 拖曳真實事故時間軸，親眼對比 V3.0 致命貼底與 V3.3 11D 純物理風險精準預警。
 
 ### 五層閉環控制階層（目標 → S2/S1 → Vision/WM → SF & GF → DualSense）、SF vs. GF 與 24 節點 Call Graph
 
@@ -380,7 +374,7 @@ $$
 | 執行結構 | 階層式 Loop / Call-Return 呼叫堆疊（`activeCallStack`），子技能完工 `return` 回報呼叫者 | 常駐輕量計時器（K2–K5）＋無狀態 9 階段白名單查表（K6），獨立於呼叫堆疊 |
 | 關鍵向上回授 | 產出平滑走廊示範（`corridor_dagger_distill`）與完工邊界（`stage_done_prob`） | `gf_k3` 向上回授 `ctx.flags.k3NeedsHotwire` 喚起點火；`gf_k6` 攔截自動收割為 `k6_contrastive_dpo` |
 
-> **[Interactive HTML/SVG Web Module: `hierarchy_fsm_callgraph`]** — **互動架構圖：五層控制階層、SF vs. GF 對照、真實 24 節點 Call Graph 與 V2.2→V3.3 演化**
+> **[Interactive Explorable Module: `hierarchy_fsm_callgraph`]** — **互動架構圖：五層控制階層、SF vs. GF 對照、真實 24 節點 Call Graph 與 V2.2→V3.3 演化**
 > Tab A 檢視 5 層硬體泳道、雙向回饋與 Stage 1→4 控制權演變；Tab B 操作 PS5AIStudio 真實 24 節點／60 邊零重疊 Call Graph（支援 10 步實機偷車＋護盾介入逐步演練）；Tab C 檢視 V2.2→V3.3 系統演進。
 
 在強化神經世界模型的同時，我們意識到：**逼一個 8M 類比駕駛網路去學會毫秒級的右搖桿開鎖 QTE、換座位方向鍵、或保證絕不在 80 km/h 誤按 △ 跳車，既違反工程常識也極度危險。** 12 月 24 日，在 Vic 的主導下，我們果斷對程式碼動大手術——把舊版 CV/BEV/Gemini 遺產全數封存至雲端，讓 Swift 程式碼由 83 檔 / 95,368 行 驟降至 **24 檔 / 24,711 行（-74.1%）**，改以無頭選單列常駐程式加上 **JavaScriptCore 熱載入極簡核心（Minimal Core v0.1）**，達成零 Xcode 重編、數十秒熱修補技能邏輯！
@@ -403,7 +397,7 @@ $$
 >
 > **Takeaway**: 神經網路擅長連續 3D 深度、語義與物理風險估計；符號式 Skill FSM 與 K6 硬護盾擅長精準離散時序與不可逾越的安全邊界——兩者結合才構成可靠的神經符號代理。
 
-> **[Interactive HTML/SVG Web Module: `stage3_control_sandbox`]** — **互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖**
+> **[Interactive Explorable Module: `stage3_control_sandbox`]** — **互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖**
 > Tab A 切換夜間車流、港灣水域與烈日車頂場景拖曳前瞻步數；Tab B 點擊 24 節點 Skill FSM 檢視 K6 動作白名單遮罩與轉移邏輯。
 
 #### Stage 3 關鍵突破實證（3 支代表片段）：+1/+5/+10 光流扭曲、實機撬鎖與一條龍偷車
@@ -465,23 +459,18 @@ $$
 >
 > **Takeaway**: 目標函數的結構直覺與「先驗資料、後開 GPU」的耐心，是 Stage 4 資料飛輪得以成立的核心。
 
-> **[Interactive HTML/SVG Web Module: `stage4_objective_flywheel`]** — **互動系統飛輪：反作弊 S15 目標函數、100% SF 接管與 60 Hz 潔淨 V4.0 資料引擎**
+> **[Interactive Explorable Module: `stage4_objective_flywheel`]** — **互動系統飛輪：反作弊 S15 目標函數、100% SF 接管與 60 Hz 潔淨 V4.0 資料引擎**
 > 展示實機執行如何經由 1 Hz 活力監控、四級像素鑑識（攔截 34 支假 30FPS 幻燈片）與 DAgger 自動收割，反哺下一代 V4.0 世界模型。
 
 ### 12 小時衝刺（Epochs 01–12）實戰成績與誠實瓶頸拆解
 
 從 12 月 25 日 19:00 起，Swarm 以每輪「10 分鐘實跑 + 5 分鐘進站修補」跑完完整的 **12 個 Epoch**（檔案快照時 Epoch 13 進行中）。特別值得注意的是：**Epoch 01 曾因早期寬鬆計分把重複拉門算成 10 次偷車與 1.75× 連擊而衝出虛高 37,098 分**——團隊立刻察覺這個 Reward Hacking 破口，自 **Epoch 06 起全面鎖死 Strict Anti-Cheat**！在絕不美化分數的嚴格計分下，我們清楚看見系統在 Epoch 08（意外暫停 174s + 被捕 91s + 混濁港灣落水 38s，終分 -18.78）與 Epoch 09（Slot-2 運河防波堤落水 365s，終分 -920.54）跌入谷底，再靠每輪 5 分鐘精準熱修補於 **Epoch 12 強勢反彈至 Strict Anti-Cheat 新高 4,903.86 分（0.0s 撞牆廢片、0s 被捕、`A(t) = 3.38×`）**。
 
-> **[Interactive HTML/SVG Web Module: `benchmarks_sprint_dashboard`]** — **互動數據儀表板：V1–V3.3 跨階段指標、消融實驗與 12 小時 Sprint Epoch 01–12 遙測**
+> **[Interactive Explorable Module: `benchmarks_sprint_dashboard`]** — **互動數據儀表板：V1–V3.3 跨階段指標、消融實驗與 12 小時 Sprint Epoch 01–12 遙測**
 > 所有數據直接來自經核實的 research/metrics_data.json，涵蓋四階段延遲／風險演進、V3.3 訓練曲線、Epoch 01–12 得分與死區拆解及 V4.0 六類資料收割進度。
 
-#### Stage 4 計分板演進鐵證：E01 寬鬆警示 → E08 嚴格崩跌定位 → E12 谷底反彈新高
-
-*Panel 2 動能導數 dS/dt 與 Panel 3B 誠實死區拆解讓每一次熱修補都有憑有據。*
-
-- **[Figure · 1400×1000 PNG] [Stage 4 目標函數起點（Epoch 01）：舊版寬鬆計分與 Reward Hacking 警訊](https://drive.google.com/file/d/14aa1PL80rt9xsA95CiOSPfortOFeAcX1/view)** (`fig_s4_epoch01_scoreboard`): 12 小時衝刺 Epoch 01 即時活力計分板（S(t) = 37,098.1，中段曾飆升至 136,293 後於 5:00 暴跌）：寬鬆觸發條件讓重複開門計為 10 次 Steal 與 1.75× 連擊，揭示了「先校準誠實目標函數」的迫切性。 *(Note: 作者關鍵暫停決策：與其繼續盲目微調模型，不如先把「會說實話的目標函數」打磨到無懈可擊，於 Epoch 06 起全面啟用 Strict Anti-Cheat。)*
-- **[Figure · 1400×1000 PNG] [Stage 4 誠實計分顯微鏡（Epoch 08）：意外暫停與港灣落水導致分數跌破零軸（-18.8）](https://drive.google.com/file/d/1JV_j_sFSSHNmL6mhID7c_4diDY5VTc-v/view)** (`fig_s4_epoch08_collapse`): 嚴格計分板無情還原 Epoch 08 後半段失血現場：前半段雖取得 2 次偷車與 1 次 GPS 鎖定，但 174 秒意外暫停、91 秒被捕與 38 秒混濁港灣落水使 T_dead 達 5.22 分鐘，生存倍數 A(t) 歸零、終分跌至 -18.8。 *(Note: 高訊噪比除錯工具：Panel 2 動能導數 dS/dt（紅綠柱）與 Panel 3B 誠實死區拆解，讓團隊一眼抓出「意外暫停 174s」這個頭號殺手並立刻打上雙補丁。)*
-- **[Figure · 1400×1000 PNG] [Stage 4 衝刺收官反彈（Epoch 12）：Strict Anti-Cheat 創下 4,904 分新高與 0 秒被捕](https://drive.google.com/file/d/1RRPGuQ0yqQ1y1OL1FYXX__IkGqaFoXjE/view)** (`fig_s4_epoch12_recovery`): Epoch 01–12 跨輪總覽與最終回實績：Panel 3A 清楚區隔 E01–E05 舊計分（灰柱）與 E06+ 嚴格反作弊區間（亮柱），系統由 E08（-19）、E09（-921）谷底強勁反彈至 E12 4,904 分（A(t) = 3.38×、U_eff = 51.1%、0 秒被捕），並產出 7 段 0%-HUD V4.0 訓練分片。 *(Note: V4.0 資料引擎就緒訊號：誠實目標函數 + 自動化 0%-HUD 黃金／失敗分片管線正式定型，宣告 Stage 5 V4.0 訓練與端到端閉環演化的開始。)*
+> **[Interactive Explorable Module: `sprint_scoreboard_table`]** — **嵌入式 12 小時衝刺互動計分板（Epoch 01–12）：動態趨勢、6 大重點時光與可排序詳表**
+> 取代三張靜態計分截圖：點擊上方「重點時光」書籤瞬間定位 Ep 01 寬鬆警示、Ep 05 護欄陷阱、Ep 08 港灣崩跌與 Ep 12 夜間 4,904 分反彈，展開任意列即可查看根因、Vic 決策與關聯實機影片。
 
 ### 資料鑑識與 V4.0 訓練資料引擎：抓出 34 支假 30FPS 幻燈片並建立六大黃金分片
 
@@ -560,7 +549,7 @@ $$
 >
 > **Takeaway**: 真實遊戲世界的經濟與規則細節，永遠需要熟悉遊戲的人類設計者把關，才不會讓代理在錯誤假設上過度優化。
 
-> **[Interactive HTML/SVG Web Module: `roadmap_v4_board`]** — **Stage 5（V4.0）活路線圖與互動任務看板**
+> **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5（V4.0）活路線圖與互動任務看板**
 > 直接讀取 src/data/roadmap_v4.json（4 大里程碑、14 項具體驗收任務）。支援篩選狀態／負責人、於瀏覽器預覽切換任務進度，並一鍵匯出更新後的 roadmap_v4.json 提交回 git。
 
 ### Stage 5 V4.0 活路線圖任務表 (`roadmap_v4.json`, v4.0-live-2026-12-25)
@@ -626,7 +615,7 @@ $$
 | 安全與離散任務 | 硬性確定性 `panda` 安全韌體 | N/A（實驗室手臂） | 形式化安全護盾（0% 違規） | **GF K6 硬動作遮罩（0% TriLeak）+ K1–K5 + Skill FSM** |
 | 資料與目標引擎 | 車隊影子模式人工接管收割 | 百萬小時無標籤影片預訓練 | 護盾攔截回饋學習 | **$S_{15}$ 目標函數 + 4 級鑑識 + 6 分片 DAgger 收割** |
 
-> **[Interactive HTML/SVG Web Module: `literature_audit_matrix`]** — **互動文獻審計矩陣：29 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性**
+> **[Interactive Explorable Module: `literature_audit_matrix`]** — **互動文獻審計矩陣：29 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性**
 > 直接由 research/literature_matrix.json 驅動：可依「早該直接套用 (10)」、「需改造適配 (10)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。
 
 ---
@@ -941,10 +930,10 @@ Over the 60 FPS native stream, `PS5GeminiAgent` stitched together cloud VLMs (`g
 | `local-hsv-pid-60fps` (Rule Loop) | Apple M4 CPU | 3,099 | 0.0% | **1.0 ms** | 3.0 ms | 1,000 Hz | Ultra-fast but semantically blind; hits lampposts |
 | *Reference: Stage 2/3 World Models* | M4 Pure-ANE (14.8–16.8 MB) | 250 | 0.0% | **4.42–5.45 ms** | 4.75–6.00 ms | 183.7–226.1 Hz | 0% Metal GPU contention; unified spatial dynamics |
 
-> **[Interactive HTML/SVG Web Module: `stage1_stitched_arch`]** — **Interactive Architecture Diagram: Stage 1 4-Tier Stitched Stack & M4 Contention Bottlenecks**
+> **[Interactive Explorable Module: `stage1_stitched_arch`]** — **Interactive Architecture Diagram: Stage 1 4-Tier Stitched Stack & M4 Contention Bottlenecks**
 > Click any tier to inspect verified latencies, failure rates, and why bolting off-the-shelf models together stalled on black-box PS5 (native HTML/SVG redraw).
 
-> **[Interactive HTML/SVG Web Module: `latency_simulator`]** — **Interactive Simulator: Real-Time Latency & Compute Contention Wall (Stage 1 vs. Pure-ANE)**
+> **[Interactive Explorable Module: `latency_simulator`]** — **Interactive Simulator: Real-Time Latency & Compute Contention Wall (Stage 1 vs. Pure-ANE)**
 > Adjust vehicle speed and toggle between Cloud VLM (1,469–2,693 ms), Local MLX/7B contention, and Apple M4 Pure-ANE (4.4–5.4 ms) to see blind braking distance in real time.
 
 #### Stage 1 Signature Evidence (2 Clips): 2.7s Cloud Freeze & Stitched Vision Lamppost Crash
@@ -992,6 +981,11 @@ A common question is: **why split the agent into a `Vision Encoder` plus a `Worl
 
 > *Note 3.1*: Between Dec 18 and Dec 21, we first tested ~85 classical geometry iterations (60 Hz minimap BEV, Smith Predictor, and a Pacejka 1.5-ton counter-steer simulator scoring 100/100 survival). That bridge taught us PS5 inertia physics but confirmed maintaining 95,368 lines of bespoke CV Swift was unsustainable.
 
+The single most important insight behind this shift is **asymmetric train-heavy, deploy-featherweight supervision**: during training, our shared latent representation `z_wm` is simultaneously shaped by **8 multi-task and four-teacher heads**—RGB pixel reconstruction, SegFormer-B0 semantics, 335M DepthAnythingV2-Large monocular geometry, YOLO11n detection, MobileCLIP-S1 intent alignment, plus downstream world-model $+1/+5/+10$ Flow-Warp, 11D exogenous PhysRisk, and action heads. Supervising purely from sparse gamepad labels invites texture memorization; dense pixel, depth, and semantic gradients act as a chisel forcing `z_wm` to encode true 3D drivable space, vehicles, and motion geometry. At Apple M4 Pure-ANE export, every heavy auxiliary decoder is stripped completely (**0.00 ms deploy overhead**), leaving one streamlined vision pass plus a parallel multi-head world model—crushing Stage 1's sequential 2,774–2,951 ms stitched pipeline down to **4.42–4.87 ms (over 600× faster, strictly 0% Metal GPU)**.
+
+> **[Interactive Explorable Module: `model_paradigm_race`]** — **Proportional-Time Paradigm Race: Old Stitched Pipeline (2,951 ms) vs. Unified Vision + World Model (4.42 ms)**
+> Hit Replay Race to feel the 667× latency gap on a proportional timeline, and toggle Training (8-head distillation + pixel decode) vs. Deploy (stripped 0.00 ms ANE) to inspect why each head strengthens z_wm.
+
 To eliminate multi-task gradient tug-of-war between crisp segmentation and compact temporal dynamics, VisionV2_2 (ImageNet-1K pretrained ConvNeXt-Femto, 5.315M deployed params, 3.677 ms P50 ANE) introduces a **Dual Latent Bridge**: a high-resolution stream `f8 [1, 64, 36, 64]` drives 8-class SemSeg (144×256), CenterNet ObjDet, and **train-only EDSR reconstruction decoders (0.00 ms deployment overhead)**, while a bounded bottleneck emits `z_wm [1, 64, 18, 32]` into WorldModelV2_1 (2.437M deployed params, 1.190 ms P50 ANE).
 
 > *Note 3.2*: Why ImageNet-1K pretraining? From-scratch ablation V2.1.1 memorized textures to 36.10 dB Recon yet collapsed by -9.58 dB (24.81 → 15.23 dB) on unseen Bonus-scene depth. Pretrained ConvNeXt-Femto immediately restored cross-domain 3D geometry.
@@ -1019,10 +1013,10 @@ $$
 - `$\mathcal{L}_{\text{dB}}$`: Raising the floor from $2\times 10^{-5}$ to $2.5\times 10^{-4}$ stabilized convergence cleanly to 51.60 dB.
 - `$\text{OOD\_conf}_t$`: Instantaneous surprise between predicted $\hat{\mathbf{z}}_t$ and observed $\mathbf{z}_t$, paired with heteroscedastic `act_conf` ($r = -0.3294$ vs true Test control error) and post-hoc temperature scaling (`T_risk = 2.3667`, Test `ECE = 0.0961`).
 
-> **[Interactive HTML/SVG Web Module: `world_model_explorer`]** — **Interactive Architecture Explorer: Vision Encoder ↔ World Model & Label Contamination**
+> **[Interactive Explorable Module: `world_model_explorer`]** — **Interactive Architecture Explorer: Vision Encoder ↔ World Model & Label Contamination**
 > Click any module to inspect exact FP16 tensor shapes and ANE latency, and toggle Label Contamination to see how noisy supervision distorts specific heads without erasing latent gains.
 
-> **[Interactive HTML/SVG Web Module: `stage2_dual_lane_arch`]** — **Interactive System Diagram: M4 3-Lane Hardware Isolation & V2.2-Final Train-vs-Deploy Graph**
+> **[Interactive Explorable Module: `stage2_dual_lane_arch`]** — **Interactive System Diagram: M4 3-Lane Hardware Isolation & V2.2-Final Train-vs-Deploy Graph**
 > Tab A contrasts M4 Metal GPU (S2/S1) against Pure-ANE (0% GPU · 4.87 ms); Tab B toggles training-only decoders stripped to 0.00 ms at CoreML export.
 
 ### Label Contamination Forensics: Why Did Overall Performance Still Surge?
@@ -1038,14 +1032,6 @@ We distilled 97,036 multi-domain frames (38,528 PS5 49 episodes stratified 37/6/
 - **Missing Cityscapes Water Class & Undiscovered Legacy Button Noise** `[Latent Noise]`: SegFormer-B0 Cityscapes lacked a Water label, and subtle legacy button leaks (later excavated in Stage 3 V3.1) still lingered in early PS5 episodes.
 
 **Why did V2.2-Final still leap forward despite residual label noise?** Three structural forces dominated: (1) **Dense Geometric Denoising**—supervising every pixel with 335M DepthAnythingV2-Large and semantic segmentation forced ConvNeXt-Femto to learn genuine 3D road/vehicle geometry that overwhelmed sparse button noise (+28.21 dB Recon to 51.60 dB, 82.68% Depth $\delta<1.25$, 75.50% SemSeg mIoU, 80.93% ObjDet F1); (2) **400× Edge Latency Compression**—4-backend M4 profiling proved `CPU_AND_NE` runs in **5.16 ms (193.8 Hz, 0% GPU)**, beating `CPU_AND_GPU` (11.74 ms, 2.28× slower + GPU contention) while standalone `coremltools` hit **4.867 ms P50 (205.5 FPS)**; and (3) **75% Drop-Frame Immunity**—dropping 6 of 8 history slots (`k=8 → k=2`) across 7,656 test sequences caused zero degradation (`act6_mae 0.1016 → 0.1010`, `z_next cos = 0.9441` invariant).
-
-#### Stage 2 Empirical Benchmarks: Convergence, 4-Axis Ablation & Golden-50 Qualitative Grid
-
-*Leak-free held-out progression from V2.0 to V2.2-Final across reconstruction, depth, semantics, control error, and ANE speed.*
-
-- **[Figure · 1440×552 JPG] [Stage 2 Training Dynamics: Stage A Vision Encoder & Step 3 Anti-Overfit World Model](https://drive.google.com/file/d/1ddKiHbCQV7YiVnGDLRnD_eAYF3fRlbxq/view)** (`fig_s2_v22_training_curves`): Left: Stage A ConvNeXt-Femto climbs from 36.7 to 50.3 dB PSNR over 12 epochs (22.6 dB Depth3D, 65.1% SemSeg mIoU). Right: Step 3 V2.2-Final World Model sustains low validation action error while establishing calibrated confidence correlation (|r| = 0.37). *(Note: Empirical finding: even over 97K frames with partial auto-label noise, multi-task representation learning converged cleanly across perception, action accuracy, and confidence calibration.)*
-- **[Figure · 1440×822 JPG] [Stage 2 Four-Axis Ablation: V2.0 → V2.1.1 → V2.2 (Ep01) → V2.2-Final](https://drive.google.com/file/d/1DNZuu4i_QDLC8us9cJnSBjcue4gr9Joa/view)** (`fig_s2_v22_ablation_bars`): Strict leak-free held-out ablation (7,808 frames / 7,656 sequences): RGB PSNR jumps 23.4 → 51.6 dB, SemSeg mIoU 58.1% → 75.5%, L-Stick error drops 26.5° → 12.6°, Risk05 AUC reaches 83.6%, Conf |r| rises 0.0% → 32.9%, while M4 ANE latency drops 5.7 → 4.9 ms. *(Note: Counterintuitive win: anti-overfitting regularization and confidence calibration cut steering error in half while streamlining tensor ops to trim M4 ANE latency down to 4.9 ms.)*
-- **[Figure · 1440×1026 JPG] [Stage 2 Golden-50 Qualitative Comparison: V2.0 vs. V2.2-Final (RGB / Depth / World Model)](https://drive.google.com/file/d/1K426I_7wVYwsE7hmqKoSfkbtLLphftcf/view)** (`fig_s2_golden50_v20_vs_v22`): Frame-by-frame qualitative comparison across 10 unseen driving frames spanning RGB reconstruction, monocular depth distilled from a 335M Depth-Large teacher, and world-model predictions—visually contrasting V2.0 blur against V2.2 crispness. *(Note: Honest post-mortem: V2.2's 50+ dB RGB PSNR partly benefited from decoder skip-connections—an insight that led Stage 3 V3.0 to remove skips and enforce true latent bottlenecks.)*
 
 #### Stage 2 Signature Contrast (2 Clips): Collision & Label-Noise Audit vs. First 4.87 ms Pure-ANE Drive
 
@@ -1118,14 +1104,11 @@ $$
 
 **V3.3 (`v33_run2`, 8.242M total, 5.445 ms P50 / 183.7 FPS Pure-ANE, live Swift 4.745 ms, all 12 outputs < 0.0034 FP16 MAE)** delivered decisive physics validation: (1) on 100% unseen hands-off `ep=48`, 11D exogenous PhysRisk doubled **`AUC_hard` from 0.3611 → 0.7226 (+0.3615)**, while hitting **0.9733** on `ep=5016` T-bone crashes with zero visual texture inputs; (2) **Gate C Multi-Horizon Convergence** (`N=100` active unseen frames) beat **BOTH** Copy-Last and Dumb-Blur at every horizon (+1f Warp SSIM **0.7593** > 0.7149 > 0.5322; +5f **0.5631** > 0.5400 > 0.5012; +10f **0.4903** > 0.4721 > 0.4839); (3) **Gate B Skip-Frame Flow Scaling** passed **100.0%** monotonically (1.324 < 1.507 < 1.755 px); and (4) **Honest Gate A Split**: throttle-vs-brake looming passed **97.0% (+1f) / 100.0% (+5f)**, yet under frozen visual history, opposite steering `LX=-1` vs +1 moved +5f flow by only **0.236 px** (vs 2.435 px DIS GT) because ~95% of flow came from visual inertia—directly motivating **V4.0's CausalFlow Decomposition**.
 
-#### Stage 3 Evidence Chain: Mislead A → V3.2 Multi-Horizon → V3.3 Flow-Warp → Cross-Gen Waveforms
+> **[Interactive Explorable Module: `visual_ab_loupe`]** — **Interactive Zoomable A/B Comparator: Origin / Teacher / Golden / Old vs. Distilled & Flow-Warp (2× / 4× Loupe)**
+> 5 pixel-aligned scenarios, 24 layers, and 15 diagnostic hotspots: compare any two layers via wipe slider or synchronized 2×/4× loupe—inspecting 63× teacher distillation, night obstacle recovery, +10f Flow-Warp, and the identical T-bone crash fix.
 
-*Tracing the exact T-bone failure that exposed V3.0 all the way to V3.3's calibrated 11D PhysRisk spike.*
-
-- **[Figure · 1280×754 JPG] [Stage 3 Red-Team Forensics (Mislead A): T-Bone Impact Confidently Misclassified as SAFE 8.5%](https://drive.google.com/file/d/1luEyQblI60D-CG4U6zkqjL0ByEy6fhRX/view)** (`fig_s3_mislead_false_safe`): Fatal blind spot exposed by the V3.0 7-clip offline HUD forensics audit (clip 204033, t = 58.28s): at the exact moment of a T-bone collision with center clearance clrC = 0.02, V3.0 outputs SAFE 8.5% at 98.0% action confidence while holding 88% throttle. *(Note: Major AI discovery: this forensic smoking gun exposed sparse risk labels and overconfident false negatives—directly triggering V3.1 125K cleaning, sigmoid TTC ramps, and V3.3 11D exogenous PhysRisk.)*
-- **[Figure · 1440×1128 JPG] [Stage 3 V3.2 Multi-Horizon Lookahead: +1 / +5 / +10 Active Driving Beating Copy-Last Baseline](https://drive.google.com/file/d/1Ya9ez3DbaDibPNodPfnJz_7GeSg2sckS/view)** (`fig_s3_v32_multihorizon`): Across 8 unseen active-motion driving clips (sharp turns, night bends, high-speed braking, traffic), V3.2 predicts +1f, +5f (15.78 vs. 14.47 dB copy-last, +1.30 dB), and +10f (13.53 vs. 12.51 dB, +1.02 dB), breaking single-step copy-last collapse. *(Note: Why +1/+5/+10 matters: predicting +1 frame (~33 ms) invites copy-last shortcuts; supervising +5 and +10 steps ahead forces genuine understanding of road curvature and closing speed.)*
-- **[Figure · 1440×834 JPG] [Stage 3 V3.3 Optical Flow-Warp Proof: Sharp +1f / +5f / +10f Unseen Night Rollouts](https://drive.google.com/file/d/190m8glpqvEEK-T2MkMBUZBwTKrCDWh7B/view)** (`fig_s3_v33_flow_warp_proof`): Unseen night validation proof on ep48 comparing V3.3 Optical Flow-Warp rollouts against GT +1f, +5f, and +10f: every active-motion +5f (SSIM 0.72–0.83) and +10f (SSIM 0.60–0.73) prediction sharply outperforms copy-last baselines. *(Note: Representation win: predicting dense motion fields instead of redrawing pixels from scratch lets an 8M-parameter model produce crisp multi-horizon rollouts even in high-contrast night scenes.)*
-- **[Figure · 1440×1122 JPG] [Stage 3 Cross-Generation Waveforms: V3.0 vs. V3.1 vs. V3.3 Pure-Physics PhysRisk (ep48 & T-Bone ep5016)](https://drive.google.com/file/d/1Zggrlpwes4KBaKspCUx7_r0Z8ZMhbzu7/view)** (`fig_s3_v33_waveforms_v30_v31_v33`): Four-panel CoreML A/B waveforms across unseen val ep48 (6,358 frames) and the ep5016 T-bone crash (100.6s). Where V3.0 (red) stays flat during the crash, V3.1 (blue) and V3.3 Pure-Physics PhysRisk (green) spike crisply on impact while cutting false alarms during normal cruising. *(Note: Closed-loop scientific proof: the exact T-bone accident that defeated V3.0 (Mislead A) is cleanly detected and bounded by V3.3's calibrated PhysRisk waveform.)*
+> **[Interactive Explorable Module: `convergence_comparator`]** — **Animated Multi-Model Convergence & Collision Risk Waveform Comparator (V2.0 → V3.3)**
+> Interactive redraw replacing static PNG plots: Tab A animates V2.2–V3.3 convergence with clickable engineering interventions; Tab B scrubs unseen ep=48 coasting & ep=5016 T-bone risk waveforms head-to-head.
 
 ### Full 5-Tier Control Hierarchy (Goal → S2/S1 → Vision/WM → SF & GF → DualSense), SF vs. GF & 24-Node Call Graph
 
@@ -1143,7 +1126,7 @@ To harmonize slow semantic planning, 60 Hz neural physics, and zero-violation sa
 | Control Topology | Hierarchical Loop / Call-Return stack (`activeCallStack`); atomic skills `return` results to callers | Always-on lightweight watchdogs (K2–K5) + stateless 9-stage whitelist lookup (K6), call-stack agnostic |
 | Upward Feedback | Feeds clean corridor demos (`corridor_dagger_distill`) & verified `stage_done_prob` edges | `gf_k3` feeds `ctx.flags.k3NeedsHotwire` back to SF; `gf_k6` logs masked actions for `k6_contrastive_dpo` |
 
-> **[Interactive HTML/SVG Web Module: `hierarchy_fsm_callgraph`]** — **Interactive Architecture: 5-Tier Control Hierarchy, SF vs. GF, Real 24-Node Call Graph & V2.2→V3.3 Flow**
+> **[Interactive Explorable Module: `hierarchy_fsm_callgraph`]** — **Interactive Architecture: 5-Tier Control Hierarchy, SF vs. GF, Real 24-Node Call Graph & V2.2→V3.3 Flow**
 > Tab A inspects the 5-tier hardware stack, feedback loops & Stage 1→4 authority shift; Tab B explores the real 24-node/60-edge zero-overlap Call Graph with a 10-step live mission trace; Tab C maps V2.2→V3.3 evolution.
 
 In parallel, we stopped forcing a compact continuous network to master millisecond-sensitive lockpick QTEs, seat switches, and hard safety invariants. On Dec 24, we archived legacy CV/BEV/Gemini engines to Drive—slashing Swift from 83 files / 95,368 lines down to **24 files / 24,711 lines (-74.1%)**—and introduced a headless menu-bar host paired with a **JavaScriptCore hot-reloadable Minimal Core v0.1 FSM** (`POST /api/v3/fsm/load`), compressing fix cycles from tens of minutes to seconds.
@@ -1166,7 +1149,7 @@ In parallel, we stopped forcing a compact continuous network to master milliseco
 >
 > **Takeaway**: Pairing neural 3D perception/risk with deterministic Skill FSMs and K6 hard masks marries continuous generalization with zero-violation safety.
 
-> **[Interactive HTML/SVG Web Module: `stage3_control_sandbox`]** — **Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph**
+> **[Interactive Explorable Module: `stage3_control_sandbox`]** — **Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph**
 > Tab A scrubs lookahead horizons across real failure scenarios with Flow-Warp and PhysRisk toggles; Tab B explores the 24-node Skill FSM Call Graph and K6 action-mask whitelists.
 
 #### Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & Full Carjack
@@ -1228,23 +1211,18 @@ $$
 >
 > **Takeaway**: Human intuition on what deserves reward—and the patience to audit data before burning GPU hours—made Stage 4's data flywheel work.
 
-> **[Interactive HTML/SVG Web Module: `stage4_objective_flywheel`]** — **Interactive Flywheel Diagram: Anti-Cheat S15 Objective, 100% SF Takeover & 60 Hz V4.0 Data Engine**
+> **[Interactive Explorable Module: `stage4_objective_flywheel`]** — **Interactive Flywheel Diagram: Anti-Cheat S15 Objective, 100% SF Takeover & 60 Hz V4.0 Data Engine**
 > Traces how live 100% SF runs flow through 1 Hz Vitality, 4-tier pixel forensics (catching 34 fake-30FPS clips), and DAgger harvesting into V4.0 shards.
 
 ### 12-Hour Sprint (Epochs 01–12): Catching Reward Hacking & Climbing Out of the Trough
 
 Starting Dec 25 at 19:00 UTC+8, the Swarm ran **12 full live epochs** (10 min play + 5 min hotfix pit-stop; Epoch 13 active at archive snapshot). Crucially, **Epoch 01 exposed an immediate scoring loophole**: loose triggers counted repeated door entries as 10 steals and a 1.75× combo (37,098 inflated points). The team locked **Strict Anti-Cheat starting Epoch 06**! Under unvarnished accounting, the scoreboard cleanly exposed collapses in Epoch 08 (174 s unintended pause + 91 s busted + 38 s murky harbor water → -18.78) and Epoch 09 (365 s Slot-2 seawall canal drop → -920.54), guiding rapid pit-stop patches that drove a clean rebound to **Epoch 12's Strict Anti-Cheat peak of 4,903.86 (0.0 s dead-wall marathons, 0 s busted, `A(t) = 3.38×`)**.
 
-> **[Interactive HTML/SVG Web Module: `benchmarks_sprint_dashboard`]** — **Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard**
+> **[Interactive Explorable Module: `benchmarks_sprint_dashboard`]** — **Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard**
 > Live SVG charts bound directly to verified research/metrics_data.json spanning Stage 1–3 latency/risk evolution, V3.3 training curves, Epoch 01–12 scores & dead-time breakdown, and V4.0 shard quotas.
 
-#### Stage 4 Scoreboard Progression: E01 Loose Warning → E08 Collapse Lens → E12 Rebound Peak
-
-*Panel 2 momentum derivative dS/dt and Panel 3B dead-time forensics pinpointed exact root causes every 15 minutes.*
-
-- **[Figure · 1400×1000 PNG] [Stage 4 Scoring Baseline (Epoch 01): Legacy Loose Accounting & Reward-Hacking Signal](https://drive.google.com/file/d/14aa1PL80rt9xsA95CiOSPfortOFeAcX1/view)** (`fig_s4_epoch01_scoreboard`): Epoch 01 live vitality scoreboard (S(t) = 37,098.1 after peaking at 136,293 before a 5:00 cliff): loose milestone triggers counted repeated door entries as 10 steals and a 1.75x combo, revealing why honest anti-cheat accounting had to come first. *(Note: Vic's pause-and-measure decision: rather than forcing more blind training cycles, harden the objective function until it cannot be gamed—culminating in Epoch 06 Strict Anti-Cheat.)*
-- **[Figure · 1400×1000 PNG] [Stage 4 Honest Scoreboard Microscope (Epoch 08): Unintended Pause & Harbor Water Collapse (-18.8)](https://drive.google.com/file/d/1JV_j_sFSSHNmL6mhID7c_4diDY5VTc-v/view)** (`fig_s4_epoch08_collapse`): Strict scoreboard exposing Epoch 08's second-half bleed: despite 2 early steals and a GPS lock, 174s unintended pause, 91s busted, and 38s murky harbor water pushed T_dead to 5.22 min, zeroing survival multiplier A(t) and dropping final S(t) to -18.8. *(Note: High-SNR debugging lens: Panel 2 momentum derivative dS/dt and Panel 3B dead-time breakdown pinpointed 'Unintended Pause (174s)' as the #1 killer for immediate hot-patching.)*
-- **[Figure · 1400×1000 PNG] [Stage 4 Sprint Recovery Peak (Epoch 12): 4,904 Score Under Strict Anti-Cheat & 0s Busted](https://drive.google.com/file/d/1RRPGuQ0yqQ1y1OL1FYXX__IkGqaFoXjE/view)** (`fig_s4_epoch12_recovery`): Cross-epoch Epoch 01–12 overview and Epoch 12 finale: Panel 3A cleanly separates Legacy E01–E05 (slate) from Strict Anti-Cheat E06+ (bright), charting the rebound from E08 (-19) and E09 (-921) to E12's peak of 4,904 (A(t) = 3.38x, U_eff = 51.1%, 0s busted) alongside 7 clean 0%-HUD shards. *(Note: V4.0 readiness milestone: honest objective scoring paired with automated 0%-HUD gold/failure sharding is now operational, unlocking Stage 5 V4.0 model scaling.)*
+> **[Interactive Explorable Module: `sprint_scoreboard_table`]** — **Embedded 12-Hour Sprint Interactive Scoreboard (Epochs 01–12): Animated Trend, 6 Highlight Moments & Sortable Table**
+> Replaces static scoreboard PNGs: jump via 6 Highlight Moment pills across Ep 01 loose scoring, Ep 05 railing trap, Ep 08 harbor collapse, and Ep 12's 4,904-pt night rebound, with sortable metrics and expandable root-cause drawers.
 
 ### Video Forensics & the V4.0 DAgger Data Engine: Catching 34 Fake-30FPS Slideshows
 
@@ -1323,7 +1301,7 @@ $$
 >
 > **Takeaway**: Real open-world game mechanics always demand a human designer who actually understands the game so agents never over-optimize wrong assumptions.
 
-> **[Interactive HTML/SVG Web Module: `roadmap_v4_board`]** — **Stage 5 (V4.0) Living Roadmap & Interactive Task Board**
+> **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5 (V4.0) Living Roadmap & Interactive Task Board**
 > Bound directly to src/data/roadmap_v4.json (4 milestones, 14 concrete tasks). Filter by status/priority/owner, test status changes live in-browser, and click 'Export Updated roadmap_v4.json' to commit back to git.
 
 ### Stage 5 V4.0 Living Roadmap Task Table (`roadmap_v4.json`, v4.0-live-2026-12-25)
@@ -1389,7 +1367,7 @@ Every headline game agent in the literature relaxes at least one hard physical c
 | Safety & Discrete | Deterministic `panda` safety firmware | N/A (lab robots) | Formal safety shield (0% viol.) | **GF K6 Action Masks (0% TriLeak) + K1–K5 + Skill FSM** |
 | Data & Objective | Fleet shadow disengagement harvest | 1M+ hr video pretraining | Shield-override feedback | **$S_{15}$ Objective + 4-Tier Forensics + 6-Shard DAgger** |
 
-> **[Interactive HTML/SVG Web Module: `literature_audit_matrix`]** — **Interactive SOTA Literature Audit Matrix (29 Verified Works, 2011–2026)**
+> **[Interactive Explorable Module: `literature_audit_matrix`]** — **Interactive SOTA Literature Audit Matrix (29 Verified Works, 2011–2026)**
 > Driven directly from research/literature_matrix.json: filter by Could Have Used Earlier (10), Partial Adaptation (10), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.
 
 ---

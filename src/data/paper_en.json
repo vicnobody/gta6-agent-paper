@@ -514,6 +514,18 @@
         },
         {
           "type": "paragraph",
+          "text": "The single most important insight behind this shift is **asymmetric train-heavy, deploy-featherweight supervision**: during training, our shared latent representation `z_wm` is simultaneously shaped by **8 multi-task and four-teacher heads**—RGB pixel reconstruction, SegFormer-B0 semantics, 335M DepthAnythingV2-Large monocular geometry, YOLO11n detection, MobileCLIP-S1 intent alignment, plus downstream world-model $+1/+5/+10$ Flow-Warp, 11D exogenous PhysRisk, and action heads. Supervising purely from sparse gamepad labels invites texture memorization; dense pixel, depth, and semantic gradients act as a chisel forcing `z_wm` to encode true 3D drivable space, vehicles, and motion geometry. At Apple M4 Pure-ANE export, every heavy auxiliary decoder is stripped completely (**0.00 ms deploy overhead**), leaving one streamlined vision pass plus a parallel multi-head world model—crushing Stage 1's sequential 2,774–2,951 ms stitched pipeline down to **4.42–4.87 ms (over 600× faster, strictly 0% Metal GPU)**."
+        },
+        {
+          "type": "widget",
+          "widgetId": "model_paradigm_race",
+          "id": "w-model-paradigm-race",
+          "title": "Proportional-Time Paradigm Race: Old Stitched Pipeline (2,951 ms) vs. Unified Vision + World Model (4.42 ms)",
+          "subtitle": "Hit Replay Race to feel the 667× latency gap on a proportional timeline, and toggle Training (8-head distillation + pixel decode) vs. Deploy (stripped 0.00 ms ANE) to inspect why each head strengthens z_wm.",
+          "layout": "wide"
+        },
+        {
+          "type": "paragraph",
           "text": "To eliminate multi-task gradient tug-of-war between crisp segmentation and compact temporal dynamics, VisionV2_2 (ImageNet-1K pretrained ConvNeXt-Femto, 5.315M deployed params, 3.677 ms P50 ANE) introduces a **Dual Latent Bridge**: a high-resolution stream `f8 [1, 64, 36, 64]` drives 8-class SemSeg (144×256), CenterNet ObjDet, and **train-only EDSR reconstruction decoders (0.00 ms deployment overhead)**, while a bounded bottleneck emits `z_wm [1, 64, 18, 32]` into WorldModelV2_1 (2.437M deployed params, 1.190 ms P50 ANE).",
           "sidenote": {
             "id": "sn-3-2",
@@ -617,18 +629,6 @@
         {
           "type": "paragraph",
           "text": "**Why did V2.2-Final still leap forward despite residual label noise?** Three structural forces dominated: (1) **Dense Geometric Denoising**—supervising every pixel with 335M DepthAnythingV2-Large and semantic segmentation forced ConvNeXt-Femto to learn genuine 3D road/vehicle geometry that overwhelmed sparse button noise (+28.21 dB Recon to 51.60 dB, 82.68% Depth $\\delta<1.25$, 75.50% SemSeg mIoU, 80.93% ObjDet F1); (2) **400× Edge Latency Compression**—4-backend M4 profiling proved `CPU_AND_NE` runs in **5.16 ms (193.8 Hz, 0% GPU)**, beating `CPU_AND_GPU` (11.74 ms, 2.28× slower + GPU contention) while standalone `coremltools` hit **4.867 ms P50 (205.5 FPS)**; and (3) **75% Drop-Frame Immunity**—dropping 6 of 8 history slots (`k=8 → k=2`) across 7,656 test sequences caused zero degradation (`act6_mae 0.1016 → 0.1010`, `z_next cos = 0.9441` invariant)."
-        },
-        {
-          "type": "media_gallery",
-          "id": "gal-s2-bench",
-          "layout": "grid_3",
-          "title": "Stage 2 Empirical Benchmarks: Convergence, 4-Axis Ablation & Golden-50 Qualitative Grid",
-          "subtitle": "Leak-free held-out progression from V2.0 to V2.2-Final across reconstruction, depth, semantics, control error, and ANE speed.",
-          "mediaIds": [
-            "fig_s2_v22_training_curves",
-            "fig_s2_v22_ablation_bars",
-            "fig_s2_golden50_v20_vs_v22"
-          ]
         },
         {
           "type": "media_gallery",
@@ -741,17 +741,20 @@
           "text": "**V3.3 (`v33_run2`, 8.242M total, 5.445 ms P50 / 183.7 FPS Pure-ANE, live Swift 4.745 ms, all 12 outputs < 0.0034 FP16 MAE)** delivered decisive physics validation: (1) on 100% unseen hands-off `ep=48`, 11D exogenous PhysRisk doubled **`AUC_hard` from 0.3611 → 0.7226 (+0.3615)**, while hitting **0.9733** on `ep=5016` T-bone crashes with zero visual texture inputs; (2) **Gate C Multi-Horizon Convergence** (`N=100` active unseen frames) beat **BOTH** Copy-Last and Dumb-Blur at every horizon (+1f Warp SSIM **0.7593** > 0.7149 > 0.5322; +5f **0.5631** > 0.5400 > 0.5012; +10f **0.4903** > 0.4721 > 0.4839); (3) **Gate B Skip-Frame Flow Scaling** passed **100.0%** monotonically (1.324 < 1.507 < 1.755 px); and (4) **Honest Gate A Split**: throttle-vs-brake looming passed **97.0% (+1f) / 100.0% (+5f)**, yet under frozen visual history, opposite steering `LX=-1` vs +1 moved +5f flow by only **0.236 px** (vs 2.435 px DIS GT) because ~95% of flow came from visual inertia—directly motivating **V4.0's CausalFlow Decomposition**."
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s3-forensics",
-          "layout": "grid_2",
-          "title": "Stage 3 Evidence Chain: Mislead A → V3.2 Multi-Horizon → V3.3 Flow-Warp → Cross-Gen Waveforms",
-          "subtitle": "Tracing the exact T-bone failure that exposed V3.0 all the way to V3.3's calibrated 11D PhysRisk spike.",
-          "mediaIds": [
-            "fig_s3_mislead_false_safe",
-            "fig_s3_v32_multihorizon",
-            "fig_s3_v33_flow_warp_proof",
-            "fig_s3_v33_waveforms_v30_v31_v33"
-          ]
+          "type": "widget",
+          "widgetId": "visual_ab_loupe",
+          "id": "w-visual-ab-loupe",
+          "title": "Interactive Zoomable A/B Comparator: Origin / Teacher / Golden / Old vs. Distilled & Flow-Warp (2× / 4× Loupe)",
+          "subtitle": "5 pixel-aligned scenarios, 24 layers, and 15 diagnostic hotspots: compare any two layers via wipe slider or synchronized 2×/4× loupe—inspecting 63× teacher distillation, night obstacle recovery, +10f Flow-Warp, and the identical T-bone crash fix.",
+          "layout": "wide"
+        },
+        {
+          "type": "widget",
+          "widgetId": "convergence_comparator",
+          "id": "w-convergence-comparator",
+          "title": "Animated Multi-Model Convergence & Collision Risk Waveform Comparator (V2.0 → V3.3)",
+          "subtitle": "Interactive redraw replacing static PNG plots: Tab A animates V2.2–V3.3 convergence with clickable engineering interventions; Tab B scrubs unseen ep=48 coasting & ep=5016 T-bone risk waveforms head-to-head.",
+          "layout": "wide"
         },
         {
           "type": "heading",
@@ -968,16 +971,12 @@
           "layout": "wide"
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s4-charts",
-          "layout": "grid_3",
-          "title": "Stage 4 Scoreboard Progression: E01 Loose Warning → E08 Collapse Lens → E12 Rebound Peak",
-          "subtitle": "Panel 2 momentum derivative dS/dt and Panel 3B dead-time forensics pinpointed exact root causes every 15 minutes.",
-          "mediaIds": [
-            "fig_s4_epoch01_scoreboard",
-            "fig_s4_epoch08_collapse",
-            "fig_s4_epoch12_recovery"
-          ]
+          "type": "widget",
+          "widgetId": "sprint_scoreboard_table",
+          "id": "w-sprint-scoreboard-table",
+          "title": "Embedded 12-Hour Sprint Interactive Scoreboard (Epochs 01–12): Animated Trend, 6 Highlight Moments & Sortable Table",
+          "subtitle": "Replaces static scoreboard PNGs: jump via 6 Highlight Moment pills across Ep 01 loose scoring, Ep 05 railing trap, Ep 08 harbor collapse, and Ep 12's 4,904-pt night rebound, with sortable metrics and expandable root-cause drawers.",
+          "layout": "wide"
         },
         {
           "type": "heading",
