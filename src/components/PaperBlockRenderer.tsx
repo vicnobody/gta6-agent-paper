@@ -25,6 +25,9 @@ import { LatencyWallSimulator } from '../widgets/LatencyWallSimulator';
 import { SixWallsInteractiveLab } from '../widgets/SixWallsInteractiveLab';
 import { Minimap3DLagSimulator } from '../widgets/Minimap3DLagSimulator';
 import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
+import { PosNegVisualMatrix } from '../widgets/PosNegVisualMatrix';
+import { TrainingRecipeAndInferenceAtlas } from '../widgets/TrainingRecipeAndInferenceAtlas';
+import { Stage3FramePlayers } from '../widgets/Stage3FramePlayers';
 import { ArchitectureExplorer } from '../widgets/ArchitectureExplorer';
 import { ControlSandbox } from '../widgets/ControlSandbox';
 import {
@@ -66,6 +69,9 @@ interface BlockRendererProps {
   trainingSamplesManifest: any | null;
   epochEvolutionManifest: any | null;
   phase9ExamplesManifest: any | null;
+  posNegMatrixManifest: any | null;
+  trainingAtlasColdCacheSpec: any | null;
+  stage3FrameClipsManifest: any | null;
   journalMethodologySpec: any | null;
   annotationExamplesManifest: any | null;
   appendixDatasetSpec: any | null;
@@ -101,6 +107,9 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   trainingSamplesManifest,
   epochEvolutionManifest,
   phase9ExamplesManifest,
+  posNegMatrixManifest,
+  trainingAtlasColdCacheSpec,
+  stage3FrameClipsManifest,
   journalMethodologySpec,
   annotationExamplesManifest,
   appendixDatasetSpec,
@@ -221,7 +230,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
 
     case 'equation':
       return (
-        <div className="equation-block rail-prose" id={block.id}>
+        <div className="equation-block rail-wide" id={block.id}>
           <div className="equation-inner">
             <div className="equation-math">
               <LatexEquation latex={block.latex} displayMode={true} />
@@ -338,6 +347,33 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           node = (
             <VisualComparisonLoupe
               manifest={visualCompareManifest}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'pos_neg_visual_matrix':
+          node = (
+            <PosNegVisualMatrix
+              manifest={posNegMatrixManifest}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'training_recipe_inference_atlas':
+          node = (
+            <TrainingRecipeAndInferenceAtlas
+              spec={trainingAtlasColdCacheSpec}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'stage3_frame_players':
+          node = (
+            <Stage3FramePlayers
+              manifest={stage3FrameClipsManifest}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

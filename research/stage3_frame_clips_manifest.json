@@ -1,0 +1,233 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-27",
+  "encodingStandard": "All-Intra H.264 (-g 1 -bf 0, yuv420p, tv range, +faststart) for instant backward/forward single-frame stepping",
+  "totalClips": 3,
+  "clips": [
+    {
+      "id": "vid_s3_v33_flow_warp_demo",
+      "stage": 3,
+      "category": "breakthrough",
+      "badge_zh": "V3.3 多視距光流扭曲 · All-Intra 逐幀檢視",
+      "badge_en": "V3.3 MULTI-HORIZON FLOW-WARP · ALL-INTRA STEPPER",
+      "title_zh": "V3.3 +1f / +5f / +10f 顯式光流扭曲收斂實測（100 幀全主動行駛）",
+      "title_en": "V3.3 +1f / +5f / +10f Explicit Flow-Warp Convergence Proof (100 Active Frames)",
+      "subtitle_zh": "100% 未見主動行駛盲測（ep=48、ep=5017、ep=5010）：左上 +10f、右上 +5f、左下 +1f 透過預測光流場扭曲畫面收斂到右下真實目標 T*，三視距全勝 Copy-Last 與 Dumb-Blur！開啟前後幀光流殘影差異即可逐幀看清像素流動。",
+      "subtitle_en": "100% unseen active-driving validation (ep=48, ep=5017, ep=5010): +10f (top-left), +5f (top-right), and +1f (bottom-left) warp via predicted flow to converge on Ground Truth T* (bottom-right), beating Copy-Last and Dumb-Blur across all 3 horizons.",
+      "streamUrl": "videos/vid_s3_v33_flow_warp_demo.mp4",
+      "posterPath": "media_fallback/posters/vid_s3_v33_flow_warp_demo.jpg",
+      "driveFileId": "1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx",
+      "driveViewUrl": "https://drive.google.com/file/d/1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx/view",
+      "allIntra": true,
+      "fps": 12.0,
+      "frameCount": 100,
+      "durationSec": 8.333,
+      "width": 1280,
+      "height": 720,
+      "sizeMB": 5.239,
+      "highlightMetric_zh": "+1f SSIM 0.7593 · +5f 0.5631 · +10f 0.4903 · 純 ANE 5.45 ms",
+      "highlightMetric_en": "+1f SSIM 0.7593 · +5f 0.5631 · +10f 0.4903 · Pure-ANE 5.45 ms",
+      "defaultShowFlowDiff": true,
+      "keyMoments": [
+        {
+          "frame": 0,
+          "tSec": 0.0,
+          "tag_zh": "夜間入彎起動",
+          "tag_en": "Night Curve Launch",
+          "caption_zh": "ep=48 未見夜間彎道起點：+1f 扭曲 SSIM 達 0.846（勝 Copy 0.721），黃色光流箭頭清晰沿柏油車道外擴。",
+          "caption_en": "Unseen ep=48 night curve launch: +1f warp hits SSIM 0.846 (vs Copy 0.721) with clean radial asphalt flow arrows."
+        },
+        {
+          "frame": 12,
+          "tSec": 1.0,
+          "tag_zh": "+5f 過彎光流追蹤",
+          "tag_en": "+5f Curve Flow Tracking",
+          "caption_zh": "ep=48 持續右彎加速：+1f SSIM 躍升 0.881，+5f 與 +10f 同步緊貼車頭轉向光流場而不模糊塌縮。",
+          "caption_en": "Sustained right bend in ep=48: +1f climbs to SSIM 0.881 while +5f and +10f stay sharp without MSE blur collapse."
+        },
+        {
+          "frame": 32,
+          "tSec": 2.667,
+          "tag_zh": "+1f 銳利追蹤 (0.878)",
+          "tag_en": "+1f Crisp Tracking (0.878)",
+          "caption_zh": "高速直道推進：車尾燈與車道雙黃線近乎零偏移對齊目標幀 T*，靜態小地圖區光流自動歸零。",
+          "caption_en": "High-speed straight acceleration: taillights and center lines lock onto target T* while static minimap flow stays near zero."
+        },
+        {
+          "frame": 52,
+          "tSec": 4.333,
+          "tag_zh": "日間皮卡高光流切換",
+          "tag_en": "Daytime Pickup Cut-Over",
+          "caption_zh": "切入 ep=5017 未見日間皮卡高動態場景（真實 DIS |flow| 最高達 2.49 px），考驗強日照大位移扭曲。",
+          "caption_en": "Switches to unseen daytime pickup ep=5017 (real DIS |flow| up to 2.49 px), testing large sunlit displacement warping."
+        },
+        {
+          "frame": 60,
+          "tSec": 5.0,
+          "tag_zh": "開闊路口橫向大位移",
+          "tag_en": "Wide Intersection Lateral Flow",
+          "caption_zh": "ep=5017 十字路口高速右切：+1f SSIM 0.690 大勝 Copy-Last 0.583，右側長黃箭頭與真實 DIS 方向吻合。",
+          "caption_en": "Wide intersection sweep in ep=5017: +1f SSIM 0.690 beats Copy-Last 0.583, matching right-lane DIS flow direction cleanly."
+        },
+        {
+          "frame": 84,
+          "tSec": 7.0,
+          "tag_zh": "夜間多車道三視距全勝",
+          "tag_en": "Night Multi-Lane 3-Horizon Win",
+          "caption_zh": "ep=5010 深夜多車道大道：+1f 達 0.852，+10f（0.48s 前瞻）與 +5f 同步擊敗複製基線與盲糊基線。",
+          "caption_en": "Unseen night boulevard ep=5010: +1f hits 0.852 while +5f and +10f (0.48s lookahead) beat Copy-Last and Dumb-Blur."
+        }
+      ]
+    },
+    {
+      "id": "vid_s3_fsm_qte_lockpick",
+      "stage": 3,
+      "category": "breakthrough",
+      "badge_zh": "Skill FSM + GF K6 · 實機撬鎖 QTE 逐幀",
+      "badge_en": "SKILL FSM + GF K6 · QTE LOCKPICK STEPPER",
+      "title_zh": "2026-12-24 PS5 實機首破：qte_lockpick 6 步掃描精準命中紅熱區開鎖",
+      "title_en": "Dec 24 Live PS5 Proof: qte_lockpick 6-Step Radial Sweep Nailing Sweet-Spot Unlock",
+      "subtitle_zh": "純神經網路反覆卡死的毫秒類比開鎖任務：GF K6 硬動作遮罩將輸出嚴格鎖定在右搖桿 RX/RY，逐幀檢視白環偵測 → 粉紅熱區命中 → 1.35 秒穩停開門 → 上車發動駛離！",
+      "subtitle_en": "Millisecond analog lockpicking that stalled flat policies: GF K6 isolates right-stick RX/RY exclusively—step frame-by-frame from ring detection through pink sweet-spot lock to door open and getaway!",
+      "streamUrl": "videos/vid_s3_fsm_qte_lockpick.mp4",
+      "posterPath": "media_fallback/posters/vid_s3_fsm_qte_lockpick.jpg",
+      "driveFileId": "1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO",
+      "driveViewUrl": "https://drive.google.com/file/d/1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO/view",
+      "allIntra": true,
+      "fps": 4.0,
+      "frameCount": 14,
+      "durationSec": 3.5,
+      "width": 426,
+      "height": 240,
+      "sizeMB": 0.155,
+      "highlightMetric_zh": "GF K6 鎖定 [RX, RY] · 1.35s 穩停命中 · 0 誤觸離開",
+      "highlightMetric_en": "GF K6 Locks [RX, RY] · 1.35s Sweet-Spot Hold · 0 Abort Leaks",
+      "defaultShowFlowDiff": false,
+      "keyMoments": [
+        {
+          "frame": 0,
+          "tSec": 0.0,
+          "tag_zh": "觸發開鎖白環",
+          "tag_en": "White R-Ring Triggered",
+          "caption_zh": "主角貼近紅色廂型車門啟動撬鎖，白色 R-Ring 出現，GF K6 立刻切換至 qte_lockpick 遮罩（僅放行 RX/RY）。",
+          "caption_en": "Avatar engages red van lock: white R-ring appears and GF K6 immediately locks outputs to RX/RY only."
+        },
+        {
+          "frame": 2,
+          "tSec": 0.5,
+          "tag_zh": "粉紅熱區瞬間命中",
+          "tag_en": "Pink Sweet-Spot Hit",
+          "caption_zh": "右搖桿 6 步圓周掃描定位到粉紅發光熱區！進度弧開始順時針亮起，FSM 立即鎖停搖桿角度。",
+          "caption_en": "6-step radial right-stick sweep strikes the glowing pink hot-zone; FSM locks stick angle immediately."
+        },
+        {
+          "frame": 4,
+          "tSec": 1.0,
+          "tag_zh": "持續穩停蓄滿進度",
+          "tag_en": "Sustained Sweet-Spot Hold",
+          "caption_zh": "穩定保持右搖桿在熱區中心不飄移，粉紅進度環蓄滿逾半圈，完全不受背景車燈干擾。",
+          "caption_en": "Steady right-stick hold fills the pink progress arc past halfway without drifting or false abort."
+        },
+        {
+          "frame": 6,
+          "tSec": 1.5,
+          "tag_zh": "開鎖成功・車門彈開",
+          "tag_en": "Lock Open · Door Swings",
+          "caption_zh": "1.35 秒蓄滿瞬間解鎖成功！紅色廂型車駕駛座車門自動拉開，流程無縫返回上層 steal_car 技能。",
+          "caption_en": "Unlock completes! Red van driver door swings wide open and control returns cleanly to parent steal_car SF."
+        },
+        {
+          "frame": 8,
+          "tSec": 2.0,
+          "tag_zh": "坐進駕駛座點火",
+          "tag_en": "Board Cab & Ignite",
+          "caption_zh": "角色跨入駕駛座並確認引擎啟動，Guard K6 同步切換為 driving 遮罩（封鎖 △ 跳車鍵）。",
+          "caption_en": "Player slides into driver seat as K3/ignition verifies and GF K6 switches to driving mask (blocking Triangle)."
+        },
+        {
+          "frame": 12,
+          "tSec": 3.0,
+          "tag_zh": "平穩開出旅館廣場",
+          "tag_en": "Clean Courtyard Getaway",
+          "caption_zh": "紅車順利倒出並轉入夜間車道駛離，完整證明離散技能編排與硬遮罩的實戰可靠性。",
+          "caption_en": "Red van pulls smoothly out of the lit hotel courtyard onto the night avenue."
+        }
+      ]
+    },
+    {
+      "id": "vid_s3_fsm_steal_car_live",
+      "stage": 3,
+      "category": "breakthrough",
+      "badge_zh": "Skill FSM 一條龍 · 實機尋車偷車逐幀",
+      "badge_en": "SKILL FSM END-TO-END · LIVE CARJACK STEPPER",
+      "title_zh": "2026-12-24 PS5 實機一條龍：步行尋車 → 貼門攀爬 → 拉出司機 → 發動駛離",
+      "title_en": "Dec 24 Live PS5 End-to-End Carjack: On-Foot Lock -> Cab Climb -> Eject NPC -> Drive Away",
+      "subtitle_zh": "熱載入 Minimal Core JS 技能狀態機（-74.1% Swift 瘦身）實機錄影：從馬路中央鎖定大型貨車、視覺伺服貼門、攀上駕駛室拉出 NPC 司機到切入駕駛遮罩開走，全 48 幀逐格可查！",
+      "subtitle_en": "Hot-reloaded Minimal Core JS Skill FSM live on PS5: step through all 48 I-frames from on-foot target lock, visual-servo approach, cab climb, NPC driver ejection, and clean getaway!",
+      "streamUrl": "videos/vid_s3_fsm_steal_car_live.mp4",
+      "posterPath": "media_fallback/posters/vid_s3_fsm_steal_car_live.jpg",
+      "driveFileId": "1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R",
+      "driveViewUrl": "https://drive.google.com/file/d/1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R/view",
+      "allIntra": true,
+      "fps": 4.0,
+      "frameCount": 48,
+      "durationSec": 12.0,
+      "width": 426,
+      "height": 240,
+      "sizeMB": 0.587,
+      "highlightMetric_zh": "24 節點 Call Graph · 4 階段無縫交接 · 全程 0 人工介入",
+      "highlightMetric_en": "24-Node Call Graph · 4-Stage Handoff · Zero Human Intervention",
+      "defaultShowFlowDiff": false,
+      "keyMoments": [
+        {
+          "frame": 0,
+          "tSec": 0.0,
+          "tag_zh": "步行鎖定目標貨車",
+          "tag_en": "On-Foot Truck Lock",
+          "caption_zh": "角色位處大道中央，Vision + lock_and_approach_target 立即鎖定右側停靠的大型藍白廂型貨車。",
+          "caption_en": "On-foot spawn on avenue: lock_and_approach_target locks onto the large blue-and-white box truck ahead right."
+        },
+        {
+          "frame": 10,
+          "tSec": 2.5,
+          "tag_zh": "視覺伺服沿車身逼近",
+          "tag_en": "Visual-Servo Side Approach",
+          "caption_zh": "沿貨車貨櫃側邊穩定步向車頭駕駛室，on_foot 遮罩將右搖桿限幅於 [-0.45, +0.45] 防鏡頭狂轉。",
+          "caption_en": "Closes steadily along the truck flank toward the cab while on_foot K6 clamps camera RX to [-0.45, +0.45]."
+        },
+        {
+          "frame": 18,
+          "tSec": 4.5,
+          "tag_zh": "抵達車門觸發上車鍵",
+          "tag_en": "Cab Door Triggered",
+          "caption_zh": "精準貼近駕駛室腳踏板，觸發 door_prompt_triangle 階段由 K6 單一放行 △ 互動鍵。",
+          "caption_en": "Reaches the elevated cab step; door_prompt_triangle stage isolates the single Triangle interact press."
+        },
+        {
+          "frame": 24,
+          "tSec": 6.0,
+          "tag_zh": "攀上駕駛室奪權",
+          "tag_en": "Climbing Into Cab",
+          "caption_zh": "角色拉開車門攀上貨車高架駕駛室，準備奪取方向盤控制權。",
+          "caption_en": "Avatar opens the cab door and climbs onto the step to seize driver control."
+        },
+        {
+          "frame": 32,
+          "tSec": 8.0,
+          "tag_zh": "拉出 NPC 司機摔地",
+          "tag_en": "NPC Driver Ejected",
+          "caption_zh": "關鍵瞬間：將原 NPC 駕駛直接拉出車外摔落柏油路面，正式奪下整輛大貨車！",
+          "caption_en": "Decisive frame: NPC driver is pulled straight out of the cab onto the asphalt, completing the takeover!"
+        },
+        {
+          "frame": 44,
+          "tSec": 11.0,
+          "tag_zh": "點火駛離切入大道",
+          "tag_en": "Ignition & Avenue Getaway",
+          "caption_zh": "確認引擎點火後自動切入 driving 遮罩，重型貨車流暢加速駛過高架橋下完成一條龍驗證！",
+          "caption_en": "Ignition verified and driving K6 mask engaged: box truck pulls cleanly down the boulevard under the overpass!"
+        }
+      ]
+    }
+  ]
+}

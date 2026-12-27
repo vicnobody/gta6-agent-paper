@@ -36,6 +36,9 @@ import {
   loadMetricsData,
   loadMetricsRaw,
   loadPhase9ExamplesManifest,
+  loadPosNegMatrixManifest,
+  loadStage3FrameClipsManifest,
+  loadTrainingAtlasColdCacheSpec,
   loadTrainingPipelineSpec,
   loadTrainingSamplesManifest,
   loadVisualCompareManifest,
@@ -66,6 +69,9 @@ export const App: React.FC = () => {
   const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
   const epochEvolutionManifest = useMemo(() => loadEpochEvolutionManifest(), []);
   const phase9ExamplesManifest = useMemo(() => loadPhase9ExamplesManifest(), []);
+  const posNegMatrixManifest = useMemo(() => loadPosNegMatrixManifest(), []);
+  const trainingAtlasColdCacheSpec = useMemo(() => loadTrainingAtlasColdCacheSpec(), []);
+  const stage3FrameClipsManifest = useMemo(() => loadStage3FrameClipsManifest(), []);
   const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
   const annotationExamplesManifest = useMemo(() => loadAnnotationExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
@@ -682,6 +688,9 @@ export const App: React.FC = () => {
                   trainingSamplesManifest={trainingSamplesManifest}
                   epochEvolutionManifest={epochEvolutionManifest}
                   phase9ExamplesManifest={phase9ExamplesManifest}
+                  posNegMatrixManifest={posNegMatrixManifest}
+                  trainingAtlasColdCacheSpec={trainingAtlasColdCacheSpec}
+                  stage3FrameClipsManifest={stage3FrameClipsManifest}
                   journalMethodologySpec={journalMethodologySpec}
                   annotationExamplesManifest={annotationExamplesManifest}
                   appendixDatasetSpec={appendixDatasetSpec}

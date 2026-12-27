@@ -271,25 +271,28 @@ export interface EquationBlock {
 }
 
 export type InteractiveWidgetId =
-  | "six_walls_interactive_lab"    // Widget 0A: Section 1 Playable 6-Wall Visual Stress Simulator (1x Clock, RAM vs Pixels, 3D Pan, 3-Mode, Penalties, M4 16GB)
-  | "latency_simulator"            // Widget 1A: Stage 1 Real-Time Latency & Resource Wall Simulator
-  | "stage1_stitched_arch"         // Widget 1B: Stage 1 Interactive HTML/SVG 4-Tier Stitched Architecture & Contention Map
-  | "model_paradigm_race"          // Widget 2A: Two-Track Proportional-Time Stitched vs Unified Vision/WM Multi-Head Race (Training vs Deploy)
-  | "training_pipeline_lab"        // Widget 2B: Unfolded 4-Block Visual Training Lab (Side-by-Side Student+Teacher, 5-Scene Epoch Cinema, 8-Case Labeler Challenge + TTC Slider, 12 Pos/Neg Cards, World Model, 8-Stripped Inference Ledger)
-  | "world_model_explorer"         // Widget 2C: Stage 2 Vision Encoder <-> World Model Explorer + 4-Case Real Contamination Inspector (RT-01..RT-04)
-  | "stage2_dual_lane_arch"        // Widget 2D: Stage 2 Interactive HTML/SVG 3-Lane Hardware Isolation & V2.2 Train-vs-Deploy Compute Graph
-  | "visual_ab_loupe"              // Widget 3A: Zoomable 2x/4x Split-Slider Origin / Teacher / Golden / Old vs Distilled Comparator + RGB Overlay & Crosshair
-  | "convergence_comparator"       // Widget 3B: Animated Redrawn Multi-Model Convergence & V3.0/V3.1/V3.3 Collision Risk Waveform Scrubber
-  | "hierarchy_fsm_callgraph"      // Widget 3C: Full 5-Tier Control Hierarchy (Goal -> S2/S1 -> Vision/WM -> SF/GF -> DualSense) + Real 24-Node FSM Call Graph + Auto-Play Trace
-  | "minimap_3d_lag_sim"           // Widget 3D: Stage 3 Interactive Minimap (+243ms) vs 3D Vision (+88ms) Desync & Corridor Fusion Simulator
-  | "stage3_control_sandbox"       // Widget 3E: Stage 3 Multi-Horizon (+1/+5/+10) + Flow-Warp + Confidence Gate + Skill FSM
-  | "reward_hacking_sim"           // Widget 4A: Stage 4 Anti-Cheat S15 Reward Hacking Simulator (4 Real Cases + Old Loose vs Strict S15 + Live Vitality Sparkline)
-  | "stage4_objective_flywheel"    // Widget 4B: Stage 4 Interactive HTML/SVG Anti-Reward-Hacking S15 Objective & V4.0 DAgger Data Flywheel
-  | "sprint_scoreboard_table"      // Widget 4C: Embedded Interactive Epoch 01–12 Sprint Scoreboard Table + Animated Trend + Highlight Moments
-  | "benchmarks_sprint_dashboard"  // Widget 4D: Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard
-  | "literature_audit_matrix"      // Widget 5A: Filterable SOTA Literature Audit Matrix (Section 7)
-  | "roadmap_v4_board"             // Widget 5B: Living Stage 5 (V4.0) Roadmap Board + V3.3 vs V4.0 Causal Flow Virtual Steering Sandbox (Section 6)
-  | "appendix_dataset_player";     // Widget A1: Appendix A Frame-by-Frame Human Driving Video (Clips A/B/C) + Authentic PS5AIStudio DualSense Action Overlay & Timeline Player
+  | "six_walls_interactive_lab"       // Widget 0A: Section 1 Playable 6-Wall Visual Stress Simulator (1x Clock, RAM vs Pixels, 3D Pan, 3-Mode, Penalties, M4 16GB)
+  | "latency_simulator"               // Widget 1A: Stage 1 Real-Time Latency & Resource Wall Simulator
+  | "stage1_stitched_arch"            // Widget 1B: Stage 1 Interactive HTML/SVG 4-Tier Stitched Architecture & Contention Map
+  | "model_paradigm_race"             // Widget 2A: Two-Track Proportional-Time Stitched vs Unified Vision/WM Multi-Head Race (1:1 Exact Slow-Mo & Fast-Forward)
+  | "training_pipeline_lab"           // Widget 2B: Unfolded 4-Block Visual Training Lab (Side-by-Side Student+Teacher + 82vh Zoom, 5-Scene Epoch Cinema, 8-Case Labeler Challenge + TTC Slider, 12 Pos/Neg Cards, World Model, 8-Stripped Inference Ledger)
+  | "world_model_explorer"            // Widget 2C: Stage 2 Vision Encoder <-> World Model Explorer + 4-Case Real Contamination Inspector (RT-01..RT-04)
+  | "stage2_dual_lane_arch"           // Widget 2D: Stage 2 Interactive HTML/SVG 3-Lane Hardware Isolation & V2.2 Train-vs-Deploy Compute Graph
+  | "visual_ab_loupe"                 // Widget 3A: Zoomable 2x/4x Split-Slider Origin / Teacher / Student Depth / Flow-Warp Comparator + RGB Overlay, Crosshair & 82vh Modal
+  | "convergence_comparator"          // Widget 3B: Animated Redrawn Multi-Model Convergence & V3.0/V3.1/V3.3 Collision Risk Waveform Scrubber
+  | "pos_neg_visual_matrix"           // Widget 3C: Stage 3 4x4 Visual Positive / Easy-Negative / Hard-Negative / Rejected Taxonomy Matrix (16 Real Clickable Thumbnails -> 82vh Zoom)
+  | "training_recipe_inference_atlas" // Widget 3D: Stage 3 Unified 4-Stage Training Architecture & Real I/O Atlas + Cold Data Cache Savings Calculator + Inference Low-Light Stripping Mode
+  | "hierarchy_fsm_callgraph"         // Widget 3E: Full 5-Tier Control Hierarchy + Viewport-Aware Auto-Playing 24-Node FSM Call Graph (Default Call Graph Tab)
+  | "minimap_3d_lag_sim"              // Widget 3F: Stage 3 Interactive Minimap (+243ms) vs 3D Vision (+88ms) Desync & Corridor Fusion Simulator
+  | "stage3_control_sandbox"          // Widget 3G: Stage 3 Multi-Horizon (+1/+5/+10) + Flow-Warp + Confidence Gate + Skill FSM
+  | "stage3_frame_players"            // Widget 3H: Stage 3 All-Intra Frame-by-Frame Breakthrough Players (+1/+5/+10 Flow-Warp, QTE Lockpick, Live Carjack) w/ Optical-Flow Frame-Diff Inspector
+  | "reward_hacking_sim"              // Widget 4A: Stage 4 Anti-Cheat S15 Reward Hacking Simulator (4 Real Cases + Old Loose vs Strict S15 + Live Vitality Sparkline)
+  | "stage4_objective_flywheel"       // Widget 4B: Stage 4 Interactive HTML/SVG Anti-Reward-Hacking S15 Objective & V4.0 DAgger Data Flywheel
+  | "sprint_scoreboard_table"         // Widget 4C: Embedded Interactive Epoch 01–12 Sprint Scoreboard Table + Animated Trend + Highlight Moments
+  | "benchmarks_sprint_dashboard"     // Widget 4D: Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard
+  | "literature_audit_matrix"         // Widget 5A: Filterable SOTA Literature Audit Matrix (Section 7)
+  | "roadmap_v4_board"                // Widget 5B: Living Stage 5 (V4.0) Roadmap Board + V3.3 vs V4.0 Causal Flow Virtual Steering Sandbox (Section 6)
+  | "appendix_dataset_player";        // Widget A1: Appendix A Frame-by-Frame Human Driving Video (Clips A/B/C) + Authentic PS5AIStudio DualSense Action Overlay & Timeline Player
 
 export interface WidgetBlock {
   type: "widget";

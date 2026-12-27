@@ -565,6 +565,10 @@ export function loadTrainingPipelineSpec(): any | null {
   return getResearchJson('training_pipeline_spec.json');
 }
 
+export function loadTrainingAtlasColdCacheSpec(): any | null {
+  return getResearchJson('training_atlas_coldcache_spec.json');
+}
+
 export function loadTrainingSamplesManifest(): any | null {
   return getResearchJson('training_samples_manifest.json');
 }
@@ -587,6 +591,18 @@ export function loadEpochEvolutionManifest(): any | null {
 
 export function loadPhase9ExamplesManifest(): any | null {
   return getResearchJson('phase9_examples_manifest.json');
+}
+
+export function loadPosNegMatrixManifest(): any | null {
+  return getResearchJson('pos_neg_matrix_manifest.json');
+}
+
+export function loadTrainingAtlasColdCacheSpec(): any | null {
+  return getResearchJson('training_atlas_coldcache_spec.json');
+}
+
+export function loadStage3FrameClipsManifest(): any | null {
+  return getResearchJson('stage3_frame_clips_manifest.json');
 }
 
 export function loadVisualStoryboardsManifest(): {

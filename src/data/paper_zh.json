@@ -856,54 +856,15 @@
         },
         {
           "type": "paragraph",
-          "text": "下表 3 明確界定四大監督軸的正樣本、簡單負樣本、困難負樣本與剔除污染（對應上方實驗室區塊 2 的 **12 張實拍標注案例**），確保每個訓練邊界都可獨立複現："
+          "text": "下方 **4×4 視覺標注矩陣**以 16 張獨一無二的真實 GTA VI 畫面，直觀展示四大監督軸的正樣本、簡單負樣本、困難負樣本與剔除污染邊界——點擊任一格即可以 82vh 1×–5× 放大檢視細節："
         },
         {
-          "type": "table",
-          "id": "tbl-pos-neg-taxonomy",
-          "caption": "表 3：四大監督軸之正樣本、簡單負樣本、困難負樣本與剔除污染對照總表（100% 對應 journal_methodology_spec.json 與實機幀號）",
-          "layout": "wide",
-          "headers": [
-            "監督任務軸與數值門檻",
-            "正樣本（Positive）",
-            "簡單負樣本（Easy Negative）",
-            "困難負樣本（Hard Negative）",
-            "剔除污染與捷徑陷阱（Rejected / Confounded）"
-          ],
-          "rows": [
-            [
-              "**A. 碰撞風險（11D PhysRisk）** — T2 >= 0.80（132 錨點=1.00）；T1 [0.12, 0.78]；T0 < 0.12",
-              "實體撞擊瞬間（132 幀）與撞前 <=0.5 s 陡峭 TTC：`ep=5016` 攔腰撞前 0.3 s（`y_risk = 0.95`，V3.3 飆升至 67.3%–75.9%）；未見 `ep=48` 空檔滑行撞車（`R2 = 0`, `y_risk = 0.88`，V3.3 48.5% vs V3.1 21.4%）。",
-              "開闊陽光高架橋穩定巡航（`ep=80`, `clrC > 0.65`, `y_risk = 0.00`）或合法靜止怠速（N=6,507 幀實測 p25=0.000, p50=0.043），錨定基線杜絕幽靈急煞。",
-              "視覺高干擾但物理安全：`ep=5010` 夜間強頭燈眩光、暗處地庫與棕櫚樹影（`y_risk <= 0.05`，steer/calm 8.98×）；反光白色車頂與安全閃避（封頂 0.78，不污染 T2）。",
-              "`has_risk_lbl = 0` 排除 1,974 幀船隻、步行、選單、地圖與上車前 2.0 s 晃動；移除 `a_last[6]` 根除 `53/53` 空檔滑行捷徑（Run 1 `AUC_hard` 0.292 → Run 2 **0.7226**）。"
-            ],
-            [
-              "**B. 視覺表徵、深度與語意（Stage 1-A）** — `dep_valid` 限 3D 場景；0%-HUD；逐幀 `p2..p98`",
-              "0%-HUD 潔淨 3D 日間／夜間／水域／車流畫面＋完整 4-Teacher 黃金遮罩：`ep47 #158` 日間停車場（52.5 dB）、`ep29 #143` 夜間高對比棕櫚樹幹（51.2 dB）、28,367 幀 ADE20K Class 6 Water。",
-              "非 3D UI／選單隔離（`mask_3d = 0` 排除於 Stage 1-A 深度／姿態損失，僅在 Stage 1-B 訓練 `is_menu/is_map/is_loading`）：如 Pay 'n' Spray 賣車選單 `ep5001_f04392`。",
-              "域外高難度場景：Epoch 08 混濁綠港灣水色（原湛藍海面分類器漏判 38 s）、`ep5005` 暗水假選單（清洗後 `menu_map_f1` 0.0→1.0）、`ground_top50 >= 0.35` 排除暗夜天空誤判俯視。",
-              "永久隔離 `TIER_D`：V2.2 2.5h 馬拉松 203,670 幀 100% HUD 燒入廢片、損毀影格 `ep5012_f20173`、以及 Cityscapes 缺水體類造成的假陰性標記。"
-            ],
-            [
-              "**C. 光流扭曲與多視距動態（+1/+5/+10）** — `valid_f{1,5,10}=1`，同集無掉幀，`egoSpeed > 0.05`",
-              "連續主動行駛四元組 `(I_t, I_{t+1}, I_{t+5}, I_{t+10})` 與真實 DIS 光流（`ep=5017 #061` `|flow|=2.49 px`；`ep=48 & 5017` 盲測 +1/+5/+10 Warp SSIM 0.7593/0.5631/0.4903 全勝）。",
-              "靜止零速基準錨點：V4.0 收割之 185 個 Auto-SysID 零速錨點 ＋ 227 幀 `ego_speed_zero_calibration`（專治 V3.3 原地靜止車速 +0.173 偏移）。",
-              "反事實動作對照 `(a_cf)` 與開迴路擾動：V3.3 Gate A 誠實揭露左右滿舵 +5f 光流僅差 0.236 px（真值 2.435 px），催生 17 集 Auto-SysID 4,716 幀 `policy_weight=0` 專項包。",
-              "459 支片法證掃描踢除 34 支有效幀率 <22 FPS 之偽 30fps 幻燈片與 `MAD<0.05` 重複幀；`V3.2-MH` Row #8 硬切鏡頭揭露 MSE 模糊悖論（Flat-Mean 13.97 > Pred 12.53 dB）。"
-            ],
-            [
-              "**D. 動作策略與 Guard `GF K6` DPO** — 正例：100% 人駕／0%-HUD Gold SF；負例：`K6` 攔截",
-              "100% 人類實駕示範（`20261225_170626` Clips A/B 1,300 幀）＋ 14 支 0%-HUD 黃金 SF 片（523.6 s，含 Ep 08 跨橋、Ep 11 綠 SUV 開鎖、Ep 12 夜間霓虹跑車，`TriLeak=0.0 s`）。",
-              "67 支自動棄用浪費負片（`quarantine_waste`）：逾 10 s 卡牆／陽台欄杆空轉（如 Ep 01 柱子 80 s、Ep 05 欄杆 575.7 s），Strict Anti-Cheat 直接剔除不入正例模仿池。",
-              "高槓桿對比負樣本：**441 幀已打包（1,691 預覽／187 區段）`GF K6` 攔截提案**（車內誤按 `Triangle` 跳車、開鎖誤踩油門）＋ **13 支修復前失敗片**（Ep 08 港灣落水、Ep 12 撞柱遭警逮捕）配對安全補丁進 DPO。",
-              "排除舊版 AI 影子按鍵洩漏（`RT-01` 清除 `ep=46` 3,346 假 `dpad_right` 97.4% 假陽性）與 Stage 3 神經／規則互搶震盪軌跡（Stage 4 鎖死 100% SF 主控根治）。"
-            ]
-          ],
-          "highlightRowIndices": [
-            0,
-            3
-          ]
+          "type": "widget",
+          "widgetId": "pos_neg_visual_matrix",
+          "id": "w-pos-neg-visual-matrix",
+          "title": "視覺化 4×4 正／負／困難負／剔除樣本矩陣（16 張真實 GTA VI 案例 · 點擊放大檢視）",
+          "subtitle": "橫跨碰撞風險（11D PhysRisk）、視覺深度語意、+1/+5/+10 光流與動作策略／GF K6 DPO 四大監督軸；每格內嵌真實畫面、數值門檻與為何影響模型收斂，點擊任一案例開啟 82vh 放大檢視。",
+          "layout": "wide"
         },
         {
           "type": "heading",
@@ -913,59 +874,15 @@
         },
         {
           "type": "paragraph",
-          "text": "表 4 列出 `Stage 1-A → Stage 3` 完整可重現訓練配方（模組凍結、張量維度、精確損失權重、`5/32 hard_edge` 分層採樣、無偏溫度 `T_risk=0.45` 與單卡 L4 成本）："
+          "text": "下方**統一訓練架構、冷資料快取與 Inference Low-Light 互動圖譜**整合了 Stage 1-A 至 Stage 3 的完整模組、真實張量 I/O 範例，以及 5 項**冷資料快取**（每次全流程重訓省下 **8.55 GPU 小時 / USD 9.41**，單次世界模型實驗省下 **3.65 小時 / USD 4.02**）："
         },
         {
-          "type": "table",
-          "id": "tbl-training-recipe",
-          "caption": "表 4：Stage 1-A 至 Stage 3 完整可重現訓練配方（模組凍結狀態、張量形狀、精確損失公式、超參數與算力成本）",
-          "layout": "wide",
-          "headers": [
-            "訓練階段",
-            "可訓練 vs. 凍結模組",
-            "輸入／輸出張量契約",
-            "精確損失函數與權重",
-            "優化器、取樣與硬體成本",
-            "關鍵驗收結果"
-          ],
-          "rows": [
-            [
-              "**Stage 1-A｜視覺編碼器聯合蒸餾** (`VisionV3_ConvNeXtFemto`)",
-              "**Train**: ConvNeXt-Femto (IN-1K) + 3-scale `18×32` neck + 5-Scale DPT Depth + 8-Class SemSeg + CenterNet Det + CLIP-512 + CamPose + 純訓練 No-Skip `SharedLatentDecoderV3` (3.58M) & `MatryoshkaHead` (0.07M) ｜ **Frozen**: 4 離線教師（預抽快取零反傳）",
-              "**In**: `image [B,3,288,512]` FP16（50% 同步水平翻轉＋亮度對比增強） ｜ **Out**: `z_wm [B,64,18,32]`, `recon [B,3,144,256]`, `depth [B,1,144,256]`, `sem [B,8,144,256]`, `det hm/wh [B,6/2,36,64]`, `clip [B,512]`, `cam_pose [B,3]`",
-              "`(25·MSE + 30·TopK25 + 5·L1 + 2.5·MSGrad3 + 0.5·SatLogPSNR)_rec + 3D_Mask·(70·MSE + 85·TopK25 + 14·L1 + 7·MSGrad4 + 1.0·LogPSNR)_dep + 2.2·CE_sem + 1.2·Focal_det + 2.0·L1_wh + 2.0·(1-cos)_clip + 0.05·Matry + 1.5·CamPose`",
-              "AdamW (`lr=6e-4, wd=1e-4, clip=2.0`), Cosine (`eta_min=1.5e-5`), `BS=48`, 14 ep × 48,000 加權樣本, BF16/FP16 AMP（FP32 Loss）；1× L4 24GB（V2.2 7.35h ~USD 8.1，V3 複用快取）",
-              "No-Skip `z_wm` 33.59 dB (Val-50) / 32.41 dB (Val-2000), Depth 25.84 dB（V2.2 82.68% d<1.25）, SemSeg 75.50% mIoU"
-            ],
-            [
-              "**Stage 1-B｜凍結主幹狀態與 QTE 精調** (V3.1 零漂移)",
-              "**Train**: `s1_ui_pool`, `game_state_head` (13 類), `qte_head` (4 類), `nav_road_head` (4D), `s0_route_head` (6 類), `s0_act` 頭 ｜ **Frozen**: 100% Stage 1-A 主幹、Depth、SemSeg、Det、CLIP、CamPose 鎖死 `.eval()`（0.000 位元漂移）",
-              "**In**: `image [B,3,288,512]` FP16（清洗後 125,403 幀 `v31_unified_125k_meta_clean.npz`） ｜ **Out**: `game_state [B,13]`, `qte [B,4]`, `nav_aux [B,4]`, `s0_route [B,6]`, `s0_act_cont [B,6]`, `s0_act_btn [B,10]`",
-              "`1.5·State13_BCE + 1.2·QTE4_CE + 1.0·Nav_SL1 + 0.8·GPS_BCE + 1.0·RoadCX_SL1 + 1.0·Stuck_BCE(pw=8) + 0.6·Route_CE(ls=0.1) + 1.0·PolarStick + 0.8·Btn_BCE`",
-              "AdamW (`lr=8e-4, wd=1e-3, clip=2.0`), Cosine (`eta_min=5e-5`), `BS=48`, 6 ep × 36,000 樣本；1× L4 24GB（~12 分鐘；V3.1 合計 1.97h）",
-              "val `on_foot` F1 0.4895 → **0.7711** (+28.16%), `state13` F1 0.8054, GPS MAE 0.3395, 視覺表徵 0.000 漂移"
-            ],
-            [
-              "**Stage 2｜RoPE 世界模型與 11D 外生風險** (`WorldModelV33`, 2.781M)",
-              "**Train**: 3L Continuous-Time RoPE (`d=256`), 576 格 `z_vel` Cross-Attn, 32-Slot EgoMem, 11D PhysRisk MLP (1.9K), EgoSpeed, Polar Action + Conf, FiLM Flow-Warp CNN ｜ **Frozen**: `VisionV31`（預抽 8.7 GB `z_wm`＋885 KB `depth_cue`）& `SharedLatentDecoderV3` (`.eval()`)",
-              "**In**: `z_seq [B,8,64,18,32]`, `a_hist [B,8,16]`, `dt_seq [B,8]`, `intent [B,512]`, `nav_hint [B,4]`, `depth_cue [B,6]`, `obj_mem [B,32,32]` ｜ **Out**: `act_cont [B,6]`, `act_conf [B,1]`, `btn [B,10]`, `risk [B,1]`, `z_next`, `flow_1f [B,2,18,32]`, `ego_speed [B,2]`, `mem_bearing [B,2]` 等 12 項",
-              "`2.5·PolarAct + 0.18·ConfNLL + 0.9·BtnFocal + 4.0·TriSup + 3.0·AntiClimb + 1.5·SoftBCE_Risk(T2=4×) + 0.65·EgoSpeed + 0.45·Stuck + 0.7·Traj5 + 0.75·Road + 1.2·MemAng + 0.8·MemHit + 0.25·StageDone + L_MH + L_CF`",
-              "AdamW (`lr=3.5e-4, wd=2.5e-2`, `phys_risk wd=5e-3`), Cosine, `BS=32`, `FlatStratifiedBatchSampler`（56,000 筆/ep、每批固定 5/32 `hard_edge`，14 ep 取 Ep 02）＋無偏溫度校準 `T_risk=0.45, T_btn=0.75, T_mem=0.35`；1× L4 2.08h",
-              "未見 `ep=48` `AUC_hard` 0.3611 → **0.7226**, `ep=5016` T-Bone **0.9733**, `TriLeak` **0.00%**, Swift 實機 **4.745 ms**"
-            ],
-            [
-              "**Stage 3｜多視距（+1/+5/+10）與反事實監督**（純訓練附加）",
-              "**Train**: 共用 FiLM Flow-Warp 動力學核心（3× `FiLMDWSepResBlock2D`, `0.35·tanh` 殘差）於 `k ∈ {+1,+5,+10}` 展開 ＋ 2 步 rollout ＋ `a_cf` 反事實支路 ｜ **Frozen**: `SharedLatentDecoderV3` (`.eval()`) & `dis_flow_gt_v33.f16`",
-              "**In**: `h_now [B,256]`, `z_now/z_vel`, `a_exec{1,5,10}`, `dt_next{1,5,10}`, `img_now/next{1,5}_144` ｜ **Out (純訓練)**: `flow_5f/10f`, `z_pred_5/10`, `warp_rgb_1/5`, `flow_5f_cf`（部署只保留 `+1f`！）",
-              "`24·Flow1f + 16·Flow5f + 10·Flow10f + 0.2·TV + 3.0·WarpRGB1f(L1+0.4·MSGrad2) + 2.5·WarpRGB5f(L1+0.3·MSGrad2) + 1.5·Lat1f + 1.0·DecRGB1f + 0.35·Lat5f + 0.20·Lat10f + 0.7·Roll2Lat + 0.5·Roll2Px + 0.40·CF1 + 0.15·CFSep1 + 1.00·CF5 + 0.35·CFSep5`（**嚴格 0 項 +10f 像素 MSE！**）",
-              "與 Stage 2 V3.3 端到端同步聯訓；於 3,500 幀確定性驗證集（含 53/53 實撞與 267/267 按鍵）審核；**部署額外成本 0.00 ms**",
-              "Gate B **100%** 單調光流縮放；Gate C +1/+5/+10 Warp SSIM（0.7593 / 0.5631 / 0.4903）全面擊敗 Copy-Last 與 Dumb-Blur"
-            ]
-          ],
-          "highlightRowIndices": [
-            2,
-            3
-          ]
+          "type": "widget",
+          "widgetId": "training_recipe_inference_atlas",
+          "id": "w-training-recipe-inference-atlas",
+          "title": "統一互動圖譜：Stage 1-A → Stage 3 訓練架構、冷資料省時計算器與 Inference Low-Light 元件拔除視角",
+          "subtitle": "切換四個訓練階段檢視真實輸入／輸出與每個頭的損失權重；拖曳冷資料實驗次數滑桿計算省下的 GPU 小時與費用；點擊右上「開啟 Inference 推論視角」讓 8 個拔除元件灰暗化並點選檢視留下的語意殘留！",
+          "layout": "wide"
         },
         {
           "type": "heading",
@@ -975,119 +892,7 @@
         },
         {
           "type": "paragraph",
-          "text": "訓練期動用約 **438M 參數**（四教師＋3.58M RGB 解碼器＋多步反事實支路）；匯出 CoreML 上 M4 Pure-ANE 時**全數拔除 8 個訓練元件（0.00 ms / 0 MB）**，只留 **5 個精簡實機模組（8.242M、~16.8 MB、4.42–5.45 ms、0% GPU）**，完整對帳見表 5："
-        },
-        {
-          "type": "table",
-          "id": "tbl-inference-stripping",
-          "caption": "表 5：Train vs. Inference 元件拔除總帳——精確對照推論期拔除之 8 個元件（0.00 ms / 0 MB）與 Apple M4 Pure-ANE 保留之 5 個實機模組（8.242M / 4.42–5.45 ms）",
-          "layout": "wide",
-          "headers": [
-            "狀態",
-            "元件名稱",
-            "參數量／體積",
-            "訓練期角色 vs. 拔除依據／實機職責",
-            "M4 推論耗時與硬體"
-          ],
-          "rows": [
-            [
-              "**✂️ 拔除 #1**",
-              "DepthAnythingV2-Large 深度教師",
-              "335M (~670 MB FP16)",
-              "離線抽取 125K 幀 `p2..p98` 深度真值；幾何距離感已 63× 蒸餾進 5-Scale DPT 學生頭（82.68% d<1.25），節省 ~94 ms/幀 GPU 瓶頸。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #2**",
-              "SegFormer-B0 / ADE20K SegFormer-B2",
-              "3.7M–27.4M (~55 MB)",
-              "離線標註 8 類道路／車輛／建築／Class 6 水體；語意邊界已內化進 ConvNeXt-Femto ＋ 輕量 `sem_neck`（75.50% mIoU），節省 ~25–40 ms。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #3**",
-              "獨立 YOLO11n 物件偵測教師",
-              "2.6M (5.49 MB CoreML)",
-              "離線產生去小地圖 6 類框與 CenterNet 熱力圖；`VisionV31` 內建偵測頭已達 80.93% F1，共乘單次骨幹免跑第二個偵測器。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #4**",
-              "MobileCLIP-S1 雙塔教師編碼器",
-              "~63M (~126 MB FP16)",
-              "離線抽取逐幀 512D 視覺與 12 類指令文字向量；實機改讀靜態 24 KB `intent_bank_clip512.json` 查表，零線上語言編碼。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #5**",
-              "OpenCV `DISOpticalFlow` & 離線 TTC 管線",
-              "離線快取 (~1.8 GB)",
-              "離線產出 +1/+5/+10 光流真值與 132 錨點 Sigmoid TTC；實機由 `WorldModelV33` 單次前向直出 `flow_1f` 與 11D 風險，省去 ~12–20 ms CPU 光流。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #6**",
-              "`SharedLatentDecoderV3` No-Skip RGB 解碼器",
-              "3.576M (~7.2 MB FP16)",
-              "訓練期迫使 `z_wm` 達 33.59 dB 並回傳 +1f 像素流形梯度；匯出以 `run_decoder=False` 顯式移除 `shared_decoder.*`，大砍 ~39% 視覺訓練參數（省 2.5–3.5 ms）。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #7**",
-              "`MatryoshkaHead` ＋ 2 步 Rollout & 反事實支路",
-              "0.070M ＋ 2× 訓練前向圖",
-              "純屬訓練期表徵正則化與反事實動作邊際約束；CoreML 匯出顯式排除 `matryoshka_head.*` 與雙倍假設分支。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**✂️ 拔除 #8**",
-              "+5f / +10f 多視距光流扭曲訓練呼叫",
-              "2× 額外動力學前向 ＋ RGB Warp",
-              "將 0.36–0.69 s 遠距動態直覺壓入共用 FiLM 動力學權重後，實機僅跑單步 `+1f flow_1f`，省下 ~1.5–2.0 ms。",
-              "**0.00 ms · 0 MB**"
-            ],
-            [
-              "**⚡ 保留 #1**",
-              "`VisionV31_ConvNeXtFemto` ＋ 輕量探針頭",
-              "5.461M (~11.1 MB FP16)",
-              "單次前向輸出 `z_wm [64×18×32]`、5-Scale DPT 深度（`corridorDepth9` & 6D `depth_cue`）、8 類語意、CenterNet 框、13 狀態、QTE-4 與 CamPose。",
-              "**3.18–3.61 ms** (Pure-ANE · 0% GPU)"
-            ],
-            [
-              "**⚡ 保留 #2**",
-              "`WorldModelV33` ＋ 32-Slot EgoMemory",
-              "2.781M (~5.7 MB FP16)",
-              "3 層連續時間 RoPE 融合 8 幀歷史、因果動作與 32 槽空間雷達（0.02 ms CPU 航向旋轉），預測 `z_next_pred` 與視野外目標方位。",
-              "**1.24–1.84 ms** (Pure-ANE · 0% GPU)"
-            ],
-            [
-              "**⚡ 保留 #3**",
-              "+1f 光流／車速計 ＋ 11D PhysRisk ＋ 3 層自信度",
-              "~2.2K（含於 WM 內）",
-              "同一次世界模型前向同步輸出 `flow_1f`、`egoSpeed`、溫度校準 `T=0.45` 11D 碰撞機率與 OOD／動作自信度，驅動防撞降速。",
-              "**0.00 ms 額外**（併入 WM）"
-            ],
-            [
-              "**⚡ 保留 #4**",
-              "靜態 12-Intent `CLIP-512` 意圖查表銀行",
-              "12×512 FP16 (~24 KB)",
-              "取代線上語言編碼器，讓 S2/S1 一鍵以 FiLM 切換巡航、尋車、閃避或開鎖高層意圖。",
-              "**< 0.01 ms** (Host RAM)"
-            ],
-            [
-              "**⚡ 保留 #5**",
-              "Swift Slot 2 SF ＋ Slot 1 GF K2–K6 → `libchiaki`",
-              "24 節點 Call Graph（17 SF / 5 GF）",
-              "匯聚 47 欄 `ctx.obs` 執行熱載入技能鏈，經 9 階段 K6 硬白名單剔除非法按鍵（`TriLeak 0.0 s`），以 60 Hz DualSense 閉環並支援 P0 實體搶佔。",
-              "**< 0.7 ms** (M4 CPU · 60 Hz UDP)"
-            ]
-          ],
-          "highlightRowIndices": [
-            5,
-            7,
-            8,
-            9
-          ]
+          "text": "開啟上方圖譜右上角的 **「⚡ 開啟 Inference 推論視角（Low-Light）」** 即可一眼看懂 **438M 訓練堆疊 → 拔除 8 個元件（0.00 ms / 0 MB）→ 僅留 5 個 Apple M4 Pure-ANE 實機模組（8.242M / ~16.8 MB / 4.42–5.45 ms / 0% GPU）**；點擊任一灰暗化的拔除節點（如 335M 深度老師、3.58M RGB 解碼器或 +5f/+10f 支路），立即展開它留在部署權重裡的語意與幾何能力。"
         },
         {
           "type": "heading",
@@ -1097,7 +902,7 @@
         },
         {
           "type": "paragraph",
-          "text": "為讓慢速規劃、60 Hz 物理感知與零容錯安全和平共存，我們落地**五層閉環控制階層（T1 目標 → T2 S2/S1 → T3 Vision/WM → T4 SF/GF → T5 DualSense）**，並將 T4 正交拆為熱載入 **Slot 2 Skill FSM** 與啟動鎖死 **Slot 1 Guard FSM**（見表 6 與下方 24 節點呼叫圖）。",
+          "text": "為讓慢速規劃、60 Hz 物理感知與零容錯安全和平共存，我們落地**五層閉環控制階層（T1 目標 → T2 S2/S1 → T3 Vision/WM → T4 SF/GF → T5 DualSense）**，並將 T4 正交拆為熱載入 **Slot 2 Skill FSM** 與啟動鎖死 **Slot 1 Guard FSM**（見表 3 與下方 24 節點呼叫圖）。",
           "sidenote": {
             "id": "sn-4-hier",
             "label": "註 4.2",
@@ -1107,7 +912,7 @@
         {
           "type": "table",
           "id": "tbl-sf-vs-gf",
-          "caption": "表 6：Skill FSM（SF，Slot 2）與 Guard FSM（GF，Slot 1）正交分工對照——消除 17×9×5 狀態爆炸（來源：fsm_callgraph_hierarchy.json）",
+          "caption": "表 3：Skill FSM（SF，Slot 2）與 Guard FSM（GF，Slot 1）正交分工對照——消除 17×9×5 狀態爆炸（來源：fsm_callgraph_hierarchy.json）",
           "layout": "wide",
           "headers": [
             "架構維度",
@@ -1151,7 +956,7 @@
           "widgetId": "hierarchy_fsm_callgraph",
           "id": "w-hierarchy-fsm-callgraph",
           "title": "互動架構圖：五層控制階層、SF vs. GF 對照、真實 24 節點 Call Graph 與 V2.2→V3.3 演化",
-          "subtitle": "Tab A 檢視 5 層硬體泳道、雙向回饋與 Stage 1→4 控制權演變；Tab B 操作 PS5AIStudio 真實 24 節點／60 邊零重疊 Call Graph（支援 10 步實機偷車＋護盾介入逐步演練）；Tab C 檢視 V2.2→V3.3 系統演進。",
+          "subtitle": "預設開啟真實 24 節點／60 邊 Call Graph 並隨捲動進入視窗自動演練「偷車→賣車」流程（離開視窗自動暫停）；可隨時切換五層控制階層、SF vs. GF 正交分工與 V2.2→V3.3 演化圖。",
           "layout": "wide"
         },
         {
@@ -1216,16 +1021,12 @@
           "layout": "wide"
         },
         {
-          "type": "media_gallery",
-          "id": "gal-s3-fsm",
-          "layout": "grid_3",
-          "title": "Stage 3 關鍵突破實證（3 支代表片段）：+1/+5/+10 光流扭曲、實機撬鎖與一條龍偷車",
-          "subtitle": "三段最具代表性的實機證據：破解長視距模糊的光流扭曲、精準命中紅區的開鎖 QTE，以及 12 秒全自動尋車開走技能鏈。",
-          "mediaIds": [
-            "vid_s3_v33_flow_warp_demo",
-            "vid_s3_fsm_qte_lockpick",
-            "vid_s3_fsm_steal_car_live"
-          ]
+          "type": "widget",
+          "widgetId": "stage3_frame_players",
+          "id": "w-stage3-frame-players",
+          "title": "Stage 3 突破實證逐幀播放器（All-Intra 同源 MP4 · 光流前後幀殘影差異檢視）",
+          "subtitle": "三支代表性實機片（V3.3 +1/+5/+10 光流扭曲 100 幀、Skill FSM 撬鎖 QTE 14 幀、一條龍偷車 48 幀）全數重編為 100% 全關鍵幀（All-Intra），支援 ←/→ 單幀步進、0.1× 慢動作、開啟前後幀光流殘影差異，以及 82vh 畫格放大。",
+          "layout": "wide"
         }
       ]
     },
@@ -1354,12 +1155,12 @@
         },
         {
           "type": "paragraph",
-          "text": "459 支歷史 MP4 經四級像素鑑識（`VIDEO_DATASET_VALUE_REPORT.md`）揪出兩大真相：舊錄影暗藏 **34 支實質 1–4 FPS 的偽 30fps 幻燈片**；且 PS5 GTA VI 處於 30 FPS 畫質模式，28 支乾淨片（7,378 獨立幀）全數誠實歸為 `TIER_B`（`TIER_A = 0` 待切 60Hz），並隔離 5 支反盜電動車毒片（見表 7）。"
+          "text": "459 支歷史 MP4 經四級像素鑑識（`VIDEO_DATASET_VALUE_REPORT.md`）揪出兩大真相：舊錄影暗藏 **34 支實質 1–4 FPS 的偽 30fps 幻燈片**；且 PS5 GTA VI 處於 30 FPS 畫質模式，28 支乾淨片（7,378 獨立幀）全數誠實歸為 `TIER_B`（`TIER_A = 0` 待切 60Hz），並隔離 5 支反盜電動車毒片（見表 4）。"
         },
         {
           "type": "table",
           "id": "tbl-v4-data-engine",
-          "caption": "表 7：Stage 4 自動化 V3.4/V4.0 資料收割引擎（harvest_v34_training_data.py）六大類別設計與首波 8,969 幀分片現況",
+          "caption": "表 4：Stage 4 自動化 V3.4/V4.0 資料收割引擎（harvest_v34_training_data.py）六大類別設計與首波 8,969 幀分片現況",
           "layout": "wide",
           "headers": [
             "收割分片類別",
@@ -1607,12 +1408,12 @@
             "5. **VPT 逆動力學 IDM [@vpt2022] ＋ UI-TARS [@uitars2025]**：用輕量 IDM 標註無標籤 GTA 影片放大 10× 資料，把靜態暫停地圖交給原生 GUI VLM。",
             "6. **因果混淆衛生 [@causalconfusion2019] ＋ NitroGen [@nitrogen2026] 離線教師**：一開始就鎖外生風險與零點齊次殘差，並以開源 493M 手把基礎模型作 V4.0 蒸餾先驗。"
           ],
-          "takeaway": "繞了一週後，我們的最終架構竟然與量產開源端到端自駕 Comma OpenPilot [@openpilot2025]＋Safe RL Shielding 高度收斂（表 8）！"
+          "takeaway": "繞了一週後，我們的最終架構竟然與量產開源端到端自駕 Comma OpenPilot [@openpilot2025]＋Safe RL Shielding 高度收斂（表 5）！"
         },
         {
           "type": "table",
           "id": "tbl-cross-audit",
-          "caption": "表 8：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖",
+          "caption": "表 5：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖",
           "layout": "wide",
           "headers": [
             "子系統",
@@ -1675,7 +1476,7 @@
       "dateRange": "人機協作復盤與七日劇本",
       "title": "人機協作復盤：Vic 的思維槓桿、AI 的工程發現與「下次做遊戲代理」實戰手冊",
       "subtitle": "把這十天的昂貴學費濃縮成一份「如果明天重來，Day 0 到 Day 7 怎麼一槍打中靶心」的操作劇本",
-      "leadSummary": "十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 9）與下次從零起步絕不再踩坑的 8 天劇本。",
+      "leadSummary": "十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 6）與下次從零起步絕不再踩坑的 8 天劇本。",
       "blocks": [
         {
           "type": "heading",
@@ -1686,7 +1487,7 @@
         {
           "type": "table",
           "id": "tbl-human-ai-leverage",
-          "caption": "表 9：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）",
+          "caption": "表 6：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）",
           "layout": "wide",
           "headers": [
             "工程維度",
@@ -1866,12 +1667,12 @@
         },
         {
           "type": "paragraph",
-          "text": "範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 10）。"
+          "text": "範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 7）。"
         },
         {
           "type": "table",
           "id": "tbl-appendix-clips",
-          "caption": "表 10：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）",
+          "caption": "表 7：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）",
           "layout": "wide",
           "headers": [
             "精華片段",

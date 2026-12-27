@@ -1,0 +1,279 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-27",
+  "totalRows": 4,
+  "totalColumns": 4,
+  "totalCells": 16,
+  "columns": [
+    {
+      "id": "positive",
+      "label_zh": "正樣本 · Positive",
+      "label_en": "Positive",
+      "tone": "crimson",
+      "desc_zh": "我們要模型敏銳學會的核心物理訊號與專家行為",
+      "desc_en": "High-value physical signals & expert behaviors the model must learn"
+    },
+    {
+      "id": "easy_negative",
+      "label_zh": "簡單負樣本 · Easy Negative",
+      "label_en": "Easy Negative",
+      "tone": "emerald",
+      "desc_zh": "錨定安全／靜止／選單隔離基線，防止過度緊張誤報",
+      "desc_en": "Anchors safe, zero-speed, or isolated baselines to prevent false alarms"
+    },
+    {
+      "id": "hard_negative",
+      "label_zh": "困難負樣本 · Hard Negative",
+      "label_en": "Hard Negative",
+      "tone": "amber",
+      "desc_zh": "最容易騙過分類器的邊界陷阱與高槓桿對比負例",
+      "desc_en": "Borderline visual traps & high-leverage contrastive negatives"
+    },
+    {
+      "id": "rejected",
+      "label_zh": "剔除樣本 · Rejected / Purged",
+      "label_en": "Rejected / Purged",
+      "tone": "violet",
+      "desc_zh": "含污染、重複幀或捷徑洩漏，嚴禁進入正樣本梯度",
+      "desc_en": "Contaminated, duplicate, or shortcut-leaking frames strictly barred"
+    }
+  ],
+  "rows": [
+    {
+      "id": "risk",
+      "axisCode": "A",
+      "axisTitle_zh": "碰撞風險（11D Exogenous PhysRisk）",
+      "axisTitle_en": "Collision Risk (11D Exogenous PhysRisk)",
+      "axisSpec_zh": "T2 >= 0.80（132 錨點=1.00）· T1 [0.12, 0.78] · T0 < 0.12 · ∂risk/∂action ≡ 0",
+      "axisSpec_en": "T2 >= 0.80 (132 anchors=1.00) · T1 [0.12, 0.78] · T0 < 0.12 · Zero action leakage",
+      "highlightRow": true,
+      "cells": {
+        "positive": {
+          "id": "mat_risk_pos",
+          "threshold_zh": "y_risk = 0.95 · TTC -0.3s",
+          "threshold_en": "y_risk = 0.95 · TTC -0.3s",
+          "imagePath": "media_fallback/annotation_examples/ann_01_risk_pos_tbone.jpg",
+          "shortTitle_zh": "攔腰撞前 0.3s 與滑行撞車",
+          "shortTitle_en": "0.3s Pre-T-Bone & Coasting Crash",
+          "caption_zh": "132 個實體撞擊錨點往回 2.0s 陡峭 Sigmoid（ep=5016 撞前 0.3s y_risk=0.95；未見 ep=48 R2=0 滑行撞車 y_risk=0.88）。",
+          "caption_en": "Steep sigmoid 2.0s backward from 132 verified impacts (ep=5016 -0.3s y_risk=0.95; unseen ep=48 R2=0 coasting y_risk=0.88).",
+          "whyItMatters_zh": "讓 V3.3 提早 0.3 秒翻轉警報（38.5% → 67.3%–75.9%），未見 ep=48 碰撞 AUC_hard 從 0.361 翻倍至 0.7226。",
+          "whyItMatters_en": "Triggers V3.3 warnings 0.3s ahead of impact (38.5% -> 67.3%–75.9%) and doubles unseen ep=48 AUC_hard to 0.7226."
+        },
+        "easy_negative": {
+          "id": "mat_risk_easy",
+          "threshold_zh": "y_risk = 0.00 · clrC > 0.65",
+          "threshold_en": "y_risk = 0.00 · clrC > 0.65",
+          "imagePath": "media_fallback/annotation_examples/ann_03_risk_easy_neg_highway.jpg",
+          "shortTitle_zh": "開闊陽光高架橋穩定巡航",
+          "shortTitle_en": "Open Sunlit Bridge Cruising",
+          "caption_zh": "ep=80 開闊直道（clrC > 0.65）與合法靜止怠速（N=6,507 幀實測 p25=0.000, p50=0.043），前後 >2.0s 無撞擊。",
+          "caption_en": "Clear open corridor (ep=80, clrC > 0.65) and parked idle (N=6,507 calm frames: p50=0.043), >2.0s away from any impact.",
+          "whyItMatters_zh": "錨定平穩巡航零風險基線，徹底防止風險頭過度緊張造成平直大道幽靈急煞。",
+          "whyItMatters_en": "Anchors the calm cruise baseline so the risk head never triggers phantom braking on open roads."
+        },
+        "hard_negative": {
+          "id": "mat_risk_hard",
+          "threshold_zh": "y_risk <= 0.05 · 安全眩光",
+          "threshold_en": "y_risk <= 0.05 · Safe Glare",
+          "imagePath": "media_fallback/annotation_examples/ann_04_risk_hard_neg_night_glare.jpg",
+          "shortTitle_zh": "夜間強頭燈與交叉安全車距",
+          "shortTitle_en": "Night Headlight Glare & Safe Margin",
+          "caption_zh": "ep=5010 深夜強頭燈、暗影與多向車流但保持充足餘裕（y_risk <= 0.05；安全閃避封頂 0.78 絕不污染 T2）。",
+          "caption_en": "ep=5010 dark glare, shadows, and cross-traffic maintaining safe clearance (y_risk <= 0.05; safe evasions capped <=0.78).",
+          "whyItMatters_zh": "防止模型把「夜暗＋頭燈」誤當危險，將平穩雜訊壓低 5.5× 並維持 8.98× 急彎／平穩風險比。",
+          "whyItMatters_en": "Stops dark lighting or headlights from triggering false alarms, holding an 8.98x steer/calm separation."
+        },
+        "rejected": {
+          "id": "mat_risk_rej",
+          "threshold_zh": "has_risk_lbl = 0 · 排除 1,974 幀",
+          "threshold_en": "has_risk_lbl = 0 · 1,974 Excluded",
+          "imagePath": "media_fallback/annotation_examples/ann_13_risk_rejected_boat_mask0.jpg",
+          "shortTitle_zh": "船隻／水域／動作捷徑剔除",
+          "shortTitle_en": "Boat / Water & Action-Shortcut Mask",
+          "caption_zh": "以 has_risk_lbl=0 排除 1,974 幀船隻（ep=5005）、步行、選單與上車前 2s 晃動；拔除 a_last[6] 消滅 53/53 滑行捷徑。",
+          "caption_en": "Masks 1,974 boat/water (ep=5005), on-foot, menu, and 2s door-shake frames; removing a_last[6] cured 53/53 coasting shortcuts.",
+          "whyItMatters_zh": "杜絕 V2.0 假零風險污染與 V3.3 Run 1 空檔滑行捷徑（Run 1 AUC_hard 0.292 → Run 2 0.7226）。",
+          "whyItMatters_en": "Eliminated V2.0 false-zero poisoning and V3.3 Run 1 coasting-crash failure (AUC_hard 0.292 -> 0.7226)."
+        }
+      }
+    },
+    {
+      "id": "vision",
+      "axisCode": "B",
+      "axisTitle_zh": "視覺、深度與語意蒸餾（Stage 1-A）",
+      "axisTitle_en": "Vision, Depth & SemSeg (Stage 1-A)",
+      "axisSpec_zh": "dep_valid 限 3D 場景 · 0%-HUD · 逐幀 p2..p98 正規化",
+      "axisSpec_en": "dep_valid 3D only · 0%-HUD · per-frame p2..p98 normalization",
+      "highlightRow": false,
+      "cells": {
+        "positive": {
+          "id": "mat_vis_pos",
+          "threshold_zh": "0%-HUD · 4-Teacher mask=1",
+          "threshold_en": "0%-HUD · 4-Teacher mask=1",
+          "imagePath": "media_fallback/annotation_examples/ann_05_vision_pos_clean_0hud.jpg",
+          "shortTitle_zh": "潔淨 3D 日夜畫面＋4 教師",
+          "shortTitle_en": "Clean 0%-HUD 3D + 4 Teachers",
+          "caption_zh": "ep47 #158 日間（52.5 dB）、ep29 #143 夜間（51.2 dB）與 28,367 幀 ADE20K 水體，完整對齊 335M 老師快取。",
+          "caption_en": "Clean 0%-HUD frames (ep47 #158 52.5 dB, ep29 #143 51.2 dB, 28,367 ADE20K water frames) paired with 4-teacher caches.",
+          "whyItMatters_zh": "讓 5.315M ConvNeXt-Femto 在單一共享潛空間學出 51.60 dB 還原、75.5% 語意與 82.68% 深度精度。",
+          "whyItMatters_en": "Compresses 335M depth + SegFormer + YOLO + CLIP into one 5.315M Pure-ANE backbone (51.60 dB, 82.68% depth)."
+        },
+        "easy_negative": {
+          "id": "mat_vis_easy",
+          "threshold_zh": "mask_3d = 0 · 僅 Stage 1-B",
+          "threshold_en": "mask_3d = 0 · Stage 1-B Only",
+          "imagePath": "media_fallback/annotation_examples/ann_14_vision_easy_neg_paynspray_menu.jpg",
+          "shortTitle_zh": "Pay 'n' Spray 選單介面隔離",
+          "shortTitle_en": "Pay 'n' Spray UI Menu Isolation",
+          "caption_zh": "非 3D 畫面（噴漆店賣車選單、暫停地圖）：Stage 1-A 深度／姿態損失強制乘 mask_3d=0，僅供 Stage 1-B 辨識 is_menu。",
+          "caption_en": "Non-3D UI screens (Pay 'n' Spray & pause menus) get mask_3d=0 in Stage 1-A depth/pose and train only Stage 1-B is_menu.",
+          "whyItMatters_zh": "避免平面選單文字把錯誤深度梯度灌進 3D 視覺骨幹，同時保留精準的選單狀態偵測力。",
+          "whyItMatters_en": "Prevents flat UI menus from corrupting 3D depth weights while preserving clean menu detection."
+        },
+        "hard_negative": {
+          "id": "mat_vis_hard",
+          "threshold_zh": "OOD 混濁綠水 · 38s 漏判",
+          "threshold_en": "OOD Murky Harbor · 38s Miss",
+          "imagePath": "media_fallback/storyboards/sb7_a_before.jpg",
+          "shortTitle_zh": "混濁綠港灣與暗水假選單",
+          "shortTitle_en": "Murky Olive Harbor & Dark Water",
+          "caption_zh": "Epoch 08 混濁橄欖綠港灣騙過舊版藍海頭（38s 漏判）；ep5005 暗水假選單清洗後 menu_map_f1 從 0.0 升至 1.0。",
+          "caption_en": "Ep 08 olive-green harbor fooled the blue-ocean head (38s miss); cleaning ep5005 dark-water menus lifted menu_map_f1 0.0 -> 1.0.",
+          "whyItMatters_zh": "揭露 97K Cityscapes 缺少水體類的隱性毒化，定案 V4.0 統一重跑 ADE20K SegFormer-B2 蒸餾。",
+          "whyItMatters_en": "Exposed 97K Cityscapes missing-water poisoning, motivating unified ADE20K SegFormer-B2 re-distillation for V4.0."
+        },
+        "rejected": {
+          "id": "mat_vis_rej",
+          "threshold_zh": "TIER_D 永久隔離 · 203,670 幀",
+          "threshold_en": "TIER_D Quarantined · 203,670f",
+          "imagePath": "media_fallback/annotation_examples/ann_11_vision_rejected_hud_burned.jpg",
+          "shortTitle_zh": "馬拉松 HUD 紅字燒毀廢片",
+          "shortTitle_en": "HUD-Burned Marathon Artifacts",
+          "caption_zh": "V2.2 2.5 小時馬拉松 203,670 幀全數燒入紅色 COLLISION ALERT 橫幅與綠框，永久劃入 TIER_D 禁止訓練。",
+          "caption_en": "V2.2's 2.5h marathon burned red COLLISION ALERT banners and green boxes into all 203,670 frames—permanently banned in TIER_D.",
+          "whyItMatters_zh": "確立 Stage 3–4 100% 原生 0%-HUD 分軌錄影鐵律，徹底杜絕編碼器偷讀除錯文字作弊。",
+          "whyItMatters_en": "Enforced Stage 3–4's 100% native 0%-HUD recording invariant so vision encoders never cheat on debug text."
+        }
+      }
+    },
+    {
+      "id": "flow",
+      "axisCode": "C",
+      "axisTitle_zh": "光流扭曲與多視距動態（+1/+5/+10）",
+      "axisTitle_en": "Optical Flow & Multi-Horizon (+1/+5/+10)",
+      "axisSpec_zh": "valid_f{1,5,10}=1 · 同集零掉幀 · egoSpeed > 0.05",
+      "axisSpec_en": "valid_f{1,5,10}=1 · gap-free · egoSpeed > 0.05",
+      "highlightRow": false,
+      "cells": {
+        "positive": {
+          "id": "mat_flow_pos",
+          "threshold_zh": "DIS |flow| = 2.49 px · 動態",
+          "threshold_en": "DIS |flow| = 2.49 px · Active",
+          "imagePath": "media_fallback/annotation_examples/ann_07_flow_pos_active_motion.jpg",
+          "shortTitle_zh": "連續主動行駛四元組光流",
+          "shortTitle_en": "Active-Motion Quadruple DIS Flow",
+          "caption_zh": "ep=5017 #061（|flow|=2.49 px）等連續移動四元組 (t, t+1, t+5, t+10)，以 OpenCV DIS 光流提供清晰幾何扭曲真值。",
+          "caption_en": "Continuous active-motion quadruples (ep=5017 #061, |flow|=2.49 px) supervised by OpenCV DIS dense optical flow.",
+          "whyItMatters_zh": "讓 V3.3 在 +1f/+5f/+10f（0.7593 / 0.5631 / 0.4903 SSIM）三視距全面擊敗 Copy-Last 與 Dumb-Blur。",
+          "whyItMatters_en": "Powers V3.3 Flow-Warp to beat both Copy-Last and Dumb-Blur across +1f/+5f/+10f (0.7593 / 0.5631 / 0.4903 SSIM)."
+        },
+        "easy_negative": {
+          "id": "mat_flow_easy",
+          "threshold_zh": "egoSpeed = 0.00 · 412 錨點",
+          "threshold_en": "egoSpeed = 0.00 · 412 Anchors",
+          "imagePath": "media_fallback/annotation_examples/ann_16_flow_easy_neg_zero_anchor.jpg",
+          "shortTitle_zh": "靜止停靠零速校準錨點",
+          "shortTitle_en": "Stationary Zero-Speed Anchors",
+          "caption_zh": "185 個 Auto-SysID 零速錨點 ＋ 227 幀 ego_speed_zero_calibration 靜止實景，專治 V3.3 靜止速度表 +0.173 飄移。",
+          "caption_en": "185 Auto-SysID zero-speed anchors + 227 ego_speed_zero_calibration frames curing V3.3's +0.173 idle bias.",
+          "whyItMatters_zh": "確保車子原地停住或卡牆時預測速度確實歸零（V4.0 目標 < 0.03），不再被對向車流騙過。",
+          "whyItMatters_en": "Grounds stationary speed at zero (V4.0 target < 0.03) so oncoming traffic cannot spoof ego_speed."
+        },
+        "hard_negative": {
+          "id": "mat_flow_hard",
+          "threshold_zh": "Gate A Δflow = 0.236 px",
+          "threshold_en": "Gate A Δflow = 0.236 px",
+          "imagePath": "media_fallback/annotation_examples/ann_15_flow_hard_neg_counterfactual.jpg",
+          "shortTitle_zh": "反事實轉向與慣性捷徑揭露",
+          "shortTitle_en": "Counterfactual Action-Flow Probe",
+          "caption_zh": "固定視覺歷史對比 LX=-1 vs +1：V3.3 Gate A 誠實揭露光流僅差 0.236 px（真值 2.435 px），催生 17 集 4,716 幀 Auto-SysID 開迴路包。",
+          "caption_en": "Frozen-history LX=-1 vs +1 probe exposed V3.3's 0.236 px inertia shortcut (vs 2.435 px GT), spawning 4,716 Auto-SysID frames.",
+          "whyItMatters_zh": "直接催生 V4.0 齊次零於零因果光流分解（flow_inertia + delta_flow_action），目標突破 > 1.5 px 轉向響應！",
+          "whyItMatters_en": "Directly motivated V4.0's homogeneous zero-at-zero causal flow decomposition targeting > 1.5 px lateral shift!"
+        },
+        "rejected": {
+          "id": "mat_flow_rej",
+          "threshold_zh": "34 支假 30FPS · MAD < 0.05",
+          "threshold_en": "34 Fake-30FPS · MAD < 0.05",
+          "imagePath": "media_fallback/interactive_cases/q6_fake_30fps_slideshow.jpg",
+          "shortTitle_zh": "假 30FPS 幻燈片與硬切鏡頭",
+          "shortTitle_en": "Fake-30FPS Slideshows & Hard Cuts",
+          "caption_zh": "459 支片法醫審計抓出 34 支有效幀率 <22 FPS 的重複貼幀幻燈片與 V3.2-MH Row #8 硬切鏡頭，全數剔除光流訓練。",
+          "caption_en": "459-clip forensic audit caught 34 fake-30fps slideshows (<22 unique FPS) and hard scene cuts—barred from flow training.",
+          "whyItMatters_zh": "避免 0.0 px 重複幀教壞世界模型退化成 Copy-Last，並破除 V3.2 長視距 MSE 模糊悖論。",
+          "whyItMatters_en": "Stops 0.0 px duplicate frames from collapsing dynamics into Copy-Last and avoids the V3.2 MSE Blur Paradox."
+        }
+      }
+    },
+    {
+      "id": "policy_k6",
+      "axisCode": "D",
+      "axisTitle_zh": "動作策略與 Guard GF K6 對比 DPO",
+      "axisTitle_en": "Policy & Guard GF K6 Contrastive DPO",
+      "axisSpec_zh": "正例：100% 人駕／0%-HUD Gold SF · 負例：K6 攔截與失敗對比",
+      "axisSpec_en": "Pos: 100% Human / 0%-HUD Gold SF · Neg: K6 vetoes & DPO pairs",
+      "highlightRow": true,
+      "cells": {
+        "positive": {
+          "id": "mat_pol_pos",
+          "threshold_zh": "100% 人駕 + 14 支黃金 SF",
+          "threshold_en": "100% Human + 14 Gold SF",
+          "imagePath": "media_fallback/annotation_examples/ann_12_policy_pos_human_trailbrake.jpg",
+          "shortTitle_zh": "人類帶煞過彎與 0%-HUD 黃金片",
+          "shortTitle_en": "Human Trail-Brake & 0%-HUD Gold",
+          "caption_zh": "100% 人類實機帶煞閃避（Clips A/B 1,300 幀，L2=1.00 + LX=+1.00）＋ 14 支 0%-HUD 黃金 SF 片（523.6s，TriLeak=0.0s）。",
+          "caption_en": "100% physical human demos (Clips A/B 1,300 frames, full L2 trail-braking) + 14 clean 0%-HUD Gold SF clips (523.6s, 0.0s TriLeak).",
+          "whyItMatters_zh": "糾正 AI 全油門硬衝偏差，成為 V4.0 H=4 動作塊與 HG-DAgger 策略蒸餾的黃金基準。",
+          "whyItMatters_en": "Corrects AI throttle-heavy bias and anchors V4.0 H=4 action-chunk and HG-DAgger policy distillation."
+        },
+        "easy_negative": {
+          "id": "mat_pol_easy",
+          "threshold_zh": "67 支廢片 · >10s 卡牆隔離",
+          "threshold_en": "67 Waste Clips · >10s Wall-Pin",
+          "imagePath": "media_fallback/interactive_cases/rh_pillar_pin_stall.jpg",
+          "shortTitle_zh": "逾 10 秒卡牆空轉浪費隔離",
+          "shortTitle_en": ">10s Pillar-Pin Waste Quarantine",
+          "caption_zh": "67 支自動棄用浪費負片（如 Ep 01 撞柱 80s、Ep 05 欄杆空轉 575.7s），由 Strict Anti-Cheat 直接隔離絕不入正例池。",
+          "caption_en": "67 auto-quarantined dead-wall clips (Ep 01 80s pillar pin, Ep 05 575.7s balcony stall), barred from positive imitation.",
+          "whyItMatters_zh": "防止低品質卡牆空轉稀釋策略梯度，讓 Ep 12 卡牆馬拉松秒數一路壓降至 0.0 秒。",
+          "whyItMatters_en": "Prevents wall-pushing waste from diluting BC gradients, driving Ep 12 dead-wall time down to 0.0s."
+        },
+        "hard_negative": {
+          "id": "mat_pol_hard",
+          "threshold_zh": "441 K6 攔截 + 13 修復前片",
+          "threshold_en": "441 K6 Vetoes + 13 Pre-Fix Clips",
+          "imagePath": "media_fallback/annotation_examples/ann_08_policy_k6_neg_trap.jpg",
+          "shortTitle_zh": "GF K6 非法攔截與警捕對比 DPO",
+          "shortTitle_en": "GF K6 Vetoes & Failure DPO Pairs",
+          "caption_zh": "441 幀已打包（1,691 預覽）GF K6 攔截提案（行車誤按 △ 跳車、開鎖誤踩油門）＋ 13 支修復前失敗片配對安全補丁。",
+          "caption_en": "441 packed (1,691 previewed) GF K6 blocked proposals (mid-drive Triangle, lockpick throttle) + 13 pre-fix failure clips for DPO.",
+          "whyItMatters_zh": "把每一次實機撞車、警捕與 K6 攔截自動轉成 V4.0 對比負樣本，建立越錯越強的資料飛輪。",
+          "whyItMatters_en": "Turns every live bust and K6 veto into contrastive DPO negative pairs for V4.0 self-improvement."
+        },
+        "rejected": {
+          "id": "mat_pol_rej",
+          "threshold_zh": "RT-01 清除 3,346 假鍵 (97.4%)",
+          "threshold_en": "RT-01 Purged 3,346 Fake Keys",
+          "imagePath": "media_fallback/interactive_cases/rt01_ep46_dpad_leak.jpg",
+          "shortTitle_zh": "舊 AI 影子鍵洩漏與搶權震盪",
+          "shortTitle_en": "Legacy Shadow Key Leak & Tug-of-War",
+          "caption_zh": "RT-01 清除 ep=46 灌入之 3,346 次假 dpad_right（佔 97K 97.4%）與 534 次假 △，並淘汰 Stage 3 神經／規則互搶震盪片。",
+          "caption_en": "RT-01 scrubbed 3,346 fake dpad_right (97.4% of 97K) + 534 fake Triangle on ep=46, plus Stage 3 hybrid tug-of-war traces.",
+          "whyItMatters_zh": "USD 0 清洗讓未見轉向誤差 -29.8%、油門誤差 -42.8%，並以 Stage 4 100% SF 接管終結雙系統互搶！",
+          "whyItMatters_en": "USD 0 forensic scrub cut unseen LX MAE -29.8% & R2 MAE -42.8%, while 100% SF takeover ended dual-policy conflict!"
+        }
+      }
+    }
+  ]
+}

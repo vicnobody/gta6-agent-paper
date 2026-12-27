@@ -886,15 +886,16 @@ code {
   margin-right: 6px;
 }
 
-/* Display Math Equation Card */
+/* Display Math Equation Card — full unified 1360px rail alignment (Req 6!) */
 .equation-block {
-  grid-column: 1;
+  grid-column: 1 / -1;
   width: 100%;
   margin: 20px 0 24px;
-  padding: 18px 22px;
+  padding: 20px 26px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   overflow-x: auto;
   position: relative;
 }
@@ -1940,6 +1941,57 @@ code {
   background: var(--bg-elevated);
   border-top: 1px solid var(--border-hairline);
   flex-shrink: 0;
+}
+
+/* Phase 11: 4x4 Pos/Neg Visual Matrix, Training Atlas & Stage 3 Frame Players */
+.posneg-col-legend,
+.posneg-row-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.posneg-cell-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.atlas-flow-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.92fr) minmax(220px, 0.88fr) minmax(300px, 1.35fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.stage3-player-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(260px, 0.92fr);
+  gap: 14px;
+  align-items: start;
+}
+
+#widget-pos-neg-visual-matrix,
+#widget-training-recipe-atlas,
+#widget-stage3-frame-players {
+  scroll-margin-top: 86px;
+}
+
+@media (max-width: 1180px) {
+  .posneg-col-legend,
+  .posneg-row-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlas-flow-grid,
+  .stage3-player-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .posneg-col-legend,
+  .posneg-row-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 900px) {

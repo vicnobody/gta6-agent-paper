@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Layers,
   GitBranch,
@@ -176,20 +176,26 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
   subtitleOverride,
 }) => {
   const { lang, t } = useApp();
-  const [activeTab, setActiveTab] = useState<'hierarchy' | 'callgraph' | 'evolution'>('hierarchy');
+  // Phase 11 Req 4: Default directly to 24-Node Call Graph playing Steal-and-Sell trace when in viewport!
+  const [activeTab, setActiveTab] = useState<'hierarchy' | 'callgraph' | 'evolution'>('callgraph');
   const [roleId, setRoleId] = useState<HierarchyRoleId>('all');
 
   // Tab A state
   const [selectedTierIdx, setSelectedTierIdx] = useState<number>(2); // Tier 3 Vision/WM default
   const [selectedStageIdx, setSelectedStageIdx] = useState<number>(3); // Stage 4 100% SF Takeover default
 
-  // Tab B state
+  // Tab B state (Default: Steal-and-Sell trace active + Viewport-aware Auto-Play!)
   const [clusterFilter, setClusterFilter] = useState<string>('all');
   const [showAllEdges, setShowAllEdges] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string>('steal_and_sell_car');
-  const [traceActive, setTraceActive] = useState<boolean>(false);
+  const [traceActive, setTraceActive] = useState<boolean>(true);
   const [traceIdx, setTraceIdx] = useState<number>(0);
-  const [traceAutoPlay, setTraceAutoPlay] = useState<boolean>(false);
+  const [inViewport, setInViewport] = useState<boolean>(false);
+  const [tabVisible, setTabVisible] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? !document.hidden : true
+  );
+  const [userPaused, setUserPaused] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const hierarchy = data?.controlHierarchy;
   const sfVsGf = data?.sfVsGfComparison;
@@ -200,18 +206,46 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
   const trace: any[] = callGraph?.sampleMissionTrace ?? [];
   const k6Masks: any[] = callGraph?.k6StageActionMasks ?? [];
 
-  // Auto-play mission trace walkthrough
+  // Viewport-aware IntersectionObserver (threshold: 0.25) + document.visibilitychange
   useEffect(() => {
-    if (!traceAutoPlay || !traceActive || trace.length === 0) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setInViewport(entries[0].isIntersecting);
+      },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  const isAutoPlaying =
+    activeTab === 'callgraph' &&
+    traceActive &&
+    inViewport &&
+    tabVisible &&
+    !userPaused &&
+    trace.length > 0;
+
+  // Auto-play Steal-and-Sell mission trace ONLY while visible in viewport & tab active
+  useEffect(() => {
+    if (!isAutoPlaying) return;
     const timer = window.setInterval(() => {
       setTraceIdx((prev) => {
         const next = (prev + 1) % trace.length;
-        setSelectedNodeId(trace[next].nodeId);
+        if (trace[next]) setSelectedNodeId(trace[next].nodeId);
         return next;
       });
-    }, 2600);
+    }, 1800);
     return () => window.clearInterval(timer);
-  }, [traceAutoPlay, traceActive, trace]);
+  }, [isAutoPlaying, trace]);
 
   // Deterministic Zero-Overlap Layered Coordinates for all 24 nodes (1000 x 720 SVG)
   const layoutMap = useMemo(() => {
@@ -291,12 +325,13 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
     setTraceActive(true);
     setTraceIdx(0);
     setClusterFilter('all');
+    setUserPaused(true);
     if (trace[0]) setSelectedNodeId(trace[0].nodeId);
   };
 
   const stepTrace = (delta: number) => {
     if (trace.length === 0) return;
-    setTraceAutoPlay(false);
+    setUserPaused(true);
     const next = (traceIdx + delta + trace.length) % trace.length;
     setTraceIdx(next);
     setSelectedNodeId(trace[next].nodeId);
@@ -310,7 +345,13 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
   const tierColors = ['#1e40af', '#6d28d9', '#0f766e', '#047857', '#be123c', '#334155'];
 
   return (
-    <div className="widget-frame" id="widget-hierarchy-fsm-callgraph">
+    <div
+      ref={containerRef}
+      className="widget-frame"
+      id="widget-hierarchy-fsm-callgraph"
+      data-autoplay-active={String(isAutoPlaying)}
+      data-in-viewport={String(inViewport)}
+    >
       <div className="widget-header">
         <div className="widget-header-left">
           <div className="widget-eyebrow">
@@ -339,15 +380,15 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
         </div>
 
         <div className="pill-tabs">
-          <button type="button" className={`pill-tab ${activeTab === 'hierarchy' ? 'active' : ''}`} onClick={() => setActiveTab('hierarchy')}>
-            <Layers size={13} />
-            {t('A · 五層控制階層 & SF vs GF', 'A · 5-Tier Stack & SF vs GF')}
-          </button>
-          <button type="button" className={`pill-tab ${activeTab === 'callgraph' ? 'active' : ''}`} onClick={() => setActiveTab('callgraph')}>
+          <button type="button" data-testid="cg-tab-callgraph" className={`pill-tab ${activeTab === 'callgraph' ? 'active' : ''}`} onClick={() => setActiveTab('callgraph')}>
             <GitBranch size={13} />
-            {t('B · 24 節點真實 Call Graph', 'B · 24-Node Call Graph')}
+            {t('A · 24 節點真實 Call Graph (偷車實演)', 'A · 24-Node Call Graph (Live Flow)')}
           </button>
-          <button type="button" className={`pill-tab ${activeTab === 'evolution' ? 'active' : ''}`} onClick={() => setActiveTab('evolution')}>
+          <button type="button" data-testid="cg-tab-hierarchy" className={`pill-tab ${activeTab === 'hierarchy' ? 'active' : ''}`} onClick={() => setActiveTab('hierarchy')}>
+            <Layers size={13} />
+            {t('B · 五層控制階層 & SF vs GF', 'B · 5-Tier Stack & SF vs GF')}
+          </button>
+          <button type="button" data-testid="cg-tab-evolution" className={`pill-tab ${activeTab === 'evolution' ? 'active' : ''}`} onClick={() => setActiveTab('evolution')}>
             <TrendingUp size={13} />
             {t('C · V2.2 → V4.0 演進圖', 'C · V2.2 -> V4.0 Flow')}
           </button>
@@ -720,8 +761,8 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                         setTraceIdx(0);
                         setClusterFilter('all');
                         setRoleId('all');
+                        setUserPaused(false);
                         if (trace[0]) setSelectedNodeId(trace[0].nodeId);
-                        setTraceAutoPlay(true);
                       }}
                     >
                       <Play size={13} />
@@ -729,7 +770,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                     </button>
                   </div>
                 ) : (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
                     <button type="button" className="pill-tab" style={{ padding: '5px 8px' }} onClick={() => stepTrace(-1)} aria-label="Previous step">
                       <ChevronLeft size={14} />
                     </button>
@@ -738,12 +779,14 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                       data-testid="callgraph-autoplay-btn"
                       className="pill-tab active"
                       style={{ padding: '5px 10px' }}
-                      onClick={() => setTraceAutoPlay((p) => !p)}
+                      onClick={() => setUserPaused((p) => !p)}
                     >
-                      {traceAutoPlay ? <Pause size={13} /> : <Play size={13} />}
-                      {traceAutoPlay
-                        ? t(`自動演練中 ${traceIdx + 1}/${trace.length}`, `Auto-Playing ${traceIdx + 1}/${trace.length}`)
-                        : t(`步驟 ${traceIdx + 1}/${trace.length}`, `Step ${traceIdx + 1}/${trace.length}`)}
+                      {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
+                      {isAutoPlaying
+                        ? t(`視野自動演練中 ${traceIdx + 1}/${trace.length}`, `Viewport Auto-Play ${traceIdx + 1}/${trace.length}`)
+                        : !inViewport && !userPaused
+                        ? t(`捲入視野即自動播放 (${traceIdx + 1}/${trace.length})`, `Auto-Plays In View (${traceIdx + 1}/${trace.length})`)
+                        : t(`已暫停 · 步驟 ${traceIdx + 1}/${trace.length}`, `Paused · Step ${traceIdx + 1}/${trace.length}`)}
                     </button>
                     <button type="button" className="pill-tab" style={{ padding: '5px 8px' }} onClick={() => stepTrace(1)} aria-label="Next step">
                       <ChevronRight size={14} />
@@ -754,10 +797,10 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                       style={{ padding: '5px 9px' }}
                       onClick={() => {
                         setTraceActive(false);
-                        setTraceAutoPlay(false);
+                        setUserPaused(true);
                       }}
                     >
-                      {t('退出', 'Exit')}
+                      {t('自由探索', 'Free Inspect')}
                     </button>
                   </div>
                 )}
@@ -923,7 +966,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                       key={n.id}
                       onClick={() => {
                         setTraceActive(false);
-                        setTraceAutoPlay(false);
+                        setUserPaused(true);
                         setSelectedNodeId(n.id);
                       }}
                       style={{ cursor: 'pointer', opacity: dimmed ? 0.2 : 1, transition: 'opacity 0.2s ease' }}
