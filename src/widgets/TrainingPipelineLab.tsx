@@ -34,6 +34,7 @@ interface Props {
   samplesManifest: any | null;
   visualCompareManifest: any | null;
   epochEvolutionManifest?: any | null;
+  phase9ExamplesManifest?: any | null;
   journalSpec?: any | null;
   annotationExamples?: any | null;
   titleOverride?: string;
@@ -81,6 +82,7 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   samplesManifest,
   visualCompareManifest,
   epochEvolutionManifest,
+  phase9ExamplesManifest,
   journalSpec,
   annotationExamples,
   titleOverride,
@@ -683,8 +685,8 @@ export const TrainingPipelineLab: React.FC<Props> = ({
             ))}
           </div>
 
-          {/* Phase 8 Interactive Teacher Tools: Live Steep Sigmoid TTC Slider + 3-Frame Labeler Quiz */}
-          <LabelerChallengePlayground />
+          {/* Phase 8 & 9 Interactive Teacher Tools: Live Steep Sigmoid TTC Slider + 8-Frame Real Labeler Challenge */}
+          <LabelerChallengePlayground quizBank={phase9ExamplesManifest?.labelerQuizBank} />
 
           {/* Concrete Positive / Negative / Hard-Negative / Rejected Real Visual Cards */}
           <div className="annotation-examples-grid">

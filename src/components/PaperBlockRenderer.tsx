@@ -22,6 +22,9 @@ import { LatexEquation, RichText } from './MathText';
 import { InlineMediaGallery } from './MediaGallery';
 import { VisualCaseStoryboard } from './VisualCaseStoryboard';
 import { LatencyWallSimulator } from '../widgets/LatencyWallSimulator';
+import { SixWallsInteractiveLab } from '../widgets/SixWallsInteractiveLab';
+import { Minimap3DLagSimulator } from '../widgets/Minimap3DLagSimulator';
+import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
 import { ArchitectureExplorer } from '../widgets/ArchitectureExplorer';
 import { ControlSandbox } from '../widgets/ControlSandbox';
 import {
@@ -62,6 +65,7 @@ interface BlockRendererProps {
   trainingPipelineSpec: any | null;
   trainingSamplesManifest: any | null;
   epochEvolutionManifest: any | null;
+  phase9ExamplesManifest: any | null;
   journalMethodologySpec: any | null;
   annotationExamplesManifest: any | null;
   appendixDatasetSpec: any | null;
@@ -96,6 +100,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   trainingPipelineSpec,
   trainingSamplesManifest,
   epochEvolutionManifest,
+  phase9ExamplesManifest,
   journalMethodologySpec,
   annotationExamplesManifest,
   appendixDatasetSpec,
@@ -259,6 +264,15 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
     case 'widget': {
       let node: React.ReactNode = null;
       switch (block.widgetId) {
+        case 'six_walls_interactive_lab':
+          node = (
+            <SixWallsInteractiveLab
+              examples={phase9ExamplesManifest?.sixWallsExamples}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'latency_simulator':
           node = <LatencyWallSimulator />;
           break;
@@ -286,6 +300,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
               samplesManifest={trainingSamplesManifest}
               visualCompareManifest={visualCompareManifest}
               epochEvolutionManifest={epochEvolutionManifest}
+              phase9ExamplesManifest={phase9ExamplesManifest}
               journalSpec={journalMethodologySpec}
               annotationExamples={annotationExamplesManifest}
               titleOverride={block.title}
@@ -295,7 +310,11 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           );
           break;
         case 'world_model_explorer':
-          node = <ArchitectureExplorer />;
+          node = (
+            <ArchitectureExplorer
+              contaminationCases={phase9ExamplesManifest?.contaminationCases}
+            />
+          );
           break;
         case 'stage2_dual_lane_arch':
           node = (
@@ -324,6 +343,14 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             />
           );
           break;
+        case 'minimap_3d_lag_sim':
+          node = (
+            <Minimap3DLagSimulator
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'stage3_control_sandbox':
           node = <ControlSandbox />;
           break;
@@ -331,6 +358,15 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           node = (
             <ControlHierarchyAndCallGraph
               data={fsmHierarchyData}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'reward_hacking_sim':
+          node = (
+            <RewardHackingSimulator
+              cases={phase9ExamplesManifest?.rewardHackingCases}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

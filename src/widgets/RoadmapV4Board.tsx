@@ -55,6 +55,10 @@ export const RoadmapV4Board: React.FC<RoadmapV4BoardProps> = ({
   const [query, setQuery] = useState<string>('');
   const [exportFlash, setExportFlash] = useState<boolean>(false);
 
+  // Phase 9: Interactive V3.3 Inertia (0.236px) vs V4.0 Causal Flow Decomposition Virtual Steering Wheel!
+  const [steerVal, setSteerVal] = useState<number>(0.72); // -1.00 (Left) .. +1.00 (Right)
+  const [pedalVal, setPedalVal] = useState<number>(0.45); // -1.00 (Full L2 Brake) .. +1.00 (Full R2 Gas)
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
@@ -201,6 +205,227 @@ export const RoadmapV4Board: React.FC<RoadmapV4BoardProps> = ({
       </div>
 
       <div className="widget-body">
+        {/* Phase 9 Interactive Sandbox: V3.3 Inertia Shortcut (0.236 px) vs V4.0 Causal Flow Decomposition Wheel */}
+        <div
+          id="widget-v4-causal-wheel"
+          data-testid="v4-causal-wheel"
+          style={{
+            marginBottom: 22,
+            padding: '16px 18px',
+            borderRadius: 'var(--radius-md)',
+            background: '#0f1523',
+            border: '1.5px solid rgba(56,189,248,0.42)',
+            color: '#f1f5f9',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+            scrollMarginTop: 86,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div>
+              <span className="mono-badge primary" style={{ background: 'rgba(56,189,248,0.2)', color: '#7dd3fc', marginBottom: 4 }}>
+                🧪 {t('V4.0 核心升級預覽 · 齊次零點因果光流分解沙盒', 'V4.0 CORE UPGRADE PREVIEW · HOMOGENEOUS CAUSAL FLOW SANDBOX')}
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.08rem', margin: '3px 0 0', color: '#f8fafc' }}>
+                {t(
+                  '轉動虛擬方向盤與煞車／油門：親眼看 V3.3 慣性鎖死 (0.236 px) vs. V4.0 因果預測 (> 1.85 px)！',
+                  'Turn the Virtual Wheel & Pedals: V3.3 Visual Inertia Trap (0.236 px) vs. V4.0 Causal Flow Decomposition!'
+                )}
+              </h4>
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="pill-tab"
+                style={{ fontSize: '0.7rem', padding: '3px 9px' }}
+                onClick={() => {
+                  setSteerVal(-0.9);
+                  setPedalVal(-0.85);
+                }}
+              >
+                {t('急煞左閃 (L2+左滿)', 'Hard Left Brake')}
+              </button>
+              <button
+                type="button"
+                className="pill-tab"
+                style={{ fontSize: '0.7rem', padding: '3px 9px' }}
+                onClick={() => {
+                  setSteerVal(0.85);
+                  setPedalVal(0.9);
+                }}
+              >
+                {t('加速右切 (R2+右滿)', 'Full Right Gas')}
+              </button>
+              <button
+                type="button"
+                className="pill-tab"
+                style={{ fontSize: '0.7rem', padding: '3px 9px' }}
+                onClick={() => {
+                  setSteerVal(0);
+                  setPedalVal(0);
+                }}
+              >
+                {t('歸零 (a=0 → Δ≡0)', 'Zero Action (a=0)')}
+              </button>
+            </div>
+          </div>
+
+          {(() => {
+            const v33DeltaPx = Number((Math.abs(steerVal) * 0.236 + Math.abs(pedalVal) * 0.12).toFixed(2));
+            const v40DeltaPx = Number((Math.abs(steerVal) * 2.15 + Math.abs(pedalVal) * 1.18).toFixed(2));
+            const wheelDeg = steerVal * 115;
+            const rows = [40, 86, 132];
+            const cols = [52, 114, 176, 238, 300];
+            return (
+              <div className="v4-causal-grid">
+                {/* LEFT: V3.3 Visual Inertia Trap */}
+                <div style={{ padding: '10px 12px', borderRadius: 8, background: '#161f33', border: '1px solid rgba(251,113,133,0.45)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>
+                    <span style={{ color: '#fda4af', fontWeight: 700 }}>
+                      ❌ V3.3 Gate A ({t('~95% 視覺慣性主導', '~95% Inertia Lock')})
+                    </span>
+                    <span data-testid="v33-delta-readout" style={{ color: '#fb7185', fontWeight: 800 }}>
+                      Δflow = {v33DeltaPx.toFixed(2)} px
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 352 164" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6, background: '#0b101b' }}>
+                    <defs>
+                      <marker id="arrV33" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+                      </marker>
+                    </defs>
+                    {rows.map((y) =>
+                      cols.map((x) => {
+                        // Radial outward inertia + tiny 0.236px steer wiggle
+                        const baseDx = (x - 176) * 0.14;
+                        const baseDy = (y - 30) * 0.16;
+                        const dx = baseDx - steerVal * 2.8;
+                        const dy = baseDy + pedalVal * 1.8;
+                        return (
+                          <line
+                            key={`v33-${x}-${y}`}
+                            x1={x}
+                            y1={y}
+                            x2={x + dx}
+                            y2={y + dy}
+                            stroke="#fb7185"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            markerEnd="url(#arrV33)"
+                          />
+                        );
+                      })
+                    )}
+                    <text x="176" y="156" textAnchor="middle" fill="#fda4af" fontSize="9.2" fontFamily="JetBrains Mono, monospace">
+                      {t('不管怎麼狂打方向盤，光流箭頭幾乎紋絲不動！', 'Crank the wheel hard — V3.3 arrows barely budge!')}
+                    </text>
+                  </svg>
+                </div>
+
+                {/* CENTER: Interactive Virtual Steering Wheel & Pedals */}
+                <div style={{ padding: '10px 12px', borderRadius: 8, background: '#131b2c', border: '1px solid rgba(148,163,184,0.24)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <svg viewBox="0 0 110 110" style={{ width: 88, height: 88, display: 'block' }}>
+                    <g transform={`translate(55, 55) rotate(${wheelDeg.toFixed(1)})`}>
+                      <circle r="44" fill="none" stroke="#cbd5e1" strokeWidth="8" />
+                      <circle r="11" fill="#38bdf8" />
+                      <line x1="-38" y1="0" x2="38" y2="0" stroke="#94a3b8" strokeWidth="6" />
+                      <line x1="0" y1="0" x2="0" y2="39" stroke="#94a3b8" strokeWidth="6" />
+                      <rect x="-4" y="-48" width="8" height="10" rx="2" fill="#f59e0b" />
+                    </g>
+                  </svg>
+
+                  <div style={{ width: '100%' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.67rem', marginBottom: 2 }}>
+                      <span style={{ color: '#94a3b8' }}>{t('方向盤 LX', 'Steer LX')}</span>
+                      <strong style={{ color: '#38bdf8' }}>{steerVal > 0 ? `+${steerVal.toFixed(2)}` : steerVal.toFixed(2)}</strong>
+                    </div>
+                    <input
+                      type="range"
+                      data-testid="v4-steer-slider"
+                      className="distill-slider"
+                      min={-100}
+                      max={100}
+                      step={5}
+                      value={Math.round(steerVal * 100)}
+                      aria-label={t('虛擬方向盤轉向角度', 'Virtual steering angle')}
+                      onChange={(e) => setSteerVal(Number(e.target.value) / 100)}
+                    />
+                  </div>
+
+                  <div style={{ width: '100%' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.67rem', marginBottom: 2 }}>
+                      <span style={{ color: '#94a3b8' }}>{t('煞車 L2 ↔ 油門 R2', 'Brake L2 <-> Gas R2')}</span>
+                      <strong style={{ color: pedalVal < 0 ? '#fb7185' : '#34d399' }}>
+                        {pedalVal < 0 ? `L2 ${Math.abs(pedalVal).toFixed(2)}` : `R2 ${pedalVal.toFixed(2)}`}
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      data-testid="v4-pedal-slider"
+                      className="distill-slider"
+                      min={-100}
+                      max={100}
+                      step={5}
+                      value={Math.round(pedalVal * 100)}
+                      aria-label={t('煞車與油門滑桿', 'Brake and throttle slider')}
+                      onChange={(e) => setPedalVal(Number(e.target.value) / 100)}
+                    />
+                  </div>
+                </div>
+
+                {/* RIGHT: V4.0 Causal Decomposition (flow_inertia + Δflow_action) */}
+                <div style={{ padding: '10px 12px', borderRadius: 8, background: '#161f33', border: '1px solid rgba(52,211,153,0.52)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>
+                    <span style={{ color: '#6ee7b7', fontWeight: 700 }}>
+                      ✅ V4.0: flow_inertia + Δflow(a)
+                    </span>
+                    <span data-testid="v40-delta-readout" style={{ color: '#34d399', fontWeight: 800 }}>
+                      Δflow = {v40DeltaPx.toFixed(2)} px
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 352 164" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6, background: '#0b101b' }}>
+                    <defs>
+                      <marker id="arrV40" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                      </marker>
+                    </defs>
+                    {rows.map((y) =>
+                      cols.map((x) => {
+                        const baseDx = (x - 176) * 0.14;
+                        const baseDy = (y - 30) * 0.16;
+                        // True causal action response: zero when a=0, dramatic swing when steering/braking!
+                        const actDx = -steerVal * 26;
+                        const actDy = pedalVal * 15;
+                        return (
+                          <g key={`v40-${x}-${y}`}>
+                            {/* Grey inertia baseline */}
+                            <line x1={x} y1={y} x2={x + baseDx} y2={y + baseDy} stroke="#475569" strokeWidth="1.4" strokeDasharray="2 2" />
+                            {/* Vivid causal resultant vector */}
+                            <line
+                              x1={x}
+                              y1={y}
+                              x2={x + baseDx + actDx}
+                              y2={y + baseDy + actDy}
+                              stroke="#34d399"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              markerEnd="url(#arrV40)"
+                            />
+                          </g>
+                        );
+                      })
+                    )}
+                    <text x="176" y="156" textAnchor="middle" fill="#a7f3d0" fontSize="9.2" fontFamily="JetBrains Mono, monospace">
+                      {t('灰虛線=慣性基線 · 綠實箭頭=方向盤/煞車真實因果響應！', 'Grey=Inertia base · Emerald=True Causal Steer/Brake Δflow!')}
+                    </text>
+                  </svg>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
         {/* Progress Overview Strip */}
         <div
           style={{

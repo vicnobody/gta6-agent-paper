@@ -238,6 +238,7 @@ export interface EquationBlock {
 }
 
 export type InteractiveWidgetId =
+  | 'six_walls_interactive_lab'
   | 'latency_simulator'
   | 'stage1_stitched_arch'
   | 'model_paradigm_race'
@@ -246,8 +247,10 @@ export type InteractiveWidgetId =
   | 'stage2_dual_lane_arch'
   | 'convergence_comparator'
   | 'visual_ab_loupe'
+  | 'minimap_3d_lag_sim'
   | 'stage3_control_sandbox'
   | 'hierarchy_fsm_callgraph'
+  | 'reward_hacking_sim'
   | 'benchmarks_sprint_dashboard'
   | 'stage4_objective_flywheel'
   | 'sprint_scoreboard_table'

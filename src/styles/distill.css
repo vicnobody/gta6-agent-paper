@@ -1808,12 +1808,31 @@ code {
   transform: translateY(-1px);
 }
 
+#widget-six-walls-lab,
 #widget-model-paradigm-race,
 #widget-visual-ab-loupe,
 #widget-epoch-evolution-cinema,
 #widget-labeler-challenge,
-#widget-hierarchy-fsm-callgraph {
+#widget-minimap-3d-lag-sim,
+#widget-hierarchy-fsm-callgraph,
+#widget-reward-hacking-sim,
+#widget-v4-causal-wheel {
   scroll-margin-top: 86px;
+}
+
+/* Phase 9: Six Walls Grid & V4.0 Causal Wheel 3-Col Grid */
+.six-wall-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.v4-causal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(190px, 0.72fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: stretch;
 }
 
 /* Phase 5 & 6: Unfolded Training Pipeline Lab & Appendix Frame+DualSense Player */
@@ -2078,7 +2097,9 @@ code {
 @media (max-width: 1180px) {
   .loupe-split-with-origin,
   .epoch-cinema-grid,
-  .labeler-playground-grid {
+  .labeler-playground-grid,
+  .six-wall-grid,
+  .v4-causal-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .loupe-zoom-grid.cols-3 {

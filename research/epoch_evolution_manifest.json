@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "generatedAt": "2026-12-27",
   "modelLabel": "V2.2-Final Stage A (ConvNeXt-Femto 5.315M · 12 Epochs)",
   "heldOutSummary": {
@@ -8,12 +8,15 @@
     "semSegMiouPct": 75.5,
     "deployLatencyMs": 4.87
   },
-  "totalSizeKB": 153.8,
+  "totalScenes": 5,
+  "totalSizeKB": 385.2,
   "scenes": [
     {
       "id": "evo_day_boulevard_suv",
-      "label_zh": "日間棕櫚大道 SUV (Golden50 #04)",
-      "label_en": "Daytime Palm Boulevard SUV (Golden50 #04)",
+      "label_zh": "日間大道 SUV",
+      "label_en": "Daytime SUV",
+      "sceneTag_zh": "Golden50 #04 · 日間棕櫚大道",
+      "sceneTag_en": "Golden50 #04 · Daytime Palm Boulevard",
       "earlyPsnrDb": 20.6,
       "finalPsnrDb": 48.2,
       "earlyDepthDb": 22.8,
@@ -29,8 +32,10 @@
     },
     {
       "id": "evo_night_reflections",
-      "label_zh": "夜間反光街道 (Golden50 #08)",
-      "label_en": "Night Street Reflections (Golden50 #08)",
+      "label_zh": "夜間反光街道",
+      "label_en": "Night Reflections",
+      "sceneTag_zh": "Golden50 #08 · 夜間低光反光",
+      "sceneTag_en": "Golden50 #08 · Night Street Reflections",
       "earlyPsnrDb": 25.5,
       "finalPsnrDb": 52.5,
       "earlyDepthDb": 22.2,
@@ -43,6 +48,63 @@
       "teacherDepthPath": "media_fallback/epoch_evo/night_teacher_depth.jpg",
       "depthLegend_zh": "亮黃＝近距紅車尾燈 · 橘紫＝前方暗車與路樹 · 黑紫＝深夜背景",
       "depthLegend_en": "Bright Yellow = Near Rear Car · Orange/Purple = Far Dark Car & Trees · Black = Night Sky"
+    },
+    {
+      "id": "evo_harbor_water_coast",
+      "label_zh": "港灣水域碼頭",
+      "label_en": "Harbor Water",
+      "sceneTag_zh": "Golden50 #46 · 港灣快艇與防波木堤",
+      "sceneTag_en": "Golden50 #46 · Harbor Boat & Timber Pier",
+      "earlyPsnrDb": 22.3,
+      "finalPsnrDb": 50.3,
+      "earlyDepthDb": 18.6,
+      "finalDepthDb": 29.0,
+      "originRgbPath": "media_fallback/epoch_evo/harbor_origin_rgb.jpg",
+      "earlyRgbPath": "media_fallback/epoch_evo/harbor_early_rgb.jpg",
+      "finalRgbPath": "media_fallback/epoch_evo/harbor_final_rgb.jpg",
+      "earlyDepthPath": "media_fallback/epoch_evo/harbor_early_depth.jpg",
+      "finalDepthPath": "media_fallback/epoch_evo/harbor_final_depth.jpg",
+      "teacherDepthPath": "media_fallback/epoch_evo/harbor_teacher_depth.jpg",
+      "depthLegend_zh": "亮黃＝近景主角與快艇舵臺 · 橘紫＝輪胎防撞墊與木堤岸壁 · 深紫＝上方天空",
+      "depthLegend_en": "Bright Yellow = Player & Boat Console · Orange/Purple = Tire Fenders & Timber Seawall · Deep Purple = Upper Sky"
+    },
+    {
+      "id": "evo_tight_obstacles",
+      "label_zh": "路緣障礙圍欄",
+      "label_en": "Tight Obstacles",
+      "sceneTag_zh": "Golden50 #48 · 工地圍欄、防撞桶與紅車",
+      "sceneTag_en": "Golden50 #48 · Roadside Barriers, Barrels & Parked SUV",
+      "earlyPsnrDb": 20.9,
+      "finalPsnrDb": 48.2,
+      "earlyDepthDb": 21.2,
+      "finalDepthDb": 32.5,
+      "originRgbPath": "media_fallback/epoch_evo/obstacles_origin_rgb.jpg",
+      "earlyRgbPath": "media_fallback/epoch_evo/obstacles_early_rgb.jpg",
+      "finalRgbPath": "media_fallback/epoch_evo/obstacles_final_rgb.jpg",
+      "earlyDepthPath": "media_fallback/epoch_evo/obstacles_early_depth.jpg",
+      "finalDepthPath": "media_fallback/epoch_evo/obstacles_final_depth.jpg",
+      "teacherDepthPath": "media_fallback/epoch_evo/obstacles_teacher_depth.jpg",
+      "depthLegend_zh": "亮黃＝近距路緣地面與鐵蓋 · 橘紫＝紅色停靠車、工人與樓梯護欄 · 黑紫＝高光天空",
+      "depthLegend_en": "Bright Yellow = Near Curb & Ground · Orange/Purple = Red SUV, Worker & Stair Railings · Dark = Bright Sky"
+    },
+    {
+      "id": "evo_active_highway_traffic",
+      "label_zh": "多車動態幹道",
+      "label_en": "Active Highway",
+      "sceneTag_zh": "Golden50 #13 · 多車道陽光交叉路口",
+      "sceneTag_en": "Golden50 #13 · Multi-Car Moving Boulevard",
+      "earlyPsnrDb": 20.9,
+      "finalPsnrDb": 48.9,
+      "earlyDepthDb": 20.9,
+      "finalDepthDb": 26.5,
+      "originRgbPath": "media_fallback/epoch_evo/highway_origin_rgb.jpg",
+      "earlyRgbPath": "media_fallback/epoch_evo/highway_early_rgb.jpg",
+      "finalRgbPath": "media_fallback/epoch_evo/highway_final_rgb.jpg",
+      "earlyDepthPath": "media_fallback/epoch_evo/highway_early_depth.jpg",
+      "finalDepthPath": "media_fallback/epoch_evo/highway_final_depth.jpg",
+      "teacherDepthPath": "media_fallback/epoch_evo/highway_teacher_depth.jpg",
+      "depthLegend_zh": "亮黃橘＝自車藍色轎車與近距車道 · 暗紫＝前方橫向白車、路樹與高樓 · 黑＝遠天",
+      "depthLegend_en": "Bright Orange = Ego Blue Sedan & Near Lane · Purple = Crossing White Car, Palms & Hotel · Black = Sky"
     }
   ],
   "epochs": [
@@ -139,8 +201,8 @@
       "clarityProgress": 0.76,
       "depthProgress": 0.78,
       "milestoneTag": null,
-      "teacherNote_zh": "Epoch 7（細部幾何收斂）：邁入 48 dB 區間，路緣棕櫚樹與並排車輛的縱深斷層逐步對齊 335M 老師。",
-      "teacherNote_en": "Epoch 7 (Fine Geometry): Passing 48 dB, roadside palms and multi-car depth layers align closely with the 335M teacher."
+      "teacherNote_zh": "Epoch 7（細部幾何收斂）：邁入 48 dB 區間，路緣棕櫚樹、碼頭防撞墊與並排車輛的縱深斷層逐步對齊 335M 老師。",
+      "teacherNote_en": "Epoch 7 (Fine Geometry): Passing 48 dB, roadside palms, dock fenders, and multi-car depth layers align closely with the 335M teacher."
     },
     {
       "ep": 8,
@@ -187,8 +249,8 @@
       "clarityProgress": 0.97,
       "depthProgress": 0.97,
       "milestoneTag": null,
-      "teacherNote_zh": "Epoch 11（突破 50 dB）：視覺重建正式跨過 50.16 dB，細微的路面裂縫與暗部車輪輪廓都清晰可辨。",
-      "teacherNote_en": "Epoch 11 (Clears 50 dB): Reconstruction crosses 50.16 dB, resolving fine asphalt texture and dark wheel wells."
+      "teacherNote_zh": "Epoch 11（突破 50 dB）：視覺重建正式跨過 50.16 dB，細微的路面裂縫、欄杆結構與暗部車輪輪廓都清晰可辨。",
+      "teacherNote_en": "Epoch 11 (Clears 50 dB): Reconstruction crosses 50.16 dB, resolving fine asphalt texture, railings, and dark wheel wells."
     },
     {
       "ep": 12,

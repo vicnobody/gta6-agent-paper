@@ -35,6 +35,7 @@ import {
   loadMediaManifest,
   loadMetricsData,
   loadMetricsRaw,
+  loadPhase9ExamplesManifest,
   loadTrainingPipelineSpec,
   loadTrainingSamplesManifest,
   loadVisualCompareManifest,
@@ -64,6 +65,7 @@ export const App: React.FC = () => {
   const trainingPipelineSpec = useMemo(() => loadTrainingPipelineSpec(), []);
   const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
   const epochEvolutionManifest = useMemo(() => loadEpochEvolutionManifest(), []);
+  const phase9ExamplesManifest = useMemo(() => loadPhase9ExamplesManifest(), []);
   const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
   const annotationExamplesManifest = useMemo(() => loadAnnotationExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
@@ -396,18 +398,21 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {/* Phase 8: Playable Highlights Quick-Jump Bar */}
+          {/* Phase 8 & 9: Playable Highlights Quick-Jump Bar across EVERY Stage! */}
           <div className="hero-playable-bar" data-testid="hero-playable-bar" aria-label={t('互動體驗快速入口', 'Playable Highlights')}>
             <span className="hero-playable-label">
-              🎮 {t('互動體驗快速入口：', 'PLAYABLE HIGHLIGHTS:')}
+              🎮 {t('全章節互動沙盒快速入口：', 'PLAYABLE LABS (ALL STAGES):')}
             </span>
             {[
+              { href: '#widget-six-walls-lab', zh: '🧱 6 大物理高牆實驗室', en: '🧱 6-Walls Stress Lab' },
               { href: '#widget-model-paradigm-race', zh: '⚡ 667× 延遲賽車', en: '⚡ 667x Latency Race' },
               { href: '#widget-visual-ab-loupe', zh: '🔬 原圖+深度透視放大鏡', en: '🔬 RGB + Depth Loupe' },
-              { href: '#widget-epoch-evolution-cinema', zh: '📈 看模型逐 Epoch 變清晰', en: '📈 Epoch Learning Cinema' },
-              { href: '#widget-labeler-challenge', zh: '🎯 換你當標注員測驗', en: '🎯 Labeler Quiz & TTC' },
-              { href: '#widget-hierarchy-fsm-callgraph', zh: '🗺️ 24 節點 Call Graph 演練', en: '🗺️ 24-Node Call Graph' },
-              { href: '#appendix-dataset-player', zh: '🎮 逐幀 PS5 手把播放器', en: '🎮 Frame DualSense Player' },
+              { href: '#widget-epoch-evolution-cinema', zh: '📈 5 場景 Epoch 學習動畫', en: '📈 5-Scene Epoch Cinema' },
+              { href: '#widget-labeler-challenge', zh: '🎯 8 題標注大師測驗', en: '🎯 8-Case Labeler Quiz' },
+              { href: '#widget-minimap-3d-lag-sim', zh: '🗺️ 小地圖延遲模擬器', en: '🗺️ Minimap Lag Sim' },
+              { href: '#widget-reward-hacking-sim', zh: '😈 防作弊 S15 計分沙盒', en: '😈 Anti-Cheat S15 Sim' },
+              { href: '#widget-v4-causal-wheel', zh: '🧪 V4.0 因果方向盤', en: '🧪 V4.0 Causal Wheel' },
+              { href: '#appendix-dataset-player', zh: '🎮 逐幀 PS5 手把播放器', en: '🎮 Frame DualSense' },
             ].map((item) => (
               <a key={item.href} href={item.href} className="hero-playable-pill">
                 {t(item.zh, item.en)}
@@ -676,6 +681,7 @@ export const App: React.FC = () => {
                   trainingPipelineSpec={trainingPipelineSpec}
                   trainingSamplesManifest={trainingSamplesManifest}
                   epochEvolutionManifest={epochEvolutionManifest}
+                  phase9ExamplesManifest={phase9ExamplesManifest}
                   journalMethodologySpec={journalMethodologySpec}
                   annotationExamplesManifest={annotationExamplesManifest}
                   appendixDatasetSpec={appendixDatasetSpec}

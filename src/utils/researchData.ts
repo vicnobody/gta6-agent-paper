@@ -585,6 +585,10 @@ export function loadEpochEvolutionManifest(): any | null {
   return getResearchJson('epoch_evolution_manifest.json');
 }
 
+export function loadPhase9ExamplesManifest(): any | null {
+  return getResearchJson('phase9_examples_manifest.json');
+}
+
 export function loadVisualStoryboardsManifest(): {
   items: any[];
   map: Map<string, any>;

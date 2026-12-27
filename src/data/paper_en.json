@@ -185,7 +185,7 @@
             },
             {
               "symbol": "T_{\\text{RL}}",
-              "meaning": "Wall-clock days required for $N_{\\text{steps}}$ of online RL at $1\\times$ real-time. At $f_{\\text{ctrl}} = 20\\text{ Hz}$, DreamerV3's $10^8$ steps demand $57.9$ continuous days without resets [@dreamerv32025]."
+              "meaning": "Wall-clock days required for $N_{\\text{steps}}$ of online RL at $1\\times$ real-time. At $f_{\\text{ctrl}} = 20\\text{ Hz}$, DreamerV3's $10^8$ steps demand 57.9 continuous days without resets [@dreamerv32025]."
             }
           ]
         },
@@ -263,6 +263,14 @@
           "id": "sec-1-problem-six-walls",
           "level": 2,
           "text": "The Six Structural Walls Governing Black-Box Console AI"
+        },
+        {
+          "type": "widget",
+          "widgetId": "six_walls_interactive_lab",
+          "id": "w-six-walls-lab",
+          "title": "Interactive Stress Lab: Experience All Six Black-Box PS5 Physical Walls (6 Live Visual Cases)",
+          "subtitle": "Switch across all 6 walls with real GTA VI frames: 1× clock sample race, Cheat RAM vs. Raw Pixels toggle, 3D camera-pan optical flow drift, 3-mode control switcher, single-mistake penalty timeline, and Apple M4 16GB contention vs. Pure-ANE isolation.",
+          "layout": "wide"
         },
         {
           "type": "list",
@@ -556,7 +564,7 @@
           "widgetId": "training_pipeline_lab",
           "id": "w-training-pipeline-lab",
           "title": "Unfolded 4-Block Visual Training Lab: Side-by-Side Vision → Pos/Neg Annotation → World Model Training → Inference Stripping",
-          "subtitle": "All four blocks vertically expanded with zero hidden tabs: Block 1 pairs 5.3M Student & 335M Teacher Depth + SemSeg side-by-side (zero toggle) across 25 real samples; Block 2 shows 5-step annotation + 12 real Pos/Neg/Hard-Neg/Rejected crops; Block 3 unfolds RoPE World Model +1f/+5f/+10f Flow-Warp; Block 4 audits 8 stripped components (0.00 ms) vs. 5 deployed Pure-ANE modules.",
+          "subtitle": "All four blocks expanded: Block 1 pairs 5.3M Student & 335M Teacher Depth + SemSeg side-by-side (25 samples, zero toggle, sync crosshair + RGB overlay) plus a 5-scene Epoch 0–12 Learning Cinema; Block 2 combines a live Steep Sigmoid TTC slider, 8-question real-frame Labeler Challenge, and 12 Pos/Neg cards; Block 3 unfolds RoPE World Model +1/+5/+10 Flow-Warp; Block 4 audits 8 stripped components (0.00 ms) vs. 5 deployed Pure-ANE modules.",
           "layout": "wide"
         },
         {
@@ -652,7 +660,7 @@
           "type": "widget",
           "widgetId": "world_model_explorer",
           "title": "Interactive Architecture Explorer: Vision Encoder ↔ World Model & Label Contamination",
-          "subtitle": "Click any module to inspect exact FP16 tensor shapes and ANE latency, and toggle Label Contamination to see how noisy supervision distorts specific heads without erasing latent gains.",
+          "subtitle": "Click any tensor module for shapes and M4 ANE latency, and open the 4-case Real Contamination Inspector (RT-01..RT-04) showing real poisoned symptoms vs. forensic fix deltas.",
           "layout": "wide"
         },
         {
@@ -1194,6 +1202,14 @@
         },
         {
           "type": "widget",
+          "widgetId": "minimap_3d_lag_sim",
+          "id": "w-minimap-3d-lag-sim",
+          "title": "Interactive Simulator: Drag +88 ms 3D Vision vs. +243 ms Minimap Lag & Test 3D+Minimap Fusion",
+          "subtitle": "Play the corner entry and toggle Pure Minimap (57.24% premature wall-steer risk) vs. Fused 3D Vision + Minimap (4.1% centered), dragging radar delay (0–243 ms) live.",
+          "layout": "wide"
+        },
+        {
+          "type": "widget",
           "widgetId": "stage3_control_sandbox",
           "title": "Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph",
           "subtitle": "Tab A scrubs lookahead horizons across real failure scenarios with Flow-Warp and PhysRisk toggles; Tab B explores the 24-node Skill FSM Call Graph and K6 action-mask whitelists.",
@@ -1269,6 +1285,14 @@
               "meaning": "1 Hz Live Vitality Sparkline (< 0.05 ms CPU): sums progress(0–60)+safety(0–25)+stage(0–15)-stall(0–100)+survival(+20). Triggers Active Survival SF below 40 or 10s slope < -12; busts/wasted/TriLeak slam $V(t) \\le 5$."
             }
           ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "reward_hacking_sim",
+          "id": "w-reward-hacking-sim",
+          "title": "Interactive Anti-Cheat Sandbox: Try Gaming Old Loose Scoring vs. Strict S15 (4 Real Cases + Vitality Curve)",
+          "subtitle": "Load Pillar Pin Stall, Ep 08 Harbor Drop, Ep 06 Police Box-In, or Ep 12 Night Gold, adjust dead-time/steals/TriLeak sliders, and flip Old Loose vs. Strict S15 to watch both the score gauge and 60s Vitality Sparkline V(t) react live.",
+          "layout": "wide"
         },
         {
           "type": "callout",
@@ -1540,7 +1564,7 @@
           "type": "widget",
           "widgetId": "roadmap_v4_board",
           "title": "Stage 5 (V4.0) Living Roadmap & Interactive Task Board",
-          "subtitle": "Bound directly to src/data/roadmap_v4.json (4 milestones, 14 concrete tasks). Filter by status/priority/owner, test status changes live in-browser, and click 'Export Updated roadmap_v4.json' to commit back to git.",
+          "subtitle": "Features an interactive V3.3 Inertia (0.236 px) vs. V4.0 Causal Flow Virtual Steering Wheel sandbox at top, paired with our live src/data/roadmap_v4.json tracker (4 milestones, 14 tasks, filterable with one-click JSON export).",
           "layout": "wide"
         }
       ]

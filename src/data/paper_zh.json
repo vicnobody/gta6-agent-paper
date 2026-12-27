@@ -185,7 +185,7 @@
             },
             {
               "symbol": "T_{\\text{RL}}",
-              "meaning": "在 $1\\times$ 不可加速的真實時鐘下，跑滿 $N_{\\text{steps}}$ 步強化學習所需的連續牆鐘天數。以 DreamerV3 的 $10^8$ 步在 $20\\text{ Hz}$ 計算，需要整整 $57.9$ 天不中斷遊玩 [@dreamerv32025]。"
+              "meaning": "在 $1\\times$ 不可加速的真實時鐘下，跑滿 $N_{\\text{steps}}$ 步強化學習所需的連續牆鐘天數。以 DreamerV3 的 $10^8$ 步在 $20\\text{ Hz}$ 計算，需要整整 57.9 天不中斷遊玩 [@dreamerv32025]。"
             }
           ]
         },
@@ -265,13 +265,21 @@
           "text": "主導十天架構演化的六道結構性高牆"
         },
         {
+          "type": "widget",
+          "widgetId": "six_walls_interactive_lab",
+          "id": "w-six-walls-lab",
+          "title": "互動壓力測試實驗室：親手體驗黑箱 PS5 的六道物理高牆（6 組實機視覺案例）",
+          "subtitle": "點擊 6 道高牆分頁動手測試：1× 時鐘樣本賽跑、作弊 RAM 視角與真實黑盒像素切換、3D 鏡頭偏航流場、三種控制域切換、單次誤按代價時間軸，以及 Apple M4 16GB 記憶體爭搶與純 ANE 隔離。",
+          "layout": "wide"
+        },
+        {
           "type": "list",
           "style": "numbered",
           "title": "主導全專案十天演化的六道結構性高牆",
           "items": [
             {
               "lead": "高牆 1：不可加速的 $1\\times$ 時鐘與盲駕距離",
-              "detail": "單機 PS5 $20\\text{ Hz}$ 跑 $1\\text{ 億}$ 步需 $57.9$ 天；高速 $60\\text{ km/h}$ 下延遲 $2\\text{ s}$ 等於盲滑 $33.3\\text{ m}$。"
+              "detail": "單機 PS5 $20\\text{ Hz}$ 跑 $1\\text{ 億}$ 步需 57.9 天；高速 $60\\text{ km/h}$ 下延遲 $2\\text{ s}$ 等於盲滑 $33.3\\text{ m}$。"
             },
             {
               "lead": "高牆 2：零 RAM、零 API 的純像素黑箱",
@@ -556,7 +564,7 @@
           "widgetId": "training_pipeline_lab",
           "id": "w-training-pipeline-lab",
           "title": "展開式四區塊視覺訓練實驗室：視覺並排蒸餾 → 資料標注正負樣本 → 世界模型訓練 → Inference 元件拔除",
-          "subtitle": "四大區塊垂直全展開、零隱藏分頁：區塊 1 以 25 組樣本並排顯示 5.3M 學生與 335M 老師深度及語意（免切換）；區塊 2 呈現 5 步標注與 12 組正／負／困難負／剔除實拍案例；區塊 3 展開 RoPE 世界模型與 +1f/+5f/+10f 光流訓練；區塊 4 列帳推論拔除 8 元件（0.00 ms）vs. 保留 5 模組。",
+          "subtitle": "四大區塊全展開：區塊 1 並排顯示 5.3M 學生與 335M 老師深度及語意（25 組樣本、免切換、同步準星＋原圖輪廓疊合）與 5 場景逐 Epoch 學習動畫；區塊 2 內建 Steep Sigmoid TTC 滑桿、8 題「換你當標注員」實拍測驗與 12 組正負範例；區塊 3 展開 RoPE 世界模型＋+1/+5/+10 光流訓練；區塊 4 列帳推論拔除 8 元件（0.00 ms）vs. 保留 5 模組。",
           "layout": "wide"
         },
         {
@@ -652,7 +660,7 @@
           "type": "widget",
           "widgetId": "world_model_explorer",
           "title": "互動架構探索器：Vision Encoder ↔ World Model 張量流與「污染標籤」模擬",
-          "subtitle": "點擊流程中任一模組檢查真實維度與 M4 ANE 毫秒成本，並開啟「污染標籤模擬」直觀理解標籤雜訊如何扭曲監督卻未抵銷表徵躍升。",
+          "subtitle": "點擊任一模組檢查張量維度與 M4 ANE 毫秒成本，並開啟「4 大實測標籤污染案例檢視器（RT-01..RT-04）」對照真實汙染畫面與法證修復成效。",
           "layout": "wide"
         },
         {
@@ -1194,6 +1202,14 @@
         },
         {
           "type": "widget",
+          "widgetId": "minimap_3d_lag_sim",
+          "id": "w-minimap-3d-lag-sim",
+          "title": "互動模擬器：拖曳 +88 ms 3D 畫面 vs. +243 ms 小地圖延遲，實測三合一走廊融合",
+          "subtitle": "點擊「模擬入彎過街」並切換「僅看小地圖（57.24% 提早撞牆風險）」與「3D 視覺＋小地圖融合（4.1% 安全居中）」，親手拖曳小地圖延遲滑桿（0–243 ms）觀察轉向失誤如何發生。",
+          "layout": "wide"
+        },
+        {
+          "type": "widget",
           "widgetId": "stage3_control_sandbox",
           "title": "互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖",
           "subtitle": "Tab A 切換夜間車流、港灣水域與烈日車頂場景拖曳前瞻步數；Tab B 點擊 24 節點 Skill FSM 檢視 K6 動作白名單遮罩與轉移邏輯。",
@@ -1269,6 +1285,14 @@
               "meaning": "1 Hz 即時活力曲線（`V3LiveVitalityScoreTracker.swift`，< 0.05 ms CPU），由進度(0–60)+安全(0–25)+階段(0–15)-卡死懲罰(0–100)+脫困加分(+20) 計算；當 $V(t) < 40$ 或 10 秒斜率 $< -12$ 自動觸發 Survival SF，逮捕／死亡／跳車瞬間壓至 $\\le 5$。"
             }
           ]
+        },
+        {
+          "type": "widget",
+          "widgetId": "reward_hacking_sim",
+          "id": "w-reward-hacking-sim",
+          "title": "互動反作弊考卷沙盒：試著騙過舊版寬鬆計分 vs. Strict S15（4 組實機策略＋即時活力曲線）",
+          "subtitle": "切換撞柱發呆、Ep 08 港灣落水、Ep 06 一星警車與 Ep 12 黃金夜跑四組實拍案例，拖曳死機時間／偷車／誤跳車滑桿並切換「舊版寬鬆 vs. Strict S15」，直擊分數與 60 秒活力曲線 V(t) 的瞬間反轉。",
+          "layout": "wide"
         },
         {
           "type": "callout",
@@ -1540,7 +1564,7 @@
           "type": "widget",
           "widgetId": "roadmap_v4_board",
           "title": "Stage 5（V4.0）活路線圖與互動任務看板",
-          "subtitle": "直接讀取 src/data/roadmap_v4.json（4 大里程碑、14 項具體驗收任務）。支援篩選狀態／負責人、於瀏覽器預覽切換任務進度，並一鍵匯出更新後的 roadmap_v4.json 提交回 git。",
+          "subtitle": "上方內建「V3.3 慣性捷徑（0.236 px）vs. V4.0 因果分解虛擬方向盤」動手拖曳轉向與油門煞車觀察光流響應；下方直連 src/data/roadmap_v4.json（4 里程碑、14 項任務）支援篩選、預覽切換並一鍵匯出 JSON。",
           "layout": "wide"
         }
       ]

@@ -123,7 +123,7 @@ $$
 
 - `$\Delta d_{\text{blind}}$`: 代理在等待推論結果回傳期間，車輛完全失明滑行的距離（公尺）。車速 $v = 72\text{ km/h} = 20\text{ m/s}$ 時，雲端 VLM 的 $1.5\text{–}2.7\text{ s}$ 延遲等於盲開 $30\text{–}54$ 公尺。
 - `$\tau_{\text{total}}$`: 端到端總閉環延遲（涵蓋影像擷取、神經推論、網路傳送與遊戲引擎渲染回應）。
-- `$T_{\text{RL}}$`: 在 $1\times$ 不可加速的真實時鐘下，跑滿 $N_{\text{steps}}$ 步強化學習所需的連續牆鐘天數。以 DreamerV3 的 $10^8$ 步在 $20\text{ Hz}$ 計算，需要整整 $57.9$ 天不中斷遊玩 [[9]](#ref-zh-dreamerv32025)。
+- `$T_{\text{RL}}$`: 在 $1\times$ 不可加速的真實時鐘下，跑滿 $N_{\text{steps}}$ 步強化學習所需的連續牆鐘天數。以 DreamerV3 的 $10^8$ 步在 $20\text{ Hz}$ 計算，需要整整 57.9 天不中斷遊玩 [[9]](#ref-zh-dreamerv32025)。
 
 **表 1：黑箱 PS5 GTA VI 與四大經典 AI 基準之結構性難度對照（資料來源：related_work_audit.md）**
 
@@ -140,9 +140,12 @@ $$
 
 ### 主導十天架構演化的六道結構性高牆
 
+> **[Interactive Explorable Module: `six_walls_interactive_lab`]** — **互動壓力測試實驗室：親手體驗黑箱 PS5 的六道物理高牆（6 組實機視覺案例）**
+> 點擊 6 道高牆分頁動手測試：1× 時鐘樣本賽跑、作弊 RAM 視角與真實黑盒像素切換、3D 鏡頭偏航流場、三種控制域切換、單次誤按代價時間軸，以及 Apple M4 16GB 記憶體爭搶與純 ANE 隔離。
+
 **主導全專案十天演化的六道結構性高牆**
 
-1. **高牆 1：不可加速的 $1\times$ 時鐘與盲駕距離**: 單機 PS5 $20\text{ Hz}$ 跑 $1\text{ 億}$ 步需 $57.9$ 天；高速 $60\text{ km/h}$ 下延遲 $2\text{ s}$ 等於盲滑 $33.3\text{ m}$。
+1. **高牆 1：不可加速的 $1\times$ 時鐘與盲駕距離**: 單機 PS5 $20\text{ Hz}$ 跑 $1\text{ 億}$ 步需 57.9 天；高速 $60\text{ km/h}$ 下延遲 $2\text{ s}$ 等於盲滑 $33.3\text{ m}$。
 2. **高牆 2：零 RAM、零 API 的純像素黑箱**: 沒有車速、點火、座位或撞牆旗標——連 PS5 30 FPS 畫質模式重複塞進 60 Hz 串流都得靠像素鑑識抓出。
 3. **高牆 3：第三人稱動態鏡頭耦合**: 遊戲鏡頭混入隱藏自動回正，開環偏航 5–8 s 即漂移 $20^{\circ}\text{–}45^{\circ}$；暗橋與對向車流易騙過單幀分類器與光流車速表。
 4. **高牆 4：四種互斥控制域塞進單一任務**: 「偷車 → 設導航 → 賣車」同時橫跨步行伺服、毫秒 QTE、暫停地圖選單與 60 Hz 連續閃避，單一模型無法通吃。
@@ -262,7 +265,7 @@ $$
 直接回答最核心問題：**是的——335M 單目深度與 8 類語意分割確實在 Stage 1-A 與 No-Skip RGB（3.58M）同步聯合訓練！** 下方展開式四區塊實驗室直接並排呈現 25 組實拍解碼與 335M 老師真值（免切換），並一口氣展開 12 組正負標注實例、世界模型訓練與推論拔除總帳。
 
 > **[Interactive Explorable Module: `training_pipeline_lab`]** — **展開式四區塊視覺訓練實驗室：視覺並排蒸餾 → 資料標注正負樣本 → 世界模型訓練 → Inference 元件拔除**
-> 四大區塊垂直全展開、零隱藏分頁：區塊 1 以 25 組樣本並排顯示 5.3M 學生與 335M 老師深度及語意（免切換）；區塊 2 呈現 5 步標注與 12 組正／負／困難負／剔除實拍案例；區塊 3 展開 RoPE 世界模型與 +1f/+5f/+10f 光流訓練；區塊 4 列帳推論拔除 8 元件（0.00 ms）vs. 保留 5 模組。
+> 四大區塊全展開：區塊 1 並排顯示 5.3M 學生與 335M 老師深度及語意（25 組樣本、免切換、同步準星＋原圖輪廓疊合）與 5 場景逐 Epoch 學習動畫；區塊 2 內建 Steep Sigmoid TTC 滑桿、8 題「換你當標注員」實拍測驗與 12 組正負範例；區塊 3 展開 RoPE 世界模型＋+1/+5/+10 光流訓練；區塊 4 列帳推論拔除 8 元件（0.00 ms）vs. 保留 5 模組。
 
 <a id="zh-sec-3-stage2-data-annotation"></a>
 
@@ -306,7 +309,7 @@ $$
 - `$\text{OOD\_conf}_t$`: 比較上一拍預測的潛空間 $\hat{\mathbf{z}}_t$ 與剛抵達真實觀測 $\mathbf{z}_t$ 的誤差；搭配異方差動作信心（`act_conf`，與真實測試誤差相關係數 $r = -0.3294$）與驗證集溫度縮放（`T_risk = 2.3667`，測試 `ECE = 0.0961`），僅增加 1.2K 參數、+0.00 ms ANE 延遲。
 
 > **[Interactive Explorable Module: `world_model_explorer`]** — **互動架構探索器：Vision Encoder ↔ World Model 張量流與「污染標籤」模擬**
-> 點擊流程中任一模組檢查真實維度與 M4 ANE 毫秒成本，並開啟「污染標籤模擬」直觀理解標籤雜訊如何扭曲監督卻未抵銷表徵躍升。
+> 點擊任一模組檢查張量維度與 M4 ANE 毫秒成本，並開啟「4 大實測標籤污染案例檢視器（RT-01..RT-04）」對照真實汙染畫面與法證修復成效。
 
 > **[Interactive Explorable Module: `stage2_dual_lane_arch`]** — **互動系統圖：Apple M4 三泳道硬體零爭搶隔離與 V2.2-Final 訓練／部署張量計算圖**
 > Tab A 展示 M4 Metal GPU（S2/S1）與 Pure-ANE（0% GPU · 4.87 ms）如何徹底隔離；Tab B 互動檢視訓練專用像素解碼器如何於部署端 0.00 ms 剝離。
@@ -516,6 +519,9 @@ $$
 > 右上角已將左下小地圖 2 倍放大：轉彎時 3D 路面早已先彎過，左下小地圖紫青色路線卻慢了 155 ms 才更新，直接造成 57.24% 提前撞牆風險。
 > - ****: BEFORE 放大右上小地圖可見右轉箭頭已亮，但 3D 前方右側仍有並行 SUV——盲從小地圖猛切必撞。 → AFTER 以 3D 深度淨空與光流為優先避讓車流、小地圖只負責遠端路口微調，夜間霓虹高速穩穩置中。
 
+> **[Interactive Explorable Module: `minimap_3d_lag_sim`]** — **互動模擬器：拖曳 +88 ms 3D 畫面 vs. +243 ms 小地圖延遲，實測三合一走廊融合**
+> 點擊「模擬入彎過街」並切換「僅看小地圖（57.24% 提早撞牆風險）」與「3D 視覺＋小地圖融合（4.1% 安全居中）」，親手拖曳小地圖延遲滑桿（0–243 ms）觀察轉向失誤如何發生。
+
 > **[Interactive Explorable Module: `stage3_control_sandbox`]** — **互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖**
 > Tab A 切換夜間車流、港灣水域與烈日車頂場景拖曳前瞻步數；Tab B 點擊 24 節點 Skill FSM 檢視 K6 動作白名單遮罩與轉移邏輯。
 
@@ -562,6 +568,9 @@ $$
 - `$\max(0, 5 - T_{\text{dead}})$`: 生存乘數 $A(t)$：零死機獲 5× 暴擊；一旦卡死／落水／被捕超過 5 分鐘，$A(t)$ 歸零並改由 $-400(T_{\text{dead}}-5)^2$ 持續失血。
 - `$W_k,\; U_{\text{eff}}$`: 有效遊玩佔比 $U_{\text{eff}}$ 乘上里程碑權重（偷車 +150、點火換位 +200、設噴漆廠 GPS +400、GPS 每推進 100 英尺 +50、入庫 0%-HUD V4 片 +800、**端到端賣車 +3,000**），且完成越快平方加權越高。
 - `$V(t) = 0.65V(t-1) + 0.35r(t)$`: 1 Hz 即時活力曲線（`V3LiveVitalityScoreTracker.swift`，< 0.05 ms CPU），由進度(0–60)+安全(0–25)+階段(0–15)-卡死懲罰(0–100)+脫困加分(+20) 計算；當 $V(t) < 40$ 或 10 秒斜率 $< -12$ 自動觸發 Survival SF，逮捕／死亡／跳車瞬間壓至 $\le 5$。
+
+> **[Interactive Explorable Module: `reward_hacking_sim`]** — **互動反作弊考卷沙盒：試著騙過舊版寬鬆計分 vs. Strict S15（4 組實機策略＋即時活力曲線）**
+> 切換撞柱發呆、Ep 08 港灣落水、Ep 06 一星警車與 Ep 12 黃金夜跑四組實拍案例，拖曳死機時間／偷車／誤跳車滑桿並切換「舊版寬鬆 vs. Strict S15」，直擊分數與 60 秒活力曲線 V(t) 的瞬間反轉。
 
 > **[VIC_DECISION] 人機決策點 #7：口述 S15 反作弊目標函數、反轉死機為生存學習並叫停過早訓練 V4.0 (2026-12-25 09:42–11:03 UTC)**
 >
@@ -680,7 +689,7 @@ $$
 > - ****: 狹窄後巷滿煞 L2 100% 並精細微調左舵 -0.48 閃過貨車——正是 V4.0 要攻克的極限操作。
 
 > **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5（V4.0）活路線圖與互動任務看板**
-> 直接讀取 src/data/roadmap_v4.json（4 大里程碑、14 項具體驗收任務）。支援篩選狀態／負責人、於瀏覽器預覽切換任務進度，並一鍵匯出更新後的 roadmap_v4.json 提交回 git。
+> 上方內建「V3.3 慣性捷徑（0.236 px）vs. V4.0 因果分解虛擬方向盤」動手拖曳轉向與油門煞車觀察光流響應；下方直連 src/data/roadmap_v4.json（4 里程碑、14 項任務）支援篩選、預覽切換並一鍵匯出 JSON。
 
 ---
 
@@ -1028,7 +1037,7 @@ $$
 
 - `$\Delta d_{\text{blind}}$`: Distance traveled completely blind while waiting for a control decision. At $v = 72\text{ km/h}$ ($20\text{ m/s}$), a $1.5\text{–}2.7\text{ s}$ cloud VLM round-trip means $30\text{–}54\text{ m}$ of blind travel.
 - `$\tau_{\text{total}}$`: End-to-end closed-loop latency (frame capture + neural inference + network + console rendering).
-- `$T_{\text{RL}}$`: Wall-clock days required for $N_{\text{steps}}$ of online RL at $1\times$ real-time. At $f_{\text{ctrl}} = 20\text{ Hz}$, DreamerV3's $10^8$ steps demand $57.9$ continuous days without resets [[9]](#ref-en-dreamerv32025).
+- `$T_{\text{RL}}$`: Wall-clock days required for $N_{\text{steps}}$ of online RL at $1\times$ real-time. At $f_{\text{ctrl}} = 20\text{ Hz}$, DreamerV3's $10^8$ steps demand 57.9 continuous days without resets [[9]](#ref-en-dreamerv32025).
 
 **Table 1: Structural Difficulty Matrix Comparing Black-Box PS5 GTA VI Against Standard AI Benchmarks (Source: related_work_audit.md)**
 
@@ -1044,6 +1053,9 @@ $$
 <a id="en-sec-1-problem-six-walls"></a>
 
 ### The Six Structural Walls Governing Black-Box Console AI
+
+> **[Interactive Explorable Module: `six_walls_interactive_lab`]** — **Interactive Stress Lab: Experience All Six Black-Box PS5 Physical Walls (6 Live Visual Cases)**
+> Switch across all 6 walls with real GTA VI frames: 1× clock sample race, Cheat RAM vs. Raw Pixels toggle, 3D camera-pan optical flow drift, 3-mode control switcher, single-mistake penalty timeline, and Apple M4 16GB contention vs. Pure-ANE isolation.
 
 **The Six Structural Walls Governing Our 10-Day Engineering Arc**
 
@@ -1167,7 +1179,7 @@ Our core principle is **train-heavy, deploy-featherweight**: 8 multi-task and fo
 Answering the core question directly: **YES — 335M monocular depth and 8-class SemSeg train directly inside Stage 1-A alongside 3.58M No-Skip RGB.** Our unfolded 4-block lab below shows 5.3M Student vs. 335M Teacher Depth side-by-side with zero toggle across 25 real samples, plus 12 Pos/Neg crops, World Model training, and Inference stripping.
 
 > **[Interactive Explorable Module: `training_pipeline_lab`]** — **Unfolded 4-Block Visual Training Lab: Side-by-Side Vision → Pos/Neg Annotation → World Model Training → Inference Stripping**
-> All four blocks vertically expanded with zero hidden tabs: Block 1 pairs 5.3M Student & 335M Teacher Depth + SemSeg side-by-side (zero toggle) across 25 real samples; Block 2 shows 5-step annotation + 12 real Pos/Neg/Hard-Neg/Rejected crops; Block 3 unfolds RoPE World Model +1f/+5f/+10f Flow-Warp; Block 4 audits 8 stripped components (0.00 ms) vs. 5 deployed Pure-ANE modules.
+> All four blocks expanded: Block 1 pairs 5.3M Student & 335M Teacher Depth + SemSeg side-by-side (25 samples, zero toggle, sync crosshair + RGB overlay) plus a 5-scene Epoch 0–12 Learning Cinema; Block 2 combines a live Steep Sigmoid TTC slider, 8-question real-frame Labeler Challenge, and 12 Pos/Neg cards; Block 3 unfolds RoPE World Model +1/+5/+10 Flow-Warp; Block 4 audits 8 stripped components (0.00 ms) vs. 5 deployed Pure-ANE modules.
 
 <a id="en-sec-3-stage2-data-annotation"></a>
 
@@ -1211,7 +1223,7 @@ $$
 - `$\text{OOD\_conf}_t$`: Instantaneous surprise between predicted $\hat{\mathbf{z}}_t$ and observed $\mathbf{z}_t$, paired with heteroscedastic `act_conf` ($r = -0.3294$ vs true Test control error) and post-hoc temperature scaling (`T_risk = 2.3667`, Test `ECE = 0.0961`).
 
 > **[Interactive Explorable Module: `world_model_explorer`]** — **Interactive Architecture Explorer: Vision Encoder ↔ World Model & Label Contamination**
-> Click any module to inspect exact FP16 tensor shapes and ANE latency, and toggle Label Contamination to see how noisy supervision distorts specific heads without erasing latent gains.
+> Click any tensor module for shapes and M4 ANE latency, and open the 4-case Real Contamination Inspector (RT-01..RT-04) showing real poisoned symptoms vs. forensic fix deltas.
 
 > **[Interactive Explorable Module: `stage2_dual_lane_arch`]** — **Interactive System Diagram: M4 3-Lane Hardware Isolation & V2.2-Final Train-vs-Deploy Graph**
 > Tab A contrasts M4 Metal GPU (S2/S1) against Pure-ANE (0% GPU · 4.87 ms); Tab B toggles training-only decoders stripped to 0.00 ms at CoreML export.
@@ -1421,6 +1433,9 @@ On Dec 24, Vic led a clean sweep—archiving legacy CV/BEV/Gemini engines to sla
 > Top-right inset magnifies the bottom-left minimap 2x: the 3D road turns 155 ms before the minimap updates, creating a 57.24% premature wall-steer trap.
 > - ****: BEFORE Zoomed minimap demands a hard right while a gold SUV occupies the 3D right lane—blind minimap steering crashes. → AFTER 3D depth clearance and flow govern instant lane centering while minimap biases upcoming turns cleanly.
 
+> **[Interactive Explorable Module: `minimap_3d_lag_sim`]** — **Interactive Simulator: Drag +88 ms 3D Vision vs. +243 ms Minimap Lag & Test 3D+Minimap Fusion**
+> Play the corner entry and toggle Pure Minimap (57.24% premature wall-steer risk) vs. Fused 3D Vision + Minimap (4.1% centered), dragging radar delay (0–243 ms) live.
+
 > **[Interactive Explorable Module: `stage3_control_sandbox`]** — **Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph**
 > Tab A scrubs lookahead horizons across real failure scenarios with Flow-Warp and PhysRisk toggles; Tab B explores the 24-node Skill FSM Call Graph and K6 action-mask whitelists.
 
@@ -1467,6 +1482,9 @@ $$
 - `$\max(0, 5 - T_{\text{dead}})$`: Survival multiplier $A(t)$: 5× crit at 0 dead minutes; zeros out at >= 5 dead minutes while $-400(T_{\text{dead}}-5)^2$ drives score deeply negative.
 - `$W_k,\; U_{\text{eff}}$`: Effective active ratio $U_{\text{eff}}$ times speed-weighted milestones: steal +150, ignite/seat +200, Pay 'n' Spray GPS +400, +50 per 100 ft closed, verified 0%-HUD V4 clip +800, **car sold +3,000**.
 - `$V(t) = 0.65V(t-1) + 0.35r(t)$`: 1 Hz Live Vitality Sparkline (< 0.05 ms CPU): sums progress(0–60)+safety(0–25)+stage(0–15)-stall(0–100)+survival(+20). Triggers Active Survival SF below 40 or 10s slope < -12; busts/wasted/TriLeak slam $V(t) \le 5$.
+
+> **[Interactive Explorable Module: `reward_hacking_sim`]** — **Interactive Anti-Cheat Sandbox: Try Gaming Old Loose Scoring vs. Strict S15 (4 Real Cases + Vitality Curve)**
+> Load Pillar Pin Stall, Ep 08 Harbor Drop, Ep 06 Police Box-In, or Ep 12 Night Gold, adjust dead-time/steals/TriLeak sliders, and flip Old Loose vs. Strict S15 to watch both the score gauge and 60s Vitality Sparkline V(t) react live.
 
 > **[VIC_DECISION] Human Turning Point #7: Designing S15, Reframing Traps as Survival SF & Pausing Premature V4.0 Training (2026-12-25 09:42–11:03 UTC)**
 >
@@ -1585,7 +1603,7 @@ $$
 > - ****: Tight alley full L2 braking with fine -0.48 left steer past the delivery truck—V4.0's exact target.
 
 > **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5 (V4.0) Living Roadmap & Interactive Task Board**
-> Bound directly to src/data/roadmap_v4.json (4 milestones, 14 concrete tasks). Filter by status/priority/owner, test status changes live in-browser, and click 'Export Updated roadmap_v4.json' to commit back to git.
+> Features an interactive V3.3 Inertia (0.236 px) vs. V4.0 Causal Flow Virtual Steering Wheel sandbox at top, paired with our live src/data/roadmap_v4.json tracker (4 milestones, 14 tasks, filterable with one-click JSON export).
 
 ---
 

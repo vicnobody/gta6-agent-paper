@@ -169,12 +169,101 @@ const NODES: PipelineNode[] = [
   },
 ];
 
-export const ArchitectureExplorer: React.FC = () => {
-  const { t } = useApp();
+function resolveContamImg(path?: string | null): string {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const clean = path.replace(/^\/+/, '').replace(/^public\//, '');
+  const base = import.meta.env.BASE_URL || './';
+  return `${base.endsWith('/') ? base : `${base}/`}${clean}`;
+}
+
+interface ContaminationCase {
+  id: string;
+  code: string;
+  titleZh: string;
+  titleEn: string;
+  imagePath: string;
+  symptomZh: string;
+  symptomEn: string;
+  fixMetricZh: string;
+  fixMetricEn: string;
+}
+
+const DEFAULT_CONTAMINATION_CASES: ContaminationCase[] = [
+  {
+    id: 'rt01',
+    code: 'RT-01',
+    titleZh: 'ep=46 毒化：3,346 次幽靈 dpad_right 假按鍵',
+    titleEn: 'ep=46 Poison: 3,346 Phantom dpad_right Fake Keys',
+    imagePath: 'media_fallback/annotation_examples/ann_06_vision_rejected_menu.jpg',
+    symptomZh: '擷取管線在背景選單輪詢時意外寫入 3,346 筆偽造 dpad_right 動作，誤導動作頭在無關畫面亂切電台與選單。',
+    symptomEn: 'Background polling injected 3,346 bogus dpad_right presses, teaching the policy head to trigger random menu/radio inputs.',
+    fixMetricZh: 'V3.1 零成本清洗後：未見測試集 ep=48 LX 轉向誤差直降 -29.8%',
+    fixMetricEn: 'After USD 0 V3.1 purge: Unseen ep=48 LX steer MAE dropped -29.8%',
+  },
+  {
+    id: 'rt02',
+    code: 'RT-02',
+    titleZh: '534 次偽造 △ 跳車鍵毒化（導致高速自殺跳車！）',
+    titleEn: '534 Phantom Triangle Bailout Keys (Mid-Speed Self-Eject!)',
+    imagePath: 'media_fallback/annotation_examples/ann_08_policy_k6_neg_trap.jpg',
+    symptomZh: '離散按鍵紀錄混入 534 筆無故按下的 △ 鍵，讓模型在正常駕駛中途突然跳車摔地，浪費 90 秒重來。',
+    symptomEn: '534 spurious Triangle presses in training data made the agent bail out of moving cars mid-cruise.',
+    fixMetricZh: '清洗 + TriSuppress + K6 護盾 → TriLeak 徹底歸零 (0.0%)！',
+    fixMetricEn: 'Purge + TriSuppress + K6 Shield -> TriLeak hit 0.0% across 12Hr Sprint!',
+  },
+  {
+    id: 'rt03',
+    code: 'RT-03',
+    titleZh: 'ep=48 轉向與油門時鐘 1.78× 飄移錯位',
+    titleEn: 'ep=48 1.78x Timestamp Drift & Steer/Pedal Desync',
+    imagePath: 'media_fallback/annotation_examples/ann_02_risk_pos_coasting_trap.jpg',
+    symptomZh: '50fps 標頭飄移導致畫面與手把指令差了半秒以上，模型把「撞車後的補煞車」錯配到前幾幀畫面。',
+    symptomEn: '50fps container header drift misaligned video and controller logs by >0.5s, pairing post-crash braking with earlier frames.',
+    fixMetricZh: '修正 29.72 Hz 實幀對齊後：ep=48 R2 油門誤差暴降 -42.8%！',
+    fixMetricEn: 'Restoring 29.72 Hz 1:1 alignment slashed ep=48 R2 throttle MAE by -42.8%!',
+  },
+  {
+    id: 'rt04',
+    code: 'RT-04',
+    titleZh: '2.5h 馬拉松紅字 COLLISION ALERT 除錯層燒錄污染',
+    titleEn: '2.5h Marathon HUD Burn-In (Red COLLISION ALERT Leak)',
+    imagePath: 'media_fallback/annotation_examples/ann_11_vision_rejected_hud_burned.jpg',
+    symptomZh: '把除錯文字與偵測框直接燒進唯一錄影 MP4，導致神經網路偷看紅字作弊而不是看真實 3D 車輛距離！',
+    symptomEn: 'Baking debug HUD banners into the sole MP4 let the vision backbone cheat by reading red text instead of 3D cars!',
+    fixMetricZh: '確立 Stage 3–4「100% 原生 0%-HUD 錄影」與 12/12 紅隊閘門全過！',
+    fixMetricEn: 'Enforced 100% native 0%-HUD recording & passed 12/12 Red-Team gates!',
+  },
+];
+
+interface Props {
+  contaminationCases?: any[] | null;
+}
+
+export const ArchitectureExplorer: React.FC<Props> = ({ contaminationCases }) => {
+  const { lang, t } = useApp();
   const [selected, setSelected] = useState<NodeId>('wm');
   const [contaminated, setContaminated] = useState<boolean>(false);
   const [archMode, setArchMode] = useState<'selfsup' | 'noisy' | 'deploy'>('selfsup');
   const [noisePct, setNoisePct] = useState<number>(22);
+  const [rtIdx, setRtIdx] = useState<number>(0);
+
+  const rtCases: ContaminationCase[] =
+    Array.isArray(contaminationCases) && contaminationCases.length >= 4
+      ? contaminationCases.map((c: any, idx: number) => ({
+          id: c.id || `rt-${idx + 1}`,
+          code: c.code || c.id || `RT-0${idx + 1}`,
+          titleZh: c.title_zh || DEFAULT_CONTAMINATION_CASES[idx % 4].titleZh,
+          titleEn: c.title_en || DEFAULT_CONTAMINATION_CASES[idx % 4].titleEn,
+          imagePath: c.imagePath || DEFAULT_CONTAMINATION_CASES[idx % 4].imagePath,
+          symptomZh: c.symptom_zh || c.poisonedSymptom_zh || DEFAULT_CONTAMINATION_CASES[idx % 4].symptomZh,
+          symptomEn: c.symptom_en || c.poisonedSymptom_en || DEFAULT_CONTAMINATION_CASES[idx % 4].symptomEn,
+          fixMetricZh: c.forensicFix_zh || c.fixMetric_zh || DEFAULT_CONTAMINATION_CASES[idx % 4].fixMetricZh,
+          fixMetricEn: c.forensicFix_en || c.fixMetric_en || DEFAULT_CONTAMINATION_CASES[idx % 4].fixMetricEn,
+        }))
+      : DEFAULT_CONTAMINATION_CASES;
+
+  const activeRt = rtCases[Math.min(rtIdx, rtCases.length - 1)];
 
   const selectMode = (m: 'selfsup' | 'noisy' | 'deploy') => {
     setArchMode(m);
@@ -533,6 +622,73 @@ export const ArchitectureExplorer: React.FC = () => {
                     'Takeaway: Label noise capped ceiling precision (motivating Stage 3–4 data hygiene), yet self-supervised latent dynamics still delivered V2.2’s leap.'
                   )}
                 </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Phase 9: Interactive 4-Case Real Contamination Inspector (RT-01..RT-04) */}
+        <div
+          data-testid="contamination-cases-inspector"
+          style={{
+            marginTop: 18,
+            padding: '14px 16px',
+            borderRadius: 'var(--radius-md)',
+            background: 'color-mix(in srgb, var(--accent-crimson) 4%, var(--bg-elevated))',
+            border: '1.5px solid var(--accent-crimson-border)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div>
+              <span className="mono-badge crimson" style={{ fontSize: '0.65rem', marginBottom: 4 }}>
+                <ShieldAlert size={11} /> {t('紅隊法醫實證 · 4 大真實資料污染案卷 (RT-01 ~ RT-04)', 'RED-TEAM FORENSICS · 4 REAL LABEL CONTAMINATION CASES (RT-01..RT-04)')}
+              </span>
+              <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--ink-primary)' }}>
+                {t('點擊下方 4 件真實踩坑證物，看毒化症狀與 USD 0 法證清洗成效！', 'Inspect all 4 real contamination cases caught by Red-Team forensics & their USD 0 fix impact!')}
+              </div>
+            </div>
+            <div className="pill-tabs">
+              {rtCases.map((rc, i) => (
+                <button
+                  key={rc.id}
+                  type="button"
+                  data-testid={`rt-case-tab-${i}`}
+                  className={`pill-tab ${i === rtIdx ? 'active' : ''}`}
+                  style={{ padding: '4px 10px', fontSize: '0.73rem', fontFamily: 'var(--font-mono)' }}
+                  onClick={() => {
+                    setRtIdx(i);
+                    setContaminated(true);
+                  }}
+                >
+                  {rc.code}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="six-wall-grid">
+            <div style={{ borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid var(--border-medium)', background: '#090d14' }}>
+              <img
+                src={resolveContamImg(activeRt.imagePath)}
+                alt={lang === 'zh' ? activeRt.titleZh : activeRt.titleEn}
+                style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, justifyContent: 'center' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--ink-primary)' }}>
+                <span className="mono-badge crimson" style={{ marginRight: 7 }}>{activeRt.code}</span>
+                {lang === 'zh' ? activeRt.titleZh : activeRt.titleEn}
+              </div>
+              <div style={{ fontSize: '0.81rem', color: 'var(--ink-secondary)', lineHeight: 1.54 }}>
+                <strong style={{ color: 'var(--accent-crimson)' }}>{t('污染症狀：', 'Poisoned Symptom: ')}</strong>
+                {lang === 'zh' ? activeRt.symptomZh : activeRt.symptomEn}
+              </div>
+              <div style={{ padding: '8px 11px', borderRadius: 6, background: 'var(--accent-emerald-soft)', borderLeft: '3px solid var(--accent-emerald)', fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                <strong style={{ color: 'var(--accent-emerald)' }}>{t('法證修復實測：', 'Forensic Fix Impact: ')}</strong>
+                {lang === 'zh' ? activeRt.fixMetricZh : activeRt.fixMetricEn}
               </div>
             </div>
           </div>
