@@ -20,6 +20,7 @@ import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
 import { EpochEvolutionCinema } from './EpochEvolutionCinema';
 import { LabelerChallengePlayground } from './LabelerChallengePlayground';
+import { ZoomInspectModal, type ZoomInspectTile } from '../components/ZoomInspectModal';
 
 function resolveLocalImg(path?: string | null): string {
   if (!path) return '';
@@ -98,6 +99,25 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   const [tileCrosshair, setTileCrosshair] = useState<{ x: number; y: number } | null>(null);
   const [block1RgbOverlay, setBlock1RgbOverlay] = useState<boolean>(false);
   const [block1OverlayPct, setBlock1OverlayPct] = useState<number>(40);
+  // Phase 10: Unified 82vh Synchronized Zoom-In Inspection Modal (Block 1 & Block 3!)
+  const [zoomModalOpen, setZoomModalOpen] = useState<boolean>(false);
+  const [zoomModalTarget, setZoomModalTarget] = useState<'block1' | 'block3_flow' | 'block3_risk'>('block1');
+  const [zoomModalMode, setZoomModalMode] = useState<'grid' | 'single'>('grid');
+  const [zoomModalTile, setZoomModalTile] = useState<string>('student_depth');
+
+  const openBlock1Zoom = (mode: 'grid' | 'single' = 'grid', tile: string = 'student_depth') => {
+    setZoomModalTarget('block1');
+    setZoomModalMode(mode);
+    setZoomModalTile(tile);
+    setZoomModalOpen(true);
+  };
+
+  const openBlock3Zoom = (kind: 'block3_flow' | 'block3_risk', tileKey: string) => {
+    setZoomModalTarget(kind);
+    setZoomModalMode('grid');
+    setZoomModalTile(tileKey);
+    setZoomModalOpen(true);
+  };
 
   // Hydrate 25 real validation samples
   const allSamples: any[] = useMemo(() => {
@@ -302,10 +322,22 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                 )}
               </h4>
             </div>
-            <span className="mono-badge primary">
-              <CheckCircle2 size={12} />
-              {t('Depth (335M) & SemSeg (8類) 就在 Stage 1 訓練！', 'Depth (335M) & SemSeg (8-Cls) trained in Stage 1!')}
-            </span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <span className="mono-badge primary">
+                <CheckCircle2 size={12} />
+                {t('Depth (335M) & SemSeg (8類) 就在 Stage 1 訓練！', 'Depth (335M) & SemSeg (8-Cls) trained in Stage 1!')}
+              </span>
+              <button
+                type="button"
+                data-testid="block1-open-zoom-modal"
+                className="pill-tab active"
+                style={{ fontWeight: 700, padding: '6px 12px', fontSize: '0.76rem' }}
+                onClick={() => openBlock1Zoom('grid', 'student_depth')}
+              >
+                <Maximize2 size={13} />
+                {t('🔍 放大檢視 (80% 高度 · 同步縮放)', '🔍 Zoom-In Modal (82vh · Sync Zoom)')}
+              </button>
+            </div>
           </div>
 
           {/* 25-Sample Category Filter + Stepper + Filmstrip */}
@@ -478,7 +510,13 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                     <span className="mono-badge primary" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>1 · INPUT RGB</span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>PS5 Raw</span>
                   </div>
-                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                  <div
+                    onClick={() => openBlock1Zoom('grid', 'input')}
+                    onPointerMove={onTilePointer}
+                    onPointerLeave={() => setTileCrosshair(null)}
+                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                  >
                     <img src={rawInputSrc} alt="Input PS5 RGB" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {renderTileCrosshair()}
                   </div>
@@ -495,7 +533,13 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                       {activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB'}
                     </span>
                   </div>
-                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                  <div
+                    onClick={() => openBlock1Zoom('grid', 'student_rgb')}
+                    onPointerMove={onTilePointer}
+                    onPointerLeave={() => setTileCrosshair(null)}
+                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                  >
                     <img src={resolveLocalImg(activeSample.decodedRgbNew)} alt="Student Decoded RGB" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {renderTileCrosshair()}
                   </div>
@@ -510,7 +554,13 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                     <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>5.4M ANE</span>
                   </div>
-                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                  <div
+                    onClick={() => openBlock1Zoom('grid', 'student_depth')}
+                    onPointerMove={onTilePointer}
+                    onPointerLeave={() => setTileCrosshair(null)}
+                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                  >
                     <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {block1RgbOverlay && (
                       <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
@@ -528,7 +578,13 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                     <span className="mono-badge violet" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>4 · TEACHER DEPTH</span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-violet)', whiteSpace: 'nowrap' }}>335M GT</span>
                   </div>
-                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                  <div
+                    onClick={() => openBlock1Zoom('grid', 'teacher_depth')}
+                    onPointerMove={onTilePointer}
+                    onPointerLeave={() => setTileCrosshair(null)}
+                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                  >
                     <img src={resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew)} alt="335M DepthAnythingV2 Teacher Target" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {block1RgbOverlay && (
                       <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
@@ -550,7 +606,13 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                       {hasSemSeg ? 'SegFormer' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old'}
                     </span>
                   </div>
-                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                  <div
+                    onClick={() => openBlock1Zoom('grid', 'fifth')}
+                    onPointerMove={onTilePointer}
+                    onPointerLeave={() => setTileCrosshair(null)}
+                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                  >
                     <img src={fifthTileSrc} alt={hasSemSeg ? '8-Class SemSeg' : 'Old V2.0 Baseline'} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     {block1RgbOverlay && hasSemSeg && (
                       <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, pointerEvents: 'none' }} />
@@ -827,11 +889,22 @@ export const TrainingPipelineLab: React.FC<Props> = ({
 
           {/* ALL 3 HORIZONS (+1f / +5f / +10f) + GROUND TRUTH T* SIDE-BY-SIDE SIMULTANEOUSLY */}
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-emerald)', marginBottom: 8 }}>
-              {t(
-                'HEAD 1 · 多視距顯式光流扭曲預測（+1f / +5f / +10f 同時展開對照真實目標 T*，全面擊敗 Copy-Last 與 MSE 灰霧）',
-                'HEAD 1 · Multi-Horizon Flow-Warp Forecasts (+1f / +5f / +10f side-by-side vs. Ground Truth T* — beating Copy-Last & MSE Blur)'
-              )}
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-emerald)' }}>
+                {t(
+                  'HEAD 1 · 多視距顯式光流扭曲預測（+1f / +5f / +10f 同時展開對照真實目標 T*，全面擊敗 Copy-Last 與 MSE 灰霧）',
+                  'HEAD 1 · Multi-Horizon Flow-Warp Forecasts (+1f / +5f / +10f side-by-side vs. Ground Truth T* — beating Copy-Last & MSE Blur)'
+                )}
+              </div>
+              <button
+                type="button"
+                data-testid="block3-flow-zoom-btn"
+                className="pill-tab"
+                style={{ padding: '4px 10px', fontSize: '0.72rem', fontWeight: 700 }}
+                onClick={() => openBlock3Zoom('block3_flow', 'warp_1f')}
+              >
+                <Maximize2 size={12} /> {t('🔍 82vh 同步放大光流 (+1/+5/+10f)', '🔍 Zoom 82vh Flow (+1/+5/+10f)')}
+              </button>
             </div>
             <div className="pipeline-four-strip">
               {[
@@ -845,7 +918,14 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                     <span className={`mono-badge ${h.col}`} style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>{h.tag}</span>
                   </div>
                   {flowImg(h.id) && (
-                    <img src={flowImg(h.id)} alt={h.tag} loading="lazy" style={{ width: '100%', aspectRatio: '930 / 424', objectFit: 'cover', borderRadius: 4 }} />
+                    <img
+                      src={flowImg(h.id)}
+                      alt={h.tag}
+                      loading="lazy"
+                      onClick={() => openBlock3Zoom('block3_flow', h.id)}
+                      title={t('點擊開啟 82vh 同步放大比對', 'Click to open 82vh sync zoom')}
+                      style={{ width: '100%', aspectRatio: '930 / 424', objectFit: 'cover', borderRadius: 4, cursor: 'zoom-in' }}
+                    />
                   )}
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', fontWeight: 700, color: `var(--accent-${h.col})` }}>{h.stat}</div>
                   <div style={{ fontSize: '0.71rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>{t(h.noteZh, h.noteEn)}</div>
@@ -862,7 +942,14 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-crimson)', fontWeight: 700 }}>ep5016 AUC 0.068</span>
               </div>
               {crashImg('old_v30_false_safe') && (
-                <img src={crashImg('old_v30_false_safe')} alt="V3.0 False Safe Crash Failure" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }} />
+                <img
+                  src={crashImg('old_v30_false_safe')}
+                  alt="V3.0 False Safe Crash Failure"
+                  loading="lazy"
+                  onClick={() => openBlock3Zoom('block3_risk', 'v30_false_safe')}
+                  title={t('點擊開啟 82vh 同步放大比對', 'Click to open 82vh sync zoom')}
+                  style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5, cursor: 'zoom-in' }}
+                />
               )}
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
                 {t('未切斷動作捷徑前：車頭已撞上橫向紅車仍亮綠燈 SAFE 8.5%，持續踩 88% 油門。', 'Before cutting action shortcuts: flashes green SAFE 8.5% mid-impact while holding 88% throttle.')}
@@ -875,7 +962,14 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>AUC 0.973 / ep48 0.723</span>
               </div>
               {crashImg('distilled_v33_detect') && (
-                <img src={crashImg('distilled_v33_detect')} alt="V3.3 11D Exogenous PhysRisk Alert" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }} />
+                <img
+                  src={crashImg('distilled_v33_detect')}
+                  alt="V3.3 11D Exogenous PhysRisk Alert"
+                  loading="lazy"
+                  onClick={() => openBlock3Zoom('block3_risk', 'v33_physrisk')}
+                  title={t('點擊開啟 82vh 同步放大比對', 'Click to open 82vh sync zoom')}
+                  style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5, cursor: 'zoom-in' }}
+                />
               )}
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
                 {t('僅餵 depth_cue[6] + egoSpeed[2] + flow_div[3]（零動作／紋理捷徑），提前 0.3s 警報並準確鎖定撞擊峰值，同時輸出校準自信度 (T=0.45) 與神經車速 (r=0.967)。', 'Fed strictly depth_cue[6] + egoSpeed[2] + flow_div[3] (zero action/texture shortcuts): warns 0.3s early alongside calibrated confidence (T=0.45) & neural speedometer (r=0.967).')}
@@ -1052,6 +1146,80 @@ export const TrainingPipelineLab: React.FC<Props> = ({
         <span>{t('四段全展開可重現圖解：學生與 335M 老師並排 + 正負樣本實例 + 世界模型多步訓練 + 8 項 Inference 拔除元件', 'Full 4-block reproducible pipeline: Student+335M Teacher side-by-side + Pos/Neg examples + World Model + 8 stripped inference components')}</span>
         <span>{t(`${allSamples.length} 組真實未見解碼樣本`, `${allSamples.length} real unseen validation samples`)}</span>
       </div>
+
+      {/* Phase 10: Unified 82vh Synchronized Zoom-In Inspection Modal (Block 1 & Block 3!) */}
+      {(() => {
+        if (!zoomModalOpen) return null;
+        if (zoomModalTarget === 'block3_flow') {
+          const flowTiles: ZoomInspectTile[] = (
+            [
+              { key: 'warp_1f', badge: '+1f Flow-Warp (0.07s · Deploy)', metric: 'SSIM 0.759 · EPE 0.94px', cls: 'emerald' as const, src: flowImg('warp_1f') },
+              { key: 'warp_5f', badge: '+5f Flow-Warp (0.36s · Train)', metric: 'SSIM 0.563 · EPE 2.53px', cls: 'primary' as const, src: flowImg('warp_5f') },
+              { key: 'warp_10f', badge: '+10f Flow-Warp (0.69s · Zero MSE)', metric: 'SSIM 0.490 · Beats Copy', cls: 'amber' as const, src: flowImg('warp_10f') },
+              { key: 'golden_gt', badge: 'GROUND TRUTH T* (DIS Flow)', metric: 'Unseen Val ep=5017', cls: 'violet' as const, src: flowImg('golden_gt') },
+            ] as ZoomInspectTile[]
+          ).filter((x) => Boolean(x.src));
+          return (
+            <ZoomInspectModal
+              open={zoomModalOpen}
+              onClose={() => setZoomModalOpen(false)}
+              testId="block3-flow-zoom-modal"
+              title={t('V3.3 多視距光流扭曲同步放大比對 (+1f / +5f / +10f vs. GT T*)', 'V3.3 Multi-Horizon Flow-Warp Sync Zoom (+1f / +5f / +10f vs. GT T*)')}
+              initialViewMode="grid"
+              initialTileKey={zoomModalTile}
+              tiles={flowTiles}
+            />
+          );
+        }
+        if (zoomModalTarget === 'block3_risk') {
+          const riskTiles: ZoomInspectTile[] = (
+            [
+              { key: 'v30_false_safe', badge: 'BEFORE · V3.0 FALSE-SAFE (8.5%)', metric: 'ep5016 AUC 0.068', cls: 'crimson' as const, src: crashImg('old_v30_false_safe') },
+              { key: 'v33_physrisk', badge: 'AFTER · V3.3 11D PHYSRISK (67.3%→74.0%)', metric: 'AUC 0.973 / ep48 0.723', cls: 'emerald' as const, src: crashImg('distilled_v33_detect') },
+            ] as ZoomInspectTile[]
+          ).filter((x) => Boolean(x.src));
+          return (
+            <ZoomInspectModal
+              open={zoomModalOpen}
+              onClose={() => setZoomModalOpen(false)}
+              testId="block3-risk-zoom-modal"
+              title={t('同場攔腰實撞前後放大對決：V3.0 假安全 vs. V3.3 11D 純物理風險', 'Same T-Bone Crash Zoom Showdown: V3.0 False-Safe vs. V3.3 11D PhysRisk')}
+              initialViewMode="grid"
+              initialTileKey={zoomModalTile}
+              tiles={riskTiles}
+            />
+          );
+        }
+        if (!activeSample) return null;
+        const b1RawSrc = resolveLocalImg(activeSample.inputRgb);
+        const b1Tiles: ZoomInspectTile[] = [
+          { key: 'input', badge: '1 · INPUT RGB', metric: 'PS5 Raw', cls: 'primary', src: b1RawSrc },
+          { key: 'student_rgb', badge: '2 · STUDENT RGB', metric: activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB', cls: 'emerald', src: resolveLocalImg(activeSample.decodedRgbNew) },
+          { key: 'fifth', badge: hasSemSeg ? '5 · SEMSEG 8-CLS' : '5 · OLD V2.0 RGB', metric: hasSemSeg ? 'SegFormer 75.5%' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old V2.0', cls: hasSemSeg ? 'primary' : 'crimson', src: fifthTileSrc, supportsRgbOverlay: hasSemSeg },
+          { key: 'student_depth', badge: '3 · STUDENT DEPTH (5.4M ANE)', metric: '82.7% δ<1.25 · 63× Smaller', cls: 'amber', src: resolveLocalImg(activeSample.decodedDepthNew), supportsRgbOverlay: true },
+          { key: 'teacher_depth', badge: '4 · 335M TEACHER DEPTH ORACLE', metric: 'DepthAnythingV2-Large GT', cls: 'violet', src: resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew), supportsRgbOverlay: true },
+        ];
+        return (
+          <ZoomInspectModal
+            open={zoomModalOpen}
+            onClose={() => setZoomModalOpen(false)}
+            testId="block1-zoom-modal"
+            title={`${activeSample.sourceLabel} · ${lang === 'zh' ? activeSample.title_zh : activeSample.title_en}`}
+            initialViewMode={zoomModalMode}
+            initialTileKey={zoomModalTile}
+            showRgbOverlayControl={true}
+            rgbOverlaySrc={b1RawSrc}
+            initialRgbOverlayPct={block1RgbOverlay ? block1OverlayPct : 0}
+            showDepthLegend={true}
+            stepper={{
+              label: `#${String(safeSampleIdx + 1).padStart(2, '0')} / ${filteredSamples.length}`,
+              onPrev: () => stepSample(-1),
+              onNext: () => stepSample(1),
+            }}
+            tiles={b1Tiles}
+          />
+        );
+      })()}
     </div>
   );
 };

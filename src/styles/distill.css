@@ -1835,6 +1835,125 @@ code {
   align-items: stretch;
 }
 
+/* Phase 10: 82vh Block 1 Synchronized Zoom-In Inspection Modal */
+.block1-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(7, 10, 18, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 2vw;
+}
+
+.block1-zoom-modal {
+  width: min(94vw, 1560px);
+  height: 82vh;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.block1-zoom-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-hairline);
+  flex-shrink: 0;
+}
+
+.block1-zoom-grid-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  background: var(--bg-canvas);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 0.92fr) minmax(0, 1.12fr);
+  gap: 10px;
+  overflow: hidden;
+}
+
+.block1-zoom-grid-stage.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.block1-zoom-grid-stage.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.block1-zoom-grid-stage.grid-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.block1-zoom-single-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  background: var(--bg-canvas);
+  display: flex;
+  overflow: hidden;
+}
+
+.block1-zoom-tile {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  background: #090d14;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.block1-zoom-img-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  background: #070a11;
+}
+
+.block1-zoom-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-hairline);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .block1-zoom-grid-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+  .block1-zoom-tile {
+    grid-column: auto !important;
+    min-height: 180px;
+  }
+}
+
 /* Phase 5 & 6: Unfolded Training Pipeline Lab & Appendix Frame+DualSense Player */
 .pipeline-five-strip {
   display: grid;

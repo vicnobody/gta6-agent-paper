@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Play, Pause, RotateCcw, Sparkles, TrendingDown, Crosshair, Zap, Layers } from 'lucide-react';
+import { Play, Pause, RotateCcw, Sparkles, TrendingDown, Crosshair, Zap, Layers, Maximize2 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
+import { ZoomInspectModal } from '../components/ZoomInspectModal';
 
 function resolveEpochImg(path?: string | null): string {
   if (!path) return '';
@@ -176,6 +177,8 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
   const [speed, setSpeed] = useState<0.7 | 1 | 2>(1);
   const [overlayRgbOnDepth, setOverlayRgbOnDepth] = useState<boolean>(false);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
+  const [zoomOpen, setZoomOpen] = useState<boolean>(false);
+  const [zoomTileKey, setZoomTileKey] = useState<string>('decoded_rgb');
 
   const activeScene = scenes[Math.min(sceneIdx, Math.max(0, scenes.length - 1))];
   const activeStep = epochs[Math.min(stepIdx, Math.max(0, epochs.length - 1))];
@@ -420,15 +423,30 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
           />
         </div>
 
-        <button
-          type="button"
-          className={`toggle-chip ${overlayRgbOnDepth ? 'on-primary' : ''}`}
-          style={{ fontSize: '0.72rem' }}
-          onClick={() => setOverlayRgbOnDepth((v) => !v)}
-        >
-          <Layers size={12} />
-          {overlayRgbOnDepth ? t('深度疊合原圖：開', 'RGB Depth Overlay: ON') : t('疊合原圖看深度', 'Overlay RGB on Depth')}
-        </button>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`toggle-chip ${overlayRgbOnDepth ? 'on-primary' : ''}`}
+            style={{ fontSize: '0.72rem' }}
+            onClick={() => setOverlayRgbOnDepth((v) => !v)}
+          >
+            <Layers size={12} />
+            {overlayRgbOnDepth ? t('深度疊合原圖：開', 'RGB Depth Overlay: ON') : t('疊合原圖看深度', 'Overlay RGB on Depth')}
+          </button>
+          <button
+            type="button"
+            data-testid="epoch-open-zoom-modal"
+            className="pill-tab active"
+            style={{ padding: '5px 10px', fontSize: '0.72rem', fontWeight: 700 }}
+            onClick={() => {
+              setZoomTileKey('decoded_rgb');
+              setZoomOpen(true);
+            }}
+          >
+            <Maximize2 size={12} />
+            {t('🔍 放大檢視 82vh', '🔍 Zoom 82vh')}
+          </button>
+        </div>
       </div>
 
       {/* Main Split Stage: Left Animated Loss/PSNR SVG + Right 4-Tile Progressive Visual Stage */}
@@ -621,7 +639,14 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
                 </span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.63rem', color: 'var(--ink-muted)' }}>100% GT</span>
               </div>
-              <div style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'crosshair' }}>
+              <div
+                onClick={() => {
+                  setZoomTileKey('origin_rgb');
+                  setZoomOpen(true);
+                }}
+                title={t('點擊開啟 82vh 同步放大視窗', 'Click to open 82vh sync zoom modal')}
+                style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'zoom-in' }}
+              >
                 <img src={originRgbSrc} alt="Original RGB Reference" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 {renderSyncCrosshair()}
               </div>
@@ -641,7 +666,14 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
                   {scenePsnrNow.toFixed(1)} dB
                 </span>
               </div>
-              <div style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'crosshair' }}>
+              <div
+                onClick={() => {
+                  setZoomTileKey('decoded_rgb');
+                  setZoomOpen(true);
+                }}
+                title={t('點擊開啟 82vh 同步放大視窗', 'Click to open 82vh sync zoom modal')}
+                style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'zoom-in' }}
+              >
                 <img
                   src={earlyRgbSrc}
                   alt={`Model Decoded RGB Epoch ${activeStep.ep}`}
@@ -690,7 +722,14 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
                   {sceneDepthNow.toFixed(1)} dB
                 </span>
               </div>
-              <div style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'crosshair' }}>
+              <div
+                onClick={() => {
+                  setZoomTileKey('student_depth');
+                  setZoomOpen(true);
+                }}
+                title={t('點擊開啟 82vh 同步放大視窗', 'Click to open 82vh sync zoom modal')}
+                style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'zoom-in' }}
+              >
                 <img
                   src={earlyDepthSrc}
                   alt={`Student Depth Epoch ${activeStep.ep}`}
@@ -744,7 +783,14 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
                 </span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.63rem', color: 'var(--accent-violet)', fontWeight: 700 }}>Target GT</span>
               </div>
-              <div style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'crosshair' }}>
+              <div
+                onClick={() => {
+                  setZoomTileKey('teacher_depth');
+                  setZoomOpen(true);
+                }}
+                title={t('點擊開啟 82vh 同步放大視窗', 'Click to open 82vh sync zoom modal')}
+                style={{ position: 'relative', width: '100%', aspectRatio: '512 / 248', borderRadius: 4, overflow: 'hidden', background: '#090d14', cursor: 'zoom-in' }}
+              >
                 <img src={teacherDepthSrc} alt="335M Teacher Depth Target" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 {overlayRgbOnDepth && (
                   <img
@@ -805,6 +851,78 @@ export const EpochEvolutionCinema: React.FC<Props> = ({ manifest }) => {
           {lang === 'zh' ? activeStep.teacherNote_zh : activeStep.teacherNote_en}
         </div>
       </div>
+
+      {/* Phase 10: Unified 82vh Sync Zoom Modal with Live Epoch 0..12 Scrubber */}
+      <ZoomInspectModal
+        open={zoomOpen}
+        onClose={() => setZoomOpen(false)}
+        testId="epoch-zoom-modal"
+        title={`${lang === 'zh' ? activeScene.label_zh : activeScene.label_en} · Epoch ${activeStep.ep}/${epochs[epochs.length - 1]?.ep ?? 12}`}
+        subtitle={`Loss ${activeStep.lossVal.toFixed(3)} · RGB ${scenePsnrNow.toFixed(1)} dB · Depth ${sceneDepthNow.toFixed(1)} dB`}
+        initialViewMode="grid"
+        initialTileKey={zoomTileKey}
+        showRgbOverlayControl={true}
+        rgbOverlaySrc={originRgbSrc}
+        initialRgbOverlayPct={overlayRgbOnDepth ? 40 : 0}
+        showDepthLegend={true}
+        depthLegendText={lang === 'zh' ? activeScene.depthLegend_zh : activeScene.depthLegend_en}
+        stepper={{
+          label: `Epoch ${activeStep.ep} / ${epochs[epochs.length - 1]?.ep ?? 12}`,
+          onPrev: () => {
+            setPlaying(false);
+            setStepIdx((prev) => (prev - 1 + epochs.length) % epochs.length);
+          },
+          onNext: () => {
+            setPlaying(false);
+            setStepIdx((prev) => (prev + 1) % epochs.length);
+          },
+          rangeMin: 0,
+          rangeMax: Math.max(0, epochs.length - 1),
+          rangeValue: stepIdx,
+          onRangeChange: (v) => {
+            setPlaying(false);
+            setStepIdx(v);
+          },
+        }}
+        tiles={[
+          {
+            key: 'origin_rgb',
+            badge: `1 · ${t('固定原圖基準', 'ORIGINAL RGB')}`,
+            metric: '100% GT',
+            cls: 'primary',
+            src: originRgbSrc,
+          },
+          {
+            key: 'decoded_rgb',
+            badge: `2 · ${t(`模型解碼 RGB (Ep ${activeStep.ep})`, `DECODED RGB (Ep ${activeStep.ep})`)}`,
+            metric: `${scenePsnrNow.toFixed(1)} dB`,
+            cls: 'emerald',
+            src: earlyRgbSrc,
+            imageStyle: { filter: `blur(${rgbBlurPx.toFixed(2)}px) saturate(${(0.55 + cProg * 0.45).toFixed(2)})` },
+            secondarySrc: finalRgbSrc,
+            secondaryStyle: { opacity: rgbSharpAlpha, filter: `blur(${(rgbBlurPx * 0.42).toFixed(2)}px)` },
+          },
+          {
+            key: 'student_depth',
+            badge: `3 · ${t(`我方學生自輸出深度 (Ep ${activeStep.ep})`, `OUR STUDENT DEPTH (Ep ${activeStep.ep})`)}`,
+            metric: `${sceneDepthNow.toFixed(1)} dB`,
+            cls: 'amber',
+            src: earlyDepthSrc,
+            imageStyle: { filter: `blur(${depthBlurPx.toFixed(2)}px) contrast(${(0.72 + dProg * 0.3).toFixed(2)})` },
+            secondarySrc: finalDepthSrc,
+            secondaryStyle: { opacity: depthSharpAlpha, filter: `blur(${(depthBlurPx * 0.42).toFixed(2)}px)` },
+            supportsRgbOverlay: true,
+          },
+          {
+            key: 'teacher_depth',
+            badge: `4 · ${t('335M 老師深度答案', '335M TEACHER TARGET')}`,
+            metric: 'Target GT',
+            cls: 'violet',
+            src: teacherDepthSrc,
+            supportsRgbOverlay: true,
+          },
+        ]}
+      />
     </div>
   );
 };

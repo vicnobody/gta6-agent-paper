@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, ExternalLink, Maximize2, X, Film, Image as ImageIcon, AlertCircle, Sparkles } from 'lucide-react';
+import { Play, ExternalLink, Maximize2, Film, Image as ImageIcon, AlertCircle, Sparkles } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
+import { ZoomInspectModal } from './ZoomInspectModal';
 
 function resolveLocalAsset(path?: string): string | undefined {
   if (!path) return undefined;
@@ -355,65 +356,36 @@ export const FigureLightbox: React.FC<{ item: MediaItem | null; onClose: () => v
   item,
   onClose,
 }) => {
-  const { lang, t } = useApp();
-
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [item, onClose]);
+  const { lang } = useApp();
 
   if (!item) return null;
 
   const title = lang === 'zh' ? item.title_zh : item.title_en;
   const caption = lang === 'zh' ? item.caption_zh : item.caption_en;
+  const imgSrc =
+    resolveLocalAsset(item.fallbackLocalPath) ||
+    item.imageUrl ||
+    (item.driveFileId ? `https://drive.google.com/thumbnail?id=${item.driveFileId}&sz=w1600` : '');
 
   return (
-    <div className="lightbox-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '14px 20px',
-            borderBottom: '1px solid var(--border-hairline)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="mono-badge muted">Stage {item.stage}</span>
-            <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.08rem' }}>{title}</strong>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            {item.viewUrl && (
-              <a
-                href={item.viewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pill-tab"
-                style={{ textDecoration: 'none' }}
-              >
-                {t('原檔檢視', 'Source')} <ExternalLink size={12} />
-              </a>
-            )}
-            <button type="button" className="icon-btn" onClick={onClose} aria-label={t('關閉', 'Close')}>
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className="lightbox-img-stage">
-          <ResilientMediaImage item={item} alt={title} preferLocalFirst={true} />
-        </div>
-
-        <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border-hairline)', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-          {caption}
-        </div>
-      </div>
-    </div>
+    <ZoomInspectModal
+      open={true}
+      onClose={onClose}
+      testId="figure-zoom-modal"
+      title={`Stage ${item.stage} · ${title}`}
+      subtitle={caption}
+      initialViewMode="single"
+      externalUrl={item.viewUrl}
+      tiles={[
+        {
+          key: item.id,
+          badge: `Stage ${item.stage} · ${title}`,
+          metric: item.duration_or_dims || undefined,
+          cls: 'primary',
+          src: imgSrc,
+        },
+      ]}
+    />
   );
 };
 

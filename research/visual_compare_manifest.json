@@ -1,8 +1,8 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "generatedAt": "2026-12-27",
-  "totalSets": 5,
-  "totalLayers": 24,
+  "totalSets": 6,
+  "totalLayers": 29,
   "totalSizeMB": 1.29,
   "sets": [
     {
@@ -17,6 +17,8 @@
       "aspectRatio": "844 / 434",
       "defaultLeftLayerId": "old_v20",
       "defaultRightLayerId": "distilled_v22",
+      "oldDepthLayerId": "old_v20_depth",
+      "studentDepthLayerId": "distilled_v22_depth",
       "layers": [
         {
           "id": "origin",
@@ -47,10 +49,10 @@
         {
           "id": "distilled_v22",
           "role": "distilled",
-          "label_zh": "V2.2-Final 蒸餾還原 (52.5 dB)",
-          "label_en": "V2.2-Final Distilled (52.5 dB)",
-          "badge_zh": "DISTILLED V2.2 · +31.0 dB",
-          "badge_en": "DISTILLED V2.2 · +31.0 dB",
+          "label_zh": "我方 V2.2 學生自輸出 RGB (52.5 dB)",
+          "label_en": "Our V2.2 Student Predicted RGB (52.5 dB)",
+          "badge_zh": "我方模型自輸出 · +31.0 dB",
+          "badge_en": "OUR STUDENT OUTPUT · +31.0 dB",
           "imagePath": "media_fallback/compare/s1_day_v22_distilled.jpg",
           "metricsSummary_zh": "PSNR 52.5 dB (+31.0 dB) · 5.315M 視覺編碼 · M4 ANE 4.87 ms",
           "metricsSummary_en": "PSNR 52.5 dB (+31.0 dB gain) · 5.315M Vision Encoder · 4.87 ms M4 ANE",
@@ -60,10 +62,10 @@
         {
           "id": "golden_semseg",
           "role": "golden",
-          "label_zh": "V2.2 多頭語意分割 (75.5% mIoU)",
-          "label_en": "V2.2 Multi-Head SemSeg (75.5% mIoU)",
-          "badge_zh": "MULTI-HEAD · 75.5% mIoU",
-          "badge_en": "MULTI-HEAD · 75.5% mIoU",
+          "label_zh": "我方 V2.2 學生自輸出語意 (75.5% mIoU)",
+          "label_en": "Our V2.2 Student Predicted SemSeg (75.5% mIoU)",
+          "badge_zh": "我方多頭輸出 · 75.5% mIoU",
+          "badge_en": "OUR STUDENT SEMSEG · 75.5% mIoU",
           "imagePath": "media_fallback/compare/s1_day_v22_semseg.jpg",
           "metricsSummary_zh": "8 類語意分割 mIoU 75.5% · 與動作頭共享同一潛空間",
           "metricsSummary_en": "8-class semantic segmentation 75.5% mIoU from shared encoder features",
@@ -73,28 +75,28 @@
         {
           "id": "old_v20_depth",
           "role": "old_model",
-          "label_zh": "V2.0 舊版深度 (小教師)",
-          "label_en": "V2.0 Old Depth (Small Teacher)",
-          "badge_zh": "OLD DEPTH · 弱教師",
-          "badge_en": "OLD DEPTH · SMALL TEACHER",
+          "label_zh": "我方 V2.0 舊版自輸出深度 (5.3M)",
+          "label_en": "Our V2.0 Old Predicted Depth",
+          "badge_zh": "我方舊模型 · V2.0 自輸出深度",
+          "badge_en": "OUR OLD MODEL · V2.0 DEPTH",
           "imagePath": "media_fallback/compare/s1_day_v20_depth.jpg",
-          "metricsSummary_zh": "V2.0 16-Scene Depth 僅 14.7 dB · 背景車輛輪廓消散",
-          "metricsSummary_en": "V2.0 16-Scene Depth 14.7 dB · Background vehicle volumes dissolve",
-          "diagnosis_zh": "早期小模型教師產生的深度監督噪音極大，三輛休旅車在深度圖中幾乎與遠處圍牆混為一體。",
-          "diagnosis_en": "Supervision from the small early depth teacher bled heavily, merging the three parked SUVs into background clutter."
+          "metricsSummary_zh": "我方 V2.0 舊版編碼器即時輸出 · 16-Scene Depth 僅 14.7 dB · 背景車輛輪廓消散",
+          "metricsSummary_en": "Our V2.0 encoder's own predicted depth · 16-Scene Depth 14.7 dB · Background vehicles dissolve",
+          "diagnosis_zh": "這是舊版 V2.0 自己預測出來的深度圖：因早期只向小教師學習，三輛休旅車在深度圖中幾乎與遠處圍牆混為一體。",
+          "diagnosis_en": "Our early V2.0 model's own depth prediction: trained with a weak teacher, the three parked SUVs bleed into background clutter."
         },
         {
           "id": "distilled_v22_depth",
           "role": "distilled",
-          "label_zh": "V2.2 深度蒸餾 (335M 大教師)",
-          "label_en": "V2.2 Distilled Depth (335M Teacher)",
-          "badge_zh": "DISTILLED DEPTH · 28.0 dB",
-          "badge_en": "DISTILLED DEPTH · 28.0 dB",
+          "label_zh": "我方 V2.2 學生自輸出深度 (5.3M ANE)",
+          "label_en": "Our V2.2 Student Predicted Depth (5.3M ANE)",
+          "badge_zh": "我方模型自輸出 · 5.3M STUDENT DEPTH",
+          "badge_en": "OUR STUDENT OUTPUT · 5.3M ANE DEPTH",
           "imagePath": "media_fallback/compare/s1_day_v22_depth.jpg",
-          "metricsSummary_zh": "16-Scene Depth 躍升至 28.0 dB (+13.3 dB) · δ<1.25 達 82.68%",
-          "metricsSummary_en": "16-Scene Depth 28.0 dB (+13.3 dB) · δ<1.25 reaches 82.68%",
-          "diagnosis_zh": "改用離線 335M DepthAnythingV2-Large 蒸餾後，5.3M 小學生即可於毫秒級輸出俐落的主角深度輪廓與三輛車各自獨立的空間距離層次。",
-          "diagnosis_en": "Distilling from offline 335M DepthAnythingV2-Large lets the 5.3M student produce razor-sharp human silhouettes and three distinct SUV depth planes."
+          "metricsSummary_zh": "我方 5.315M 學生在 M4 純 ANE 實機自輸出 · 28.0 dB (+13.3 dB) · δ<1.25 達 82.68%",
+          "metricsSummary_en": "Our 5.315M student's own live Pure-ANE depth output · 28.0 dB (+13.3 dB) · δ<1.25 82.68%",
+          "diagnosis_zh": "這是我們自己 5.3M 小模型在實機純 ANE 上直接預測出來的深度圖（非 335M 大模型）：經離線蒸餾後，幾毫秒就能切出俐落的主角輪廓與三輛車各自獨立的空間距離層次。",
+          "diagnosis_en": "Predicted live by our own 5.3M student encoder on Pure-ANE (not the 335M teacher): cleanly resolves the walking player and three distinct SUV depth planes in milliseconds."
         }
       ],
       "hotspots": [
@@ -142,6 +144,8 @@
       "aspectRatio": "768 / 432",
       "defaultLeftLayerId": "teacher_335m",
       "defaultRightLayerId": "student_5m_depth",
+      "teacherDepthLayerId": "teacher_335m",
+      "studentDepthLayerId": "student_5m_depth",
       "layers": [
         {
           "id": "origin",
@@ -159,28 +163,28 @@
         {
           "id": "teacher_335m",
           "role": "teacher",
-          "label_zh": "Teacher Depth-Large (335M 離線)",
-          "label_en": "Teacher Depth-Large (335M Offline)",
-          "badge_zh": "TEACHER · 335M 離線黃金",
-          "badge_en": "TEACHER · 335M ORACLE",
+          "label_zh": "335M 離線大老師真值深度 (Teacher)",
+          "label_en": "335M Offline Teacher Depth (Oracle)",
+          "badge_zh": "離線大老師真值 · 335M TEACHER",
+          "badge_en": "OFFLINE ORACLE · 335M TEACHER",
           "imagePath": "media_fallback/compare/s2_blvd_teacher_depth.jpg",
-          "metricsSummary_zh": "335M 參數 · 無法在單機 M4 與遊戲並跑（僅作離線教師）",
-          "metricsSummary_en": "335M params · Too heavy for live 60Hz PS5 loop (offline labeler only)",
-          "diagnosis_zh": "能極細緻切出棕櫚樹葉、右側橫切白車車頭與高樓退深層次，是我們為 97K–125K 資料集生成的離線幾何黃金標準。",
-          "diagnosis_en": "Resolves fine palm fronds, the crossing white car nose, and deep hotel perspective—serving as our offline geometric golden target."
+          "metricsSummary_zh": "335M 參數 · 無法在單機 M4 與遊戲並跑（僅作離線教師標準答案）",
+          "metricsSummary_en": "335M params · Too heavy for live 60Hz PS5 loop (offline teacher target only)",
+          "diagnosis_zh": "離線大老師 DepthAnythingV2-Large 產出的幾何標準答案：能細緻切出棕櫚樹葉、右側橫切白車車頭與高樓退深層次。",
+          "diagnosis_en": "Offline 335M DepthAnythingV2-Large ground-truth target: resolves fine palm fronds, the crossing white car nose, and deep hotel perspective."
         },
         {
           "id": "student_5m_depth",
           "role": "distilled",
-          "label_zh": "Distilled Student 深度 (5.3M ANE)",
-          "label_en": "Distilled Student Depth (5.3M ANE)",
-          "badge_zh": "DISTILLED · 63× 更小 · >30 dB",
-          "badge_en": "DISTILLED · 63x SMALLER",
+          "label_zh": "我方 5.3M 學生自輸出深度 (Pure-ANE)",
+          "label_en": "Our 5.3M Student Predicted Depth (Pure-ANE)",
+          "badge_zh": "我方模型自輸出 · 5.3M STUDENT",
+          "badge_en": "OUR STUDENT OUTPUT · 5.3M ANE",
           "imagePath": "media_fallback/compare/s2_blvd_student_depth.jpg",
-          "metricsSummary_zh": "僅 5.3M 參數（體積縮減 63×）· 單幀深度還原 >30 dB · 0% GPU",
-          "metricsSummary_en": "Only 5.3M params (63x smaller) · >30 dB teacher fidelity · 0% GPU",
-          "diagnosis_zh": "放大比對幾乎與 335M 教師重疊：主車尾輪廓、右側橫向白車與建築景深全數完整繼承，推理卻只需幾毫秒純 ANE。",
-          "diagnosis_en": "At 4x zoom, vehicle silhouettes, the crossing white car, and building depth gradients track the 335M teacher almost pixel-for-pixel at millisecond ANE speed."
+          "metricsSummary_zh": "我方 5.3M 模型在 M4 純 ANE 實機自輸出（體積縮減 63×）· >30 dB 對齊老師 · 0% GPU",
+          "metricsSummary_en": "Predicted live by our 5.3M Pure-ANE model (63x smaller) · >30 dB teacher fidelity · 0% GPU",
+          "diagnosis_zh": "這是我方 5.3M 學生模型自己預測的即時深度圖：放大 4× 比對幾乎與左側 335M 老師重疊，主車尾、橫向白車與建築景深全數繼承，卻只需幾毫秒純 ANE。",
+          "diagnosis_en": "Predicted live by our own 5.3M student encoder: at 4x zoom, vehicle silhouettes, the crossing white car, and building depth gradients track the 335M teacher nearly pixel-for-pixel."
         },
         {
           "id": "golden_semseg",
@@ -254,6 +258,8 @@
       "aspectRatio": "844 / 434",
       "defaultLeftLayerId": "old_v20",
       "defaultRightLayerId": "distilled_v22",
+      "oldDepthLayerId": "old_v20_depth",
+      "studentDepthLayerId": "distilled_v22_depth",
       "layers": [
         {
           "id": "origin",
@@ -271,10 +277,10 @@
         {
           "id": "old_v20",
           "role": "old_model",
-          "label_zh": "V2.0 舊版夜間還原 (24.5 dB)",
-          "label_en": "V2.0 Old Night Recon (24.5 dB)",
-          "badge_zh": "OLD V2.0 · 24.5 dB",
-          "badge_en": "OLD V2.0 · 24.5 dB",
+          "label_zh": "我方 V2.0 舊版夜間 RGB (24.5 dB)",
+          "label_en": "Our V2.0 Old Night RGB (24.5 dB)",
+          "badge_zh": "我方舊模型 · V2.0 24.5 dB",
+          "badge_en": "OUR OLD MODEL · V2.0 24.5 dB",
           "imagePath": "media_fallback/compare/s3_night_v20_old.jpg",
           "metricsSummary_zh": "PSNR 24.5 dB · 敞開車門與遠處休旅車全數糊成黑團",
           "metricsSummary_en": "PSNR 24.5 dB · Open door and background vans melt into dark haze",
@@ -284,10 +290,10 @@
         {
           "id": "distilled_v22",
           "role": "distilled",
-          "label_zh": "V2.2-Final 夜間蒸餾還原 (51.2 dB)",
-          "label_en": "V2.2-Final Distilled Night (51.2 dB)",
-          "badge_zh": "DISTILLED V2.2 · +26.7 dB",
-          "badge_en": "DISTILLED V2.2 · +26.7 dB",
+          "label_zh": "我方 V2.2 學生自輸出 RGB (51.2 dB)",
+          "label_en": "Our V2.2 Student Predicted RGB (51.2 dB)",
+          "badge_zh": "我方模型自輸出 · +26.7 dB",
+          "badge_en": "OUR STUDENT OUTPUT · +26.7 dB",
           "imagePath": "media_fallback/compare/s3_night_v22_distilled.jpg",
           "metricsSummary_zh": "PSNR 51.2 dB (+26.7 dB) · 暗部細節與反光層次完整留存",
           "metricsSummary_en": "PSNR 51.2 dB (+26.7 dB gain) · Crisp night reflections and door contours",
@@ -297,28 +303,28 @@
         {
           "id": "old_v20_depth",
           "role": "old_model",
-          "label_zh": "V2.0 夜間深度 (盲區雜訊)",
-          "label_en": "V2.0 Old Night Depth (Washout)",
-          "badge_zh": "OLD DEPTH · 暗處失明",
-          "badge_en": "OLD DEPTH · NIGHT FAILURE",
+          "label_zh": "我方 V2.0 舊版自輸出深度 (夜間失明)",
+          "label_en": "Our V2.0 Old Predicted Depth (Night Blind)",
+          "badge_zh": "我方舊模型 · V2.0 夜間深度",
+          "badge_en": "OUR OLD MODEL · V2.0 DEPTH",
           "imagePath": "media_fallback/compare/s3_night_v20_depth.jpg",
-          "metricsSummary_zh": "前景車體與右側近距離樹幹完全消失在紫色雜訊中",
-          "metricsSummary_en": "Foreground vehicle and right-side palm obstacle vanish into purple noise",
-          "diagnosis_zh": "極危險的夜間失明現象：右側近在咫尺的粗壯棕櫚樹在舊版深度圖中完全看不見，極易造成夜間撞樹。",
-          "diagnosis_en": "Critical night failure: the close right-side palm trunk vanishes completely, explaining why early night runs clipped roadside obstacles."
+          "metricsSummary_zh": "我方 V2.0 舊模型自輸出深度 · 前景車體與右側近距離樹幹完全消失在紫色雜訊中",
+          "metricsSummary_en": "Our V2.0 model's own depth output · Foreground vehicle and right palm obstacle vanish into noise",
+          "diagnosis_zh": "極危險的夜間失明現象：右側近在咫尺的粗壯棕櫚樹在舊版自己輸出的深度圖中完全看不見，極易造成夜間撞樹。",
+          "diagnosis_en": "Critical night failure in our old V2.0 depth prediction: the close right-side palm trunk vanishes completely."
         },
         {
           "id": "distilled_v22_depth",
           "role": "distilled",
-          "label_zh": "V2.2 夜間深度 (335M 蒸餾)",
-          "label_en": "V2.2 Distilled Night Depth (335M)",
-          "badge_zh": "DISTILLED DEPTH · 暗部障礙復活",
-          "badge_en": "DISTILLED DEPTH · OBSTACLE RECOVERED",
+          "label_zh": "我方 V2.2 學生自輸出深度 (5.3M ANE)",
+          "label_en": "Our V2.2 Student Predicted Depth (5.3M ANE)",
+          "badge_zh": "我方模型自輸出 · 5.3M STUDENT DEPTH",
+          "badge_en": "OUR STUDENT OUTPUT · 5.3M ANE DEPTH",
           "imagePath": "media_fallback/compare/s3_night_v22_depth.jpg",
-          "metricsSummary_zh": "近距離棕櫚樹幹（右橘柱）與敞開車門車體立體浮現",
-          "metricsSummary_en": "Close right palm trunk (bright orange column) and open sedan cleanly resolved",
-          "diagnosis_zh": "切到這層瞬間一目了然：即使人眼在夜間原圖都很難看清的右側棕櫚樹幹，經 335M 蒸餾後在深度圖中亮橘色清晰標定，成為夜間避障的救命訊號。",
-          "diagnosis_en": "Switch to this layer for an instant revelation: the dark right-side palm trunk—barely visible even to human eyes—lights up cleanly in bright orange depth."
+          "metricsSummary_zh": "我方 5.3M 學生在 M4 純 ANE 實機自輸出 · 近距離暗夜棕櫚樹幹（右橘柱）與車門立體浮現",
+          "metricsSummary_en": "Our 5.3M student's own live Pure-ANE depth output · Dark right palm trunk and open door cleanly resolved",
+          "diagnosis_zh": "這是我方 5.3M 學生模型在 M4 純 ANE 實機即時輸出的深度圖：即使人眼在夜間原圖都很難看清的右側棕櫚樹幹，也在幾毫秒內亮橘色清晰標定，成為夜間避障的救命訊號。",
+          "diagnosis_en": "Predicted live by our own 5.3M Pure-ANE student encoder: the dark right-side palm trunk—barely visible to human eyes—lights up sharply in bright orange depth."
         }
       ],
       "hotspots": [
@@ -551,6 +557,121 @@
       "hasDepthOrHeatmap": true,
       "depthLegend_zh": "風險儀表對照：綠條 SAFE＝低風險 · 橘條 EVASION＝碰撞警報 · 底部紅／綠波＝V3.0 vs. V3.3 即時風險",
       "depthLegend_en": "Risk HUD Legend: Green SAFE = Low Hazard · Amber EVASION = Impact Alert · Bottom Red vs Green Wave = V3.0 vs V3.3"
+    },
+    {
+      "id": "cmp_v2_night_teacher_vs_student_depth",
+      "stage": 2,
+      "title_zh": "夜間實駕深度直球對決 (Golden50 #08)：我方 5.3M 學生自輸出深度 vs. 335M 老師真值",
+      "title_en": "Night Driving Depth Showdown (Golden50 #08): Our 5.3M Student Depth vs. 335M Teacher Oracle",
+      "subtitle_zh": "同一張夜間實駕畫面並排檢視「Origin 原圖」、「我方 V2.0 舊版自輸出深度」、「我方 V2.2 5.3M 學生自輸出深度 (4.87 ms 純 ANE)」與「335M 離線大老師真值深度」，一眼確認我方小模型確實自己預測出逼近大老師的 3D 幾何深度！",
+      "subtitle_en": "Same night street frame (Golden50 #08) aligning Origin RGB, Our Old V2.0 Depth, Our Live 5.3M V2.2 Student Predicted Depth (4.87 ms Pure-ANE), and the 335M Offline Teacher Depth Oracle—proving our compact student outputs crisp 3D depth on its own.",
+      "scenarioTag_zh": "Stage 2 · 夜間學生自輸出深度 vs. 335M 老師",
+      "scenarioTag_en": "Stage 2 · Night Student Depth vs. 335M Teacher",
+      "aspectRatio": "512 / 248",
+      "defaultLeftLayerId": "teacher_335m_depth",
+      "defaultRightLayerId": "student_5m_depth",
+      "oldDepthLayerId": "old_v20_depth",
+      "studentDepthLayerId": "student_5m_depth",
+      "teacherDepthLayerId": "teacher_335m_depth",
+      "layers": [
+        {
+          "id": "origin",
+          "role": "origin",
+          "label_zh": "Origin 夜間原圖",
+          "label_en": "Origin Night RGB",
+          "badge_zh": "ORIGIN · 夜間實駕原圖",
+          "badge_en": "ORIGIN · NIGHT FRAME",
+          "imagePath": "media_fallback/epoch_evo/night_origin_rgb.jpg",
+          "metricsSummary_zh": "Golden50 #08 未見夜間直道 · 紅車尾燈反光 + 前方暗色車輛 + 路樹陰影",
+          "metricsSummary_en": "Golden50 #08 unseen night street · Red coupe glare + dark ahead traffic + roadside trees",
+          "diagnosis_zh": "高對比夜間柏油反光與暗部路緣，極度考驗 5.3M 視覺編碼器是否真正學會遠近立體深度而非靠亮度猜距離。",
+          "diagnosis_en": "High-contrast night asphalt glare and dark curbs test whether our 5.3M encoder genuinely predicts 3D geometry instead of guessing from brightness."
+        },
+        {
+          "id": "old_v20_depth",
+          "role": "old_model",
+          "label_zh": "我方 V2.0 舊版自輸出深度 (22.2 dB)",
+          "label_en": "Our V2.0 Old Predicted Depth (22.2 dB)",
+          "badge_zh": "我方舊模型 · V2.0 22.2 dB",
+          "badge_en": "OUR OLD MODEL · V2.0 22.2 dB",
+          "imagePath": "media_fallback/epoch_evo/night_early_depth.jpg",
+          "metricsSummary_zh": "我方 V2.0 舊模型自輸出深度 · 22.2 dB · 車身與車道邊緣嚴重擴散模糊",
+          "metricsSummary_en": "Our V2.0 model's own predicted depth · 22.2 dB · Blurry contours along vehicle and lane edges",
+          "diagnosis_zh": "舊版 V2.0 自己輸出的深度圖呈現雲霧狀糊化，前方暗處車輛與兩側路樹層次混在一起。",
+          "diagnosis_en": "Our early V2.0 depth prediction blurs into soft blobs, blending far dark cars and roadside trees together."
+        },
+        {
+          "id": "student_5m_depth",
+          "role": "distilled",
+          "label_zh": "我方 V2.2 5.3M 學生自輸出深度 (實機 ANE · 29.5 dB)",
+          "label_en": "Our V2.2 5.3M Student Predicted Depth (Live ANE · 29.5 dB)",
+          "badge_zh": "我方模型自輸出 · 5.3M STUDENT",
+          "badge_en": "OUR STUDENT OUTPUT · 5.3M ANE",
+          "imagePath": "media_fallback/epoch_evo/night_final_depth.jpg",
+          "metricsSummary_zh": "我方 5.315M 學生在 M4 純 ANE 實機自輸出 · 29.5 dB (+7.3 dB) · 0% GPU · 4.87 ms",
+          "metricsSummary_en": "Predicted live by our 5.315M student on M4 Pure-ANE · 29.5 dB (+7.3 dB) · 0% GPU · 4.87 ms",
+          "diagnosis_zh": "拖動拉桿直接比對右側我方 5.3M 學生輸出與左側 335M 老師真值：自車紅車輪廓、路面透視漸層與右側路樹斷層幾乎分毫不差，卻小了 63 倍且 0% GPU！",
+          "diagnosis_en": "Drag the divider directly against the 335M teacher: our own 5.3M Pure-ANE student reproduces the red car contour, lane depth gradient, and roadside trees at 1/63 the size and 0% GPU!"
+        },
+        {
+          "id": "teacher_335m_depth",
+          "role": "teacher",
+          "label_zh": "335M 離線老師真值深度 (Teacher)",
+          "label_en": "335M Offline Teacher Depth (Oracle)",
+          "badge_zh": "離線大老師真值 · 335M TEACHER",
+          "badge_en": "OFFLINE ORACLE · 335M TEACHER",
+          "imagePath": "media_fallback/epoch_evo/night_teacher_depth.jpg",
+          "metricsSummary_zh": "DepthAnythingV2-Large (335M 離線教師) · 體積大 63×，僅作訓練期標準答案",
+          "metricsSummary_en": "DepthAnythingV2-Large (335M offline teacher) · 63x larger, offline training target only",
+          "diagnosis_zh": "離線預計算的 335M 大模型深度標準答案，提供訓練期蒸餾監督，部署期完全移除零耗時。",
+          "diagnosis_en": "Offline precomputed 335M depth oracle used strictly during training distillation—zero deployment cost on M4."
+        },
+        {
+          "id": "student_5m_rgb",
+          "role": "golden",
+          "label_zh": "我方 V2.2 學生自輸出 RGB (52.5 dB)",
+          "label_en": "Our V2.2 Student Predicted RGB (52.5 dB)",
+          "badge_zh": "我方模型自輸出 · RGB 52.5 dB",
+          "badge_en": "OUR STUDENT OUTPUT · RGB 52.5 dB",
+          "imagePath": "media_fallback/epoch_evo/night_final_rgb.jpg",
+          "metricsSummary_zh": "同一顆 5.315M 共享編碼器同步輸出 · 夜間還原 52.5 dB（+27.0 dB vs V2.0）",
+          "metricsSummary_en": "Same 5.315M shared encoder · Night RGB reconstruction 52.5 dB (+27.0 dB over V2.0)",
+          "diagnosis_zh": "驗證同一組共享潛特徵 z_wm 同時支撐 52.5 dB 夜間細節還原與 29.5 dB 銳利深度預測。",
+          "diagnosis_en": "Confirms the exact same shared latent simultaneously powers 52.5 dB night RGB fidelity and 29.5 dB crisp depth prediction."
+        }
+      ],
+      "hotspots": [
+        {
+          "xPct": 50,
+          "yPct": 68,
+          "label_zh": "近距紅車尾燈與車體邊界",
+          "label_en": "Near Red Coupe Silhouette",
+          "note_zh": "在 4× 放大鏡下比對 335M 老師與我方 5.3M 學生：亮黃色車頂與後保險桿邊緣高度重疊，零溢出雜訊。",
+          "note_en": "At 4x zoom comparing 335M teacher vs our 5.3M student: bright yellow roof and rear bumper contours align tightly with zero bleed."
+        },
+        {
+          "xPct": 76,
+          "yPct": 44,
+          "label_zh": "右側夜間路緣樹幹與障礙",
+          "label_en": "Right Roadside Dark Trees",
+          "note_zh": "V2.0 舊版深度將右側暗樹抹成模糊紫塊，我方 V2.2 學生完整切出與 335M 老師一致的縱深階梯。",
+          "note_en": "Old V2.0 washes out the right-side dark trees, whereas our V2.2 student matches the 335M teacher's sharp depth steps."
+        },
+        {
+          "xPct": 28,
+          "yPct": 54,
+          "label_zh": "左側車道遠近漸層",
+          "label_en": "Left-Lane Depth Gradient",
+          "note_zh": "開啟「疊合原圖」可直觀確認深度橘紫漸層嚴格沿柏油車道與對向車身貼合。",
+          "note_en": "Enable RGB overlay to verify the smooth orange-to-purple depth gradient hugs the asphalt corridor and opposing lane cleanly."
+        }
+      ],
+      "keyTakeaway_zh": "我方 5.3M 視覺編碼器在實機純 ANE 上自己預測出的深度圖（29.5 dB）已逼近體積大 63 倍的 335M 離線大老師，且完全不佔用 Metal GPU，直接為 60Hz 夜間避障與 11D 物理風險頭提供毫秒級 3D 幾何距離。",
+      "keyTakeaway_en": "Our own 5.3M Pure-ANE vision encoder predicts night depth on its own (29.5 dB) matching the 63x larger 335M offline teacher at 0% GPU—feeding millisecond 3D clearance directly to 60Hz driving and 11D PhysRisk.",
+      "originRgbPath": "media_fallback/epoch_evo/night_origin_rgb.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "Inferno 深度色階：亮黃＝近距紅車尾 · 橘紅＝路面與路樹障礙 · 深紫黑＝遠景夜空（我方 5.3M 學生自輸出 vs. 335M 老師真值）",
+      "depthLegend_en": "Inferno Depth Scale: Bright Yellow = Near Red Car · Orange = Asphalt & Trees · Deep Purple/Black = Night Sky (Our 5.3M Student vs. 335M Teacher)"
     }
   ]
 }

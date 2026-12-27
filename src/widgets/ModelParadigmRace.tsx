@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Zap, Play, Pause, RotateCcw, Layers, Cpu, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
+import { Zap, Play, Pause, RotateCcw, Layers, Cpu, CheckCircle2, XCircle, Sparkles, Microscope, FastForward } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 
 interface StitchedStageItem {
@@ -99,14 +99,15 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
   const { lang, t } = useApp();
   const [mode, setMode] = useState<'deploy' | 'train'>('deploy');
   const [stitchedVariant, setStitchedVariant] = useState<'cloud' | 'mlx'>('cloud');
-  const [selectedGenVersion, setSelectedGenVersion] = useState<string>('V3.3');
-  const [scaleMode, setScaleMode] = useState<'linear' | 'log'>('linear');
+  // Default to V3.1 (4.42 ms) so headline 2,951 ms vs 4.42 ms aligns 100% on initial render
+  const [selectedGenVersion, setSelectedGenVersion] = useState<string>('V3.1');
+  // Phase 10: Two strictly mathematically honest pace modes (1:1 Exact Slow-Mo is DEFAULT!)
+  const [paceMode, setPaceMode] = useState<'1to1' | 'full'>('1to1');
   const [selectedHeadId, setSelectedHeadId] = useState<string>('depth_v2');
 
-  // Animated proportional-time race state + smooth continuous Track 2 sweep
+  // ONE single true simulation clock driving Track 1, Track 2 bar, AND completedFrames!
   const [racing, setRacing] = useState<boolean>(true);
-  const [simElapsedMs, setSimElapsedMs] = useState<number>(0);
-  const [sweepClockMs, setSweepClockMs] = useState<number>(0);
+  const [simTimeMs, setSimTimeMs] = useState<number>(0);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
 
@@ -164,12 +165,14 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
     return DEFAULT_GENERATIONS;
   }, [rawComp]);
 
-  const activeGen = generations.find((g) => g.version === selectedGenVersion) ?? generations[generations.length - 1] ?? generations[0];
+  const activeGen = generations.find((g) => g.version === selectedGenVersion) ?? generations[0];
   const stitchedTotalMs = stitchedStages.reduce((acc, s) => acc + s.ms, 0);
   const unifiedVisionMs = activeGen.visionMs;
   const unifiedWmMs = activeGen.wmMs;
   const unifiedTotalMs = activeGen.totalMs;
   const speedupX = Math.round(stitchedTotalMs / Math.max(0.1, unifiedTotalMs));
+  const totalPossibleFrames = Math.floor(stitchedTotalMs / Math.max(0.1, unifiedTotalMs));
+  const theoreticalFps = Math.round(1000 / Math.max(0.1, unifiedTotalMs));
 
   const heads: TrainingHeadSpec[] = useMemo(() => {
     const rawHeads = rawComp?.unifiedPipeline?.trainingHeads;
@@ -201,58 +204,74 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
     }
     const step = (ts: number) => {
       if (lastTsRef.current === null) lastTsRef.current = ts;
-      const dtReal = Math.min(80, Math.max(0, ts - lastTsRef.current));
+      const dtWallMs = Math.min(60, Math.max(0, ts - lastTsRef.current));
       lastTsRef.current = ts;
-      setSimElapsedMs((prev) => {
-        const next = prev + dtReal * 0.58;
-        return next > stitchedTotalMs + 650 ? 0 : next;
+
+      // 1to1 mode: 100x slow-mo -> 10 ms sim-time per 1,000 ms wall-time (dtWallMs * 0.01)
+      //   so a 4.42 ms frame takes 0.442 s and a 5.45 ms frame takes 0.545 s — EXACT 1:1 sync!
+      // full mode: completes entire stitchedTotalMs (~2,951 ms) smoothly in 8.0 seconds wall-time!
+      const simAdvanceMs =
+        paceMode === '1to1'
+          ? dtWallMs * 0.01
+          : dtWallMs * (stitchedTotalMs / 8000);
+
+      setSimTimeMs((prev) => {
+        const next = prev + simAdvanceMs;
+        if (paceMode === 'full') {
+          return next > stitchedTotalMs + 400 ? 0 : next;
+        }
+        return next >= stitchedTotalMs ? 0 : next;
       });
-      setSweepClockMs((prev) => prev + dtReal);
       rafRef.current = requestAnimationFrame(step);
     };
     rafRef.current = requestAnimationFrame(step);
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [racing, mode, stitchedTotalMs]);
+  }, [racing, mode, paceMode, stitchedTotalMs]);
 
-  const clampedMs = Math.min(simElapsedMs, stitchedTotalMs);
-  const unifiedFramesDone = Math.max(1, Math.floor(clampedMs / Math.max(0.1, unifiedTotalMs)));
-  const stitchedProgressPct = (clampedMs / Math.max(1, stitchedTotalMs)) * 100;
+  // =========================================================================
+  // 100.00% MATHEMATICALLY EXACT DERIVED STATE (ONE SINGLE CLOCK: clampedMs!)
+  // =========================================================================
+  const clampedMs = Math.min(simTimeMs, stitchedTotalMs);
+  const completedFrames = Math.floor(clampedMs / Math.max(0.01, unifiedTotalMs));
+  const currentCycleIndex = completedFrames + 1;
+  const currentCycleProgressPct = ((clampedMs % Math.max(0.01, unifiedTotalMs)) / Math.max(0.01, unifiedTotalMs)) * 100;
+  const stitchedProgressPct = Math.min(100, (clampedMs / Math.max(1, stitchedTotalMs)) * 100);
 
-  // Smooth, readable 60fps continuous sweep bar for Track 2:
-  // Linear mode: brisk 730ms emerald sweep 4% -> 100% (non-harmonic with 500ms/1000ms sampling!)
-  // Log Zoom mode: 1,370ms sweep cleanly traversing Vision (0 -> visionShare%) then WorldModel (visionShare% -> 100%)
-  const linearSweepPeriodMs = 730;
-  const sweepPeriodMs = scaleMode === 'log' ? 1370 : linearSweepPeriodMs;
-  const cycleProgress = (sweepClockMs % sweepPeriodMs) / sweepPeriodMs;
-  const sweepWidthPct = Math.max(4, Math.min(100, cycleProgress * 100));
-  const sweepPulseIndex = Math.floor(sweepClockMs / sweepPeriodMs);
-  const burstFlash = cycleProgress > 0.82 || cycleProgress < 0.14;
+  // Bar width is 100% honest in BOTH modes:
+  // - 1:1 mode: exact intra-frame progress ((simMs % unifiedMs) / unifiedMs) * 100
+  // - Full mode: true cumulative throughput progress (simMs / stitchedMs) * 100
+  const track2BarPct = paceMode === '1to1' ? currentCycleProgressPct : stitchedProgressPct;
 
   const visionRatioPct = (unifiedVisionMs / Math.max(0.1, unifiedTotalMs)) * 100;
-  const activeUnifiedStage = cycleProgress * 100 <= visionRatioPct ? 'vision' : 'wm';
+  const activeUnifiedStage =
+    paceMode === '1to1' ? (currentCycleProgressPct <= visionRatioPct ? 'vision' : 'wm') : 'wm';
+  const burstFlash = paceMode === '1to1' ? currentCycleProgressPct > 84 || currentCycleProgressPct < 12 : true;
 
-  // Rolling live strip of latest 10 completed cycles
+  // Rolling live strip of latest 10 EXACTLY completed frames (strictly #1 .. #completedFrames!)
   const recentCycles = useMemo(() => {
+    if (completedFrames <= 0) return [];
     const count = 10;
-    const end = unifiedFramesDone;
+    const end = completedFrames;
     const start = Math.max(1, end - count + 1);
     const out: number[] = [];
     for (let i = start; i <= end; i += 1) out.push(i);
     return out;
-  }, [unifiedFramesDone]);
+  }, [completedFrames]);
 
   // Synchronized Mini 2-Lane Car Road kinematics (80 km/h = 22.22 m/s)
-  const raceFrac = clampedMs / Math.max(1, stitchedTotalMs); // 0..1
+  // In 'full' mode: shows the complete 0..2951ms (~65m) highway crossing all 4 cones.
+  // In '1to1' mode: loops smoothly across a zoomed 240ms (~5.3m) live inspection track so motion stays fluid & vivid while clock advances at 100x slow-mo!
+  const roadFrac =
+    paceMode === 'full'
+      ? clampedMs / Math.max(1, stitchedTotalMs)
+      : ((clampedMs % 240) / 240);
   const blindDistanceMeters = (clampedMs / 1000) * 22.22;
-  const carX = 76 + raceFrac * 724; // 76..800 across 880px SVG road
-
-  // Lane 1 (Old Stitched): drives straight & hits first road cone at x=250 (and subsequent cones!) while blind
+  const carX = 76 + roadFrac * 724;
   const hitConeCount = ROAD_CONE_X.filter((cx) => carX + 26 >= cx).length;
   const car1ImpactFlash = ROAD_CONE_X.some((cx) => Math.abs(carX + 18 - cx) < 28);
 
-  // Lane 2 (Unified ANE): smoothly weaves around every single cone in real time!
   let car2DodgeOffsetY = 0;
   for (const cx of ROAD_CONE_X) {
     const dist = Math.abs(carX - cx);
@@ -280,26 +299,22 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
           <div className="widget-eyebrow">
             <Zap size={13} />
             <span>
-              {t('核心典範對比 · 同比例速度對決 × 雙車道即時閃避實演 × 多頭表徵蒸餾', 'PARADIGM RACE · LIVE SPEED RACE, 2-LANE ROAD SIMULATION & MULTI-HEAD REPRESENTATION')}
+              {t('核心典範對比 · 1:1 真實時鐘速度對決 × 雙車道即時閃避實演 × 多頭表徵蒸餾', 'PARADIGM RACE · 1:1 EXACT CLOCK RACE, 2-LANE ROAD SIM & MULTI-HEAD REPRESENTATION')}
             </span>
           </div>
           <h3 className="widget-title">
             {titleOverride ||
               t(
-                '為什麼「統一視覺編碼器 + 多頭世界模型」咻一下只要 4.42–5.45 ms，表現反而全面碾壓拼裝模型？',
-                'Old Stitched Pipeline (~2,951 ms) vs. Unified Vision + Multi-Head World Model (4.42–5.45 ms)'
+                `舊拼裝管線 (${Math.round(stitchedTotalMs).toLocaleString()} ms) vs. 統一 ${activeGen.version} 純 ANE (${unifiedTotalMs.toFixed(2)} ms · ${speedupX}× 快)`,
+                `Old Stitched (${Math.round(stitchedTotalMs).toLocaleString()} ms) vs. Unified ${activeGen.version} Pure-ANE (${unifiedTotalMs.toFixed(2)} ms · ${speedupX}x Faster)`
               )}
           </h3>
           <p className="widget-subtitle">
             {subtitleOverride ||
-              (rawComp
-                ? lang === 'zh'
-                  ? rawComp.description_zh
-                  : rawComp.description_en
-                : t(
-                    '親眼觀看軌道 1 舊模型還在等第 1 幀時，軌道 2 純 ANE 已連續掃描數百輪並即時閃過一個又一個路障！切換「訓練期」可細看多頭蒸餾原理。',
-                    'Watch Track 2 Pure-ANE zip through hundreds of complete loops and dodge every cone live while Track 1 is still stuck on Frame 1!'
-                  ))}
+              t(
+                `嚴格共享同一具真實模擬時鐘：在「1:1 逐幀慢動作 (100×)」下，軌道 2 每完整跑完一次 0%→100% 就精確完成 +1 幀 (${unifiedTotalMs.toFixed(2)} ms)，同時軌道 1 僅緩慢前進 ${(unifiedTotalMs / stitchedTotalMs * 100).toFixed(2)}%！`,
+                `Driven by ONE shared exact clock: in 1:1 Slow-Mo (100x), every 0%->100% sweep on Track 2 completes EXACTLY +1 frame (${unifiedTotalMs.toFixed(2)} ms) while Track 1 creeps just ${(unifiedTotalMs / stitchedTotalMs * 100).toFixed(2)}%!`
+              )}
           </p>
         </div>
 
@@ -318,7 +333,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
       <div className="widget-body">
         {mode === 'deploy' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Race Controls Bar */}
+            {/* Race Controls Bar + Honest 1:1 Slow-Mo vs Full Overview Mode Switcher */}
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div className="pill-tabs">
                 <button type="button" className={`pill-tab ${racing ? 'active' : ''}`} onClick={() => setRacing((r) => !r)}>
@@ -329,42 +344,60 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   type="button"
                   className="pill-tab"
                   onClick={() => {
-                    setSimElapsedMs(0);
-                    setSweepClockMs(0);
+                    setSimTimeMs(0);
                     setRacing(true);
                   }}
                 >
                   <RotateCcw size={13} />
-                  {t('重播對決', 'Replay')}
+                  {t('歸零重播', 'Reset')}
                 </button>
                 <button
                   type="button"
                   className={`pill-tab ${stitchedVariant === 'cloud' ? 'active' : ''}`}
                   onClick={() => {
                     setStitchedVariant('cloud');
-                    setSimElapsedMs(0);
+                    setSimTimeMs(0);
                   }}
                 >
-                  {t('對照：Cloud Gemini (2,951ms)', 'vs Cloud Gemini (2,951ms)')}
+                  {t('Cloud Gemini (2,951ms)', 'Cloud Gemini (2,951ms)')}
                 </button>
                 <button
                   type="button"
                   className={`pill-tab ${stitchedVariant === 'mlx' ? 'active' : ''}`}
                   onClick={() => {
                     setStitchedVariant('mlx');
-                    setSimElapsedMs(0);
+                    setSimTimeMs(0);
                   }}
                 >
-                  {t('對照：Local MLX (2,774ms)', 'vs Local MLX (2,774ms)')}
+                  {t('Local MLX (2,774ms)', 'Local MLX (2,774ms)')}
                 </button>
               </div>
 
+              {/* TWO HONEST SPEED MODES */}
               <div className="pill-tabs">
-                <button type="button" className={`pill-tab ${scaleMode === 'linear' ? 'active' : ''}`} onClick={() => setScaleMode('linear')}>
-                  {t('連續循環掃描模式', 'Continuous Cycle Race')}
+                <button
+                  type="button"
+                  data-testid="race-mode-1to1"
+                  className={`pill-tab ${paceMode === '1to1' ? 'active' : ''}`}
+                  onClick={() => {
+                    setPaceMode('1to1');
+                    setSimTimeMs(0);
+                  }}
+                >
+                  <Microscope size={13} />
+                  {t('🔬 1:1 逐幀慢動作 (100× 慢放・每掃 = +1 幀)', '🔬 1:1 Slow-Mo (100x · 1 Sweep = +1 Frame)')}
                 </button>
-                <button type="button" className={`pill-tab ${scaleMode === 'log' ? 'active' : ''}`} onClick={() => setScaleMode('log')}>
-                  {t('慢動作放大毫秒細節 (Log Zoom)', 'Log Zoom (Vision -> WM)')}
+                <button
+                  type="button"
+                  data-testid="race-mode-full"
+                  className={`pill-tab ${paceMode === 'full' ? 'active' : ''}`}
+                  onClick={() => {
+                    setPaceMode('full');
+                    setSimTimeMs(0);
+                  }}
+                >
+                  <FastForward size={13} />
+                  {t(`⚡ 全程快轉總覽 (完整 ${Math.round(stitchedTotalMs).toLocaleString()} ms · ${totalPossibleFrames} 幀)`, `⚡ Full Overview (${Math.round(stitchedTotalMs).toLocaleString()} ms · ${totalPossibleFrames} Frames)`)}
                 </button>
               </div>
             </div>
@@ -378,14 +411,17 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   type="button"
                   className={`pill-tab ${activeGen.version === g.version ? 'active' : ''}`}
                   style={{ padding: '4px 10px', fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}
-                  onClick={() => setSelectedGenVersion(g.version)}
+                  onClick={() => {
+                    setSelectedGenVersion(g.version);
+                    setSimTimeMs(0);
+                  }}
                 >
                   {g.version} ({g.totalMs.toFixed(2)} ms · {g.totalParamsM.toFixed(2)}M)
                 </button>
               ))}
             </div>
 
-            {/* Live Dual-Track Proportional Race Arena + Synchronized 2-Lane Car Road */}
+            {/* Live Dual-Track Exact-Clock Race Arena + Synchronized 2-Lane Car Road */}
             <div
               style={{
                 padding: '18px 20px',
@@ -398,22 +434,39 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                 gap: '20px',
               }}
             >
-              {/* Clock Header */}
+              {/* Shared Exact Simulation Clock Header */}
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#94a3b8' }}>
-                  {t('經過真實時間', 'ELAPSED WALL CLOCK')}:{' '}
-                  <strong style={{ color: '#f8fafc', fontSize: '1.08rem' }}>{clampedMs.toFixed(0)} ms</strong> / {stitchedTotalMs.toFixed(0)} ms
+                  {paceMode === '1to1'
+                    ? t('單一共用模擬時鐘 (100× 慢動作)', 'SHARED SIM CLOCK (100x SLOW-MO)')
+                    : t('單一共用模擬時鐘 (全程總覽)', 'SHARED SIM CLOCK (FULL OVERVIEW)')}
+                  :{' '}
+                  <strong
+                    data-testid="race-sim-ms"
+                    data-sim-ms={clampedMs.toFixed(3)}
+                    data-unified-ms={unifiedTotalMs.toFixed(3)}
+                    style={{ color: '#f8fafc', fontSize: '1.08rem' }}
+                  >
+                    {clampedMs.toFixed(1)} ms
+                  </strong>{' '}
+                  / {stitchedTotalMs.toFixed(0)} ms
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(225,29,72,0.2)', border: '1px solid rgba(251,113,133,0.45)', color: '#fda4af' }}>
-                    {t(`舊拼裝模型：${clampedMs >= stitchedTotalMs ? '剛完成 1 幀' : '仍在等待第 1 幀...'}`, `Old Stitched: ${clampedMs >= stitchedTotalMs ? '1 frame finished' : 'STILL WAITING (0 frames)'}`)}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(225,29,72,0.2)', border: '1px solid rgba(251,113,133,0.45)', color: '#fda4af' }}>
+                    {t(
+                      `舊拼裝模型：${clampedMs >= stitchedTotalMs ? '剛完成 1 幀 (100%)' : `等待第 1 幀 (${stitchedProgressPct.toFixed(2)}%)`}`,
+                      `Old Stitched: ${clampedMs >= stitchedTotalMs ? '1 frame done (100%)' : `Frame 1 at ${stitchedProgressPct.toFixed(2)}%`}`
+                    )}
                   </span>
                   <span
                     data-testid="track2-completed-frames"
-                    data-completed-frames={unifiedFramesDone}
-                    style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(16,185,129,0.22)', border: '1px solid rgba(52,211,153,0.65)', color: '#34d399', fontWeight: 700 }}
+                    data-completed-frames={completedFrames}
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(16,185,129,0.22)', border: '1px solid rgba(52,211,153,0.65)', color: '#34d399', fontWeight: 700 }}
                   >
-                    {t(`${activeGen.version} 純 ANE：已完成 ${unifiedFramesDone} 幀閉環！(${speedupX}× 快)`, `${activeGen.version} Pure-ANE: ${unifiedFramesDone} FULL LOOPS DONE! (${speedupX}x faster)`)}
+                    {t(
+                      `${activeGen.version} 純 ANE：已完成 ${completedFrames} / ${totalPossibleFrames} 幀！(${speedupX}× 快)`,
+                      `${activeGen.version} Pure-ANE: ${completedFrames} / ${totalPossibleFrames} FRAMES DONE! (${speedupX}x faster)`
+                    )}
                   </span>
                 </div>
               </div>
@@ -427,19 +480,14 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                       {t('軌道 1 · 舊拼裝串行管線（逐關等待・互搶 Metal GPU・輸出碎片化）', 'TRACK 1 · Old Stitched Pipeline (Sequential Stalls · Fragmented Outputs)')}
                     </strong>
                   </div>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', color: '#fda4af' }}>
-                    {t('目前卡在：', 'Stuck in: ')} {t(activeStitchedStage.zh, activeStitchedStage.en)} ({stitchedTotalMs.toFixed(0)} ms total)
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: '#fda4af' }}>
+                    {t('目前卡在：', 'Stuck in: ')} {t(activeStitchedStage.zh, activeStitchedStage.en)} · {clampedMs.toFixed(1)} / {stitchedTotalMs.toFixed(0)} ms ({stitchedProgressPct.toFixed(2)}%)
                   </span>
                 </div>
 
-                <div style={{ position: 'relative', height: 42, borderRadius: 8, background: '#1a2233', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', display: 'flex' }}>
+                <div style={{ position: 'relative', height: 40, borderRadius: 8, background: '#1a2233', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', display: 'flex' }}>
                   {stitchedStages.map((st) => {
-                    const segW =
-                      scaleMode === 'linear'
-                        ? (st.ms / Math.max(1, stitchedTotalMs)) * 100
-                        : (Math.log10(1 + st.ms) /
-                            stitchedStages.reduce((a, x) => a + Math.log10(1 + x.ms), 0)) *
-                          100;
+                    const segW = (st.ms / Math.max(1, stitchedTotalMs)) * 100;
                     return (
                       <div
                         key={st.id}
@@ -471,15 +519,16 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                       top: 0,
                       bottom: 0,
                       left: 0,
-                      width: `${Math.min(100, stitchedProgressPct)}%`,
-                      background: 'linear-gradient(90deg, rgba(225,29,72,0.18), rgba(251,113,133,0.48))',
+                      width: `${stitchedProgressPct.toFixed(3)}%`,
+                      minWidth: clampedMs > 0 ? 3 : 0,
+                      background: 'linear-gradient(90deg, rgba(225,29,72,0.22), rgba(251,113,133,0.58))',
                       borderRight: '3px solid #fb7185',
                       pointerEvents: 'none',
                     }}
                   />
                 </div>
 
-                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#94a3b8', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 }}>
+                <div style={{ marginTop: 6, fontSize: '0.74rem', color: '#94a3b8', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 }}>
                   <span>
                     {t('本關孤立輸出：', 'Isolated output: ')}
                     <strong style={{ color: '#e2e8f0' }}>{t(activeStitchedStage.outZh, activeStitchedStage.outEn)}</strong>
@@ -492,22 +541,34 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                 </div>
               </div>
 
-              {/* TRACK 2: LIVE CONTINUOUSLY SWEEPING UNIFIED VISION + WORLD MODEL */}
+              {/* TRACK 2: 100% MATHEMATICALLY EXACT UNIFIED VISION + WORLD MODEL */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 7, flexWrap: 'wrap', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <CheckCircle2 size={15} style={{ color: '#34d399' }} />
                     <strong style={{ fontSize: '0.94rem', color: '#a7f3d0' }}>
-                      {t(`軌道 2 · 統一 ${activeGen.version} Vision + WorldModel（M4 Pure-ANE・0% GPU・${activeGen.diskMb} MB）`, `TRACK 2 · Unified ${activeGen.version} Vision + WorldModel (M4 Pure-ANE · 0% GPU · ${activeGen.diskMb} MB)`)}
+                      {t(
+                        `軌道 2 · 統一 ${activeGen.version} Vision + WorldModel（M4 Pure-ANE・0% GPU・${activeGen.diskMb} MB）`,
+                        `TRACK 2 · Unified ${activeGen.version} Vision + WorldModel (M4 Pure-ANE · 0% GPU · ${activeGen.diskMb} MB)`
+                      )}
                     </strong>
                   </div>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: '#34d399', fontWeight: 700 }}>
-                    {unifiedVisionMs.toFixed(2)} ms + {unifiedWmMs.toFixed(2)} ms = {unifiedTotalMs.toFixed(2)} ms ({Math.round(activeGen.effectiveFps)} FPS)
-                    {activeGen.liveSwiftFieldP50Ms ? ` · Swift Live ${activeGen.liveSwiftFieldP50Ms.toFixed(2)} ms` : ''}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', color: '#34d399', fontWeight: 700 }}>
+                    {paceMode === '1to1'
+                      ? t(
+                          `${clampedMs.toFixed(1)} ms ÷ ${unifiedTotalMs.toFixed(2)} ms = 第 #${completedFrames} 幀完成（第 #${currentCycleIndex} 幀進度 ${Math.round(currentCycleProgressPct)}%）`,
+                          `${clampedMs.toFixed(1)} ms ÷ ${unifiedTotalMs.toFixed(2)} ms = #${completedFrames} done (Frame #${currentCycleIndex}: ${Math.round(currentCycleProgressPct)}%)`
+                        )
+                      : t(
+                          `已完成 ${completedFrames} / ${totalPossibleFrames} 幀 · 速度 = ${theoreticalFps} FPS · 每 1 秒模擬時間完成 ${theoreticalFps} 次閉環`,
+                          `Completed ${completedFrames} / ${totalPossibleFrames} frames · ${theoreticalFps} FPS · ${theoreticalFps} full loops / sim-sec`
+                        )}
                   </span>
                 </div>
 
-                {/* CONTINUOUSLY ZIPPING 0% -> 100% SWEEP BAR */}
+                {/* TRACK 2 BAR:
+                    - In 1:1 mode: exact single-frame sweep (0% -> 100% = +1 frame!)
+                    - In full mode: true cumulative throughput progress bar (0% -> 100% of 2,951ms!) */}
                 <div
                   style={{
                     position: 'relative',
@@ -520,59 +581,43 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                     alignItems: 'center',
                   }}
                 >
-                  {/* Internal 2-Stage Background Zones (clean geometry only — labels sit cleanly in dedicated sub-bar below!) */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      display: 'flex',
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${visionRatioPct}%`,
-                        height: '100%',
-                        background: scaleMode === 'log' ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.06)',
-                        borderRight: '1.5px dashed rgba(167,243,208,0.45)',
-                      }}
-                    />
-                    <div
-                      style={{
-                        flex: 1,
-                        height: '100%',
-                        background: scaleMode === 'log' ? 'rgba(14,165,233,0.14)' : 'rgba(14,165,233,0.05)',
-                      }}
-                    />
-                  </div>
+                  {paceMode === '1to1' && (
+                    <div style={{ position: 'absolute', inset: 0, display: 'flex', pointerEvents: 'none' }}>
+                      <div style={{ width: `${visionRatioPct}%`, height: '100%', background: 'rgba(16,185,129,0.08)', borderRight: '1.5px dashed rgba(167,243,208,0.45)' }} />
+                      <div style={{ flex: 1, height: '100%', background: 'rgba(14,165,233,0.06)' }} />
+                    </div>
+                  )}
 
-                  {/* LIVE ANIMATING EMERALD SWEEP FILL (0% -> 100% EVERY SINGLE CYCLE!) */}
                   <div
                     data-testid="track2-sweep-bar"
+                    data-sweep-pct={track2BarPct.toFixed(2)}
                     style={{
                       position: 'absolute',
                       top: 0,
                       bottom: 0,
                       left: 0,
-                      width: `${sweepWidthPct.toFixed(1)}%`,
+                      width: `${track2BarPct.toFixed(2)}%`,
                       background:
-                        activeUnifiedStage === 'vision'
-                          ? 'linear-gradient(90deg, rgba(5,150,105,0.28) 0%, rgba(16,185,129,0.68) 72%, rgba(110,231,183,0.95) 100%)'
-                          : 'linear-gradient(90deg, rgba(5,150,105,0.34) 0%, rgba(14,165,233,0.72) 72%, rgba(125,211,252,0.98) 100%)',
+                        paceMode === 'full'
+                          ? 'linear-gradient(90deg, rgba(5,150,105,0.42) 0%, rgba(16,185,129,0.78) 85%, rgba(110,231,183,0.96) 100%)'
+                          : activeUnifiedStage === 'vision'
+                          ? 'linear-gradient(90deg, rgba(5,150,105,0.32) 0%, rgba(16,185,129,0.72) 76%, rgba(110,231,183,0.96) 100%)'
+                          : 'linear-gradient(90deg, rgba(5,150,105,0.38) 0%, rgba(14,165,233,0.76) 76%, rgba(125,211,252,0.98) 100%)',
                       borderRight: '3px solid #a7f3d0',
-                      boxShadow: '0 0 22px rgba(52,211,153,0.78)',
+                      boxShadow: '0 0 20px rgba(52,211,153,0.75)',
                       pointerEvents: 'none',
                     }}
                   />
 
-                  {/* Live Sweep Status Text & Multi-Head Output Burst Badges */}
                   <div style={{ position: 'relative', zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', gap: 10 }}>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 4px rgba(0,0,0,0.9)', whiteSpace: 'nowrap' }}>
-                      ⚡ {t(`第 #${unifiedFramesDone} 輪極速掃描中`, `LIVE LOOP #${unifiedFramesDone}`)} ({Math.round(sweepWidthPct)}%)
+                      {paceMode === '1to1'
+                        ? `⚡ ${t(`第 #${currentCycleIndex} 幀掃描中`, `FRAME #${currentCycleIndex}`)} (${Math.round(currentCycleProgressPct)}%)`
+                        : `⚡ ${t(`累積完成 ${completedFrames} / ${totalPossibleFrames} 幀`, `CUMULATIVE ${completedFrames} / ${totalPossibleFrames} FRAMES`)} (${Math.round(stitchedProgressPct)}%)`}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                       {MULTI_HEAD_SIGNALS.map((sig, idx) => {
-                        const lit = burstFlash || (sweepPulseIndex + idx) % 3 === 0;
+                        const lit = burstFlash || (completedFrames + idx) % 3 === 0;
                         return (
                           <span
                             key={sig}
@@ -641,38 +686,44 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   </div>
                 </div>
 
-                {/* LIVE COMPLETED-CYCLE PULSE STRIP */}
+                {/* EXACT 1:1 COMPLETED-CYCLE PULSE STRIP */}
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: '#94a3b8', fontWeight: 700 }}>
-                    {t('已完成閉環脈衝：', 'COMPLETED LOOPS:')}
+                    {t('已精確完成幀序列：', 'EXACT COMPLETED FRAMES:')}
                   </span>
-                  {recentCycles.map((num, i) => {
-                    const isLatest = i === recentCycles.length - 1;
-                    return (
-                      <span
-                        key={num}
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '0.66rem',
-                          padding: '1px 7px',
-                          borderRadius: 4,
-                          background: isLatest ? 'rgba(52,211,153,0.28)' : 'rgba(30,41,59,0.8)',
-                          border: `1px solid ${isLatest ? '#34d399' : 'rgba(52,211,153,0.26)'}`,
-                          color: isLatest ? '#ffffff' : '#86efac',
-                          fontWeight: isLatest ? 800 : 500,
-                        }}
-                      >
-                        ✓ #{num}{isLatest ? ' ⚡' : ''}
-                      </span>
-                    );
-                  })}
+                  {recentCycles.length === 0 ? (
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: '#6ee7b7' }}>
+                      {t('正在完成第 #1 幀...', 'Completing Frame #1...')}
+                    </span>
+                  ) : (
+                    recentCycles.map((num, i) => {
+                      const isLatest = i === recentCycles.length - 1;
+                      return (
+                        <span
+                          key={num}
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '0.66rem',
+                            padding: '1px 7px',
+                            borderRadius: 4,
+                            background: isLatest ? 'rgba(52,211,153,0.28)' : 'rgba(30,41,59,0.8)',
+                            border: `1px solid ${isLatest ? '#34d399' : 'rgba(52,211,153,0.26)'}`,
+                            color: isLatest ? '#ffffff' : '#86efac',
+                            fontWeight: isLatest ? 800 : 500,
+                          }}
+                        >
+                          ✓ #{num}{isLatest ? ' ⚡' : ''}
+                        </span>
+                      );
+                    })
+                  )}
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: '#6ee7b7', marginLeft: 'auto' }}>
-                    {t(`每 ${(unifiedTotalMs).toFixed(2)} ms 吐出整套 12 訊號`, `Full 12-signal burst every ${unifiedTotalMs.toFixed(2)} ms`)}
+                    {unifiedVisionMs.toFixed(2)} + {unifiedWmMs.toFixed(2)} = {unifiedTotalMs.toFixed(2)} ms ({theoreticalFps} FPS)
                   </span>
                 </div>
               </div>
 
-              {/* LIVE SYNCHRONIZED MINI 2-LANE CAR ROAD (80 km/h REAL-TIME IMPACT vs DODGE!) */}
+              {/* LIVE SYNCHRONIZED MINI 2-LANE CAR ROAD */}
               <div
                 data-testid="race-mini-road"
                 style={{
@@ -688,35 +739,29 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   </span>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#fda4af', fontWeight: 700 }}>
-                      {t(`舊模型盲開 ${blindDistanceMeters.toFixed(1)} 公尺${hitConeCount > 0 ? ` · 已撞飛 ${hitConeCount} 個錐桶 💥` : ''}`, `Old Model Blind: ${blindDistanceMeters.toFixed(1)} m${hitConeCount > 0 ? ` · Hit ${hitConeCount} cone(s) 💥` : ''}`)}
+                      {t(`舊模型已盲開 ${blindDistanceMeters.toFixed(2)} 公尺${hitConeCount > 0 ? ` · 撞飛 ${hitConeCount} 個錐桶 💥` : ''}`, `Old Model Blind: ${blindDistanceMeters.toFixed(2)} m${hitConeCount > 0 ? ` · Hit ${hitConeCount} cone(s) 💥` : ''}`)}
                     </span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#34d399', fontWeight: 700 }}>
-                      {t(`純 ANE 已完成 ${dodgedCones} 次即時閃避 ✅`, `Pure-ANE: ${dodgedCones} Real-Time Dodges ✅`)}
+                      {t(`純 ANE 已執行 ${completedFrames} 次即時修正 · 閃避 ${dodgedCones} 路障 ✅`, `Pure-ANE: ${completedFrames} Live Loops · ${dodgedCones} Dodges ✅`)}
                     </span>
                   </div>
                 </div>
 
                 <svg viewBox="0 0 880 144" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 7 }}>
-                  {/* Asphalt Surface */}
                   <rect x="0" y="0" width="880" height="144" rx="7" fill="#131b29" />
-                  {/* Lane Divider */}
                   <line x1="0" y1="72" x2="880" y2="72" stroke="#475569" strokeWidth="2" strokeDasharray="14 10" />
-                  {/* Subtle Lane Center Guides */}
                   <line x1="0" y1="36" x2="880" y2="36" stroke="rgba(251,113,133,0.14)" strokeWidth="1" />
                   <line x1="0" y1="108" x2="880" y2="108" stroke="rgba(52,211,153,0.14)" strokeWidth="1" />
 
-                  {/* Lane Labels */}
                   <text x="12" y="18" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                    {t('LANE 1 · 舊拼裝模型 (卡在等待第 1 幀)', 'LANE 1 · OLD STITCHED (WAITING FOR FRAME 1)')}
+                    {t(`LANE 1 · 舊拼裝模型 (等待第 1 幀: ${stitchedProgressPct.toFixed(1)}%)`, `LANE 1 · OLD STITCHED (WAITING FRAME 1: ${stitchedProgressPct.toFixed(1)}%)`)}
                   </text>
                   <text x="12" y="90" fill="#6ee7b7" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                    {t(`LANE 2 · 統一 ${activeGen.version} 純 ANE (${activeGen.totalMs.toFixed(2)}ms 即時蛇行閃避)`, `LANE 2 · UNIFIED ${activeGen.version} ANE (${activeGen.totalMs.toFixed(2)}ms LIVE SLALOM)`)}
+                    {t(`LANE 2 · 統一 ${activeGen.version} 純 ANE (${unifiedTotalMs.toFixed(2)}ms · 已完成 ${completedFrames} 次閉環)`, `LANE 2 · UNIFIED ${activeGen.version} ANE (${unifiedTotalMs.toFixed(2)}ms · ${completedFrames} LOOPS DONE)`)}
                   </text>
 
-                  {/* Blind travel trail behind Car 1 */}
                   <rect x="76" y="32" width={Math.max(0, carX - 76)} height="18" rx="4" fill="rgba(225,29,72,0.24)" />
 
-                  {/* Road Cones in Lane 1 (knocked over once Car 1 hits them!) */}
                   {ROAD_CONE_X.map((cx, i) => {
                     const hit = carX + 18 >= cx;
                     return (
@@ -727,7 +772,6 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                     );
                   })}
 
-                  {/* Road Cones in Lane 2 (safely bypassed by Car 2!) */}
                   {ROAD_CONE_X.map((cx, i) => {
                     const cleared = carX - 24 > cx;
                     return (
@@ -743,7 +787,6 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                     );
                   })}
 
-                  {/* CAR 1: Old Stitched Crimson Sedan (blind straight line) */}
                   <g transform={`translate(${carX}, 41)`}>
                     <rect x="-24" y="-11" width="48" height="22" rx="6" fill="#e11d48" stroke="#fecdd3" strokeWidth="1.6" />
                     <rect x="-6" y="-8" width="16" height="16" rx="3" fill="#4c0519" />
@@ -757,9 +800,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                     )}
                   </g>
 
-                  {/* CAR 2: Unified ANE Emerald Coupe (smoothly dodging UP around every cone!) */}
                   <g transform={`translate(${carX}, ${114 - car2DodgeOffsetY})`}>
-                    {/* Live ANE optical-flow & depth scan cone */}
                     <polygon
                       points="24,-4 76,-22 76,22 24,4"
                       fill={burstFlash ? 'rgba(52,211,153,0.34)' : 'rgba(52,211,153,0.16)'}
@@ -852,7 +893,6 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
               })}
             </div>
 
-            {/* Active Head Deep Explanation Card */}
             <div
               style={{
                 padding: '16px 18px',
@@ -897,7 +937,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
 
       <div className="widget-footer">
         <span>{t('實測來源：PS5GeminiAgent telemetry.sqlite (34,712 列) vs PS5AIStudio CoreML M4 Pure-ANE', 'Source: PS5GeminiAgent telemetry.sqlite (34,712 rows) vs PS5AIStudio CoreML M4 Pure-ANE')}</span>
-        <span>{t('訓練期借巨型教師雕琢表徵，部署期輕裝 0% GPU 狂飆', 'Heavy teachers forge z_wm at train time; stripped 0%-GPU deploy flies at 183-226 FPS')}</span>
+        <span>{t('1:1 真實時鐘驅動：模擬時間 ÷ 單幀耗時 = 精確完成幀數', 'Single-clock math: simTimeMs ÷ unifiedMs = exact completed frames')}</span>
       </div>
     </div>
   );

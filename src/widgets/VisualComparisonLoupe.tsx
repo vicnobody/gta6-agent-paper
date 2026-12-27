@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ZoomIn, SlidersHorizontal, Crosshair, Sparkles, Eye, ArrowLeftRight, Image as ImageIcon, Layers } from 'lucide-react';
+import { ZoomIn, SlidersHorizontal, Crosshair, Sparkles, Eye, ArrowLeftRight, Image as ImageIcon, Layers, Maximize2, Scale } from 'lucide-react';
 import { useApp } from '../utils/i18n';
+import { ZoomInspectModal } from '../components/ZoomInspectModal';
 
 function resolveCompareImg(path?: string): string {
   if (!path) return '';
@@ -53,6 +54,8 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
   const [showOriginRef, setShowOriginRef] = useState<boolean>(true);
   const [rgbOverlayPct, setRgbOverlayPct] = useState<number>(0);
   const [crosshair, setCrosshair] = useState<{ x: number; y: number; active: boolean }>({ x: 50, y: 50, active: false });
+  // Phase 10: Shared 82vh Zoom-In Inspection Modal
+  const [zoomModalOpen, setZoomModalOpen] = useState<boolean>(false);
 
   const activeSet = sets[Math.min(setIdx, Math.max(0, sets.length - 1))];
   const layers: any[] = activeSet?.layers ?? [];
@@ -148,6 +151,37 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
   const rightSrc = resolveCompareImg(rightLayer?.imagePath);
   const stageAspect = activeSet?.aspectRatio || '16 / 9';
 
+  // Phase 10 (#168): Honor explicit manifest IDs (`studentDepthLayerId`, `teacherDepthLayerId`, `oldDepthLayerId`) with clean fallback!
+  const studentDepthLayer =
+    (activeSet?.studentDepthLayerId ? layers.find((l) => l.id === activeSet.studentDepthLayerId) : null) ??
+    layers.find(
+      (l) =>
+        l.role === 'distilled' &&
+        /depth|深度/i.test(`${l.id || ''} ${l.label_zh || ''} ${l.label_en || ''}`)
+    );
+  const teacherDepthLayer =
+    (activeSet?.teacherDepthLayerId ? layers.find((l) => l.id === activeSet.teacherDepthLayerId) : null) ??
+    layers.find(
+      (l) =>
+        l.role === 'teacher' &&
+        /depth|teacher|老師|教師/i.test(`${l.id || ''} ${l.label_zh || ''} ${l.label_en || ''}`)
+    );
+  const oldDepthLayer =
+    (activeSet?.oldDepthLayerId ? layers.find((l) => l.id === activeSet.oldDepthLayerId) : null) ??
+    layers.find(
+      (l) =>
+        l.role === 'old_model' &&
+        /depth|深度/i.test(`${l.id || ''} ${l.label_zh || ''} ${l.label_en || ''}`)
+    );
+
+  const roleTagLabel = (role?: string) => {
+    if (role === 'distilled') return t('我方模型自輸出 · STUDENT', 'OUR MODEL · STUDENT');
+    if (role === 'teacher') return t('離線大老師真值 · 335M TEACHER', 'OFFLINE ORACLE · 335M TEACHER');
+    if (role === 'old_model') return t('舊版我方自輸出 · OLD STUDENT', 'OLD MODEL · BASELINE');
+    if (role === 'origin') return t('原始畫面 · ORIGIN', 'RAW PS5 · ORIGIN');
+    return t('黃金真值 · GOLDEN', 'GOLDEN TARGET');
+  };
+
   const swapLayers = () => {
     setLeftId(rightLayer?.id || '');
     setRightId(leftLayer?.id || '');
@@ -233,6 +267,16 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
             <ZoomIn size={13} />
             {t('同步放大鏡 (2× / 4×)', 'Sync Loupe (2× / 4×)')}
           </button>
+          <button
+            type="button"
+            data-testid="loupe-open-zoom-modal"
+            className="pill-tab active"
+            style={{ fontWeight: 700 }}
+            onClick={() => setZoomModalOpen(true)}
+          >
+            <Maximize2 size={13} />
+            {t('🔍 82vh 全覽放大檢視', '🔍 82vh Zoom Studio')}
+          </button>
         </div>
       </div>
 
@@ -253,6 +297,29 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            {studentDepthLayer && (teacherDepthLayer || oldDepthLayer) && (
+              <button
+                type="button"
+                data-testid="loupe-student-vs-teacher-btn"
+                className={`pill-tab ${
+                  rightLayer?.id === studentDepthLayer.id &&
+                  leftLayer?.id === (teacherDepthLayer?.id || oldDepthLayer?.id)
+                    ? 'active'
+                    : ''
+                }`}
+                style={{ padding: '4px 10px', fontSize: '0.73rem', fontWeight: 700 }}
+                onClick={() => {
+                  setLeftId((teacherDepthLayer || oldDepthLayer).id);
+                  setRightId(studentDepthLayer.id);
+                  setSplitPct(50);
+                }}
+              >
+                <Scale size={12} />
+                {teacherDepthLayer
+                  ? t('⚖️ 快捷對比：我方 5.3M 學生自輸出深度 ↔ 335M 老師真值', '⚖️ Quick Compare: Our 5.3M Student Depth <-> 335M Teacher')
+                  : t('⚖️ 快捷對比：我方 V2.0 舊深度 ↔ V2.2 學生自輸出深度', '⚖️ Quick Compare: Old V2.0 Depth <-> Our V2.2 Student Depth')}
+              </button>
+            )}
             {hasOriginRef && (
               <button
                 type="button"
@@ -916,9 +983,12 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
                   border: '1px solid var(--border-hairline)',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6, flexWrap: 'wrap' }}>
                   <span className={`mono-badge ${bClass}`}>
-                    {tag} · {lang === 'zh' ? layer.label_zh : layer.label_en}
+                    {tag} · {roleTagLabel(layer.role)}
+                  </span>
+                  <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--ink-primary)' }}>
+                    {lang === 'zh' ? layer.label_zh : layer.label_en}
                   </span>
                   {(layer.badge_zh || layer.badge_en) && (
                     <span className="mono-badge muted" style={{ fontSize: '0.67rem' }}>
@@ -967,6 +1037,54 @@ export const VisualComparisonLoupe: React.FC<Props> = ({
         <span>{t('所有比對畫面皆附原圖對照、RGB 輪廓疊合滑桿、同步準心與深度色票，一眼看懂模型是否抓準物理距離', 'Always paired with Original RGB ref, RGB contour overlay, synced pixel crosshair & depth colorbar')}</span>
         <span>{t(`目前場景 ${setIdx + 1}/${sets.length}`, `Scenario ${setIdx + 1}/${sets.length}`)}</span>
       </div>
+
+      {/* Phase 10: Unified 82vh Sync Zoom Modal (Original RGB + Layer A + Layer B) */}
+      <ZoomInspectModal
+        open={zoomModalOpen}
+        onClose={() => setZoomModalOpen(false)}
+        testId="loupe-zoom-modal"
+        title={lang === 'zh' ? activeSet.title_zh : activeSet.title_en}
+        initialViewMode="grid"
+        showRgbOverlayControl={canOverlayRgb}
+        rgbOverlaySrc={originRgbSrc}
+        initialRgbOverlayPct={rgbOverlayPct}
+        showDepthLegend={hasDepthContext}
+        depthLegendText={lang === 'zh' ? activeSet.depthLegend_zh : activeSet.depthLegend_en}
+        stepper={{
+          label: `${t('場景', 'Scene')} ${setIdx + 1}/${sets.length}`,
+          onPrev: () => setSetIdx((p) => (p - 1 + sets.length) % sets.length),
+          onNext: () => setSetIdx((p) => (p + 1) % sets.length),
+        }}
+        tiles={[
+          ...(hasOriginRef
+            ? [
+                {
+                  key: 'origin_ref',
+                  badge: `REF · ${t('原圖對照 Original RGB', 'Original RGB Ref')}`,
+                  metric: '100% PS5 GT',
+                  cls: 'primary' as const,
+                  src: originRgbSrc,
+                },
+              ]
+            : []),
+          {
+            key: `left_${leftLayer?.id}`,
+            badge: `A · ${lang === 'zh' ? leftLayer?.label_zh : leftLayer?.label_en}`,
+            metric: roleTagLabel(leftLayer?.role),
+            cls: ROLE_BADGE_CLASS[leftLayer?.role] || 'primary',
+            src: leftSrc,
+            supportsRgbOverlay: leftLayer?.role !== 'origin',
+          },
+          {
+            key: `right_${rightLayer?.id}`,
+            badge: `B · ${lang === 'zh' ? rightLayer?.label_zh : rightLayer?.label_en}`,
+            metric: roleTagLabel(rightLayer?.role),
+            cls: ROLE_BADGE_CLASS[rightLayer?.role] || 'emerald',
+            src: rightSrc,
+            supportsRgbOverlay: rightLayer?.role !== 'origin',
+          },
+        ]}
+      />
     </div>
   );
 };
