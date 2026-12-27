@@ -81,8 +81,8 @@
           "shortTitle_en": "Night Headlight Glare & Safe Margin",
           "caption_zh": "ep=5010 深夜強頭燈、暗影與多向車流但保持充足餘裕（y_risk <= 0.05；安全閃避封頂 0.78 絕不污染 T2）。",
           "caption_en": "ep=5010 dark glare, shadows, and cross-traffic maintaining safe clearance (y_risk <= 0.05; safe evasions capped <=0.78).",
-          "whyItMatters_zh": "防止模型把「夜暗＋頭燈」誤當危險，將平穩雜訊壓低 5.5× 並維持 8.98× 急彎／平穩風險比。",
-          "whyItMatters_en": "Stops dark lighting or headlights from triggering false alarms, holding an 8.98x steer/calm separation."
+          "whyItMatters_zh": "防止模型把「夜暗＋頭燈」誤當危險；V3.1 曾藉動作捷徑呈現 8.98× 急彎／平穩比，V3.3 拔除 a_last[6] 後刻意壓平轉向偏置至 1.02–1.08×（ep5010 1.08×），在真實物理上創下 ep48 AUC_hard 0.7226、ep5016 0.9733、impact_max 0.7593 與 calm_p50 0.1495。",
+          "whyItMatters_en": "Prevents dark glare false alarms: 8.98x steer/calm on ep5010 belonged to V3.1 via action shortcuts, whereas V3.3 stripped a_last[6] to flatten steering bias (1.02–1.08x, ep5010 1.08x) and hit ep48 AUC_hard 0.7226, ep5016 0.9733, impact_max 0.7593, and calm_p50 0.1495."
         },
         "rejected": {
           "id": "mat_risk_rej",

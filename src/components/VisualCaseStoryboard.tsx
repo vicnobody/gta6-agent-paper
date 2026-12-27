@@ -109,7 +109,7 @@ export const VisualCaseStoryboard: React.FC<Props> = ({
   };
 
   return (
-    <figure className="widget-frame storyboard-frame" id={blockId || `sb-${storyboard.id}`}>
+    <figure className="widget-frame storyboard-frame" data-storyboard-id={storyboard.id}>
       <div className="widget-header" style={{ padding: '14px 20px' }}>
         <div className="widget-header-left">
           <div className="widget-eyebrow">

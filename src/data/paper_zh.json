@@ -39,7 +39,7 @@
       {
         "label": "推論延遲壓縮",
         "value": "4.42–5.45 ms",
-        "delta": "比 Stage 1 快 270–609×",
+        "delta": "比雲端 Gemini P50 (2,693 ms) 快 270–609×",
         "detail": "Apple M4 Pure-ANE（183.7–226.1 FPS · 0% Metal GPU）"
       },
       {
@@ -539,14 +539,14 @@
         },
         {
           "type": "paragraph",
-          "text": "核心哲學是**「訓練期重裝監督、部署期零毫秒剝離」**：訓練時掛上 8 組多任務與四教師頭強迫 `z_wm` 學會真實 3D 幾何；匯出 CoreML 後全數剝離（**0.00 ms**），將延遲從 2,951 ms 壓縮 **667 倍**至 **4.42–4.87 ms（0% GPU）**——點擊下方對決立刻體感差距。"
+          "text": "核心哲學是**「訓練期重裝監督、部署期零毫秒剝離」**：訓練時掛上 8 組多任務與四教師頭強迫 `z_wm` 學會真實 3D 幾何；匯出 CoreML 後全數剝離（**0.00 ms**），將全流程延遲從 2,951 ms 壓縮 **667 倍（`2,951 ÷ 4.423 ms`）**至 **4.42–4.87 ms（0% GPU）**——點擊下方對決立刻體感差距。"
         },
         {
           "type": "widget",
           "widgetId": "model_paradigm_race",
           "id": "w-model-paradigm-race",
           "title": "互動同比例速度與架構對決：舊版串聯拼裝（2,951 ms）vs. 新版多頭世界模型（4.42 ms）",
-          "subtitle": "點擊「開始同比例速度對決」親眼感受 667 倍延遲差距，並切換「訓練期（8 頭蒸餾與 Pixel Decode）」與「部署期（剝離重型頭 0.00 ms）」點選每個輔助頭看它如何鍛造更強表徵。",
+          "subtitle": "點擊「開始同比例速度對決」親眼感受 667 倍（全流程 2,951 ms ÷ V3.1 4.423 ms）延遲差距，並切換 1:1 慢動作、全程快轉與訓練／部署模式檢視每個輔助頭。",
           "layout": "wide"
         },
         {
@@ -557,7 +557,7 @@
         },
         {
           "type": "paragraph",
-          "text": "直接回答最核心問題：**是的——335M 單目深度與 8 類語意分割確實在 Stage 1-A 與 No-Skip RGB（3.58M）同步聯合訓練！** 下方展開式四區塊實驗室直接並排呈現 25 組實拍解碼與 335M 老師真值（免切換），並一口氣展開 12 組正負標注實例、世界模型訓練與推論拔除總帳。"
+          "text": "直接回答最核心問題：**是的——335M 單目深度與 8 類語意分割確實在 Stage 1-A 與 No-Skip RGB（3.58M）同步聯合訓練（V2.2 視覺部署 5.315M、V3.1/V3.3 升級 5.461M）！** 下方展開式四區塊實驗室直接並排呈現 25 組實拍解碼與 335M 老師真值（免切換），並一口氣展開 12 組正負標注實例、世界模型訓練與推論拔除總帳。"
         },
         {
           "type": "widget",
@@ -622,7 +622,7 @@
           "type": "equation",
           "id": "eq-v2-bridge",
           "label": "Eq. (2)",
-          "latex": "\\mathbf{z}_{\\text{wm},t} = 4.0 \\tanh\\!\\big(0.25 \\cdot \\operatorname{Conv}_{1\\times 1}(g_{18,t})\\big) \\in (-4, 4)^{64\\times 18\\times 32}, \\qquad \\mathbf{F}_{\\text{spatial},t} = \\big[\\mathbf{z}_{\\text{wm},t},\\; (\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1},\\; X_{\\text{grid}},\\; Y_{\\text{grid}}\\big]",
+          "latex": "\\begin{aligned}\n\\mathbf{z}_{\\text{wm},t} &= 4.0 \\tanh\\!\\big(0.25 \\cdot \\operatorname{Conv}_{1\\times 1}(g_{18,t})\\big) \\in (-4, 4)^{64\\times 18\\times 32}, \\\\\n\\mathbf{F}_{\\text{spatial},t} &= \\big[\\mathbf{z}_{\\text{wm},t},\\; (\\mathbf{z}_{\\text{wm},t} - \\mathbf{z}_{\\text{wm},t-1})m_{t-1},\\; X_{\\text{grid}},\\; Y_{\\text{grid}}\\big]\n\\end{aligned}",
           "caption": "Vision Encoder 與 World Model 之間的兩大核心張量契約：左式將潛空間鎖進平滑有界流形以免 ANE FP16 溢位與分佈飄移；右式構建 576 格「逼近光流（Looming Motion）」空間鍵值，讓動作頭與風險頭各自透過 Cross-Attention 盯住正在逼近的障礙物。",
           "variables": [
             {
@@ -643,7 +643,7 @@
           "type": "equation",
           "id": "eq-v2-confidence",
           "label": "Eq. (3)",
-          "latex": "\\mathcal{L}_{\\text{dB}}(e_i) = \\log_{10}\\!\\left(e_i + 2.5\\times 10^{-4}\\right) + 3.6, \\qquad \\text{OOD\\_conf}_t = \\exp\\!\\left(-2.5 \\cdot \\operatorname{RMSE}(\\hat{\\mathbf{z}}_t, \\mathbf{z}_t)\\right)",
+          "latex": "\\begin{aligned}\n\\mathcal{L}_{\\text{dB}}(e_i) &= \\log_{10}\\!\\left(e_i + 2.5\\times 10^{-4}\\right) + 3.6, \\\\\n\\text{OOD\\_conf}_t &= \\exp\\!\\left(-2.5 \\cdot \\operatorname{RMSE}(\\hat{\\mathbf{z}}_t, \\mathbf{z}_t)\\right)\n\\end{aligned}",
           "caption": "左式為反梯度爆炸的「飽和對數 PSNR 損失」，防止重建突破 41 dB 後梯度暴衝 3,000–10,000×；右式為零延遲三層校準信心度之一的「世界模型潛空間驚訝度」，當畫面突變切鏡或進入未見選單時能瞬間拉低信心。",
           "variables": [
             {
@@ -796,7 +796,7 @@
           "date": "2026-12-25",
           "body": [
             "**MSE 模糊悖論（V3.2-MH）**：+5/+10 步下胡亂模糊的 **Dumb-Blur（13.46 dB）**與全灰 **Flat-Mean（14.78 dB）**竟贏過預測（13.12 dB）——不確定時 MSE 獎勵糊成一片灰，團隊於 Ep 06 果斷停訓止損。",
-            "**放手滑行捷徑（V3.3 Run 1 → Run 2）**：90.1% 訓練撞車伴隨急打方向盤，但未見 `ep=48` 100%（53/53）為放手滑行；餵入 `a_last[6]` 觸發 *Causal Confusion* [@causalconfusion2019]（`AUC_hard` 崩至 0.292），切斷動作輸入立刻復活。"
+            "**放手滑行捷徑（V3.1 `0.3611` ＆ V3.3 Run 1 `0.292` → Run 2 `0.7226`）**：90.1% 訓練撞車伴隨急打方向盤，但未見 `ep=48` 100%（53/53）為放手滑行；**V3.1（0.3611）**與仍帶入 `a_last[6]` 的 **V3.3 Run 1（0.292）**觸發 *Causal Confusion* [@causalconfusion2019]（相較之下未受此捷徑支配的 V3.0 為 `0.6274`），切斷動作輸入後 V3.3 立刻反彈至 `0.7226`。"
           ],
           "takeaway": "切斷動作歷史（11D 純外生輸入）＋以顯式光流扭曲取代像素 MSE，才解鎖真正未見物理泛化。"
         },
@@ -804,7 +804,7 @@
           "type": "equation",
           "id": "eq-v33-flow-physrisk",
           "label": "Eq. (4)",
-          "latex": "\\hat{\\mathbf{z}}_{t+k} = \\operatorname{GridSample}\\!\\big(\\mathbf{z}_t,\\; \\mathbf{G}_{\\text{base}} + \\mathbf{u}_{t \\to t+k}\\big) + 0.35\\tanh(\\mathbf{r}_{t+k}), \\qquad p_{\\text{risk}} = \\sigma\\!\\Big(f_{\\text{phys11}}\\big(\\mathbf{d}_{\\text{hood}}^{(6)},\\; \\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}\\big)\\Big)",
+          "latex": "\\begin{aligned}\n\\hat{\\mathbf{z}}_{t+k} &= \\operatorname{GridSample}\\!\\big(\\mathbf{z}_t,\\; \\mathbf{G}_{\\text{base}} + \\mathbf{u}_{t \\to t+k}\\big) + 0.35\\tanh(\\mathbf{r}_{t+k}), \\\\\np_{\\text{risk}} &= \\sigma\\!\\Big(f_{\\text{phys11}}\\big(\\mathbf{d}_{\\text{hood}}^{(6)},\\; \\mathbf{v}_{\\text{ego}}^{(2)},\\; \\operatorname{div}(\\mathbf{u})^{(3)}\\big)\\Big)\n\\end{aligned}",
           "caption": "V3.3 兩大核心機制（$k \\in \\{+1, +5, +10\\}$）：左式透過 CoreML 原生 `F.grid_sample` 以 OpenCV DIS 監督的 2D 光流場 $\\mathbf{u}_{t \\to t+k}$ 顯式搬移潛空間網格，徹底杜絕灰色糊化；右式將物理風險頭嚴格限制於 11 維純外生幾何／速度／光流散度特徵，數學上保證 $\\partial p_{\\text{risk}} / \\partial \\mathbf{z}_{\\text{seq}} \\equiv 0$ 且 $\\partial p_{\\text{risk}} / \\partial \\mathbf{a}_{\\text{hist}} \\equiv 0$。",
           "variables": [
             {
@@ -823,7 +823,7 @@
         },
         {
           "type": "paragraph",
-          "text": "**V3.3（8.242M、4.745 ms 實機 ANE）**交出關鍵驗證：未見放手滑行 `ep=48` `AUC_hard` 翻倍至 **0.7226**、攔腰事故達 **0.9733**；+1/+5/+10 光流扭曲 SSIM（0.7593 / 0.5631 / 0.4903）全勝 Copy-Last 與 Dumb-Blur。唯 Gate A 橫向分歧僅 0.236 px（95% 仍由慣性主導），直接成為 V4.0 起點——先看下方真實攔腰撞擊四格實證！"
+          "text": "**V3.3（總參 8.242M = VisionV31 5.461M ＋ WM 2.781M；Swift 實機元件中位加總 4.699 ms [`3.412 + 1.287 ms`]，整體 P50 4.745 ms；CoreML 基準 5.445 ms）**交出關鍵驗證：切斷動作捷徑後（`steer/calm` 刻意拉平至 `1.02–1.08×`，不再虛高如 V3.1 捷徑的 `8.98×`），未見放手滑行 `ep=48` `AUC_hard` 翻倍至 **0.7226**、攔腰事故達 **0.9733**（峰值 `0.7593`、`calm_p50 = 0.1495`）；+1/+5/+10 光流扭曲 SSIM（0.7593 / 0.5631 / 0.4903）全勝 Copy-Last 與 Dumb-Blur。唯 Gate A 橫向分歧僅 0.236 px（95% 仍由慣性主導），直接成為 V4.0 起點——先看下方真實攔腰撞擊四格實證！"
         },
         {
           "type": "visual_storyboard",
@@ -955,8 +955,8 @@
           "type": "widget",
           "widgetId": "hierarchy_fsm_callgraph",
           "id": "w-hierarchy-fsm-callgraph",
-          "title": "互動架構圖：五層控制階層、SF vs. GF 對照、真實 24 節點 Call Graph 與 V2.2→V3.3 演化",
-          "subtitle": "預設開啟真實 24 節點／60 邊 Call Graph 並隨捲動進入視窗自動演練「偷車→賣車」流程（離開視窗自動暫停）；可隨時切換五層控制階層、SF vs. GF 正交分工與 V2.2→V3.3 演化圖。",
+          "title": "互動架構圖：五層控制階層、SF vs. GF 對照、真實 24 節點 Call Graph 與 V2.2→V4.0 演化",
+          "subtitle": "預設開啟真實 24 節點／60 邊 Call Graph 並隨捲動進入視窗自動演練「偷車→賣車」流程（離開視窗自動暫停）；可隨時切換五層控制階層、SF vs. GF 正交分工與 V2.2→V4.0 演化圖。",
           "layout": "wide"
         },
         {
@@ -993,7 +993,7 @@
           "date": "2026-12-24 — 12-25",
           "body": [
             "Vic 定名 **SF / GF** 分層並發明 **GF K6 階段硬遮罩**：「*看到三角形就只能按三角形，開車就只有 R2/L2 跟 L*」——60 Hz 硬白名單直接將高速誤跳車鎖死在 **0.00%**。",
-            "他更在即時疊層一眼抓出主角自檢與鏡頭鏡像，指定融合「小地圖＋GPS＋3D 深度」，直接促成我們精確分離出兩大互補陷阱：**空間預視過早（`0.40–5.77 s` / `35–60 m`）造成的 `57.24%` 提早切牆風險**，以及快速轉向時**雷達彈簧阻尼 `+155 ms` 暫態滯後（`+243.2 ms` vs. 3D `+88 ms`，穩態收斂至 `-8.2 ms ≈ 0 ms`，嚴禁對小地圖取 `kd` 微分）**（見下方實拍對比）。"
+            "他更在即時疊層一眼抓出主角自檢與鏡頭鏡像，指定融合「小地圖＋GPS＋3D 深度」，直接促成我們分離兩大互補陷阱：(1) **空間預視提前量（中位 `0.40 s` / 均值 `1.97 s` / P90 `5.77 s`、`35–60 m`）**造成 **`57.24%` 提早切牆風險**；(2) 快速擺鏡時**暫態雷達阻尼滯後（DualSense→3D `+88.0 ms` `r=0.931` vs. DualSense→小地圖 `+243.2 ms` `r=0.586`、3D→小地圖中位 `+235.6 ms`，穩態收斂至 `-8.2 ms ≈ 0 ms` `r=0.670`）**，嚴禁對小地圖取 `kd` 微分，並以 `minimap3dSyncScore`（`IN_SYNC=0.735`, `TURN_PRELOAD=0.362`, `DESYNC=0.000`）動態衰減 `wNav_eff = 0.42 * (0.25 + 0.75 * F_nav)`。"
           ],
           "takeaway": "神經專攻 3D 幾何與物理風險，符號 FSM＋K6 守住離散時序與安全紅線。",
           "id": "vic-dec-5"
@@ -1003,14 +1003,14 @@
           "id": "vsb-sb_s3_minimap_3d_lag_case",
           "storyboardId": "sb_s3_minimap_3d_lag_case",
           "title": "為何不能盲信左下角小地圖？空間過早預視 (57.24% 提早切牆) × 暫態雷達阻尼 (+155 ms 滯後) 實證",
-          "subtitle": "右上角將左下小地圖 2 倍放大呈現兩大互補陷阱：(1) 小地圖提前 0.40–5.77 s（35–60 m）預告路口轉彎，在 3D 側街尚未打開前就要求右切，造成 57.24% 提前切牆風險；(2) 快速擺鏡時雷達旋轉另有 +155 ms 暫態彈簧阻尼滯後（+243.2 ms vs. 3D +88 ms，穩態收斂至 −8.2 ms ≈ 0 ms），故嚴禁對小地圖取 kd 微分。"
+          "subtitle": "右上角 2 倍放大左下小地圖呈現兩大實測機制：(1) 空間預視提前 0.40s 中位／5.77s P90（35–60 m）觸發 57.24% 提早切牆風險；(2) 快速擺鏡時雷達另有 +235.6 ms（3D→小地圖）暫態阻尼滯後（+243.2 ms vs. +88.0 ms，穩態 −8.2 ms ≈ 0 ms），故嚴禁取 kd 微分並改採 minimap3dSyncScore 動態衰減。"
         },
         {
           "type": "widget",
           "widgetId": "minimap_3d_lag_sim",
           "id": "w-minimap-3d-lag-sim",
           "title": "互動模擬器：分離小地圖「空間過早預視 (57.24% 切牆)」與「暫態旋轉阻尼 (+155 ms 禁 kd)」，實測三合一走廊融合",
-          "subtitle": "分別拖曳「空間預視提前量（0.40–5.77 s / 35–60 m → 57.24% 提早切牆）」與「暫態雷達旋轉阻尼（+88 ms 3D vs. +243.2 ms 暫態，穩態 ≈ 0 ms → 嚴禁小地圖 kd）」滑桿，切換純小地圖 vs. 3D 走廊融合立見分曉。",
+          "subtitle": "分別拖曳「空間預視提前量（0.40s 中位 / 5.77s P90 · 35–60 m → 57.24% 提早切牆）」與「暫態雷達阻尼（+88.0 ms 3D vs. +243.2 ms 暫態 / +235.6 ms 3D→小地圖，穩態 −8.2 ms ≈ 0 ms → 禁 kd）」滑桿，實測 minimap3dSyncScore（0.735 / 0.362 / 0.000）與 wNav_eff 動態衰減。",
           "layout": "wide"
         },
         {
@@ -1070,7 +1070,7 @@
           "type": "equation",
           "id": "eq-s15-objective",
           "label": "Eq. (5)",
-          "latex": "S_{15} = \\max(0,\\, 5 - T_{\\text{dead}}) \\cdot \\left[ U_{\\text{eff}} \\sum_k W_k \\left(\\frac{3.0}{\\max(T_k, 0.5)}\\right)^2 + 150\\sqrt{B_{\\text{found}} B_{\\text{fixed}}}\\,\\rho_{\\text{proof}} \\right] M_{\\text{combo}} M_{\\text{novelty}} M_{\\text{sys}} - 400\\max(0,\\, T_{\\text{dead}} - 5)^2",
+          "latex": "\\begin{aligned}\nS_{15} &= \\max(0,\\, 5 - T_{\\text{dead}}) \\cdot \\left[ U_{\\text{eff}} \\sum_k W_k \\left(\\frac{3.0}{\\max(T_k, 0.5)}\\right)^2 + 150\\sqrt{B_{\\text{found}} B_{\\text{fixed}}}\\,\\rho_{\\text{proof}} \\right] \\\\\n&\\quad \\cdot\\, M_{\\text{combo}} M_{\\text{novelty}} M_{\\text{sys}} \\;-\\; 400\\max(0,\\, T_{\\text{dead}} - 5)^2\n\\end{aligned}",
           "caption": "Stage 4 核心反作弊 15 分鐘目標函數（`SWARM_OBJECTIVE_FUNCTION.md`）：將生存倍數切斷在 0 並對超過 5 分鐘的死機施加二次方懲罰，防止「負負得正」的獎勵作弊；所有蟲修補缺少前後影片與單測時 $\\rho_{\\text{proof}} = 0$；誤觸玩家存檔槽位或污染訓練畫面直接觸發 $-\\infty$ 紅牌停機。",
           "variables": [
             {
@@ -1235,6 +1235,17 @@
             "零美化盤點：12 輪累積 **24 次偷車、17 次 GPS、19 次脫困**，全程 `TriLeak = 0.0 s`，但**端到端賣車入帳仍為 0 次**；五大死機黑洞為靜止停滯（504 s）、水域（467 s）、意外暫停（343 s）、卡柱（173 s）與逮捕（91 s）。"
           ],
           "takeaway": "先攻克首筆賣車閉環、60Hz 模式與 +60K 高純度資料，V4.0 訓練才具十倍槓桿。"
+        },
+        {
+          "type": "callout",
+          "variant": "key_insight",
+          "id": "postscript-dec27",
+          "title": "2026-12-27 實戰後記（正文鎖定 12/25 E01–E12 快照）：177 輪續跑、首見 2 筆實機賣車與 V4.0 17.33M 純 ANE 2.015 ms",
+          "date": "2026-12-27 15:56 UTC+8",
+          "body": [
+            "本文主體嚴格鎖定 **2026-12-25 12 小時衝刺快照（Epochs 01–12、0 次賣車、14 支黃金片）**以維持單一對照基準；截至 12/27 15:56 UTC+8 的持續無人實跑已於本機磁碟留存四項新實證里程碑：(1) 衝刺延續至 **177 輪**，ScoreVersion V2 峰值於 **E165** 衝上 **16,090.9**（`Q_drive = 1.138`），**E175** 單輪有效拉近噴漆廠距離 **`Δdist = 0.95 km`**（`T_dead = 0.017 min`）；(2) `gold_sell_runs` 影片清冊證實 **2 筆全自主 Pay 'n' Spray 賣車入帳**（Ep 109–110 **USD 2,230** 與 Ep 149 **USD 3,340**；註：舊自動計分器欄位仍記 0，係以實拍影片核驗）；(3) 潔淨資料集擴增至 **2.62 小時**（172 支 AI 黃金片 `2.142 hr` ＋ 5 支 12/27 人類示範 `0.474 hr / 48,309 幀`）；(4) 擴容版 `WorldModelV40_CausalFlow_ActionChunk`（**17.33M** 參數、33.21 MB `.mlmodelc`、`deltaFlowZeroAtZeroFp16 = 0.0`）於 Apple M4 Pure-ANE（0% GPU）測得 **`p50 = 2.015 ms`（496.2 FPS @ B=1）**，GCP L4 訓練（`gta-v40-l4-run1`）已啟動進行中（收斂後評估尚未結案）。"
+          ],
+          "takeaway": "正文保留 12/25 零美化基線，同時以可查核的 12/27 磁碟證據記錄首波自主賣車與 V4.0 硬體落地進度。"
         }
       ]
     },
@@ -1257,7 +1268,7 @@
           "type": "equation",
           "id": "eq-v4-causalflow",
           "label": "Eq. (6)",
-          "latex": "\\mathbf{u}_k = \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}",
+          "latex": "\\begin{aligned}\n\\mathbf{u}_k &= \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} \\\\\n&\\quad + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}\n\\end{aligned}",
           "caption": "V4.0 零點齊次因果光流分解（`models_v40.py`）：將場景慣性光流與動作引起的增量光流物理隔離，後者以無偏置乘性門控組合 $K=8$ 組運動學空間基底場，嚴格滿足零輸入歸零（FP32 $< 10^{-7}$、FP16 精確 0.0）並搭配水平鏡像對稱損失 $\\mathcal{L}_{\\text{cf\\_sym}}$，直接治癒 V3.3 Gate A 橫向分歧僅 0.236 px 的沉痾。",
           "variables": [
             {
@@ -2284,7 +2295,7 @@
         "vicQuote": "「我覺得做得好糟糕喔，怎麼辦？感覺行不通……有沒有可能我接手把把畫面跟動作記錄下來給 agent 訓練？」",
         "aiBlindSpot": "AI 持續修補 1.5–2.7 秒延遲的雲端/MLX 視覺語言模型與僅 3 集的 ACT，且單幀選擇題代理毫無時間記憶。",
         "vicInsight": "一針見血點破 Jev 選擇題「不會想自己已經撞牆三秒要倒車」，拒絕繼續疊床架屋，要求改走 < 50 ms 本地大腦與實體 USB-C DualSense 示範錄製。",
-        "outcome": "直接啟動 PS5AIStudio 與自訓 World Model V2，僅花 USD 8.1 雲端算力就將延遲壓至 4.867 ms 純 ANE（快 270–609 倍）。",
+        "outcome": "直接啟動 PS5AIStudio 與自訓 World Model V2，僅花 USD 8.1 雲端算力就將延遲壓至 4.867 ms 純 ANE（比雲端 P50 1,469–2,693 ms 快 302–553 倍；後續 V3.1 4.423 ms 相對全流程 2,951 ms 達 667 倍）。",
         "sectionAnchor": "vic-dec-2"
       },
       {
@@ -2318,7 +2329,7 @@
         "aiBlindSpot": "AI 離線指標看不出第三人稱主角身體擋在正中央被深度/物體頭當成障礙，也忽略小地圖旋轉與 3D 畫面的時間落差。",
         "vicInsight": "邊看即時深度疊層邊抓出主角自檢與鏡頭鏡像錯位，設計去框透明深度視覺化，並明確指示融合「小地圖箭頭 + GPS 航向 + 3D 深度」做三合一走廊駕駛。",
         "outcome": "直接觸發小地圖-3D 同步研究：精準分離「0.40–5.77 s 空間預視過早 → 57.24% 提早切牆」與「+155 ms 暫態雷達旋轉阻尼（+243.2 ms vs. +88 ms，穩態 ≈ 0 ms）→ 嚴禁小地圖 kd」，建立 4 態同步分數。",
-        "sectionAnchor": "vic-dec-5"
+        "sectionAnchor": "vsb-sb_s3_minimap_3d_lag_case"
       },
       {
         "id": "pivot-06-sf-gf-k6",
@@ -2340,7 +2351,7 @@
         "aiBlindSpot": "多代理並發爭搶同一台 PS5 導致指令錯亂與閒置浪費；傳統依固定順序點選單的腳本只要遊戲圖示移位就失靈。",
         "vicInsight": "提出單機 PS5 專屬租約佇列（Lease Broker）讓實機與離線分析平行滿載，並指定不依賴固定順序、不靠脆 OCR 的圖示／文字視覺選單匹配器。",
         "outcome": "落地 ps5_lease_broker.py 與 navigate_menu_atlas，零控制權互踩且穩定支援多代理 12 小時接力。",
-        "sectionAnchor": "vic-dec-6"
+        "sectionAnchor": "sec-5-stage4-hybrid-tugofwar"
       },
       {
         "id": "pivot-08-100pct-sf",

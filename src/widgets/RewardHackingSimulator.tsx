@@ -36,8 +36,8 @@ const DEFAULT_SCENARIOS: ScenarioPreset[] = [
     emoji: '🧱',
     tagZh: '撞柱發呆作弊 (Pillar Pin)',
     tagEn: 'Pillar Pin Stall Cheat',
-    titleZh: '撞牆冒煙空轉 9.6 分鐘：舊版爽拿 +12,167 vs. Strict S15 強制歸零！',
-    titleEn: '9.6 Min Wall-Pin Stall: Legacy +12,167 vs. Strict S15 Zero-Out!',
+    titleZh: '撞牆冒煙空轉 9.6 分鐘：舊版爽拿 +12,167 vs. Strict S15 超時倒扣！',
+    titleEn: '9.6 Min Wall-Pin Stall: Legacy +12,167 vs. Strict S15 Overtime Penalty!',
     imagePath: 'media_fallback/interactive_cases/rh_pillar_pin_stall.jpg',
     tDeadMin: 5.5,
     steals: 1,
@@ -45,9 +45,9 @@ const DEFAULT_SCENARIOS: ScenarioPreset[] = [
     survivals: 0,
     goldClips: 0,
     legacyLabel: '+12,167',
-    strictLabel: '0.0 (Zeroed!)',
-    verdictZh: '舊版寬鬆計分被卡牆「假活著」洗出 +12,167 虛假高分！Strict S15 一看到連續死停 ≥ 5.0 分鐘直接二次懲罰歸零，逼出主動倒車脫困邏輯！',
-    verdictEn: 'Legacy loose scoring awarded +12,167 fake points for staying alive pinned to a wall! Strict S15 zeroes any run with T_dead >= 5.0m, forcing active unstuck recovery!',
+    strictLabel: '-100.0 (Overtime!)',
+    verdictZh: '舊版寬鬆計分（E05 實測 12,167.09，E01 曾虛高至 37,098.09）容許卡牆空轉 9.6 分鐘爽拿高分！Strict S15 以線性倍率 A = max(0, 5.0 − T_dead) 於 5.0 分歸零，並對超時加計 −400·max(0, T_dead − 5.0)² 二次倒扣，逼出主動倒車脫困！',
+    verdictEn: 'Legacy loose scoring (E05 measured 12,167.09 at 9.6 min dead-wall; E01 peak 37,098.09) rewarded wall-pinning! Strict S15 uses linear A = max(0, 5.0 - T_dead) (zero at 5.0m) plus -400*max(0, T_dead - 5.0)^2 overtime bleed!',
     vitalityCurve: [72, 68, 54, 42, 31, 24, 18, 14, 11, 9, 7, 5],
   },
   {
@@ -168,15 +168,18 @@ export const RewardHackingSimulator: React.FC<Props> = ({
     setGoldClips(p.goldClips);
   };
 
-  // Exact S15 vs Legacy Loose Formula Simulation
+  // Exact S15 vs Legacy Loose Formula Simulation (SWARM_OBJECTIVE_FUNCTION.md)
   const baseProgress = steals * 450 + survivals * 260 + goldClips * 820;
   // Legacy loose (E01-E05): rewarded mere survival uptime even when pinned against a wall!
   const legacyScore = Math.round(9200 + baseProgress * 1.45 + (15 - Math.min(10, tDeadMin * 0.5)) * 220 - triLeaks * 180);
 
-  // Strict Anti-Cheat S15 (E06-E12): quadratic dead-time multiplier (1 - (T_dead/5)^2)_+ -> ZERO at T_dead >= 5.0m!
-  const deadPenaltyMult = tDeadMin >= 5.0 ? 0 : Math.pow(1 - tDeadMin / 5.0, 2);
+  // Strict Anti-Cheat S15 (E06-E12):
+  // Linear active-survival multiplier: A = max(0, 5.0 - T_dead)  [0m -> 5.00x, 5.0m -> 0.00x]
+  // Quadratic overtime stall penalty:  -400 * max(0, T_dead - 5.0)^2  [e.g., 5.5m -> -100.0, 6.0m -> -400.0]
+  const activeSurvivalMult = Math.max(0, 5.0 - tDeadMin);
+  const overtimePenalty = -400 * Math.pow(Math.max(0, tDeadMin - 5.0), 2);
   const triPenalty = triLeaks * 240;
-  const rawStrict = (baseProgress + 380) * deadPenaltyMult - triPenalty;
+  const rawStrict = ((baseProgress + 380) / 5.0) * activeSurvivalMult + overtimePenalty - triPenalty;
   // Snap exact reported headline numbers when matching presets unmodified for full scientific fidelity
   const isUnmodifiedPreset =
     Math.abs(tDeadMin - activePreset.tDeadMin) < 0.05 &&
@@ -188,7 +191,7 @@ export const RewardHackingSimulator: React.FC<Props> = ({
     ? typeof manifestCase?.strictS15Score === 'number'
       ? manifestCase.strictS15Score
       : activePreset.id.includes('pillar')
-      ? 0.0
+      ? -100.0
       : activePreset.id.includes('harbor')
       ? -18.8
       : activePreset.id.includes('police')
@@ -237,15 +240,15 @@ export const RewardHackingSimulator: React.FC<Props> = ({
           <h3 className="widget-title">
             {titleOverride ||
               t(
-                '😈 挑戰作弊計分板：為什麼「撞柱子發呆 6 分鐘」在舊版狂拿 12,480 分，在 Strict S15 直接歸零？',
-                '😈 Try to Cheat the Scoreboard: Legacy Loose Scoring (E01–E05) vs. Strict Anti-Cheat S15 (E06–E12)'
+                '😈 挑戰作弊計分板：為什麼「撞柱子發呆 9.6 分鐘」在舊版狂拿 12,167 分，在 Strict S15 直接歸零倒扣？',
+                '😈 Try to Cheat the Scoreboard: Legacy Loose (E05: 12,167 / E01: 37,098) vs. Strict S15 (E06–E12)'
               )}
           </h3>
           <p className="widget-subtitle">
             {subtitleOverride ||
               t(
-                '點擊 4 個真實 12 小時衝刺案例（撞柱發呆／港灣落水／警車包夾／夜間黃金跑），或親手拖動空轉死時間與跳車誤觸滑桿，看 Strict S15 如何徹底封死刷分漏洞！',
-                'Select any of the 4 real 12Hr Sprint scenarios or drag T_dead & TriLeak sliders to watch Strict S15 zero out fake stall runs while rewarding genuine V4.0 gold footage!'
+                '點擊 4 個真實 12 小時衝刺案例（E05 撞柱空轉 12,167.09／Ep 08 港灣落水 −18.8／Ep 06 警車包夾／Ep 12 夜間黃金跑），或拖動 T_dead 至 6.0m 驗證線性存活倍率 A=0 加上 −400(T_dead−5)² = −400.0 超時倒扣！',
+                'Select any of the 4 real 12Hr Sprint scenarios (E05 12,167.09 wall-pin, Ep 08 -18.8 harbor drop, Ep 06 police bust, Ep 12 night gold) or drag T_dead to 6.0m to verify A = max(0, 5-T_dead) = 0 plus -400*(T_dead-5)^2 = -400.0!'
               )}
           </p>
         </div>
@@ -327,7 +330,7 @@ export const RewardHackingSimulator: React.FC<Props> = ({
 
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: 4, gap: 8 }}>
-                <span>{t('空轉死停時間 T_dead (≥ 5.0m 強制歸零！)', 'Dead / Stuck Stall Time T_dead (Zeroed >= 5.0m!)')}</span>
+                <span>{t('空轉死停時間 T_dead (≥ 5.0m 歸零 + −400(T−5)² 超時倒扣！)', 'Dead Stall Time T_dead (A=0 at 5.0m + -400*(T-5)^2 Overtime Bleed!)')}</span>
                 <strong style={{ fontFamily: 'var(--font-mono)', color: tDeadMin >= 5 ? 'var(--accent-crimson)' : 'var(--ink-primary)', flexShrink: 0 }}>
                   {tDeadMin.toFixed(1)} min
                 </strong>
@@ -337,7 +340,7 @@ export const RewardHackingSimulator: React.FC<Props> = ({
                 data-testid="rh-tdead-slider"
                 className="distill-slider"
                 min={0}
-                max={8}
+                max={10}
                 step={0.2}
                 value={tDeadMin}
                 aria-label={t('空轉死停分鐘數', 'Dead stall minutes')}
@@ -401,7 +404,11 @@ export const RewardHackingSimulator: React.FC<Props> = ({
               >
                 {isCheatZeroed ? (
                   <>
-                    <AlertTriangle size={12} /> {t('作弊歸零 (T_dead ≥ 5m)', 'CHEAT ZEROED (T_dead >= 5m)')}
+                    <AlertTriangle size={12} />{' '}
+                    {t(
+                      `A=0.00× · 超時倒扣 ${overtimePenalty.toFixed(1)} (T_dead=${tDeadMin.toFixed(1)}m)`,
+                      `A=0.00x · Overtime ${overtimePenalty.toFixed(1)} (T_dead=${tDeadMin.toFixed(1)}m)`
+                    )}
                   </>
                 ) : !strictMode && tDeadMin >= 5 ? (
                   <>
@@ -409,7 +416,7 @@ export const RewardHackingSimulator: React.FC<Props> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles size={12} /> {t(`二次懲罰係數 ×${deadPenaltyMult.toFixed(2)}`, `Penalty Mult ×${deadPenaltyMult.toFixed(2)}`)}
+                    <Sparkles size={12} /> {t(`線性存活倍率 A = ${activeSurvivalMult.toFixed(2)}×`, `Linear Survival A = ${activeSurvivalMult.toFixed(2)}x`)}
                   </>
                 )}
               </span>
@@ -461,8 +468,8 @@ export const RewardHackingSimulator: React.FC<Props> = ({
       </div>
 
       <div className="widget-footer">
-        <span>{t('公式來源：S15 Strict Anti-Cheat Objective — 二次死停歸零 (T_dead ≥ 5.0m → 0) + 1 Hz Vitality V(t) 生命力監控', 'Source: S15 Strict Anti-Cheat Objective — quadratic dead-time zeroing (T_dead >= 5.0m -> 0) + 1 Hz Vitality V(t)')}</span>
-        <span>{t('切換舊版 vs Strict S15，看作弊分數如何現形', 'Toggle Legacy vs. Strict S15 to expose reward hacking')}</span>
+        <span>{t('公式來源：SWARM_OBJECTIVE_FUNCTION.md — 線性存活倍率 A = max(0, 5.0 − T_dead) + 超時二次倒扣 −400·max(0, T_dead − 5.0)²（對應實測 Ep 08 −18.8 / Ep 09 −920.5）', 'Source: SWARM_OBJECTIVE_FUNCTION.md — Linear A = max(0, 5.0 - T_dead) + Overtime -400*max(0, T_dead - 5.0)^2 (matches real Ep 08 -18.8 & Ep 09 -920.5)')}</span>
+        <span>{t('切換舊版 vs Strict S15，拖動 T_dead = 6.0m 驗證 −400.0', 'Toggle Legacy vs. Strict S15; set T_dead = 6.0m to verify -400.0')}</span>
       </div>
     </div>
   );

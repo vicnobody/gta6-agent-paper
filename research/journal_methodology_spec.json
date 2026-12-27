@@ -112,8 +112,8 @@
         "title_en": "Hard Negative Samples (Visually Confusing Yet Physically Safe)",
         "criteria_zh": "強光影反差、暗處車庫牆面、橫向遠距過路車或激烈操控閃避但成功保持安全距離（Maneuver 封頂 0.78，不觸發實撞 T2）。",
         "criteria_en": "Harsh shadows, dark parking garages, distant cross-traffic, or sharp evasive maneuvers with safe clearance (capped <=0.78, never T2 crash).",
-        "examples_zh": "未見 ep=5010 暗處地庫（V3.1/V3.3 壓低假警報，steer/calm 8.98x）；夜間棕櫚樹影與反光白色車頂（V3.0 屢誤報 >0.55，V3.3 外生深度與光流膨脹保持平穩）。",
-        "examples_en": "Unseen ep=5010 dark garage (suppressed false positives, 8.98x steer/calm); night palm shadows and glossy sunlit car roofs (V3.0 false-alarmed >0.55 while V3.3 exogenous physics stayed calm)."
+        "examples_zh": "未見 ep=5010 暗處地庫（V3.1 憑動作捷徑達 steer/calm 8.98x、calm_p50 0.047；V3.3 拔除 a_last[6] 後刻意壓平轉向偏置至 1.02-1.08x [ep5010=1.08x / ep48=1.02x / ep5016=1.06x]，並憑純物理達成 ep48 AUC_hard 0.7226、ep5016 AUC_hard 0.9733、峰值 0.7593 與 calm_p50 0.1495）；夜間棕櫚樹影與反光白色車頂下 V3.0 屢誤報 >0.55，V3.3 外生深度與光流膨脹保持平穩。",
+        "examples_en": "Unseen ep=5010 dark garage (8.98x steer/calm and 0.047 calm_p50 belonged strictly to V3.1 via its action shortcut; after stripping a_last[6], V3.3 deliberately flattened steer/calm to 1.02-1.08x [ep5010=1.08x, ep48=1.02x, ep5016=1.06x] while achieving pure-physics ep48 AUC_hard=0.7226, ep5016 AUC_hard=0.9733, impact peak=0.7593, and calm_p50=0.1495); night palm shadows and glossy roofs triggered >0.55 false alarms in V3.0 while V3.3 stayed calm."
       },
       "rejectedOrConfounded": {
         "title_zh": "排除污染與捷徑陷阱 (Rejected / Confounded Trap)",
@@ -277,7 +277,7 @@
       "exactLossFormula": "L = 2.5*PolarAct + 0.18*ConfNLL + 0.9*BtnFocal + 4.0*TriSup + 3.0*AntiClimb + 1.5*SoftBCE_Risk(Tier2=4x) + 0.65*EgoSpeed + 0.45*Stuck + 0.7*Traj5 + 0.75*Road + 1.2*MemAng + 0.8*MemHit + 0.25*StageDone + L_FlowWarp_MH + L_CF",
       "hyperparams": "AdamW (lr=3.5e-4, base wd=2.5e-2, phys_risk wd=5e-3), CosineAnnealingLR (eta_min=1.5e-5), BS=32, FlatStratifiedBatchSampler (56,000 samples/ep, flat hard_edge=5/32 across 14 ep, best Ep 02 selected) + unbiased dl_va_cal temperature scaling (T_risk=0.45, T_btn=0.75, T_mem=0.35)",
       "hardwareAndCost": "1x NVIDIA L4 24GB (2.08h total incl. DIS flow cache)",
-      "keyResult": "Unseen ep=48 Risk AUC_hard 0.3611 -> 0.7226, ep5016 T-Bone AUC 0.9733, TriLeak 0.00%, 4.745 ms live Swift ANE"
+      "keyResult": "Unseen ep=48 Risk AUC_hard 0.3611 -> 0.7226, ep5016 T-Bone AUC 0.9733 (peak 0.7593, calm_p50 0.1495), TriLeak 0.00%, 4.745 ms live Swift total P50 (component P50 sum 3.412 + 1.287 = 4.699 ms)"
     },
     {
       "stageId": "stage_3_multihorizon",
@@ -301,7 +301,7 @@
       "deployCoreMlParamsM": 8.242,
       "deployCoreMlDiskMb": 16.8,
       "strippedLatencySavedMs": "> 2,700 ms (vs Stage 1 stitched stack) / > 150 ms (vs live teachers)",
-      "liveAneLatencyMs": "4.423 ms (V3.1) / 5.445 ms (V3.3 bench) / 4.745 ms (V3.3 live Swift)",
+      "liveAneLatencyMs": "4.423 ms (V3.1) / 5.445 ms (V3.3 bench) / 4.745 ms total P50 (3.412 + 1.287 = 4.699 ms component P50 sum, V3.3 live Swift)",
       "metalGpuPct": 0.0
     },
     "strippedAtInference": [

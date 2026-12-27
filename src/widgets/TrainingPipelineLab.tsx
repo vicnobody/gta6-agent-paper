@@ -60,7 +60,7 @@ const POLARITY_META: Record<string, { zh: string; en: string; cls: 'emerald' | '
 };
 
 const FALLBACK_STRIPPED = [
-  { name_zh: 'DepthAnythingV2-Large (335M 教師)', name_en: 'DepthAnythingV2-Large (335M Teacher)', params: '335M', role_zh: '離線產出 3D 黃金深度快取', role_en: 'Offline 3D golden depth cache', whySafe_zh: '已 63× 蒸餾進 5.4M 編碼器', whySafe_en: 'Distilled 63x into 5.4M backbone' },
+  { name_zh: 'DepthAnythingV2-Large (335M 教師)', name_en: 'DepthAnythingV2-Large (335M Teacher)', params: '335M', role_zh: '離線產出 3D 黃金深度快取', role_en: 'Offline 3D golden depth cache', whySafe_zh: '已 61–63× 蒸餾進 5.315M(V2.2)/5.461M(V3) 編碼器', whySafe_en: 'Distilled 61-63x into 5.315M(V2.2)/5.461M(V3) backbone' },
   { name_zh: 'SegFormer-B0 / B2 (語意教師)', name_en: 'SegFormer-B0/B2 (SemSeg Teacher)', params: '3.7M–27M', role_zh: '離線標註 8 類路面／水體遮罩', role_en: 'Offline 8-class road/water masks', whySafe_zh: '輕量語意投影頭已內建於 VisionV3', whySafe_en: 'Lightweight student head built in' },
   { name_zh: 'YOLO11n (物件偵測教師)', name_en: 'YOLO11n (Object Teacher)', params: '2.6M', role_zh: '產生 6 類載具／行人中心熱圖', role_en: '6-class vehicle/ped center heatmaps', whySafe_zh: '由共享 CenterNet 頭取代', whySafe_en: 'Replaced by shared CenterNet head' },
   { name_zh: 'MobileCLIP-S1 Image Encoder', name_en: 'MobileCLIP-S1 Image Encoder', params: '21.5M', role_zh: '對齊 12 意圖語意向量空間', role_en: 'Aligns 12-intent semantic embeddings', whySafe_zh: '部署端改以靜態 12×512 查表', whySafe_en: 'Static 12x512 lookup bank at runtime' },
@@ -225,8 +225,8 @@ export const TrainingPipelineLab: React.FC<Props> = ({
         labelTag: 'Confounded Shortcut Removed',
         title_zh: '剔除陷阱：放手滑行 (R2=0) 誤判安全',
         title_en: 'Purged Trap: Hands-Off Coasting Shortcut',
-        why_zh: '舊版 V3.0/V3.1 偷看玩家油門訊號，導致 53/53 放手撞車漏報；強制 ∂risk/∂action ≡ 0 後徹底根除。',
-        why_en: 'V3.0/V3.1 shortcutted on throttle input, missing 53/53 coasting crashes until ∂risk/∂action ≡ 0 fixed it.',
+        why_zh: 'V3.1 (AUC 0.3611) 與仍含 a_last[6] 之 V3.3 Run 1 (0.292) 偷看玩家動作訊號，導致 53/53 放手撞車漏報（對照 V3.0 ep=48 為 0.6274）；改為 11D 外生純物理風險強制 ∂risk/∂action ≡ 0 後躍升至 0.7226！',
+        why_en: 'V3.1 (AUC_hard 0.3611) & V3.3 Run 1 (0.292, still carrying a_last[6]) shortcutted on throttle/action, missing 53/53 coasting crashes (V3.0 on ep=48 was 0.6274); enforcing ∂risk/∂action ≡ 0 lifted AUC_hard to 0.7226!',
       },
     ];
   }, [annotationExamples]);
@@ -319,8 +319,8 @@ export const TrainingPipelineLab: React.FC<Props> = ({
               </span>
               <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '4px 0 2px', color: 'var(--ink-primary)' }}>
                 {t(
-                  'Stage 1 視覺編碼器訓練：Input → ConvNeXt-Femto (5.3M) → z_wm → 學生解碼與 335M 老師真值「同排並排・免切換」',
-                  'Stage 1 Vision Training: Input -> ConvNeXt-Femto (5.3M) -> z_wm -> Student & 335M Teacher Side-by-Side (Zero Toggle!)'
+                  'Stage 1 視覺編碼器訓練：Input → ConvNeXt-Femto (V2.2 5.315M / V3 5.461M) → z_wm → 學生解碼與 335M 老師真值「同排並排・免切換」',
+                  'Stage 1 Vision Training: Input -> ConvNeXt-Femto (V2.2 5.315M / V3 5.461M) -> z_wm -> Student & 335M Teacher Side-by-Side'
                 )}
               </h4>
             </div>
@@ -550,29 +550,39 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* Tile 3: Student Distilled Depth (5.4M) */}
-                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                    <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>5.4M ANE</span>
-                  </div>
-                  <div
-                    onClick={() => openBlock1Zoom('grid', 'student_depth')}
-                    onPointerMove={onTilePointer}
-                    onPointerLeave={() => setTileCrosshair(null)}
-                    title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
-                    style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
-                  >
-                    <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                    {block1RgbOverlay && (
-                      <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
-                    )}
-                    {renderTileCrosshair()}
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                    {t('學生 5-Scale DPT 蒸餾深度 (82.7% δ<1.25 · 63× 壓縮)', '5.4M student DPT distilled depth (82.7% δ<1.25 · 63x smaller)')}
-                  </div>
-                </div>
+                {/* Tile 3: Student Distilled Depth (V2.2 5.315M vs V3.1/V3.3 5.461M) */}
+                {(() => {
+                  const isV2Sample = String(activeSample.modelTrack || '').includes('V2.2');
+                  const paramBadge = isV2Sample ? 'V2.2 · 5.315M' : 'V3 · 5.461M';
+                  const ratioLabel = isV2Sample ? '63×' : '61×';
+                  return (
+                    <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                        <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>{paramBadge}</span>
+                      </div>
+                      <div
+                        onClick={() => openBlock1Zoom('grid', 'student_depth')}
+                        onPointerMove={onTilePointer}
+                        onPointerLeave={() => setTileCrosshair(null)}
+                        title={t('點擊開啟 80% 高度同步放大視窗', 'Click to open 82vh synchronized zoom modal')}
+                        style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'zoom-in', background: '#090d14' }}
+                      >
+                        <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        {block1RgbOverlay && (
+                          <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
+                        )}
+                        {renderTileCrosshair()}
+                      </div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                        {t(
+                          `學生 5-Scale DPT 蒸餾深度 (${paramBadge} · 82.7% δ<1.25 · ${ratioLabel} 壓縮)`,
+                          `${paramBadge} student DPT distilled depth (82.7% δ<1.25 · ${ratioLabel} smaller)`
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Tile 4: 335M Teacher Depth Oracle (ALWAYS SIDE-BY-SIDE — ZERO TOGGLE!) */}
                 <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-violet-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -1210,12 +1220,15 @@ export const TrainingPipelineLab: React.FC<Props> = ({
           );
         }
         if (!activeSample) return null;
+        const isV2Modal = String(activeSample.modelTrack || '').includes('V2.2');
+        const modalParamLabel = isV2Modal ? 'V2.2 5.315M ANE' : 'V3 5.461M ANE';
+        const modalRatioLabel = isV2Modal ? '63× Smaller' : '61× Smaller';
         const b1RawSrc = resolveLocalImg(activeSample.inputRgb);
         const b1Tiles: ZoomInspectTile[] = [
           { key: 'input', badge: '1 · INPUT RGB', metric: 'PS5 Raw', cls: 'primary', src: b1RawSrc },
           { key: 'student_rgb', badge: '2 · STUDENT RGB', metric: activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB', cls: 'emerald', src: resolveLocalImg(activeSample.decodedRgbNew) },
           { key: 'fifth', badge: hasSemSeg ? '5 · SEMSEG 8-CLS' : '5 · OLD V2.0 RGB', metric: hasSemSeg ? 'SegFormer 75.5%' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old V2.0', cls: hasSemSeg ? 'primary' : 'crimson', src: fifthTileSrc, supportsRgbOverlay: hasSemSeg },
-          { key: 'student_depth', badge: '3 · STUDENT DEPTH (5.4M ANE)', metric: '82.7% δ<1.25 · 63× Smaller', cls: 'amber', src: resolveLocalImg(activeSample.decodedDepthNew), supportsRgbOverlay: true },
+          { key: 'student_depth', badge: `3 · STUDENT DEPTH (${modalParamLabel})`, metric: `82.7% δ<1.25 · ${modalRatioLabel}`, cls: 'amber', src: resolveLocalImg(activeSample.decodedDepthNew), supportsRgbOverlay: true },
           { key: 'teacher_depth', badge: '4 · 335M TEACHER DEPTH ORACLE', metric: 'DepthAnythingV2-Large GT', cls: 'violet', src: resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew), supportsRgbOverlay: true },
         ];
         return (

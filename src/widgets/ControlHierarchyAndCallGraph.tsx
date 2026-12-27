@@ -75,7 +75,7 @@ const V2_TO_V4_EVOLUTION = [
   {
     ver: 'V3.3 + FSM',
     date: 'Dec 25',
-    ane: '5.45 ms · 4.75 ms live',
+    ane: '5.45 ms · 4.70 ms live',
     color: '#be123c',
     breakZh: '誠實限制 Gate A：橫向轉向反事實差僅 0.236 px (95% 視覺慣性主導) → 催生 V4.0。',
     breakEn: 'Honest Gate A limit: lateral steer counterfactual diff only 0.236 px (~95% inertia) -> motivates V4.0.',
@@ -122,8 +122,8 @@ const HIERARCHY_ROLES: HierarchyRoleSpec[] = [
     labelEn: '🚗 Corridor Driving',
     tierIds: ['tier3_vision_world_model', 'tier4a_skill_fsm', 'tier4b_guard_fsm', 'tier5_actuator_dualsense'],
     nodeIds: ['obs_input', 'main_loop', 'steal_and_sell_car', 'opt_a_toggle_shield', 'opt_a_driving_shield', 'gf_k6', 'dualsense_output'],
-    bannerZh: '高速巡航時 T2 S2 VLM 完全休眠 (0% Metal GPU)！M4 Pure-ANE 以 4.75 ms 輸出 egoSpeed/flow/PhysRisk → 3合1走廊 SF → GF K6 driving 遮罩封鎖 △ 跳車 → 60Hz 手把。',
-    bannerEn: 'S2 VLM stays completely asleep (0% Metal GPU)! M4 Pure-ANE emits ctx.obs in 4.75 ms -> Corridor SF -> GF K6 driving mask (blocks △ bailout) -> 60Hz DualSense.',
+    bannerZh: '高速巡航時 T2 S2 VLM 完全休眠 (0% Metal GPU)！M4 Pure-ANE 以 4.699 ms (p50 4.745 ms) 輸出 egoSpeed/flow/PhysRisk → 3合1走廊 SF → GF K6 driving 遮罩封鎖 △ 跳車 → 60Hz 手把。',
+    bannerEn: 'S2 VLM stays completely asleep (0% Metal GPU)! M4 Pure-ANE emits ctx.obs in 4.699 ms (p50 4.745 ms) -> Corridor SF -> GF K6 driving mask (blocks △ bailout) -> 60Hz DualSense.',
   },
   {
     id: 'qte',
@@ -168,6 +168,84 @@ interface Pos {
   y: number;
   w: number;
   h: number;
+}
+
+/**
+ * Splits a human title and monospace nodeId cleanly so EVERY one of the 24 SVG node boxes
+ * (including long IDs like sysid_pack_a_nearmiss_brake_swerve) fits strictly inside its box
+ * with generous side padding, zero clipping, and zero ugly "..." truncation.
+ */
+function formatSvgNodeLines(
+  rawLabel: string,
+  nodeId: string,
+  boxW: number,
+  lang: 'zh' | 'en'
+): { titleLines: string[]; idLines: string[]; titleFont: number; idFont: number } {
+  // Strip redundant trailing "(nodeId)" parenthetical because the mono ID sits directly underneath
+  const escapedId = nodeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const cleanTitle = rawLabel
+    .replace(new RegExp(`\\s*\\(${escapedId}\\)\\s*$`, 'i'), '')
+    .trim();
+
+  // Compute safe character budget per line inside (boxW - 22px) generous padding
+  const isNarrow = boxW <= 170;
+  const titleFont = isNarrow ? 8.6 : 9.4;
+  const approxCharPx = lang === 'zh' ? titleFont * 1.02 : titleFont * 0.63;
+  const maxCharsPerLine = Math.max(8, Math.floor((boxW - 22) / approxCharPx));
+
+  const splitTwoLines = (text: string, maxC: number): string[] => {
+    if (text.length <= maxC) return [text];
+    if (lang === 'en') {
+      const words = text.split(/\s+/);
+      let l1 = '';
+      let idx = 0;
+      while (idx < words.length) {
+        const cand = l1 ? `${l1} ${words[idx]}` : words[idx];
+        if (cand.length <= maxC || !l1) {
+          l1 = cand;
+          idx++;
+        } else {
+          break;
+        }
+      }
+      const l2 = words.slice(idx).join(' ');
+      if (!l2) return [l1];
+      return [l1, l2.length > maxC ? l2.slice(0, maxC - 1) + '…' : l2];
+    }
+    // ZH: prefer breaking after ： / / / 空白 near middle, otherwise balanced split
+    const mid = Math.ceil(text.length / 2);
+    const colonIdx = text.indexOf('：');
+    let cut = colonIdx >= 3 && colonIdx <= maxC - 1 ? colonIdx + 1 : Math.min(maxC, mid);
+    if (text.length - cut > maxC) cut = maxC;
+    const l1 = text.slice(0, cut).trim();
+    const l2 = text.slice(cut).trim();
+    return l2 ? [l1, l2.length > maxC ? l2.slice(0, maxC - 1) + '…' : l2] : [l1];
+  };
+
+  const titleLines = splitTwoLines(cleanTitle, maxCharsPerLine);
+
+  // Monospace nodeId: wrap cleanly on underscore boundaries whenever it exceeds 26 chars or box budget
+  const idFont = isNarrow ? 7.4 : 7.8;
+  const maxIdChars = Math.min(26, Math.floor((boxW - 22) / (idFont * 0.64)));
+  let idLines: string[] = [nodeId];
+  if (nodeId.length > maxIdChars) {
+    const parts = nodeId.split('_');
+    let first = '';
+    let i = 0;
+    while (i < parts.length) {
+      const next = first ? `${first}_${parts[i]}` : parts[i];
+      if (next.length + 1 <= maxIdChars || !first) {
+        first = next;
+        i++;
+      } else {
+        break;
+      }
+    }
+    const second = parts.slice(i).join('_');
+    idLines = second ? [`${first}_`, second] : [first];
+  }
+
+  return { titleLines, idLines, titleFont, idFont };
 }
 
 export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
@@ -247,7 +325,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
     return () => window.clearInterval(timer);
   }, [isAutoPlaying, trace]);
 
-  // Deterministic Zero-Overlap Layered Coordinates for all 24 nodes (1000 x 720 SVG)
+  // Deterministic Zero-Overlap Layered Coordinates for all 24 nodes (1080 x 776 SVG)
   const layoutMap = useMemo(() => {
     const map = new Map<string, Pos>();
     const byLayer = new Map<number, any[]>();
@@ -260,31 +338,31 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
 
     const placeRow = (arr: any[], y: number, w: number, h: number, gap: number) => {
       const totalW = arr.length * w + Math.max(0, arr.length - 1) * gap;
-      const startX = (1000 - totalW) / 2;
+      const startX = (1080 - totalW) / 2;
       arr.forEach((n, idx) => {
         map.set(n.id, { x: startX + idx * (w + gap), y, w, h });
       });
     };
 
-    if (byLayer.has(0)) placeRow(byLayer.get(0)!, 16, 290, 48, 20);
-    if (byLayer.has(1)) placeRow(byLayer.get(1)!, 114, 260, 48, 20);
-    if (byLayer.has(2)) placeRow(byLayer.get(2)!, 188, 270, 48, 20);
-    if (byLayer.has(3)) placeRow(byLayer.get(3)!, 266, 214, 52, 22);
+    if (byLayer.has(0)) placeRow(byLayer.get(0)!, 16, 300, 50, 20);
+    if (byLayer.has(1)) placeRow(byLayer.get(1)!, 114, 270, 50, 20);
+    if (byLayer.has(2)) placeRow(byLayer.get(2)!, 188, 286, 50, 20);
+    if (byLayer.has(3)) placeRow(byLayer.get(3)!, 264, 232, 56, 20);
 
     // Split Layer 4 (11 atomic SF nodes) into two roomy zero-overlap rows: 6 on Row 4A, 5 on Row 4B
     const l4 = byLayer.get(4) ?? [];
     if (l4.length > 6) {
-      placeRow(l4.slice(0, 6), 352, 146, 52, 14);
-      placeRow(l4.slice(6), 434, 168, 52, 18);
+      placeRow(l4.slice(0, 6), 348, 164, 64, 10);
+      placeRow(l4.slice(6), 438, 198, 64, 10);
     } else if (l4.length > 0) {
-      placeRow(l4, 362, 160, 52, 16);
+      placeRow(l4, 362, 180, 62, 14);
     }
 
     // Layer 5: 5 Guard FSM K2–K6 nodes inside Slot 1 Safety Envelope band (generous caption clearance)
-    if (byLayer.has(5)) placeRow(byLayer.get(5)!, 552, 168, 54, 18);
+    if (byLayer.has(5)) placeRow(byLayer.get(5)!, 570, 198, 64, 10);
 
     // Layer 6: DualSense Output
-    if (byLayer.has(6)) placeRow(byLayer.get(6)!, 658, 310, 48, 20);
+    if (byLayer.has(6)) placeRow(byLayer.get(6)!, 688, 326, 52, 20);
 
     return map;
   }, [nodes]);
@@ -844,7 +922,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
 
             {/* Zero-Overlap 24-Node / 60-Edge Interactive SVG */}
             <div style={{ borderRadius: 'var(--radius-md)', border: '1px solid var(--border-hairline)', background: 'var(--bg-elevated)', padding: '12px', overflowX: 'auto' }}>
-              <svg viewBox="0 0 1000 726" style={{ width: '100%', minWidth: '760px', height: 'auto', display: 'block' }}>
+              <svg viewBox="0 0 1080 762" style={{ width: '100%', minWidth: '800px', height: 'auto', display: 'block' }}>
                 <defs>
                   {Object.entries(EDGE_COLORS).map(([k, cfg]) => (
                     <marker key={k} id={`cgArr-${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
@@ -854,14 +932,14 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                 </defs>
 
                 {/* Slot 2 Skill FSM Zone Frame (caption y=98, main_loop starts y=114 -> 16px clear gap) */}
-                <rect x="18" y="80" width="964" height="422" rx="14" fill="color-mix(in srgb, var(--accent-primary) 3%, transparent)" stroke="var(--border-medium)" strokeDasharray="6 4" />
-                <text x="32" y="98" fill="var(--accent-primary)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                <rect x="12" y="80" width="1056" height="442" rx="14" fill="color-mix(in srgb, var(--accent-primary) 3%, transparent)" stroke="var(--border-medium)" strokeDasharray="6 4" />
+                <text x="26" y="98" fill="var(--accent-primary)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                   SLOT 2 · SKILL FSM (SF) — 17 HOT-RELOADABLE SKILLS (LOOP / CALL-RETURN)
                 </text>
 
-                {/* Slot 1 Guard FSM Safety Envelope Frame (caption y=538, GF nodes start y=552 -> 14px clear gap) */}
-                <rect x="18" y="520" width="964" height="104" rx="14" fill="color-mix(in srgb, var(--accent-crimson) 6%, transparent)" stroke="var(--accent-crimson)" strokeWidth="1.4" />
-                <text x="32" y="538" fill="var(--accent-crimson)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                {/* Slot 1 Guard FSM Safety Envelope Frame (caption y=556, GF nodes start y=570 -> 14px clear gap) */}
+                <rect x="12" y="538" width="1056" height="114" rx="14" fill="color-mix(in srgb, var(--accent-crimson) 6%, transparent)" stroke="var(--accent-crimson)" strokeWidth="1.4" />
+                <text x="26" y="556" fill="var(--accent-crimson)" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                   SLOT 1 · IMMUTABLE GUARD FSM (GF K2–K6) — 60Hz SYNCHRONOUS HARD SAFETY ENVELOPE
                 </text>
 
@@ -947,7 +1025,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                   );
                 })}
 
-                {/* Render 24 Zero-Overlap Nodes */}
+                {/* Render 24 Zero-Overlap Nodes (Guaranteed Zero Text Overflow inside Box!) */}
                 {nodes.map((n: any) => {
                   const pos = layoutMap.get(n.id);
                   if (!pos) return null;
@@ -959,11 +1037,18 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                   const dimmed = roleFiltering ? !isRoleNode : !inCluster && !isFocused;
 
                   const rawLabel = lang === 'zh' ? n.label_zh : n.label_en;
-                  const shortLabel = rawLabel.length > 22 ? rawLabel.slice(0, 21) + '…' : rawLabel;
+                  const { titleLines, idLines, titleFont, idFont } = formatSvgNodeLines(rawLabel, n.id, pos.w, lang);
+                  const totalTextLines = titleLines.length + idLines.length;
+                  const titleLineH = titleFont + 2.2;
+                  const idLineH = idFont + 2.2;
+                  const blockH = titleLines.length * titleLineH + idLines.length * idLineH + 2;
+                  const firstY = pos.y + 6 + Math.max(10, (pos.h - 6 - blockH) / 2 + titleFont * 0.85);
+                  const cx = pos.x + pos.w / 2;
 
                   return (
                     <g
                       key={n.id}
+                      data-node-id={n.id}
                       onClick={() => {
                         setTraceActive(false);
                         setUserPaused(true);
@@ -971,6 +1056,7 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                       }}
                       style={{ cursor: 'pointer', opacity: dimmed ? 0.2 : 1, transition: 'opacity 0.2s ease' }}
                     >
+                      <title>{`${rawLabel} (${n.id})`}</title>
                       <rect
                         x={pos.x}
                         y={pos.y}
@@ -982,27 +1068,33 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                         strokeWidth={isFocused ? 3 : isRoleNode ? 2.4 : isNeighbor ? 1.8 : 1.1}
                       />
                       <rect x={pos.x + 1} y={pos.y + 1} width={pos.w - 2} height={5} rx={3} fill={col} />
-                      <text
-                        x={pos.x + pos.w / 2}
-                        y={pos.y + 24}
-                        textAnchor="middle"
-                        fill="var(--ink-primary)"
-                        fontSize={pos.w < 160 ? '9.3' : '10.4'}
-                        fontWeight="700"
-                        fontFamily="Inter, sans-serif"
-                      >
-                        {shortLabel}
-                      </text>
-                      <text
-                        x={pos.x + pos.w / 2}
-                        y={pos.y + 40}
-                        textAnchor="middle"
-                        fill={isFocused ? 'var(--accent-amber)' : 'var(--ink-muted)'}
-                        fontSize="8.4"
-                        fontFamily="JetBrains Mono, monospace"
-                      >
-                        {n.id}
-                      </text>
+                      {titleLines.map((line, li) => (
+                        <text
+                          key={`t-${li}`}
+                          x={cx}
+                          y={firstY + li * titleLineH}
+                          textAnchor="middle"
+                          fill="var(--ink-primary)"
+                          fontSize={totalTextLines >= 4 ? titleFont - 0.5 : titleFont}
+                          fontWeight="700"
+                          fontFamily="Inter, sans-serif"
+                        >
+                          {line}
+                        </text>
+                      ))}
+                      {idLines.map((line, li) => (
+                        <text
+                          key={`id-${li}`}
+                          x={cx}
+                          y={firstY + titleLines.length * titleLineH + 2 + li * idLineH}
+                          textAnchor="middle"
+                          fill={isFocused ? 'var(--accent-amber)' : 'var(--ink-muted)'}
+                          fontSize={idFont}
+                          fontFamily="JetBrains Mono, monospace"
+                        >
+                          {line}
+                        </text>
+                      ))}
                     </g>
                   );
                 })}

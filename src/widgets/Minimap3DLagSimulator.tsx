@@ -26,16 +26,34 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  // Trap B: Transient rotational damping lag relative to +88 ms 3D viewport roundtrip
+  // Trap B: Transient rotational damping lag relative to +88.0 ms 3D viewport roundtrip
+  // Verified docs/MINIMAP_3D_SYNC_REPORT.md: DualSense->3D +88.0 ms (r=0.931), DualSense->Minimap +243.2 ms (r=0.586),
+  // 3D->Minimap transient median +235.6 ms, converging to steady-state -8.2 ms (~0 ms, r=0.670) -> forbids kd on minimapNavSteer!
   const transientLagMs = Math.max(0, radarDamperMs - 88);
   const damperTrailFrac = transientLagMs / 950;
   const radarHeadingProgress = Math.max(0, progress - damperTrailFrac);
 
-  // Trap A: Spatial lookahead lead (35-60 m ahead) -> 57.24% premature wall-steer risk when naive minimap turns before 3D side street opens!
+  // Trap A: Spatial lookahead lead (0.40s med / 1.97s mean / 5.77s P90, 35-60 m ahead)
+  // Empirical prematureSidewalkWallSteerRiskRatio = 0.5724 (57.24%) when turning before 3D side street opens!
   const lookaheadMeters = Math.round(24 + (lookaheadSec / 5.77) * 36);
-  const naivePrematureRiskPct = Math.min(62.0, Math.max(8.0, 8.0 + Math.min(1, lookaheadSec / 1.97) * 49.24));
-  const fusedRiskPct = Math.min(9.5, Math.max(3.8, 3.8 + (lookaheadSec / 5.77) * 0.9));
-  const activeRiskPct = fusedMode ? fusedRiskPct : naivePrematureRiskPct;
+  const isDefaultLookahead = Math.abs(lookaheadSec - 1.97) < 0.06;
+  const naivePrematureRiskPct = isDefaultLookahead
+    ? 57.24
+    : Math.min(62.0, Math.max(8.0, 8.0 + Math.min(1, lookaheadSec / 1.97) * 49.24));
+
+  // Real verified minimap3dSyncScore regimes & dynamic nav weight attenuation:
+  // wNav_eff = 0.42 * (0.25 + 0.75 * F_nav)
+  const sideStreetOpen3D = progress >= 0.46;
+  const isTurnPreloadPhase = progress >= Math.max(0.16, 0.46 - Math.min(0.28, lookaheadSec * 0.11)) && !sideStreetOpen3D;
+  const fNav = !fusedMode ? 1.0 : isTurnPreloadPhase ? 0.0 : sideStreetOpen3D ? 0.92 : 0.74;
+  const wNavEff = 0.42 * (0.25 + 0.75 * fNav);
+  const activeSyncRegime: 'IN_SYNC' | 'TURN_PRELOAD' | 'DESYNC' = isTurnPreloadPhase
+    ? fusedMode
+      ? 'TURN_PRELOAD'
+      : 'DESYNC'
+    : 'IN_SYNC';
+  const activeSyncScore =
+    activeSyncRegime === 'IN_SYNC' ? 0.735 : activeSyncRegime === 'TURN_PRELOAD' ? 0.362 : 0.0;
 
   // Ideal 90-degree city intersection path on 360x190 top-down canvas:
   // Approaches straight north along x=118 (y: 190 -> 66), then turns east into side street at y=54 (x: 118 -> 345)
@@ -80,7 +98,6 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
   const actualCar = getActualCarPos();
   const radarGhost = getIdealPoint(radarHeadingProgress);
   const hitBuildingCorner = !fusedMode && lookaheadSec >= 0.4 && actualCar.x >= 146 && actualCar.y >= 88;
-  const sideStreetOpen3D = progress >= 0.46;
 
   return (
     <div className="widget-frame" id="widget-minimap-3d-lag-sim" data-testid="minimap-3d-lag-sim">
@@ -105,8 +122,8 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
           <p className="widget-subtitle">
             {subtitleOverride ||
               t(
-                '精確物理拆解（docs/MINIMAP_3D_SYNC_REPORT.md）：+88 ms 是 PS5+Chiaki→3D 畫面往返延遲；+243.2 ms（多 +155 ms，穩態收斂至 −8.2 ms≈0 ms）是快速轉向時的雷達彈簧阻尼滯後（嚴禁對小地圖取 kd 微分）；而 57.24% 提早切牆風險來自小地圖提前 0.40–5.77 s（35–60 m）預告路口轉彎，在 3D 側街尚未打開前就命令右切！',
-                'Exact causal separation (docs/MINIMAP_3D_SYNC_REPORT.md): +88 ms is PS5+Chiaki roundtrip to the 3D frame; +243.2 ms (+155 ms extra transient, converging to −8.2 ms ≈ 0 ms in steady turns) is radar spring-damper rotational lag (forbidding kd derivative on minimap); while the 57.24% premature wall-steer risk comes from spatial lookahead lead (0.40–5.77 s / 35–60 m ahead) commanding turns BEFORE the 3D side street opens!'
+                '精確物理拆解（docs/MINIMAP_3D_SYNC_REPORT.md）：① 空間預視提前 0.40s 中位 / 1.97s 均值 / 5.77s P90（35–60 m）在 3D 側街尚未打開前就命令切彎，造成實測 57.24% 提早切牆風險；② 暫態旋轉阻尼使 DualSense→Minimap 延遲達 +243.2 ms (r=0.586)、3D→Minimap 中位 +235.6 ms（相對 DualSense→3D +88.0 ms r=0.931，穩態收斂至 −8.2 ms≈0 ms r=0.670），嚴禁對 minimapNavSteer 取 kd 微分！',
+                'Exact dual causal separation (docs/MINIMAP_3D_SYNC_REPORT.md): (1) Spatial Lookahead Lead (0.40s med / 1.97s mean / 5.77s P90, 35-60 m ahead) triggers turns before the 3D side street opens, driving the verified 57.24% premature wall-steer risk; (2) Transient Radar Damping Lag hits +243.2 ms DualSense->Minimap (r=0.586) / +235.6 ms 3D->Minimap median vs +88.0 ms DualSense->3D (r=0.931), converging to -8.2 ms (~0 ms, r=0.670) steady-state—forbidding derivative kd on minimapNavSteer!'
               )}
           </p>
         </div>
@@ -147,12 +164,51 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
           </div>
           <div style={{ padding: '10px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-amber-soft)', borderLeft: '3.5px solid var(--accent-amber)', fontSize: '0.78rem', lineHeight: 1.48 }}>
             <strong style={{ color: 'var(--accent-amber)', display: 'block', marginBottom: 2 }}>
-              {t('陷阱 B · 旋轉阻尼太慢（+243.2 ms vs +88 ms = +155 ms 暫態滯後）→ 嚴禁對小地圖取 kd 微分！', 'Trap B · Rotational Damper Too Slow (+243.2 ms vs +88 ms = +155 ms Transient) -> Forbids Minimap kd!')}
+              {t('陷阱 B · 旋轉阻尼太慢（3D→Minimap +235.6 ms / 峰值 +243.2 ms vs +88.0 ms）→ 嚴禁對 minimapNavSteer 取 kd！', 'Trap B · Transient Radar Damper (+235.6 ms 3D->Minimap / +243.2 ms Peak vs +88.0 ms) -> Forbids Minimap kd!')}
             </strong>
             {t(
               '穩態連續過彎時小地圖與 3D 幾近同幀（−8.2 ms ≈ 0 ms, r=0.670），但急打方向盤暫態帶 +155 ms 彈簧阻尼（r=0.586）— 高頻微調與阻尼必須 100% 交給 3D 走廊！',
-              'Steady cornering syncs at −8.2 ms ≈ 0 ms (r=0.670), but rapid steering/camera swings trigger +155 ms spring-damper rotational lag (r=0.586)—so high-frequency damping must come 100% from 3D corridor probes!'
+              'Steady cornering syncs at -8.2 ms ≈ 0 ms (r=0.670), but rapid steering/camera swings trigger +155 ms spring-damper lag (+235.6 ms 3D->Minimap median, r=0.586)—so high-frequency damping must come 100% from 3D corridor probes!'
             )}
+          </div>
+        </div>
+
+        {/* Verified Empirical minimap3dSyncScore & Dynamic wNav_eff Strip */}
+        <div
+          data-testid="minimap-sync-metrics"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px 12px',
+            padding: '9px 13px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'color-mix(in srgb, var(--accent-primary) 5%, var(--bg-elevated))',
+            border: '1px solid var(--accent-primary-border)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.7rem',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontWeight: 700, color: 'var(--ink-primary)' }}>minimap3dSyncScore:</span>
+            <span className={`mono-badge ${activeSyncRegime === 'IN_SYNC' ? 'emerald' : 'muted'}`} style={{ fontSize: '0.67rem' }}>
+              IN_SYNC = 0.735
+            </span>
+            <span className={`mono-badge ${activeSyncRegime === 'TURN_PRELOAD' ? 'amber' : 'muted'}`} style={{ fontSize: '0.67rem' }}>
+              TURN_PRELOAD = 0.362
+            </span>
+            <span className={`mono-badge ${activeSyncRegime === 'DESYNC' ? 'crimson' : 'muted'}`} style={{ fontSize: '0.67rem' }}>
+              DESYNC = 0.000
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>
+              wNav_eff = 0.42 × (0.25 + 0.75 × F_nav) = {wNavEff.toFixed(3)}
+            </span>
+            <span style={{ color: 'var(--ink-muted)' }}>
+              ({t('F_nav =', 'F_nav =')} {fNav.toFixed(2)} · {activeSyncRegime} {activeSyncScore.toFixed(3)})
+            </span>
           </div>
         </div>
 
@@ -214,10 +270,20 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
 
           <div
             data-testid="minimap-risk-readout"
-            className={`mono-badge ${fusedMode ? 'emerald' : activeRiskPct > 30 ? 'crimson' : 'amber'}`}
-            style={{ fontSize: '0.76rem', fontWeight: 800, padding: '5px 11px' }}
+            className={`mono-badge ${fusedMode ? 'emerald' : naivePrematureRiskPct > 30 ? 'crimson' : 'amber'}`}
+            style={{ fontSize: '0.74rem', fontWeight: 800, padding: '5px 11px' }}
           >
-            {t('提早切牆風險', 'Early Wall-Cut Risk')}: {activeRiskPct.toFixed(1)}% {fusedMode ? '✅' : activeRiskPct > 30 ? '💥' : '⚠️'}
+            {fusedMode
+              ? t(
+                  `融合降權 wNav_eff = ${wNavEff.toFixed(3)} (${activeSyncRegime} ${activeSyncScore.toFixed(3)}) ✅`,
+                  `Fused wNav_eff = ${wNavEff.toFixed(3)} (${activeSyncRegime} ${activeSyncScore.toFixed(3)}) ✅`
+                )
+              : isDefaultLookahead
+              ? t('實測提早切牆風險: 57.24% 💥', 'Verified Early Wall-Cut Risk: 57.24% 💥')
+              : t(
+                  `模擬示意值 · 切牆風險: ${naivePrematureRiskPct.toFixed(1)}% ${naivePrematureRiskPct > 30 ? '💥' : '⚠️'}`,
+                  `Simulated Illustrative Risk: ${naivePrematureRiskPct.toFixed(1)}% ${naivePrematureRiskPct > 30 ? '💥' : '⚠️'}`
+                )}
           </div>
         </div>
 
@@ -381,8 +447,8 @@ export const Minimap3DLagSimulator: React.FC<Props> = ({ titleOverride, subtitle
       <div className="widget-footer">
         <span>
           {t(
-            '實證來源：docs/MINIMAP_3D_SYNC_REPORT.md（3D +88.0ms r=0.931 · 暫態雷達 +243.2ms r=0.586 / 穩態 −8.2ms r=0.670 · 空間預視 0.40–5.77s → 57.24% 提早切牆）',
-            'Source: docs/MINIMAP_3D_SYNC_REPORT.md (3D +88.0ms r=0.931 · transient radar +243.2ms r=0.586 / steady −8.2ms r=0.670 · spatial lead 0.40–5.77s -> 57.24% early wall-cut)'
+            '實證來源：docs/MINIMAP_3D_SYNC_REPORT.md（3D +88.0ms r=0.931 · Minimap 暫態 +243.2ms r=0.586 / 3D→Minimap +235.6ms / 穩態 −8.2ms r=0.670 · 空間預視 0.40/1.97/5.77s → 57.24% · 滑桿變化為模擬示意值）',
+            'Source: docs/MINIMAP_3D_SYNC_REPORT.md (3D +88.0ms r=0.931 · Minimap +243.2ms r=0.586 / 3D->Minimap +235.6ms / steady -8.2ms r=0.670 · spatial lead 0.40/1.97/5.77s -> 57.24% · slider sweep is Simulated Illustrative)'
           )}
         </span>
         <span>{t('分別拖動空間預視與暫態阻尼滑桿驗證雙陷阱', 'Drag both spatial-lead and damper-lag sliders to verify both traps')}</span>

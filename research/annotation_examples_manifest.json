@@ -33,8 +33,8 @@
       "title_en": "Throttle-Off Coasting Toward Bumper (Exogenous Risk Positive)",
       "criteria_zh": "玩家在撞擊前鬆開 R2 油門（R2=0），但深度淨空與光流接近率仍顯示高碰撞危險；強制風險頭只讀取 11D 外生視覺物理特徵（∂risk/∂action ≡ 0）。",
       "criteria_en": "Player released R2 throttle before crashing, yet depth clearance and closing flow remain critical; strictly enforces zero action-input leakage.",
-      "whyItMatters_zh": "堵死舊版 V3.0「看到 R2=0 就猜安全」的 53/53 空檔滑行作弊捷徑，讓未見碰撞 AUC_hard 從 0.361 翻倍至 0.723。",
-      "whyItMatters_en": "Eliminates V3.0's 53/53 coasting-crash shortcut where R2=0 falsely predicted safety, doubling unseen AUC_hard from 0.361 to 0.723."
+      "whyItMatters_zh": "堵死 V3.1（AUC_hard 0.3611）與 V3.3 Run 1（仍帶 a_last[6] 跌至 0.292）「看到 R2=0 與無轉向就猜安全」的 53/53 空檔滑行作弊捷徑（V3.0 未見 ep=48 為 0.6274），讓 V3.3 Run 2 未見碰撞 AUC_hard 躍升至 0.7226。",
+      "whyItMatters_en": "Eliminates the 53/53 coasting-crash shortcut seen in V3.1 (AUC_hard 0.3611) and V3.3 Run 1 (0.292 while still carrying a_last[6]; V3.0 scored 0.6274 on ep=48), lifting V3.3 Run 2 unseen AUC_hard to 0.7226."
     },
     {
       "id": "ann_risk_easy_neg_highway",

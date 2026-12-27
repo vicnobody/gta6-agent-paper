@@ -482,8 +482,8 @@
           "imagePath": "media_fallback/compare/s5_v30_false_safe.jpg",
           "metricsSummary_zh": "撞擊瞬間風險僅 8.5%（綠燈 SAFE）· Action Conf 98.0% · 持續猛踩 88% 油門",
           "metricsSummary_en": "Reports green SAFE 8.5% mid-impact · Action Conf 98.0% · Holds 88% R2 throttle",
-          "diagnosis_zh": "紅隊法醫審計抓出的頭號死穴（Mislead A）：皮卡車頭已緊貼紅車側面（clrC = 0.02），V3.0 卻因訓練集空檔滑行捷徑與風險標籤稀疏而完全無動於衷。",
-          "diagnosis_en": "Red-team forensic smoking gun (Mislead A): with center clearance clrC = 0.02 mid-crash, V3.0 stays flat at 8.5% due to sparse risk labels and the coasting-crash shortcut."
+          "diagnosis_zh": "紅隊法醫審計抓出的頭號死穴（Mislead A）：皮卡車頭已緊貼紅車側面（clrC = 0.02），V3.0 卻因早期風險標籤稀疏與 Stage 2 風險頭過擬合（ep=5016 AUC 僅 0.068）而完全無動於衷。",
+          "diagnosis_en": "Red-team forensic smoking gun (Mislead A): with center clearance clrC = 0.02 mid-crash, V3.0 stays flat at 8.5% due to sparse pre-V3.1 risk labels and Stage 2 risk overfitting (ep=5016 AUC 0.068)."
         },
         {
           "id": "v33_pre_impact",

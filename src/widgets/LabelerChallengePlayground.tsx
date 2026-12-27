@@ -40,9 +40,9 @@ const DEFAULT_QUIZ_BANK: QuizQuestion[] = [
     promptEn: 'The player released throttle (R2=0), yet the car still hurtles toward a bumper! How should you label it?',
     correct: 'positive',
     revealZh:
-      '✅ 正樣本 (y_risk = 0.88)！早期模型偷懶看 R2=0 就以為安全，害 53/53 次滑行撞牆全漏報！必須標成高風險正樣本並強制 ∂risk/∂action ≡ 0！',
+      '✅ 正樣本 (y_risk = 0.88)！V3.1 (AUC 0.3611) 與仍含 a_last[6] 之 V3.3 Run 1 (0.292) 偷懶看油門動作，害 53/53 次滑行撞牆全漏報（對照 V3.0 ep=48 為 0.6274）！必須標成高風險正樣本並強制 ∂risk/∂action ≡ 0！',
     revealEn:
-      '✅ Positive (y_risk = 0.88)! Early V3.0 cheated by assuming R2=0 meant safe, missing 53/53 coasting crashes! Marking it Positive with ∂risk/∂action ≡ 0 forces genuine physics learning.',
+      '✅ Positive (y_risk = 0.88)! V3.1 (0.3611) and V3.3 Run 1 (0.292, still holding a_last[6]) cheated on throttle/action, missing 53/53 coasting crashes (V3.0 on ep=48 was 0.6274)! Marking Positive with ∂risk/∂action ≡ 0 lifted AUC_hard to 0.7226.',
   },
   {
     id: 'q2_sunlit_roof',

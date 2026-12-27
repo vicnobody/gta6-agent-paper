@@ -411,7 +411,7 @@ export const App: React.FC = () => {
             </span>
             {[
               { href: '#widget-six-walls-lab', zh: '🧱 6 大物理高牆實驗室', en: '🧱 6-Walls Stress Lab' },
-              { href: '#widget-model-paradigm-race', zh: '⚡ 667× 延遲賽車', en: '⚡ 667x Latency Race' },
+              { href: '#widget-model-paradigm-race', zh: '⚡ 667× 全流程賽車 (2951÷4.42ms)', en: '⚡ 667x E2E Race (2951÷4.42ms)' },
               { href: '#widget-visual-ab-loupe', zh: '🔬 原圖+深度透視放大鏡', en: '🔬 RGB + Depth Loupe' },
               { href: '#widget-epoch-evolution-cinema', zh: '📈 5 場景 Epoch 學習動畫', en: '📈 5-Scene Epoch Cinema' },
               { href: '#widget-labeler-challenge', zh: '🎯 8 題標注大師測驗', en: '🎯 8-Case Labeler Quiz' },

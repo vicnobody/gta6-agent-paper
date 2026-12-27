@@ -383,8 +383,8 @@
       "labelValue": "y_risk = 0.88 (Exogenous Positive)",
       "explain_zh": "必須標為正樣本 (y_risk = 0.88)！無論手把有沒有踩油門，物理距離逼近就是真實碰撞危險，且風險頭必須切斷動作輸入（∂risk/∂action ≡ 0）。",
       "explain_en": "Label Positive (y_risk = 0.88)! Closing physical distance is lethal regardless of throttle state, and the risk head must strictly ignore action inputs.",
-      "realImpact_zh": "破除 V3.0/V3.3 Run1「看到 R2=0 就猜安全」的 53/53 滑行撞車捷徑，讓未見 ep=48 碰撞 AUC_hard 從 0.361 翻倍至 0.723！",
-      "realImpact_en": "Eliminated the 53/53 coasting-crash shortcut where R2=0 falsely predicted safety, doubling unseen ep=48 AUC_hard from 0.361 to 0.723!"
+      "realImpact_zh": "破除 V3.1（AUC_hard 0.3611）與 V3.3 Run 1（仍帶 a_last[6] 跌至 0.292）的 53/53 滑行撞車捷徑（V3.0 ep=48 為 0.6274），讓 V3.3 Run 2 未見 ep=48 碰撞 AUC_hard 躍升至 0.7226！",
+      "realImpact_en": "Eliminated the 53/53 coasting-crash shortcut in V3.1 (AUC_hard 0.3611) and V3.3 Run 1 (0.292 while holding a_last[6]; V3.0 was 0.6274), lifting V3.3 Run 2 unseen ep=48 AUC_hard to 0.7226!"
     },
     {
       "id": "q2_sunlit_white_roof",
