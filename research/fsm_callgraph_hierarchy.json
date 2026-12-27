@@ -1169,29 +1169,42 @@
       },
       {
         "step": 9,
-        "nodeId": "gf_k6",
-        "activeEdge": "e37",
-        "callStack": ["main_loop", "steal_and_sell_car", "opt_a_toggle_shield"],
-        "stage": "driving",
-        "k6MaskApplied": "driving -> masked [triangle, rx] -> pass [lx, r2, l2]",
-        "obsSnapshot": "actionMaskStage=driving, actionMaskBlockedCount+=2, TriLeak=0.0s",
-        "actionSummary_zh": "Slot 1 GF K6 在 60Hz 送出前完成最終核檢，並同步通過 K2/K4/K5 計時看門狗",
-        "actionSummary_en": "Slot 1 GF K6 applies final 60Hz whitelist filtering while K2/K4/K5 confirm healthy forward displacement",
-        "explanation_zh": "硬性不變量確保任何 SF 熱更新失誤都不會在高速行駛時把角色甩出車外。",
-        "explanation_en": "Hard invariant guarantees no hot-reloaded SF bug can ever eject the character at highway speed."
+        "nodeId": "sell_car_menu",
+        "activeEdge": "e30",
+        "callStack": ["main_loop", "steal_and_sell_car", "sell_car_menu"],
+        "stage": "sell_car_menu",
+        "k6MaskApplied": "sell_car_menu (only dpad_up/down, cross, circle)",
+        "obsSnapshot": "s1=menu (Pay 'n' Spray Sell Modal), liveScore=96",
+        "actionSummary_zh": "駛入給點顏色噴漆店後呼叫 sell_car_menu 選取「出售」並確認成交，徹底隔離使用者存檔",
+        "actionSummary_en": "Upon entering Pay 'n' Spray bay, calls sell_car_menu to select Sell & confirm payout while shielding user saves",
+        "explanation_zh": "GF K6 sell_car_menu 遮罩僅放行上下鍵與確認/取消，確保賣車交易安全落地並回傳 car_sold。",
+        "explanation_en": "GF K6 sell_car_menu mask allows only D-pad vertical + cross/circle, guaranteeing safe sale payout and returning car_sold."
       },
       {
         "step": 10,
+        "nodeId": "gf_k6",
+        "activeEdge": "e42",
+        "callStack": ["main_loop", "steal_and_sell_car", "sell_car_menu"],
+        "stage": "sell_car_menu",
+        "k6MaskApplied": "sell_car_menu -> pass [dpad_up, dpad_down, cross, circle]",
+        "obsSnapshot": "actionMaskStage=sell_car_menu, TriLeak=0.0s, forbiddenSaveTouch=0",
+        "actionSummary_zh": "Slot 1 GF K6 在 60Hz 送出前完成最終白名單核檢，並同步通過 K2/K4/K5 計時看門狗",
+        "actionSummary_en": "Slot 1 GF K6 applies final 60Hz whitelist filtering while K2/K4/K5 verify healthy progress",
+        "explanation_zh": "硬性不變量確保從偷車、巡航到賣車結算全程 0% 誤跳車、0% 誤觸存檔。",
+        "explanation_en": "Hard invariant guarantees 0% mid-drive bailout and 0% forbidden save-slot touches from steal through sale."
+      },
+      {
+        "step": 11,
         "nodeId": "dualsense_output",
         "activeEdge": "e60",
         "callStack": ["main_loop", "steal_and_sell_car", "sell_car_menu"],
         "stage": "sell_car_menu",
         "k6MaskApplied": "sell_car_menu (only dpad_up/down, cross, circle)",
-        "obsSnapshot": "s1=menu (Pay 'n' Spray), liveScore=96, 0%-HUD clip saved",
-        "actionSummary_zh": "安全指令經 libchiaki 60Hz 送入 PS5 完成賣車確認，同時無 HUD 錄影與對比日誌回流 V4.0 資料引擎",
-        "actionSummary_en": "Guard-cleared DualSense commands execute via libchiaki 60Hz to confirm sale while 0%-HUD clips feed the V4.0 data engine",
-        "explanation_zh": "抵達車庫後呼叫 sell_car_menu 完成結算並 return car_sold，main_loop 立即開啟下一輪循環。",
-        "explanation_en": "Upon entering the garage bay, sell_car_menu confirms the transaction, returns car_sold, and main_loop begins the next cycle."
+        "obsSnapshot": "s1=on_foot (Sold Payout Confirmed), 0%-HUD clip saved",
+        "actionSummary_zh": "安全指令經 libchiaki 60Hz 送入 PS5 完成賣車入帳，同時無 HUD 錄影與對比日誌回流 V4.0 資料引擎",
+        "actionSummary_en": "Guard-cleared DualSense commands execute via libchiaki 60Hz to confirm sale payout while 0%-HUD clips feed V4.0",
+        "explanation_zh": "賣車結算完成後 return car_sold 回到 main_loop，立即開啟下一輪偷車賣車循環。",
+        "explanation_en": "After confirming the sale payout, returns car_sold to main_loop to start the next steal-and-sell cycle."
       }
     ]
   }

@@ -993,7 +993,7 @@
           "date": "Dec 24–25, 2026",
           "body": [
             "Vic named **SF vs. GF** and invented **GF K6 Hard Action Masks** (*'triangle prompt → only triangle; driving → only R2/L2 and left stick'*), locking mid-drive bailout (`TriLeak`) at **0.00%**.",
-            "Watching live depth overlays, he also spotted avatar self-detection and directed 3-in-1 **Minimap + GPS + 3D depth** fusion—exposing **+235.6 ms radar damping lag** and a **57.24% premature wall-steer trap** (see real comparison below)."
+            "Watching live depth overlays, he also spotted avatar self-detection and directed 3-in-1 **Minimap + GPS + 3D depth** fusion—cleanly separating two complementary traps: **spatial lookahead lead (`0.40–5.77 s` / `35–60 m` ahead)** driving the **57.24% premature wall-steer risk** (turning too early before the 3D side street opens), plus **+155 ms transient radar spring-damper rotational lag** (`+243.2 ms` vs. `+88 ms` 3D roundtrip, converging to `-8.2 ms ≈ 0 ms` in steady turns — strictly forbidding a `kd` derivative on minimap steering) (see real comparison below)."
           ],
           "takeaway": "Neural 3D physics + deterministic Skill FSMs and K6 hard masks marry generalization with absolute safety.",
           "id": "vic-dec-5"
@@ -1002,15 +1002,15 @@
           "type": "visual_storyboard",
           "id": "vsb-sb_s3_minimap_3d_lag_case",
           "storyboardId": "sb_s3_minimap_3d_lag_case",
-          "title": "Why Pure Minimap Steering Clips Walls: +88 ms 3D Vision vs. +243 ms Minimap Lag",
-          "subtitle": "Top-right inset magnifies the bottom-left minimap 2x: the 3D road turns 155 ms before the minimap updates, creating a 57.24% premature wall-steer trap."
+          "title": "Why Pure Minimap Steering Clips Walls: Spatial Lookahead Lead (57.24% Early Wall-Cut) × Transient Radar Damping (+155 ms Lag)",
+          "subtitle": "Top-right 2x minimap inset illustrates both complementary traps: (1) spatial lookahead (0.40–5.77 s / 35–60 m ahead) commands turns BEFORE the 3D side street opens, driving the 57.24% premature wall-cut risk; (2) during rapid steering swings, radar rotation carries +155 ms transient spring-damper lag (+243.2 ms vs. +88 ms 3D roundtrip; steady turns converge to −8.2 ms ≈ 0 ms), strictly forbidding kd derivative on minimap steering."
         },
         {
           "type": "widget",
           "widgetId": "minimap_3d_lag_sim",
           "id": "w-minimap-3d-lag-sim",
-          "title": "Interactive Simulator: Drag +88 ms 3D Vision vs. +243 ms Minimap Lag & Test 3D+Minimap Fusion",
-          "subtitle": "Play the corner entry and toggle Pure Minimap (57.24% premature wall-steer risk) vs. Fused 3D Vision + Minimap (4.1% centered), dragging radar delay (0–243 ms) live.",
+          "title": "Interactive Simulator: Separate Spatial Lookahead Lead (57.24% Early Cut) vs. Transient Radar Damping (+155 ms, No kd)",
+          "subtitle": "Drag both sliders—Spatial Lookahead Lead (0.40–5.77 s / 35–60 m -> 57.24% premature wall-cut) and Transient Radar Damping (+88 ms 3D vs. +243.2 ms swing, steady ≈ 0 ms -> forbids minimap kd)—and toggle Naive vs. 3D Corridor + Minimap Fusion.",
           "layout": "wide"
         },
         {
@@ -1508,7 +1508,7 @@
             [
               "Visual & Domain Intuition",
               "Spotted protagonist self-detection, camera mirror inversion, directed minimap+3D fusion, and flagged multi-shop Pay 'n' Spray cooldowns",
-              "Quantified +88 ms 3D vs +243 ms radar damping, 57.24% wall-steer risk, and ±120° complex-moment arrow disambiguation"
+              "Separated +88 ms 3D roundtrip vs. +243.2 ms (+155 ms transient radar damping, steady −8.2 ms ≈ 0 ms -> forbids minimap kd) from 0.40–5.77 s spatial lookahead lead (57.24% premature wall-cut) + ±120° complex-moment arrow disambiguation"
             ],
             [
               "Forensics & Accountability",
@@ -2317,7 +2317,7 @@
         "vicQuote": "\"It keeps treating the protagonist as an obstacle ahead... when facing the camera, steering left means masking right.\"",
         "aiBlindSpot": "Offline scalar metrics missed that the 3rd-person protagonist occluded center depth and ignored timing skew between radar rotation and 3D camera yaw.",
         "vicInsight": "Caught avatar self-detection and camera mirroring on live overlays, designed clean depth-opacity visualization, and directed fusing minimap arrow + GPS + 3D depth.",
-        "outcome": "Triggered our Minimap-3D Sync study—measuring +235.6 ms radar damping lag and 57.24% premature wall-steer risk to build 3-in-1 corridor driving.",
+        "outcome": "Triggered our Minimap-3D Sync study—separating spatial lookahead lead (0.40–5.77 s / 35–60 m -> 57.24% premature wall-cut) from +155 ms transient radar spring-damper lag (+243.2 ms vs. +88 ms 3D, steady ≈ 0 ms -> forbids minimap kd) to build 3-in-1 corridor driving.",
         "sectionAnchor": "vic-dec-5"
       },
       {

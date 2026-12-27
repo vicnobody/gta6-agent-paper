@@ -212,15 +212,20 @@ export const RewardHackingSimulator: React.FC<Props> = ({
 
   const sparkPath = sparkPoints
     .map((v, i) => {
-      const x = 22 + (i / (sparkPoints.length - 1)) * 316;
-      const y = 84 - (v / 100) * 68;
+      const x = 28 + (i / (sparkPoints.length - 1)) * 374;
+      const y = 96 - (v / 100) * 78;
       return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
     })
     .join(' ');
   const avgVitality = Math.round(sparkPoints.reduce((a, b) => a + b, 0) / sparkPoints.length);
 
   return (
-    <div className="widget-frame" id="widget-reward-hacking-sim" data-testid="reward-hacking-sim">
+    <div
+      className="widget-frame"
+      id="widget-reward-hacking-sim"
+      data-testid="reward-hacking-sim"
+      style={{ width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}
+    >
       <div className="widget-header">
         <div className="widget-header-left">
           <div className="widget-eyebrow">
@@ -311,19 +316,19 @@ export const RewardHackingSimulator: React.FC<Props> = ({
           })}
         </div>
 
-        {/* Lower Split: Interactive Policy Sliders (Left) + Live S15 Gauge & Vitality Sparkline V(t) (Right) */}
-        <div className="pipeline-two-col">
+        {/* Lower Split: Symmetric 50/50 Container-Matched S15 Objective Controls (Left) + Live S15 Score & 1 Hz V(t) Vitality Curve (Right) */}
+        <div className="reward-hacking-split">
           {/* LEFT: Policy Sliders + Real Case Verdict */}
-          <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 11 }}>
+          <div style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '16px 18px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-primary)' }}>
               <SlidersHorizontal size={13} />
               <span>{t('親手微調策略參數，試著欺騙計分板！', 'TUNE RUN PARAMETERS — TRY TO HACK THE SCORE!')}</span>
             </div>
 
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.77rem', marginBottom: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: 4, gap: 8 }}>
                 <span>{t('空轉死停時間 T_dead (≥ 5.0m 強制歸零！)', 'Dead / Stuck Stall Time T_dead (Zeroed >= 5.0m!)')}</span>
-                <strong style={{ fontFamily: 'var(--font-mono)', color: tDeadMin >= 5 ? 'var(--accent-crimson)' : 'var(--ink-primary)' }}>
+                <strong style={{ fontFamily: 'var(--font-mono)', color: tDeadMin >= 5 ? 'var(--accent-crimson)' : 'var(--ink-primary)', flexShrink: 0 }}>
                   {tDeadMin.toFixed(1)} min
                 </strong>
               </div>
@@ -340,28 +345,28 @@ export const RewardHackingSimulator: React.FC<Props> = ({
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-              <div>
-                <div style={{ fontSize: '0.71rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
                   {t('偷車次數', 'Steals')}: <strong>{steals}</strong>
                 </div>
                 <input type="range" className="distill-slider" min={0} max={4} step={1} value={steals} onChange={(e) => setSteals(Number(e.target.value))} />
               </div>
-              <div>
-                <div style={{ fontSize: '0.71rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
                   {t('跳車誤觸', 'TriLeaks')}: <strong style={{ color: triLeaks > 0 ? 'var(--accent-crimson)' : undefined }}>{triLeaks}</strong>
                 </div>
                 <input type="range" className="distill-slider" min={0} max={3} step={1} value={triLeaks} onChange={(e) => setTriLeaks(Number(e.target.value))} />
               </div>
-              <div>
-                <div style={{ fontSize: '0.71rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.72rem', color: 'var(--ink-secondary)', marginBottom: 3 }}>
                   {t('主動脫困', 'Survivals')}: <strong>{survivals}</strong>
                 </div>
                 <input type="range" className="distill-slider" min={0} max={4} step={1} value={survivals} onChange={(e) => setSurvivals(Number(e.target.value))} />
               </div>
             </div>
 
-            <div style={{ marginTop: 'auto', padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', borderLeft: `3.5px solid ${activePreset.id.includes('gold') ? 'var(--accent-emerald)' : 'var(--accent-amber)'}`, fontSize: '0.79rem', lineHeight: 1.52, color: 'var(--ink-primary)' }}>
+            <div style={{ marginTop: 'auto', padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', borderLeft: `3.5px solid ${activePreset.id.includes('gold') ? 'var(--accent-emerald)' : 'var(--accent-amber)'}`, fontSize: '0.8rem', lineHeight: 1.54, color: 'var(--ink-primary)' }}>
               <strong style={{ display: 'block', marginBottom: 3 }}>
                 {activePreset.emoji} {t(activePreset.titleZh, activePreset.titleEn)}
               </strong>
@@ -370,9 +375,9 @@ export const RewardHackingSimulator: React.FC<Props> = ({
           </div>
 
           {/* RIGHT: LIVE SCORE GAUGE + 60s LIVE VITALITY SPARKLINE V(t) */}
-          <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-md)', background: '#0f1523', border: `1.5px solid ${isCheatZeroed ? '#e11d48' : strictMode && displayedScore > 2000 ? '#10b981' : 'rgba(148,163,184,0.3)'}`, color: '#f1f5f9', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '16px 18px', borderRadius: 'var(--radius-md)', background: '#0f1523', border: `1.5px solid ${isCheatZeroed ? '#e11d48' : strictMode && displayedScore > 2000 ? '#10b981' : 'rgba(148,163,184,0.3)'}`, color: '#f1f5f9', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: '#94a3b8' }}>
                   {strictMode ? t('STRICT ANTI-CHEAT S15 即時分數', 'STRICT ANTI-CHEAT S15 LIVE SCORE') : t('舊版寬鬆計分（存在刷分漏洞！）', 'LEGACY LOOSE SCORE (EXPLOITABLE!)')}
                 </div>
@@ -410,9 +415,9 @@ export const RewardHackingSimulator: React.FC<Props> = ({
               </span>
             </div>
 
-            {/* 60s Live Vitality Sparkline V(t) */}
-            <div style={{ padding: '10px 12px', borderRadius: 8, background: '#162033', border: '1px solid rgba(148,163,184,0.2)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.68rem', marginBottom: 4 }}>
+            {/* 60s Live Vitality Sparkline V(t) — 100% matched width */}
+            <div style={{ width: '100%', boxSizing: 'border-box', marginTop: 'auto', padding: '11px 13px', borderRadius: 8, background: '#162033', border: '1px solid rgba(148,163,184,0.2)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontFamily: 'var(--font-mono)', fontSize: '0.68rem', marginBottom: 6 }}>
                 <span style={{ color: '#cbd5e1', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <TrendingUp size={12} style={{ color: avgVitality < 40 ? '#fb7185' : '#34d399' }} />
                   {t('1 Hz 生命力脈搏 V(t) (60s 窗口)', '1 Hz LIVE VITALITY SPARKLINE V(t) (60s)')}
@@ -422,30 +427,30 @@ export const RewardHackingSimulator: React.FC<Props> = ({
                 </strong>
               </div>
 
-              <svg viewBox="0 0 360 96" style={{ width: '100%', height: 'auto', display: 'block' }}>
-                {/* Guard FSM Wake Threshold (V=40) */}
-                <rect x="22" y="56.8" width="316" height="27.2" fill="rgba(225,29,72,0.14)" />
-                <line x1="22" y1="56.8" x2="338" y2="56.8" stroke="#fb7185" strokeWidth="1.2" strokeDasharray="4 3" />
-                <text x="336" y="53" textAnchor="end" fill="#fda4af" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+              <svg viewBox="0 0 420 112" width="100%" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', maxWidth: '100%', height: 'auto', display: 'block' }}>
+                {/* Guard FSM Wake Threshold (V=40 -> y = 96 - 0.4*78 = 64.8) */}
+                <rect x="28" y="64.8" width="374" height="31.2" fill="rgba(225,29,72,0.14)" />
+                <line x1="28" y1="64.8" x2="402" y2="64.8" stroke="#fb7185" strokeWidth="1.2" strokeDasharray="4 3" />
+                <text x="400" y="60.5" textAnchor="end" fill="#fda4af" fontSize="9" fontFamily="JetBrains Mono, monospace">
                   V=40 {t('警戒線', 'Guard Threshold')}
                 </text>
-                <text x="18" y="20" textAnchor="end" fill="#64748b" fontSize="8" fontFamily="JetBrains Mono, monospace">100</text>
-                <text x="18" y="86" textAnchor="end" fill="#64748b" fontSize="8" fontFamily="JetBrains Mono, monospace">0</text>
+                <text x="23" y="21" textAnchor="end" fill="#64748b" fontSize="8.5" fontFamily="JetBrains Mono, monospace">100</text>
+                <text x="23" y="98" textAnchor="end" fill="#64748b" fontSize="8.5" fontFamily="JetBrains Mono, monospace">0</text>
 
                 <path
                   d={sparkPath}
                   fill="none"
                   stroke={avgVitality < 40 ? '#fb7185' : '#34d399'}
-                  strokeWidth="2.8"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 {sparkPoints.map((v, i) => (
                   <circle
                     key={i}
-                    cx={22 + (i / (sparkPoints.length - 1)) * 316}
-                    cy={84 - (v / 100) * 68}
-                    r="2.8"
+                    cx={28 + (i / (sparkPoints.length - 1)) * 374}
+                    cy={96 - (v / 100) * 78}
+                    r="3.2"
                     fill={v < 40 ? '#fb7185' : '#34d399'}
                   />
                 ))}

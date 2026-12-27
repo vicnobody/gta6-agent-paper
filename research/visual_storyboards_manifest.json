@@ -276,38 +276,38 @@
       "id": "sb_s3_minimap_3d_lag_case",
       "stage": 3,
       "mode": "before_after",
-      "badge_zh": "實拍對照 3.3 · 小地圖滯後 155 ms 陷阱",
-      "badge_en": "CASE STUDY 3.3 · 155 MS MINIMAP LAG TRAP",
-      "title_zh": "為何不能盲信左下角小地圖？+88 ms 3D 畫面 vs. +243 ms 小地圖時差實證",
-      "title_en": "Why Pure Minimap Steering Clips Walls: +88 ms 3D Vision vs. +243 ms Minimap Lag",
-      "subtitle_zh": "右上角已將左下小地圖 2 倍放大：轉彎時 3D 路面早已先彎過，左下小地圖紫青色路線卻慢了 155 ms 才更新，直接造成 57.24% 提前撞牆風險。",
-      "subtitle_en": "Top-right inset magnifies the bottom-left minimap 2x: the 3D road turns 155 ms before the minimap updates, creating a 57.24% premature wall-steer trap.",
-      "takeaway_zh": "改採「3D 視覺深度防撞為主權、小地圖僅提供路口方向偏置」的融合走廊控制後，過彎穩健度大幅提升。",
-      "takeaway_en": "Fusing 3D visual clearance as primary steering authority with minimap heading bias cured premature corner impacts.",
+      "badge_zh": "實拍對照 3.3 · 小地圖「空間過早預視 × 暫態阻尼滯後」雙陷阱",
+      "badge_en": "CASE STUDY 3.3 · SPATIAL LOOKAHEAD LEAD × TRANSIENT RADAR LAG",
+      "title_zh": "為何不能盲信左下角小地圖？空間過早預視 (57.24% 提早切牆) × 暫態雷達阻尼 (+155 ms 滯後)",
+      "title_en": "Why Pure Minimap Steering Clips Walls: Spatial Lookahead Lead (57.24% Early Cut) × Transient Radar Lag (+155 ms)",
+      "subtitle_zh": "右上角已將左下小地圖 2 倍放大：小地圖提前 0.40–5.77 s（35–60 m）預告路口轉彎，在 3D 側街打開前就要求右切造成 57.24% 提前撞牆風險；另於急轉暫態具 +155 ms 雷達彈簧阻尼（+243.2 ms vs. 3D +88 ms，穩態 −8.2 ms ≈ 0 ms），嚴禁對小地圖取 kd 微分。",
+      "subtitle_en": "Top-right 2x minimap inset exposes both complementary traps: spatial lookahead (0.40–5.77 s / 35–60 m) commands turns BEFORE the 3D side street opens (57.24% premature wall-steer risk), while rapid steering carries +155 ms transient radar spring-damper lag (+243.2 ms vs. +88 ms 3D; steady −8.2 ms ≈ 0 ms), forbidding kd derivative on minimap steering.",
+      "takeaway_zh": "改採「3D 視覺深度＋道路開口為主權（含全部高頻阻尼）、小地圖僅提供低頻路口偏置且零 kd」的融合走廊控制後，根除提早切牆與擺盪。",
+      "takeaway_en": "Delegating fast damping & intersection opening gates to 3D corridor probes while keeping minimap as low-frequency macro bias (zero kd) cured premature corner impacts.",
       "pairs": [
         {
-          "pairTitle_zh": "彎道融合對照｜單信滯後小地圖提前猛打 vs. 3D 視覺＋小地圖走廊置中",
-          "pairTitle_en": "Cornering Comparison | Lagged Minimap Early Turn vs. Fused 3D + Minimap Centering",
-          "deltaBadge_zh": "消除 57.24% 提前撞牆風險",
-          "deltaBadge_en": "Eliminates 57.24% Early Wall-Steer Risk",
+          "pairTitle_zh": "彎道融合對照｜盲從過早預視小地圖提前猛切 vs. 3D 視覺＋小地圖走廊置中",
+          "pairTitle_en": "Cornering Comparison | Premature Minimap Lookahead Cut vs. Fused 3D + Minimap Centering",
+          "deltaBadge_zh": "消除 57.24% 空間過早切牆 + 隔離 +155 ms 暫態阻尼",
+          "deltaBadge_en": "Eliminates 57.24% Premature Cut + Isolates +155 ms Damper Lag",
           "before": {
-            "badge_zh": "TRAP · 小地圖 +243 ms 滯後",
-            "badge_en": "TRAP · +243 MS MINIMAP LAG",
-            "telemetryBadge": "時差 155 ms · 右彎擠壓風險",
+            "badge_zh": "TRAP · 35–60m 空間過早預視 (+155ms 暫態阻尼)",
+            "badge_en": "TRAP · 35–60m EARLY LOOKAHEAD (+155ms SWING LAG)",
+            "telemetryBadge": "0.40–5.77s 預視過早 · 57.24% 切牆風險",
             "imagePath": "media_fallback/storyboards/sb6_before.jpg",
-            "caption_zh": "放大右上小地圖可見右轉箭頭已亮，但 3D 前方右側仍有並行 SUV——盲從小地圖猛切必撞。",
-            "caption_en": "Zoomed minimap demands a hard right while a gold SUV occupies the 3D right lane—blind minimap steering crashes."
+            "caption_zh": "放大右上小地圖可見右轉路線提前 35–60 m 已彎折，但 3D 前方右側仍是並行 SUV 與封閉街緣——盲從小地圖提早猛切必撞。",
+            "caption_en": "Zoomed minimap bends 35–60 m ahead while a gold SUV and closed curb occupy the 3D right lane—blindly following early lookahead cuts straight into collision."
           },
           "after": {
-            "badge_zh": "FIXED · 3D 走廊主導＋導航融合",
-            "badge_en": "FIXED · 3D + MINIMAP FUSION",
-            "telemetryBadge": "3-in-1 Corridor · 穩居車道中線",
+            "badge_zh": "FIXED · 3D 走廊驗開口＋低頻導航融合 (零 kd)",
+            "badge_en": "FIXED · 3D OPENING GATE + LOW-FREQ BIAS (ZERO kd)",
+            "telemetryBadge": "3-in-1 Corridor · 穩態 ≈ 0ms 同步置中",
             "imagePath": "media_fallback/storyboards/sb6_after.jpg",
-            "caption_zh": "以 3D 深度淨空與光流為優先避讓車流、小地圖只負責遠端路口微調，夜間霓虹高速穩穩置中。",
-            "caption_en": "3D depth clearance and flow govern instant lane centering while minimap biases upcoming turns cleanly."
+            "caption_zh": "以 3D 深度淨空與光流主導高頻阻尼並等待側街開口，小地圖僅提供低頻宏觀路標，夜間霓虹高速穩穩置中。",
+            "caption_en": "3D depth clearance and road probes own fast damping and opening checks while minimap provides low-frequency macro turn bias only."
           },
-          "causeFixNote_zh": "系統辨識實測 3D 響應 +88 ms、小地圖 +243 ms；將高頻修正權交給 3D 感知、低頻路標交給小地圖即根除過早切彎。",
-          "causeFixNote_en": "SysID measured +88 ms 3D response vs +243 ms minimap lag; delegating fast centering to 3D cured early turn-ins."
+          "causeFixNote_zh": "實測分離出兩大互補陷阱：3D 往返 +88 ms vs. 雷達暫態旋轉阻尼 +243.2 ms（多 +155 ms，穩態 −8.2 ms ≈ 0 ms → 嚴禁對小地圖取 kd）；空間預視領先 0.40–5.77 s（35–60 m）→ 57.24% 提早切牆風險（須由 3D 側向走廊開口門檻閘控）。",
+          "causeFixNote_en": "Verified dual causal traps: +88 ms 3D roundtrip vs. +243.2 ms transient radar damping (+155 ms swing lag, steady −8.2 ms ≈ 0 ms -> forbids minimap kd), plus 0.40–5.77 s (35–60 m) spatial lookahead lead causing 57.24% premature wall-cuts (gated by 3D side-opening feasibility)."
         }
       ]
     },

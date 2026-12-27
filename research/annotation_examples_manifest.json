@@ -1,8 +1,8 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "generatedAt": "2026-12-27",
-  "totalExamples": 12,
-  "totalSizeKB": 271.9,
+  "totalExamples": 16,
+  "totalSizeKB": 366.0,
   "examples": [
     {
       "id": "ann_risk_pos_tbone",
@@ -195,6 +195,70 @@
       "criteria_en": "100% human takeover with verified 1:1 frame alignment: simultaneous full L2 braking and right steering to clear cross-traffic, upweighted over trivial straights.",
       "whyItMatters_zh": "直接糾正 AI 偏愛全油門滑行的行為偏差，成為 V4.0 H=4 動作塊與因果煞車學習的黃金標竿。",
       "whyItMatters_en": "Directly counteracts AI throttle-heavy bias and anchors V4.0 H=4 action-chunk braking skills."
+    },
+    {
+      "id": "ann_risk_rejected_boat_mask0",
+      "category": "risk",
+      "polarity": "rejected",
+      "polarityBadge_zh": "剔除樣本 · 水域／船隻遮罩",
+      "polarityBadge_en": "Rejected · Boat / Water Mask",
+      "labelValue": "has_risk_lbl = 0 (1,974 Excluded)",
+      "sourceRef": "ep=5005 Boat & Harbor Water Exclusion",
+      "imagePath": "media_fallback/annotation_examples/ann_13_risk_rejected_boat_mask0.jpg",
+      "title_zh": "船隻、水域游泳與上車 2s 晃動（風險訓練嚴格遮罩）",
+      "title_en": "Boat / Water Swimming & 2s Boarding Shake (Strictly Masked)",
+      "criteria_zh": "對非陸地駕駛畫面（1,974 幀船隻、落水、步行、選單、車庫）一律套用 has_risk_lbl = 0，並自輸入移除 a_last[6] 根除滑行捷徑。",
+      "criteria_en": "Masks non-land frames (1,974 boat/water, on-foot, menu, garage) with has_risk_lbl = 0 and drops a_last[6] to eliminate coasting shortcuts.",
+      "whyItMatters_zh": "杜絕水域波浪與船頭深度污染陸地碰撞風險頭，助力未見 ep=48 AUC_hard 躍升至 0.7226。",
+      "whyItMatters_en": "Prevents wave depth and water scenes from polluting land collision risk, lifting unseen ep=48 AUC_hard to 0.7226."
+    },
+    {
+      "id": "ann_vision_easy_neg_paynspray_menu",
+      "category": "vision",
+      "polarity": "easy_negative",
+      "polarityBadge_zh": "簡單負樣本 · 非 3D 介面隔離",
+      "polarityBadge_en": "Easy Negative · Non-3D UI",
+      "labelValue": "mask_3d = 0 · Stage 1-B Only",
+      "sourceRef": "Pay 'n' Spray Sell Menu (ep5001)",
+      "imagePath": "media_fallback/annotation_examples/ann_14_vision_easy_neg_paynspray_menu.jpg",
+      "title_zh": "Pay 'n' Spray 賣車選單介面（非 3D 深度隔離負樣本）",
+      "title_en": "Pay 'n' Spray Sell Menu (Non-3D Depth-Isolated Negative)",
+      "criteria_zh": "Stage 1-A 深度與姿態損失強制乘以 dep_valid = 0，僅在 Stage 1-B 凍結主幹後用以訓練 state13 選單偵測頭。",
+      "criteria_en": "Masked via dep_valid = 0 in Stage 1-A depth/pose losses; supervised exclusively in Stage 1-B for state13 menu classification.",
+      "whyItMatters_zh": "防止平面文字選單把雜訊梯度灌入 3D 深度骨幹，同時保留 100% 精準的賣車選單狀態辨識。",
+      "whyItMatters_en": "Stops flat UI menus from corrupting 3D depth features while retaining crisp sell-menu detection."
+    },
+    {
+      "id": "ann_flow_hard_neg_counterfactual",
+      "category": "flow",
+      "polarity": "hard_negative",
+      "polarityBadge_zh": "困難負樣本 · 反事實因果探針",
+      "polarityBadge_en": "Hard Negative · Counterfactual Probe",
+      "labelValue": "Gate A Δflow = 0.236 px vs 2.435 px GT",
+      "sourceRef": "V3.3 Gate A + V4.0 Auto-SysID (4,716f)",
+      "imagePath": "media_fallback/annotation_examples/ann_15_flow_hard_neg_counterfactual.jpg",
+      "title_zh": "固定歷史反事實轉向檢驗（+a vs −a 光流分叉困難負樣本）",
+      "title_en": "Frozen-History Counterfactual Steering Probe (+a vs -a)",
+      "criteria_zh": "對同一初始影格注入相反轉向/煞車動作，檢驗光流場是否產生真實因果分叉而非 95% 視覺慣性複製。",
+      "criteria_en": "Feeds opposite steering/braking actions from identical history to verify genuine causal flow divergence beyond 95% visual inertia.",
+      "whyItMatters_zh": "直接催生 V4.0 齊次零於零分解 (flow_inertia + delta_flow_action) 與 5 步反事實 EMA D_IDM 評審。",
+      "whyItMatters_en": "Directly drove V4.0 homogeneous zero-at-zero flow decomposition and 5-step counterfactual EMA D_IDM."
+    },
+    {
+      "id": "ann_flow_easy_neg_zero_anchor",
+      "category": "flow",
+      "polarity": "easy_negative",
+      "polarityBadge_zh": "簡單負樣本 · 靜止零速錨點",
+      "polarityBadge_en": "Easy Negative · Zero-Speed Anchor",
+      "labelValue": "v_ego = 0.00 (412 Zero Anchors)",
+      "sourceRef": "185 Auto-SysID + 227 Calib Frames",
+      "imagePath": "media_fallback/annotation_examples/ann_16_flow_easy_neg_zero_anchor.jpg",
+      "title_zh": "靜止車輛零位移基準錨點（根治 +0.173 怠速車速漂移）",
+      "title_en": "Stationary Zero-Motion Anchor (Cures +0.173 Idle Speed Drift)",
+      "criteria_zh": "車輛完全靜止時監督光流趨近 0 且 egoSpeed → 0，防止對向車流騙過速度計導致脫困失效。",
+      "criteria_en": "Supervises zero optical flow and egoSpeed -> 0 on stationary cars so passing traffic cannot spoof speed.",
+      "whyItMatters_zh": "將靜止車速偏差由 V3.3 +0.173 壓低至 V4.0 目標 < 0.03，並確保視覺陀螺儀靜止零偏 0.000。",
+      "whyItMatters_en": "Drives stationary speedometer bias from V3.3 +0.173 toward V4.0 < 0.03 alongside zero-bias visual gyro."
     }
   ]
 }

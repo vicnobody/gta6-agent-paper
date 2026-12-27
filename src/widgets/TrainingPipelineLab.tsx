@@ -99,6 +99,8 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   const [tileCrosshair, setTileCrosshair] = useState<{ x: number; y: number } | null>(null);
   const [block1RgbOverlay, setBlock1RgbOverlay] = useState<boolean>(false);
   const [block1OverlayPct, setBlock1OverlayPct] = useState<number>(40);
+  // Phase 11 Block 4: Interactive Inference Low-Light Stripping Mode
+  const [block4LowLight, setBlock4LowLight] = useState<boolean>(true);
   // Phase 10: Unified 82vh Synchronized Zoom-In Inspection Modal (Block 1 & Block 3!)
   const [zoomModalOpen, setZoomModalOpen] = useState<boolean>(false);
   const [zoomModalTarget, setZoomModalTarget] = useState<'block1' | 'block3_flow' | 'block3_risk'>('block1');
@@ -994,10 +996,23 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                 )}
               </h4>
             </div>
-            <span className="mono-badge emerald">
-              <Cpu size={12} />
-              4.42–5.45 ms CoreML Pure-ANE · 0% Metal GPU
-            </span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                data-testid="block4-lowlight-toggle"
+                className={`toggle-chip ${block4LowLight ? 'on-emerald' : 'on-amber'}`}
+                onClick={() => setBlock4LowLight((v) => !v)}
+              >
+                <Scissors size={12} />
+                {block4LowLight
+                  ? t('⚡ Inference 低亮視角：已灰階拔除 8 元件', '⚡ Inference Low-Light: 8 Stripped Grayed Out')
+                  : t('🧪 訓練期全亮對照（點擊切換低亮拔除）', '🧪 Full Train Brightness (Click to Dim Stripped)')}
+              </button>
+              <span className="mono-badge emerald">
+                <Cpu size={12} />
+                4.42–5.45 ms CoreML Pure-ANE · 0% Metal GPU
+              </span>
+            </div>
           </div>
 
           <div className="pipeline-two-col">
@@ -1010,7 +1025,11 @@ export const TrainingPipelineLab: React.FC<Props> = ({
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                 {strippedList.map((item: any, idx: number) => (
-                  <div key={item.id || idx} style={{ padding: '8px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', fontSize: '0.77rem' }}>
+                  <div
+                    key={item.id || idx}
+                    className={block4LowLight ? 'inference-stripped-dim-interactive' : undefined}
+                    style={{ padding: '8px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px dashed var(--border-medium)', fontSize: '0.77rem', transition: 'all 0.25s ease' }}
+                  >
                     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '4px 8px' }}>
                       <strong style={{ color: 'var(--ink-primary)' }}>{lang === 'zh' ? item.name_zh : item.name_en}</strong>
                       <span className="mono-badge crimson" style={{ fontSize: '0.63rem', whiteSpace: 'normal', maxWidth: '100%', lineHeight: 1.3 }}>

@@ -773,6 +773,16 @@ export const TrainingRecipeAndInferenceAtlas: React.FC<Props> = ({
               </div>
             ))}
           </div>
+          {/* V4.0 Next-Gen Critics Stripping & Zero-Copy Cold Cache Addendum */}
+          <div style={{ padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'color-mix(in srgb, var(--accent-violet) 7%, var(--bg-surface))', border: '1px solid var(--accent-violet-border)', fontSize: '0.78rem', lineHeight: 1.54, color: 'var(--ink-primary)' }}>
+            <span className="mono-badge violet" style={{ marginRight: 8, fontSize: '0.64rem' }}>
+              V4.0 NEXT-GEN (17.33M PURE-ANE · ZERO-COPY CACHE)
+            </span>
+            {t(
+              '下一代 V4.0（17.33M 參數，實測 M4 Pure-ANE B=1 2.02 ms / B=3 MPC 3.27 ms）透過零拷貝 ConcatMemmapView 直接原位重用全部 125,403 幀基礎冷快取（frames_288x512_rgb.u8、335M Depth、z_wm、dis_flow_gt_v33，零歷史重算）；訓練期額外加入的 EMA D_IDM（703K 反事實動作鑑別器）與 Spectral-Norm Patch Critic D_real（814K 寫實評審）亦在 CoreML 匯出時 100% 拔除為 0.00 ms！',
+              'Next-gen V4.0 (17.33M params, M4 Pure-ANE B=1 2.02 ms / B=3 MPC 3.27 ms) reuses all 125,403 base cold caches in-place via zero-copy ConcatMemmapView (frames_288x512_rgb.u8, 335M Depth, z_wm, dis_flow_gt_v33 — zero historical recomputation); its training-only EMA D_IDM (703K counterfactual critic) and Spectral-Norm Patch Critic D_real (814K) are likewise 100% stripped at CoreML export (0.00 ms)!'
+            )}
+          </div>
         </div>
       </div>
 

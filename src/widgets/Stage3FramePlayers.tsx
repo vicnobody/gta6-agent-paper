@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -12,7 +13,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
-import type { MediaItem } from '../types/paper';
 
 function resolveAsset(path?: string | null): string {
   if (!path) return '';
@@ -22,95 +22,95 @@ function resolveAsset(path?: string | null): string {
   return `${base.endsWith('/') ? base : `${base}/`}${clean}`;
 }
 
-interface ClipMetaSpec {
-  id: string;
-  fps: number;
-  totalFrames: number;
-  width: number;
-  height: number;
-  featuredWide?: boolean;
-  stepGuideZh: string;
-  stepGuideEn: string;
-  quickJumps: { frame: number; labelZh: string; labelEn: string }[];
-}
-
-const STAGE3_CLIPS: ClipMetaSpec[] = [
-  {
-    id: 'vid_s3_v33_flow_warp_demo',
-    fps: 12,
-    totalFrames: 100,
-    width: 1280,
-    height: 720,
-    featuredWide: true,
-    stepGuideZh:
-      '💡 逐幀光流檢查技巧：先暫停，點「+1f / −1f」或鍵盤 ← / → 逐幀比對左上 (T*−10)、右上 (T*−5)、左下 (T*−1) 與右下真實目標 T* 的黃色 DIS 光流箭頭與車尾輪廓——觀察 +1f/+5f/+10f 如何同步收斂而無灰霧模糊！',
-    stepGuideEn:
-      '💡 Optical Flow Frame-Step Tip: Pause and press [-1f] / [+1f] (or ← / → keys) to compare top-left (T*-10), top-right (T*-5), bottom-left (T*-1), and bottom-right Ground Truth T* yellow DIS flow vectors & taillights frame-by-frame!',
-    quickJumps: [
-      { frame: 0, labelZh: 'F00 起點', labelEn: 'F00 Start' },
-      { frame: 24, labelZh: 'F24 夜間彎道', labelEn: 'F24 Night Curve' },
-      { frame: 48, labelZh: 'F48 尾燈光流收斂', labelEn: 'F48 Flow Converge' },
-      { frame: 75, labelZh: 'F75 高速跟車', labelEn: 'F75 High-Speed' },
-    ],
-  },
-  {
-    id: 'vid_s3_fsm_qte_lockpick',
-    fps: 4,
-    totalFrames: 14,
-    width: 426,
-    height: 240,
-    stepGuideZh: '4 FPS 全關鍵幀（14 幀）：逐幀檢查粉色 R-Ring 開鎖熱區出現 → 命中解鎖 → 上車起步！',
-    stepGuideEn: '4 FPS All-Intra (14 frames): step frame-by-frame from pink R-ring detection -> lockpick hit -> boarding!',
-    quickJumps: [
-      { frame: 1, labelZh: 'F01 R-Ring 現身', labelEn: 'F01 R-Ring' },
-      { frame: 5, labelZh: 'F05 命中開鎖', labelEn: 'F05 Unlocked' },
-      { frame: 9, labelZh: 'F09 登車起步', labelEn: 'F09 Boarding' },
-    ],
-  },
-  {
-    id: 'vid_s3_fsm_steal_car_live',
-    fps: 4,
-    totalFrames: 48,
-    width: 426,
-    height: 240,
-    stepGuideZh: '4 FPS 全關鍵幀（48 幀）：逐幀檢視鎖定車輛 → 靠近車門 → 拉出駕駛 → 接管加速駛離！',
-    stepGuideEn: '4 FPS All-Intra (48 frames): step frame-by-frame through car lock -> door dock -> extraction -> getaway!',
-    quickJumps: [
-      { frame: 0, labelZh: 'F00 鎖定目標車', labelEn: 'F00 Target Lock' },
-      { frame: 16, labelZh: 'F16 貼門觸發 △', labelEn: 'F16 Door △' },
-      { frame: 32, labelZh: 'F32 上車接管', labelEn: 'F32 Takeover' },
-      { frame: 44, labelZh: 'F44 加速駛離', labelEn: 'F44 Drive Away' },
-    ],
-  },
-];
-
 const SPEEDS = [0.25, 0.5, 1] as const;
 
 interface SinglePlayerProps {
-  spec: ClipMetaSpec;
-  item: MediaItem;
+  clip: any;
   index: number;
+  featuredWide?: boolean;
 }
 
-const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index }) => {
+const SingleStage3FramePlayer: React.FC<SinglePlayerProps> = ({ clip, index, featuredWide }) => {
   const { lang, t } = useApp();
   const containerRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const diffCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const prevPixelsRef = useRef<{ frame: number; data: Uint8ClampedArray; w: number; h: number } | null>(null);
+
+  const fps = Math.max(1, Number(clip.fps || 12));
+  const totalFrames = Math.max(1, Number(clip.frameCount || 1));
+  const maxFrame = Math.max(0, totalFrames - 1);
+  const streamUrl = resolveAsset(clip.streamUrl);
+  const posterUrl = resolveAsset(clip.posterPath);
+  const keyMoments: any[] = Array.isArray(clip.keyMoments) ? clip.keyMoments : [];
 
   const [frameIdx, setFrameIdx] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [speed, setSpeed] = useState<number>(spec.featuredWide ? 0.5 : 1);
-  const [videoDuration, setVideoDuration] = useState<number>(spec.totalFrames / spec.fps);
+  const [speed, setSpeed] = useState<number>(featuredWide ? 0.5 : 1);
+  const [videoDuration, setVideoDuration] = useState<number>(Number(clip.durationSec || totalFrames / fps));
   const [streamErr, setStreamErr] = useState<boolean>(false);
+  const [showFlowDiff, setShowFlowDiff] = useState<boolean>(false);
+  const [frameDiffMean, setFrameDiffMean] = useState<number | null>(null);
 
-  const maxFrame = Math.max(0, spec.totalFrames - 1);
-  const streamUrl = resolveAsset(item.streamUrl);
-  const posterUrl = resolveAsset(item.fallbackLocalPath) || item.imageUrl;
+  const title = lang === 'zh' ? clip.title_zh : clip.title_en;
+  const subtitle = lang === 'zh' ? clip.subtitle_zh : clip.subtitle_en;
+  const badge = lang === 'zh' ? clip.badge_zh : clip.badge_en;
+  const highlightMetric = lang === 'zh' ? clip.highlightMetric_zh : clip.highlightMetric_en;
 
-  const title = lang === 'zh' ? item.title_zh : item.title_en;
-  const keyProblem = lang === 'zh' ? item.keyProblem_zh : item.keyProblem_en;
-  const highlightMoment = lang === 'zh' ? item.highlightMoment_zh : item.highlightMoment_en;
-  const takeaway = lang === 'zh' ? item.takeaway_zh : item.takeaway_en;
+  const activeMoment = useMemo(() => {
+    if (keyMoments.length === 0) return null;
+    let best = keyMoments[0];
+    for (const km of keyMoments) {
+      if (Number(km.frame ?? 0) <= frameIdx) best = km;
+    }
+    return best;
+  }, [keyMoments, frameIdx]);
+
+  // Compute optional optical-flow / pixel delta overlay |F[t] - F[prev]| on canvas when stepping!
+  const captureFlowDiff = useCallback(
+    (curFrame: number) => {
+      const vid = videoRef.current;
+      const cvs = diffCanvasRef.current;
+      if (!vid || !cvs || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return;
+      const w = 320;
+      const h = Math.max(90, Math.round((vid.videoHeight / vid.videoWidth) * w));
+      if (cvs.width !== w || cvs.height !== h) {
+        cvs.width = w;
+        cvs.height = h;
+      }
+      const ctx = cvs.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      try {
+        ctx.drawImage(vid, 0, 0, w, h);
+        const curImg = ctx.getImageData(0, 0, w, h);
+        const prev = prevPixelsRef.current;
+        if (prev && prev.w === w && prev.h === h && prev.frame !== curFrame) {
+          const out = ctx.createImageData(w, h);
+          let sumAbs = 0;
+          const n = curImg.data.length;
+          for (let i = 0; i < n; i += 4) {
+            const dr = Math.abs(curImg.data[i] - prev.data[i]);
+            const dg = Math.abs(curImg.data[i + 1] - prev.data[i + 1]);
+            const db = Math.abs(curImg.data[i + 2] - prev.data[i + 2]);
+            const mag = Math.min(255, Math.round((dr + dg + db) * 1.45));
+            sumAbs += (dr + dg + db) / 3;
+            out.data[i] = mag;
+            out.data[i + 1] = Math.min(255, Math.round(mag * 0.72));
+            out.data[i + 2] = Math.min(255, Math.round(255 - mag * 0.6));
+            out.data[i + 3] = mag > 22 ? Math.min(210, Math.round(mag * 0.95)) : 0;
+          }
+          ctx.putImageData(out, 0, 0);
+          setFrameDiffMean(Number((sumAbs / (w * h)).toFixed(1)));
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+        prevPixelsRef.current = { frame: curFrame, data: new Uint8ClampedArray(curImg.data), w, h };
+      } catch {
+        // ignore cross-origin or canvas errors
+      }
+    },
+    []
+  );
 
   const seekToFrame = useCallback(
     (nextIdx: number, pauseFirst = true) => {
@@ -122,17 +122,17 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
         vid.pause();
         setIsPlaying(false);
       }
-      // Deterministic exact frame seek: +0.02 frame epsilon avoids PTS rounding snapping to frameIdx-1 on Safari/Chrome
-      const eps = clamped === 0 ? 0 : 0.02 / spec.fps;
+      // Deterministic exact frame seek: frameIdx / fps (+ tiny sub-frame epsilon for PTS rounding safety)
+      const eps = clamped === 0 ? 0 : 0.02 / fps;
       const maxDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : videoDuration;
-      const targetTime = Math.min(Math.max(0, maxDur - 0.002), clamped / spec.fps + eps);
+      const targetTime = Math.min(Math.max(0, maxDur - 0.002), clamped / fps + eps);
       try {
         vid.currentTime = targetTime;
       } catch {
-        // ignore seek before metadata load
+        // ignore pre-metadata seek
       }
     },
-    [maxFrame, spec.fps, videoDuration]
+    [maxFrame, fps, videoDuration]
   );
 
   const togglePlay = useCallback(() => {
@@ -151,21 +151,21 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
     }
   }, [frameIdx, maxFrame, speed]);
 
-  // Sync frame counter cleanly while playing
+  // Keep frame counter synced during playback
   useEffect(() => {
     if (!isPlaying) return;
     let rafId = 0;
     const tick = () => {
       const vid = videoRef.current;
       if (vid && !vid.paused) {
-        const cur = Math.max(0, Math.min(maxFrame, Math.floor(vid.currentTime * spec.fps + 0.05)));
+        const cur = Math.max(0, Math.min(maxFrame, Math.floor(vid.currentTime * fps + 0.05)));
         setFrameIdx(cur);
         rafId = window.requestAnimationFrame(tick);
       }
     };
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isPlaying, maxFrame, spec.fps]);
+  }, [isPlaying, maxFrame, fps]);
 
   // Auto-pause when scrolled offscreen or tab hidden
   useEffect(() => {
@@ -181,7 +181,6 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
       if (document.hidden) pauseNow();
     };
     document.addEventListener('visibilitychange', onVis);
-
     let io: IntersectionObserver | null = null;
     if (el && typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
@@ -211,40 +210,34 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
     }
   };
 
-  const timestampMs = Math.round((frameIdx / spec.fps) * 1000);
-  const totalMs = Math.round((spec.totalFrames / spec.fps) * 1000);
+  const timestampMs = Math.round((frameIdx / fps) * 1000);
+  const totalMs = Math.round((totalFrames / fps) * 1000);
 
   return (
     <article
       ref={containerRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      data-testid={`stage3-frame-player-${spec.id}`}
-      className={`stage3-frame-card ${spec.featuredWide ? 'featured-wide' : ''}`}
-      aria-label={`${title} — ${t('支援鍵盤左右鍵逐幀檢視', 'Use Left/Right arrow keys for frame stepping')}`}
+      data-testid={`stage3-frame-player-${clip.id}`}
+      className={`stage3-frame-card ${featuredWide ? 'featured-wide' : ''}`}
+      aria-label={`${title} — ${t('聚焦後支援 ← / → 逐幀檢視', 'Focus card for ← / → frame stepping')}`}
     >
-      {/* Top Header Strip */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '12px 15px', borderBottom: '1px solid var(--border-hairline)', background: 'var(--bg-elevated)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+      {/* Header Bar */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '11px 14px', background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border-hairline)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <span className="mono-badge emerald">
-            <Sparkles size={11} />
-            {t(`代表片段 #${index + 1}`, `CLIP #${index + 1}`)}
+            <Sparkles size={11} /> #{index + 1} · {badge}
           </span>
           <span className="mono-badge primary">
-            {spec.totalFrames} frames @ {spec.fps} FPS · {spec.width}×{spec.height}
+            {totalFrames}f @ {fps} FPS · {clip.width}×{clip.height} · All-Intra
           </span>
-          {spec.featuredWide && (
-            <span className="mono-badge amber">
-              {t('4 象限 +1f / +5f / +10f 光流逐幀檢驗', '4-Quad +1/+5/+10 Flow Frame Inspector')}
-            </span>
-          )}
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <Keyboard size={12} /> {t('聚焦卡片可用 ← / → 逐幀 · Space 播放', 'Focus card: ← / → step · Space play')}
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <Keyboard size={12} /> {t('← / → 逐幀 · Shift+←/→ ±5f · Space 播放', '←/→ step · Shift+←/→ ±5f · Space play')}
         </span>
       </div>
 
-      {/* Video Viewport */}
+      {/* Video Stage (+ optional Flow Frame-Diff Overlay Canvas on Clip 1) */}
       <div style={{ position: 'relative', background: '#05070c', aspectRatio: '16 / 9', overflow: 'hidden' }}>
         {!streamErr && streamUrl ? (
           <video
@@ -261,6 +254,9 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
                 vid.playbackRate = speed;
               }
             }}
+            onSeeked={() => {
+              if (showFlowDiff) captureFlowDiff(frameIdx);
+            }}
             onEnded={() => setIsPlaying(false)}
             onError={() => setStreamErr(true)}
             onClick={togglePlay}
@@ -270,34 +266,51 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
           <img src={posterUrl} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         )}
 
-        {/* Crisp Frame Counter & Timestamp HUD Pill */}
+        {showFlowDiff && (
+          <canvas
+            ref={diffCanvasRef}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              pointerEvents: 'none',
+              mixBlendMode: 'screen',
+              opacity: 0.85,
+            }}
+          />
+        )}
+
+        {/* Exact Frame Counter + ms Timestamp Overlay */}
         <div
+          data-testid={`frame-counter-${clip.id}`}
           style={{
             position: 'absolute',
-            top: 10,
-            left: 10,
+            top: 9,
+            left: 9,
             padding: '4px 10px',
             borderRadius: 6,
-            background: 'rgba(8, 12, 20, 0.86)',
-            border: '1px solid rgba(56, 189, 248, 0.5)',
+            background: 'rgba(8, 12, 20, 0.88)',
+            border: '1px solid rgba(56, 189, 248, 0.55)',
             color: '#f8fafc',
             fontFamily: 'var(--font-mono)',
-            fontSize: '0.73rem',
+            fontSize: '0.72rem',
             fontWeight: 700,
             pointerEvents: 'none',
           }}
-          data-testid={`frame-counter-${spec.id}`}
         >
-          Frame {String(frameIdx + 1).padStart(3, '0')} / {spec.totalFrames} · {timestampMs} ms ({(timestampMs / 1000).toFixed(2)}s / {(totalMs / 1000).toFixed(2)}s)
+          Frame {String(frameIdx + 1).padStart(3, '0')} / {totalFrames} · {timestampMs} ms ({(timestampMs / 1000).toFixed(2)}s / {(totalMs / 1000).toFixed(2)}s)
+          {showFlowDiff && frameDiffMean !== null && ` · Δpx=${frameDiffMean}`}
         </div>
       </div>
 
       {/* Precision Frame-by-Frame Control Deck */}
       <div style={{ padding: '11px 14px', background: 'var(--bg-elevated)', borderTop: '1px solid var(--border-hairline)', borderBottom: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 9 }}>
         {/* Scrubber */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)', minWidth: 52 }}>
-            F{String(frameIdx + 1).padStart(2, '0')}/{spec.totalFrames}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)', minWidth: 50 }}>
+            F{String(frameIdx + 1).padStart(2, '0')}/{totalFrames}
           </span>
           <input
             type="range"
@@ -306,21 +319,21 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
             max={maxFrame}
             step={1}
             value={frameIdx}
-            aria-label={t(`拖曳逐幀時間軸：${title}`, `Frame timeline scrubber: ${title}`)}
+            aria-label={t(`逐幀時間軸：${title}`, `Frame timeline scrubber: ${title}`)}
             onChange={(e) => seekToFrame(Number(e.target.value), true)}
           />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-primary)', minWidth: 58, textAlign: 'right' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-primary)', minWidth: 56, textAlign: 'right' }}>
             {timestampMs} ms
           </span>
         </div>
 
-        {/* Transport & Step Buttons + Speed Pills */}
+        {/* Transport Step Buttons + Playback Speed + Flow-Diff Toggle */}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <div style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
             <button
               type="button"
               className="pill-tab"
-              style={{ padding: '4px 8px', fontSize: '0.72rem', fontFamily: 'var(--font-mono)' }}
+              style={{ padding: '4px 8px', fontSize: '0.71rem', fontFamily: 'var(--font-mono)' }}
               onClick={() => seekToFrame(frameIdx - 5, true)}
               disabled={frameIdx <= 0}
             >
@@ -328,9 +341,9 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
             </button>
             <button
               type="button"
-              data-testid={`prev-frame-${spec.id}`}
+              data-testid={`prev-frame-${clip.id}`}
               className="pill-tab"
-              style={{ padding: '4px 9px', fontSize: '0.73rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
+              style={{ padding: '4px 9px', fontSize: '0.72rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
               onClick={() => seekToFrame(frameIdx - 1, true)}
               disabled={frameIdx <= 0}
             >
@@ -338,9 +351,9 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
             </button>
             <button
               type="button"
-              data-testid={`play-pause-${spec.id}`}
+              data-testid={`play-pause-${clip.id}`}
               className="pill-tab active"
-              style={{ padding: '4px 12px', fontSize: '0.74rem', fontWeight: 700 }}
+              style={{ padding: '4px 12px', fontSize: '0.73rem', fontWeight: 700 }}
               onClick={togglePlay}
             >
               {isPlaying ? <Pause size={13} /> : <Play size={13} />}
@@ -348,9 +361,9 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
             </button>
             <button
               type="button"
-              data-testid={`next-frame-${spec.id}`}
+              data-testid={`next-frame-${clip.id}`}
               className="pill-tab"
-              style={{ padding: '4px 9px', fontSize: '0.73rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
+              style={{ padding: '4px 9px', fontSize: '0.72rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
               onClick={() => seekToFrame(frameIdx + 1, true)}
               disabled={frameIdx >= maxFrame}
             >
@@ -359,26 +372,42 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
             <button
               type="button"
               className="pill-tab"
-              style={{ padding: '4px 8px', fontSize: '0.72rem', fontFamily: 'var(--font-mono)' }}
+              style={{ padding: '4px 8px', fontSize: '0.71rem', fontFamily: 'var(--font-mono)' }}
               onClick={() => seekToFrame(frameIdx + 5, true)}
               disabled={frameIdx >= maxFrame}
             >
               +5f <SkipForward size={12} />
             </button>
-            {spec.featuredWide && (
-              <button
-                type="button"
-                className="pill-tab"
-                style={{ padding: '4px 8px', fontSize: '0.72rem', fontFamily: 'var(--font-mono)', borderColor: 'var(--accent-amber-border)', color: 'var(--accent-amber)' }}
-                onClick={() => seekToFrame(frameIdx + 10, true)}
-                disabled={frameIdx >= maxFrame}
-              >
-                +10f
-              </button>
+            {featuredWide && (
+              <>
+                <button
+                  type="button"
+                  className="pill-tab"
+                  style={{ padding: '4px 8px', fontSize: '0.71rem', fontFamily: 'var(--font-mono)', borderColor: 'var(--accent-amber-border)', color: 'var(--accent-amber)' }}
+                  onClick={() => seekToFrame(frameIdx + 10, true)}
+                  disabled={frameIdx >= maxFrame}
+                >
+                  +10f
+                </button>
+                <button
+                  type="button"
+                  data-testid="flow-diff-toggle"
+                  className={`toggle-chip ${showFlowDiff ? 'on-amber' : ''}`}
+                  style={{ padding: '4px 9px', fontSize: '0.71rem' }}
+                  onClick={() => {
+                    const next = !showFlowDiff;
+                    setShowFlowDiff(next);
+                    if (next) captureFlowDiff(frameIdx);
+                  }}
+                >
+                  <Activity size={12} />
+                  {showFlowDiff ? t('光流前後幀差 |ΔF|：開', 'Frame-Diff |ΔF|: ON') : t('疊加光流前後幀差 |ΔF|', 'Overlay Frame-Diff |ΔF|')}
+                </button>
+              </>
             )}
           </div>
 
-          {/* Playback Speeds */}
+          {/* Speed Selector */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--ink-muted)' }}>
               {t('速度', 'Speed')}:
@@ -400,100 +429,101 @@ const SingleFramePlayerCard: React.FC<SinglePlayerProps> = ({ spec, item, index 
           </div>
         </div>
 
-        {/* Keyframe Quick-Jump Chips + Optical Flow Stepper Callout */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-            {spec.quickJumps.map((qj) => (
-              <button
-                key={qj.frame}
-                type="button"
-                className={`pill-tab ${Math.abs(frameIdx - qj.frame) <= 1 ? 'active' : ''}`}
-                style={{ padding: '2px 8px', fontSize: '0.68rem', fontFamily: 'var(--font-mono)' }}
-                onClick={() => seekToFrame(qj.frame, true)}
+        {/* Key Moment Jump Chips */}
+        {keyMoments.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+              {keyMoments.map((km: any) => {
+                const isActive = activeMoment && activeMoment.frame === km.frame;
+                return (
+                  <button
+                    key={km.frame}
+                    type="button"
+                    className={`pill-tab ${isActive ? 'active' : ''}`}
+                    style={{ padding: '2px 8px', fontSize: '0.68rem', fontFamily: 'var(--font-mono)' }}
+                    onClick={() => seekToFrame(Number(km.frame), true)}
+                  >
+                    F{String(km.frame).padStart(2, '0')} · {lang === 'zh' ? km.tag_zh : km.tag_en}
+                  </button>
+                );
+              })}
+            </div>
+            {clip.driveViewUrl && (
+              <a
+                href={clip.driveViewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}
               >
-                {t(qj.labelZh, qj.labelEn)}
-              </button>
-            ))}
+                {t('Drive 原檔', 'Drive Mirror')} <ExternalLink size={11} />
+              </a>
+            )}
           </div>
-          {item.viewUrl && (
-            <a
-              href={item.viewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}
-            >
-              {t('Drive 原檔', 'Drive Mirror')} <ExternalLink size={11} />
-            </a>
-          )}
-        </div>
+        )}
 
-        <div
-          style={{
-            padding: '7px 10px',
-            borderRadius: 6,
-            background: spec.featuredWide ? 'var(--accent-amber-soft)' : 'var(--bg-surface)',
-            borderLeft: `3px solid ${spec.featuredWide ? 'var(--accent-amber)' : 'var(--accent-primary)'}`,
-            fontSize: '0.75rem',
-            color: 'var(--ink-primary)',
-            lineHeight: 1.48,
-          }}
-        >
-          {t(spec.stepGuideZh, spec.stepGuideEn)}
-        </div>
+        {/* Active Frame Diagnostic Annotation */}
+        {activeMoment && (
+          <div
+            style={{
+              padding: '7px 10px',
+              borderRadius: 6,
+              background: featuredWide ? 'var(--accent-amber-soft)' : 'var(--bg-surface)',
+              borderLeft: `3px solid ${featuredWide ? 'var(--accent-amber)' : 'var(--accent-primary)'}`,
+              fontSize: '0.76rem',
+              color: 'var(--ink-primary)',
+              lineHeight: 1.48,
+            }}
+          >
+            <strong style={{ marginRight: 6, color: featuredWide ? 'var(--accent-amber)' : 'var(--accent-primary)' }}>
+              [F{String(activeMoment.frame).padStart(2, '0')} · {lang === 'zh' ? activeMoment.tag_zh : activeMoment.tag_en}]
+            </strong>
+            {lang === 'zh' ? activeMoment.caption_zh : activeMoment.caption_en}
+          </div>
+        )}
       </div>
 
-      {/* Narrative Story Beats */}
-      <div style={{ padding: '12px 15px 14px', display: 'flex', flexDirection: 'column', gap: 7, flex: 1 }}>
-        <h4 className="media-card-title">{title}</h4>
-        {keyProblem && (
-          <div style={{ padding: '6px 9px', borderRadius: 5, background: 'var(--accent-crimson-soft)', borderLeft: '3px solid var(--accent-crimson)', fontSize: '0.78rem', lineHeight: 1.46 }}>
-            <strong style={{ color: 'var(--accent-crimson)', marginRight: 5 }}>{t('關鍵問題點：', 'Key Problem:')}</strong>
-            {keyProblem}
-          </div>
-        )}
-        {highlightMoment && (
-          <div style={{ padding: '6px 9px', borderRadius: 5, background: 'var(--accent-primary-soft)', borderLeft: '3px solid var(--accent-primary)', fontSize: '0.78rem', lineHeight: 1.46 }}>
-            <strong style={{ color: 'var(--accent-primary)', marginRight: 5 }}>{t('必看亮點：', 'Watch For:')}</strong>
-            {highlightMoment}
-          </div>
-        )}
-        {takeaway && (
-          <div style={{ marginTop: 'auto', padding: '6px 9px', borderRadius: 5, background: 'var(--accent-emerald-soft)', borderLeft: '3px solid var(--accent-emerald)', fontSize: '0.78rem', lineHeight: 1.46 }}>
-            <strong style={{ color: 'var(--accent-emerald)', marginRight: 5 }}>{t('突破成果：', 'Takeaway:')}</strong>
-            {takeaway}
-          </div>
-        )}
+      {/* Title, Metric & Summary Footer */}
+      <div style={{ padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <h4 className="media-card-title" style={{ margin: 0 }}>{title}</h4>
+          {highlightMetric && (
+            <span className="mono-badge muted" style={{ fontSize: '0.65rem' }}>{highlightMetric}</span>
+          )}
+        </div>
+        <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+          {subtitle}
+        </p>
       </div>
     </article>
   );
 };
 
 interface Props {
-  mediaMap: Map<string, MediaItem>;
+  manifest?: any | null;
   titleOverride?: string;
   subtitleOverride?: string;
 }
 
 export const Stage3FramePlayers: React.FC<Props> = ({
-  mediaMap,
+  manifest,
   titleOverride,
   subtitleOverride,
 }) => {
   const { t } = useApp();
+  const clips: any[] = useMemo(() => (Array.isArray(manifest?.clips) ? manifest.clips : []), [manifest]);
 
-  const resolvedClips = useMemo(
-    () =>
-      STAGE3_CLIPS.map((spec) => {
-        const item = mediaMap.get(spec.id);
-        return item ? { spec, item } : null;
-      }).filter((x): x is { spec: ClipMetaSpec; item: MediaItem } => Boolean(x)),
-    [mediaMap]
-  );
+  if (clips.length === 0) {
+    return (
+      <div className="widget-frame">
+        <div className="widget-body" style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
+          {t('正在載入 Stage 3 全關鍵幀逐幀播放器...', 'Loading Stage 3 all-intra frame-by-frame players...')}
+        </div>
+      </div>
+    );
+  }
 
-  if (resolvedClips.length === 0) return null;
-
-  const primaryClip = resolvedClips[0];
-  const secondaryClips = resolvedClips.slice(1);
+  const primaryClip = clips[0];
+  const secondaryClips = clips.slice(1);
 
   return (
     <div className="widget-frame" id="widget-stage3-frame-players" data-testid="stage3-frame-players">
@@ -512,14 +542,14 @@ export const Stage3FramePlayers: React.FC<Props> = ({
             {titleOverride ||
               t(
                 'Stage 3 關鍵突破實證（3 支代表片段）：+1/+5/+10 光流扭曲、實機撬鎖與一條龍偷車',
-                'Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & End-to-End Carjack'
+                'Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & Live Carjack'
               )}
           </h3>
           <p className="widget-subtitle">
             {subtitleOverride ||
               t(
-                '三支代表影片均已重編為全關鍵幀（All-Intra）精準可定址串流：支援 −5f / −1f / +1f / +5f (+10f) 逐幀單步、0.25×/0.5×/1× 慢動作、毫秒計時器與鍵盤 ← / → 細看光流箭頭與 QTE 判定時機！',
-                'All 3 signature clips are encoded all-intra for exact deterministic seeking: step [-5f] / [-1f] / [+1f] / [+5f] (+10f), toggle 0.25x/0.5x/1x speed, inspect exact ms timestamps, or press ← / → when focused!'
+                '三支代表影片皆為 All-Intra 全關鍵幀編碼：支援 −5f / −1f / +1f / +5f (+10f) 逐幀步進、0.25×/0.5×/1× 慢動作、毫秒計時器、關鍵幀跳轉與鍵盤 ← / →，光流片段更支援即時疊加前後幀差 |ΔF|！',
+                'All 3 clips are all-intra encoded for exact deterministic stepping: [-5f] / [-1f] / [+1f] / [+5f] (+10f), 0.25x/0.5x/1x speed, ms timestamps, key-moment jumps, ← / → keys, plus live |ΔF| optical-flow frame-diff overlay on Clip 1!'
               )}
           </p>
         </div>
@@ -529,21 +559,13 @@ export const Stage3FramePlayers: React.FC<Props> = ({
       </div>
 
       <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Clip 1: Full-Width Spotlight for 1280x720 4-Quadrant Optical Flow Warp Inspection */}
         {primaryClip && (
-          <SingleFramePlayerCard spec={primaryClip.spec} item={primaryClip.item} index={0} />
+          <SingleStage3FramePlayer clip={primaryClip} index={0} featuredWide={true} />
         )}
-
-        {/* Clips 2 & 3: Balanced 2-Column Precision Frame Players */}
         {secondaryClips.length > 0 && (
           <div className="pipeline-two-col">
-            {secondaryClips.map((entry, idx) => (
-              <SingleFramePlayerCard
-                key={entry.spec.id}
-                spec={entry.spec}
-                item={entry.item}
-                index={idx + 1}
-              />
+            {secondaryClips.map((c, idx) => (
+              <SingleStage3FramePlayer key={c.id || idx} clip={c} index={idx + 1} featuredWide={false} />
             ))}
           </div>
         )}
@@ -552,11 +574,11 @@ export const Stage3FramePlayers: React.FC<Props> = ({
       <div className="widget-footer">
         <span>
           {t(
-            '確定性逐幀定址：video.currentTime = frameIdx / fps（全關鍵幀 H.264，離開視窗自動暫停不佔 CPU）',
-            'Deterministic frame seek: video.currentTime = frameIdx / fps (all-intra H.264; auto-pauses off-screen)'
+            '確定性逐幀定址：video.currentTime = frameIdx / fps（All-Intra H.264，離開視窗自動暫停不耗 CPU）',
+            'Deterministic seeking: video.currentTime = frameIdx / fps (All-Intra H.264; auto-pauses offscreen)'
           )}
         </span>
-        <span>{t('3 支代表實機突破片段皆具獨立逐幀控制台', 'Independent precision frame decks on all 3 breakthrough clips')}</span>
+        <span>{t('3 支突破實機片段全部升級為精密逐幀控制台', 'All 3 breakthrough clips upgraded with precision frame-step controls')}</span>
       </div>
     </div>
   );

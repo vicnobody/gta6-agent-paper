@@ -565,10 +565,6 @@ export function loadTrainingPipelineSpec(): any | null {
   return getResearchJson('training_pipeline_spec.json');
 }
 
-export function loadTrainingAtlasColdCacheSpec(): any | null {
-  return getResearchJson('training_atlas_coldcache_spec.json');
-}
-
 export function loadTrainingSamplesManifest(): any | null {
   return getResearchJson('training_samples_manifest.json');
 }
