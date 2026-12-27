@@ -243,26 +243,15 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             </div>
           )}
           {block.variables && block.variables.length > 0 && (
-            <div
-              style={{
-                marginTop: 12,
-                paddingTop: 10,
-                borderTop: '1px solid var(--border-hairline)',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '8px 16px',
-                fontSize: '0.82rem',
-                color: 'var(--ink-secondary)',
-              }}
-            >
+            <div className="eq-symbol-grid">
               {block.variables.map((v, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                  <span style={{ fontWeight: 600, color: 'var(--ink-primary)', flexShrink: 0 }}>
+                <div key={i} className="eq-symbol-item">
+                  <div className="eq-symbol-term">
                     <LatexEquation latex={v.symbol} displayMode={false} />
-                  </span>
-                  <span>
+                  </div>
+                  <div className="eq-symbol-meaning">
                     <RichText text={v.meaning} references={references} />
-                  </span>
+                  </div>
                 </div>
               ))}
             </div>

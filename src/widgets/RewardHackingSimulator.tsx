@@ -36,8 +36,8 @@ const DEFAULT_SCENARIOS: ScenarioPreset[] = [
     emoji: '🧱',
     tagZh: '撞柱發呆作弊 (Pillar Pin)',
     tagEn: 'Pillar Pin Stall Cheat',
-    titleZh: '撞牆冒煙空轉 9.6 分鐘：舊版爽拿 +12,167 vs. Strict S15 超時倒扣！',
-    titleEn: '9.6 Min Wall-Pin Stall: Legacy +12,167 vs. Strict S15 Overtime Penalty!',
+    titleZh: '撞牆冒煙空轉 9.6 分鐘：舊版爽拿 +12,167 分 vs. Strict S15 歸零並超時倒扣！',
+    titleEn: '9.6 Min Wall-Pin Stall: Legacy +12,167 vs. Strict S15 Zeroed + Overtime Penalty!',
     imagePath: 'media_fallback/interactive_cases/rh_pillar_pin_stall.jpg',
     tDeadMin: 5.5,
     steals: 1,
@@ -126,13 +126,19 @@ export const RewardHackingSimulator: React.FC<Props> = ({
     if (Array.isArray(cases) && cases.length >= 4) {
       return DEFAULT_SCENARIOS.map((def, idx) => {
         const c = cases[idx] || {};
+        const rawTitleZh: string = c.title_zh || def.titleZh;
+        const rawTitleEn: string = c.title_en || def.titleEn;
+        const normalizedTitleZh = rawTitleZh
+          .replace(/vs\.\s*(?:嚴格|Strict)\s*S15\s*強制歸零！?/g, 'vs. Strict S15 歸零並超時倒扣！');
+        const normalizedTitleEn = rawTitleEn
+          .replace(/vs\.\s*Strict\s*S15\s*Zero-Out!?/gi, 'vs. Strict S15 Zeroed + Overtime Penalty!');
         return {
           ...def,
           id: c.id || def.id,
           tagZh: c.tabLabel_zh || c.tag_zh || def.tagZh,
           tagEn: c.tabLabel_en || c.tag_en || def.tagEn,
-          titleZh: c.title_zh || def.titleZh,
-          titleEn: c.title_en || def.titleEn,
+          titleZh: normalizedTitleZh,
+          titleEn: normalizedTitleEn,
           imagePath: c.imagePath || def.imagePath,
           tDeadMin: typeof c.tDeadMin === 'number' ? c.tDeadMin : def.tDeadMin,
           steals: typeof c.steals === 'number' ? c.steals : def.steals,

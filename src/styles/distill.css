@@ -952,6 +952,45 @@ code {
   line-height: 1.55;
 }
 
+.eq-symbol-grid {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 16px;
+}
+
+.eq-symbol-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.eq-symbol-term {
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-size: 0.92rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+.eq-symbol-meaning {
+  font-size: 0.82rem;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 /* ===========================
    Special Callout Cards (Elevated Vic Human Decisions!)
    =========================== */
