@@ -3,6 +3,14 @@ import { Trophy, Sparkles, ArrowUpDown, ChevronDown, ChevronUp, Play, X, ShieldA
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
 
+function resolveMediaUrl(path?: string): string | undefined {
+  if (!path) return undefined;
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) return path;
+  const clean = path.replace(/^\/+/, '').replace(/^public\//, '');
+  const base = import.meta.env.BASE_URL || './';
+  return `${base.endsWith('/') ? base : `${base}/`}${clean}`;
+}
+
 interface Props {
   explorableData: any | null;
   metricsRaw?: any | null;
@@ -313,7 +321,7 @@ export const SprintScoreboardTable: React.FC<Props> = ({
                   playsInline
                   autoPlay
                   preload="metadata"
-                  src={previewMedia.streamUrl}
+                  src={resolveMediaUrl(previewMedia.streamUrl)}
                   style={{ background: '#05070c', objectFit: 'contain' }}
                 />
               ) : previewMedia.embedUrl ? (

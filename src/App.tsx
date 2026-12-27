@@ -25,9 +25,11 @@ import roadmapRaw from '@data/roadmap_v4.json';
 import type { MediaItem, PaperDocument, RoadmapV4Data } from './types/paper';
 import { useApp } from './utils/i18n';
 import {
+  loadAnnotationExamplesManifest,
   loadAppendixDatasetSpec,
   loadExplorableChartsData,
   loadFsmHierarchyData,
+  loadJournalMethodologySpec,
   loadLiteratureData,
   loadMediaManifest,
   loadMetricsData,
@@ -58,6 +60,8 @@ export const App: React.FC = () => {
   const visualCompareManifest = useMemo(() => loadVisualCompareManifest(), []);
   const trainingPipelineSpec = useMemo(() => loadTrainingPipelineSpec(), []);
   const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
+  const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
+  const annotationExamplesManifest = useMemo(() => loadAnnotationExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
   const literatureData = useMemo(() => loadLiteratureData(), []);
   const mediaData = useMemo(() => loadMediaManifest(), []);
@@ -647,6 +651,8 @@ export const App: React.FC = () => {
                   visualCompareManifest={visualCompareManifest}
                   trainingPipelineSpec={trainingPipelineSpec}
                   trainingSamplesManifest={trainingSamplesManifest}
+                  journalMethodologySpec={journalMethodologySpec}
+                  annotationExamplesManifest={annotationExamplesManifest}
                   appendixDatasetSpec={appendixDatasetSpec}
                   literatureEntries={literatureData.entries}
                   literatureDecisionTree={literatureData.decisionTree}

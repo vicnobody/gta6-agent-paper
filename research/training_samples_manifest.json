@@ -471,5 +471,8 @@
       "decodedDepthNew": "media_fallback/training_samples/ts_25_obstacles_dep_new.jpg",
       "goldenSemSeg": "media_fallback/training_samples/ts_25_obstacles_semseg.jpg"
     }
-  ]
+  ],
+  "allSamplesHaveSideBySideStudentAndTeacherDepth": true,
+  "samplesWithGoldenSemSeg": 15,
+  "samplesWithV20OldComparison": 10
 }

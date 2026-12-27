@@ -559,7 +559,7 @@ export function loadVisualCompareManifest(): any | null {
 }
 
 // ======================================================
-// 6. Phase 5 Training Pipeline Lab & Appendix Dataset Loaders
+// 6. Phase 5 & 6 Training Lab, Methodology & Appendix Loaders
 // ======================================================
 export function loadTrainingPipelineSpec(): any | null {
   return getResearchJson('training_pipeline_spec.json');
@@ -571,4 +571,12 @@ export function loadTrainingSamplesManifest(): any | null {
 
 export function loadAppendixDatasetSpec(): any | null {
   return getResearchJson('appendix_dataset_spec.json');
+}
+
+export function loadJournalMethodologySpec(): any | null {
+  return getResearchJson('journal_methodology_spec.json');
+}
+
+export function loadAnnotationExamplesManifest(): any | null {
+  return getResearchJson('annotation_examples_manifest.json');
 }

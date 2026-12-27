@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Keyboard,
   Sparkles,
+  AlertTriangle,
 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
@@ -43,12 +44,13 @@ interface ClipTelemetry {
   subtitle_zh?: string;
   subtitle_en?: string;
   fps: number;
+  recordedActualHz?: number;
+  medianDtMs?: number;
   frameCount: number;
   durationSec: number;
   width?: number;
   height?: number;
   streamUrl?: string;
-  embedUrl?: string;
   driveViewUrl?: string;
   posterPath?: string;
   keyMoments?: {
@@ -62,7 +64,6 @@ interface ClipTelemetry {
 
 function normalizeFrameRow(raw: any, idx: number, fps: number): FrameSample {
   if (Array.isArray(raw)) {
-    // Compact tuple format: [t, lx, ly, rx, ry, l2, r2, buttons[]]
     return {
       f: idx,
       t: Number(raw[0] ?? idx / Math.max(1, fps)),
@@ -114,7 +115,6 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // Fetch compact per-frame telemetry JSON lazily from public/media_fallback/appendix/
   useEffect(() => {
     let cancelled = false;
     const url = resolvePublicAsset('media_fallback/appendix/human_clips_telemetry.json');
@@ -158,6 +158,8 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
           ? specMatch.notableEvents
           : [];
 
+      const rawStream = c.streamUrl || c.meta?.streamUrl || mediaItem?.streamUrl;
+
       return {
         id: String(c.id || `clip-${idx}`),
         mediaId: c.mediaId || c.id,
@@ -166,12 +168,13 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
         subtitle_zh: c.summary_zh || c.subtitle_zh || c.description_zh || specMatch?.summary_zh,
         subtitle_en: c.summary_en || c.subtitle_en || c.description_en || specMatch?.summary_en,
         fps,
+        recordedActualHz: Number(c.meta?.recordedActualHz ?? telemetryPayload?.recordedActualHz ?? 29.72),
+        medianDtMs: Number(c.meta?.medianDtMs ?? telemetryPayload?.medianDtMs ?? 35.61),
         frameCount: Number(c.frameCount ?? c.meta?.frameCount ?? frames.length),
-        durationSec: Number(c.durationSec ?? c.meta?.durationSec ?? (frames.length / Math.max(1, fps))),
-        width: Number(c.width ?? c.meta?.width ?? 1280),
-        height: Number(c.height ?? c.meta?.height ?? 720),
-        streamUrl: c.streamUrl || c.meta?.streamUrl || mediaItem?.streamUrl,
-        embedUrl: c.embedUrl || c.meta?.driveEmbedUrl || c.meta?.embedUrl || mediaItem?.embedUrl,
+        durationSec: Number(c.durationSec ?? c.meta?.durationSec ?? frames.length / Math.max(1, fps)),
+        width: Number(c.width ?? c.meta?.width ?? 640),
+        height: Number(c.height ?? c.meta?.height ?? 360),
+        streamUrl: rawStream ? resolvePublicAsset(rawStream) : undefined,
         driveViewUrl: c.driveViewUrl || c.meta?.driveViewUrl || mediaItem?.viewUrl,
         posterPath: c.posterPath || c.meta?.posterPath || mediaItem?.fallbackLocalPath,
         keyMoments: rawMoments.map((km: any) => ({
@@ -200,16 +203,13 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
     buttons: [],
   };
 
-  // Recent 12-frame stick motion trail for smooth DualSense visual feedback
   const leftTrail = useMemo(() => {
     if (!activeClip || activeClip.frames.length === 0) return [];
     const start = Math.max(0, safeFrameIdx - 11);
     return activeClip.frames.slice(start, safeFrameIdx + 1);
   }, [activeClip, safeFrameIdx]);
-
   const rightTrail = leftTrail;
 
-  // Reset state when switching clip
   useEffect(() => {
     setFrameIdx(0);
     setIsPlaying(false);
@@ -220,18 +220,29 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
     }
   }, [clipIdx]);
 
-  // Apply playbackRate to video element
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.playbackRate = playbackRate;
     }
   }, [playbackRate, clipIdx]);
 
-  // Sync video currentTime -> exact frameIdx during playback (requestVideoFrameCallback + rAF fallback)
+  // Frame-exact sync for native <video> (requestVideoFrameCallback + rAF + timeupdate)
+  // PLUS resilient simulated telemetry timer if video failed so DualSense NEVER freezes!
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !activeClip) return;
+    if (!activeClip) return;
     const fps = Math.max(1, activeClip.fps);
+
+    if (videoFailed || !activeClip.streamUrl) {
+      if (!isPlaying) return;
+      const intervalMs = Math.max(16, Math.round(1000 / (fps * playbackRate)));
+      const id = window.setInterval(() => {
+        setFrameIdx((prev) => (prev + 1 >= totalFrames ? 0 : prev + 1));
+      }, intervalMs);
+      return () => window.clearInterval(id);
+    }
+
+    const v = videoRef.current;
+    if (!v) return;
 
     const syncFromTime = (mediaTime: number) => {
       const idx = Math.max(0, Math.min(totalFrames - 1, Math.round(mediaTime * fps)));
@@ -270,9 +281,8 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
     if (isPlaying) {
       if (typeof anyV.requestVideoFrameCallback === 'function') {
         rvfcHandle = anyV.requestVideoFrameCallback(tickRvfc);
-      } else {
-        rafHandle = requestAnimationFrame(tickRaf);
       }
+      rafHandle = requestAnimationFrame(tickRaf);
     }
 
     return () => {
@@ -286,35 +296,46 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
       }
       if (rafHandle !== null) cancelAnimationFrame(rafHandle);
     };
-  }, [activeClip, isPlaying, totalFrames]);
+  }, [activeClip, isPlaying, playbackRate, totalFrames, videoFailed]);
 
   const seekToFrame = useCallback(
     (targetIdx: number, pauseFirst = true) => {
       if (!activeClip) return;
       const clamped = Math.max(0, Math.min(totalFrames - 1, targetIdx));
       setFrameIdx(clamped);
+      if (pauseFirst) setIsPlaying(false);
       const v = videoRef.current;
-      if (v) {
+      if (v && !videoFailed) {
         if (pauseFirst && !v.paused) v.pause();
         const fps = Math.max(1, activeClip.fps);
-        // Add tiny +0.001s epsilon so short-GOP H.264 always lands cleanly inside target frame
         const targetTime = Math.min(activeClip.durationSec, clamped / fps + 0.001);
-        v.currentTime = targetTime;
+        try {
+          v.currentTime = targetTime;
+        } catch {
+          // ignore if video metadata is still loading
+        }
       }
     },
-    [activeClip, totalFrames]
+    [activeClip, totalFrames, videoFailed]
   );
 
   const togglePlay = useCallback(() => {
+    if (videoFailed || !activeClip?.streamUrl) {
+      setIsPlaying((p) => !p);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.paused || v.ended) {
       v.playbackRate = playbackRate;
-      v.play().catch(() => {});
+      v.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     } else {
       v.pause();
+      setIsPlaying(false);
     }
-  }, [playbackRate]);
+  }, [playbackRate, videoFailed, activeClip?.streamUrl]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') {
@@ -329,7 +350,6 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
     }
   };
 
-  // Active button checker (case-insensitive & alias-safe for PS5AIStudio DualSense actions.jsonl)
   const activeBtns = useMemo(() => {
     const set = new Set<string>();
     (activeFrame.buttons || []).forEach((b) => set.add(String(b).toUpperCase()));
@@ -363,12 +383,16 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
   const rightMag = Math.hypot(activeFrame.rx, activeFrame.ry);
   const leftMoved = leftMag > 0.05;
   const rightMoved = rightMag > 0.05;
-  const leftDeg = leftMoved ? ((Math.round((Math.atan2(activeFrame.lx, -activeFrame.ly) * 180) / Math.PI) + 360) % 360) : null;
-  const rightDeg = rightMoved ? ((Math.round((Math.atan2(activeFrame.rx, -activeFrame.ry) * 180) / Math.PI) + 360) % 360) : null;
+  const leftDeg = leftMoved
+    ? (Math.round((Math.atan2(activeFrame.lx, -activeFrame.ly) * 180) / Math.PI) + 360) % 360
+    : null;
+  const rightDeg = rightMoved
+    ? (Math.round((Math.atan2(activeFrame.rx, -activeFrame.ry) * 180) / Math.PI) + 360) % 360
+    : null;
   const l2BumperOn = activeFrame.l2 > 0.08;
   const r2BumperOn = activeFrame.r2 > 0.08;
 
-  // Build telemetry timeline SVG paths (LX, R2, L2)
+  // Timeline SVG paths (LX, R2, L2)
   const TL_W = 900;
   const TL_H = 112;
   const tlPadL = 42;
@@ -402,13 +426,14 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
   const l2Pct = Math.round(Math.max(0, Math.min(1, activeFrame.l2)) * 100);
   const r2Pct = Math.round(Math.max(0, Math.min(1, activeFrame.r2)) * 100);
 
-  // DualSense stick visual offsets (radius = 22px in SVG)
   const lsX = 112 + Math.max(-1, Math.min(1, activeFrame.lx)) * 20;
   const lsY = 148 + Math.max(-1, Math.min(1, activeFrame.ly)) * 20;
   const rsX = 228 + Math.max(-1, Math.min(1, activeFrame.rx)) * 20;
   const rsY = 148 + Math.max(-1, Math.min(1, activeFrame.ry)) * 20;
 
   const auditInfo = datasetSpec?.humanDatasetAudit;
+  const recordedHz = activeClip?.recordedActualHz ?? 29.72;
+  const medianDt = activeClip?.medianDtMs ?? 35.61;
 
   return (
     <div
@@ -429,20 +454,20 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
           <h3 className="widget-title">
             {titleOverride ||
               t(
-                '人類真實駕駛資料集檢視器：逐幀畫面 × 類比搖桿軌跡 × L2/R2 壓感條',
-                'Human Demonstration Dataset Inspector: Frame-Exact Video × Live DualSense Overlay × L2/R2 Pressure'
+                '人類真實駕駛資料集檢視器：逐幀畫面 × 類比搖桿軌跡 × L2/R2 壓感條 × 實體按鍵',
+                'Human Demonstration Dataset Inspector: Frame-Exact Video × Live DualSense × L2/R2 & Discrete Buttons'
               )}
           </h3>
           <p className="widget-subtitle">
             {subtitleOverride ||
               t(
-                '直接抽樣自真實 PS5 人類開車錄影資料集（frames.mp4 + actions.jsonl + meta.json）：點擊畫面後按鍵盤 ← / → 逐幀檢視每一刻轉向、油門與煞車輸入！',
-                'Sampled directly from real PS5 human driving captures (frames.mp4 + actions.jsonl + meta.json): step frame-by-frame with ← / → to inspect exact steering, throttle, and brake signals!'
+                '同源原生 video/mp4 串流（Safari / Chrome 零外掛同步），包含 3 段實錄（示範 A/B 類比操控 + 示範 C 實體 D-Pad 與 ✕ 鍵觸發）：點擊播放或按 ← / → 逐幀檢視！',
+                'Same-origin native video/mp4 streaming across 3 real segments (Clips A/B analog driving + Clip C discrete D-Pad & Cross presses): click Play or use ← / → to step frame-by-frame!'
               )}
           </p>
         </div>
 
-        {/* Clip Switcher */}
+        {/* 3-Clip Switcher (A / B / C) */}
         {clips.length > 0 && (
           <div className="pill-tabs">
             {clips.map((c, idx) => (
@@ -459,12 +484,12 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
         )}
       </div>
 
-      <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {/* Dataset Anatomy Strip */}
+      <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {/* Honest Sampling Rate & Dataset Anatomy Strip */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
             gap: '10px',
             padding: '12px 14px',
             borderRadius: 'var(--radius-md)',
@@ -473,52 +498,56 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
           }}
         >
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--accent-primary)', fontWeight: 700 }}>
-              <Database size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
-              {t('資料集檔案結構', 'DATASET STRUCTURE')}
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--accent-amber)', fontWeight: 700 }}>
+              {t('誠實採樣頻率揭露', 'HONEST RECORDING RATE')}
             </div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: 600, marginTop: 3 }}>
-              frames.mp4 + actions.jsonl + meta.json
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent-amber)', marginTop: 3 }}>
+              {t(
+                `實測 ${recordedHz.toFixed(2)} Hz (~30 FPS · 中位 ${medianDt.toFixed(1)} ms，非 60Hz)`,
+                `Measured ${recordedHz.toFixed(2)} Hz (~30 FPS · median ${medianDt.toFixed(1)} ms, NOT 60 Hz)`
+              )}
             </div>
           </div>
           <div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
-              {t('原始錄影規格', 'SOURCE CAPTURE SPEC')}
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--accent-primary)', fontWeight: 700 }}>
+              <Database size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
+              {t('原始錄影檔與結構', 'SOURCE CAPTURE SPEC')}
             </div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: 600, marginTop: 3 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', fontWeight: 600, marginTop: 3 }}>
               {lang === 'zh'
                 ? auditInfo?.datasetFolderName || '20261225_170626_GTA6示範_1706_開車'
                 : '20261225_170626_GTA6_Demo_1706_Driving (e2880d94)'}{' '}
-              · {activeClip ? `${activeClip.width}×${activeClip.height} @ ${activeClip.fps} FPS` : '720p Short-GOP'}
+              · {activeClip ? `${activeClip.width}×${activeClip.height} @ ${activeClip.fps} FPS` : '30 FPS Short-GOP'}
             </div>
           </div>
           <div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
               {t('鍵盤逐幀快捷鍵', 'KEYBOARD SHORTCUTS')}
             </div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem', color: 'var(--ink-secondary)', marginTop: 3 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginTop: 3 }}>
               <Keyboard size={11} style={{ verticalAlign: '-1px', marginRight: 4 }} />
               ← / → (±1f) · Shift+←/→ (±10f) · Space
             </div>
           </div>
         </div>
 
-        {/* Main Stage: Video Player + PS5AIStudio DualSense Live Controller */}
+        {/* Active Clip Narrative */}
         {activeClip && (activeClip.subtitle_zh || activeClip.subtitle_en) && (
           <div style={{ padding: '9px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-primary-soft)', borderLeft: '3px solid var(--accent-primary)', fontSize: '0.83rem', color: 'var(--ink-primary)', lineHeight: 1.52 }}>
             {lang === 'zh' ? activeClip.subtitle_zh : activeClip.subtitle_en}
           </div>
         )}
+
         {!activeClip ? (
           <div style={{ padding: '28px', textAlign: 'center', color: 'var(--ink-muted)', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)' }}>
             {loadErr
-              ? t('正在等待附錄人類示範影片與遙測資料載入（human_clips_telemetry.json）...', 'Waiting for appendix human driving telemetry (human_clips_telemetry.json)...')
+              ? t('正在等待附錄人類示範遙測資料載入（human_clips_telemetry.json）...', 'Waiting for appendix human driving telemetry (human_clips_telemetry.json)...')
               : t('載入人類示範逐幀資料中...', 'Loading frame-exact human demonstration telemetry...')}
           </div>
         ) : (
           <>
             <div className="appendix-player-grid">
-              {/* LEFT: Short-GOP Frame-Exact HTML5 Video + Transport Bar */}
+              {/* LEFT: Same-Origin Short-GOP Native HTML5 Video + Transport Controls */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
                 <div
                   style={{
@@ -542,21 +571,37 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                       onClick={togglePlay}
                       style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', cursor: 'pointer' }}
                     />
-                  ) : activeClip.embedUrl ? (
-                    <iframe
-                      src={activeClip.embedUrl}
-                      title={activeClip.title_en}
-                      allow="autoplay; fullscreen"
-                      allowFullScreen
-                      style={{ width: '100%', height: '100%', border: 0 }}
-                    />
-                  ) : activeClip.posterPath ? (
-                    <img
-                      src={resolvePublicAsset(activeClip.posterPath)}
-                      alt={activeClip.title_en}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : null}
+                  ) : (
+                    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                      {activeClip.posterPath && (
+                        <img
+                          src={resolvePublicAsset(activeClip.posterPath)}
+                          alt={activeClip.title_en}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.6 }}
+                        />
+                      )}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 8,
+                          padding: 16,
+                          textAlign: 'center',
+                          background: 'rgba(6, 9, 15, 0.55)',
+                          color: '#f8fafc',
+                        }}
+                      >
+                        <AlertTriangle size={20} style={{ color: '#fbbf24' }} />
+                        <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                          {t('影片串流暫無法載入，已自動切換為「純遙測模擬播放」模式（下方按鈕與手把仍 100% 同步運作）', 'Video stream unavailable — running live telemetry simulation mode (DualSense & timeline stay 100% interactive).')}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Live Frame Counter HUD Badge */}
                   <div
@@ -566,8 +611,8 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                       left: 10,
                       padding: '4px 10px',
                       borderRadius: 6,
-                      background: 'rgba(10, 14, 22, 0.84)',
-                      border: '1px solid rgba(56, 189, 248, 0.45)',
+                      background: 'rgba(10, 14, 22, 0.86)',
+                      border: '1px solid rgba(50, 215, 238, 0.5)',
                       color: '#f8fafc',
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.74rem',
@@ -654,7 +699,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* RIGHT: AUTHENTIC PS5AISTUDIO LIVE DUALSENSE OVERLAY (NativeStudioView + V3SingleTriggerBar exact colors!) */}
+              {/* RIGHT: AUTHENTIC PS5AISTUDIO LIVE DUALSENSE OVERLAY */}
               <div
                 style={{
                   padding: '14px 16px',
@@ -677,7 +722,6 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                   </span>
                 </div>
 
-                {/* Authentic PS5AIStudio DualSenseControllerView SVG */}
                 <svg viewBox="0 0 340 226" style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Live PS5 DualSense Controller State">
                   <defs>
                     <filter id="dsGlow" x="-40%" y="-40%" width="180%" height="180%">
@@ -689,7 +733,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                     </filter>
                   </defs>
 
-                  {/* Top Shoulder Row: L2 (purple bumper glow) + L1 (blue) ... R1 + R2 */}
+                  {/* Top Shoulder Row */}
                   <rect x="30" y="10" width="40" height="19" rx="5" fill={l2BumperOn ? dsL2R2Bumper : 'rgba(255,255,255,0.10)'} stroke={l2BumperOn ? '#ffffff' : 'rgba(255,255,255,0.18)'} strokeWidth="1.2" filter={l2BumperOn ? 'url(#dsGlow)' : undefined} />
                   <text x="50" y="23" textAnchor="middle" fill={l2BumperOn ? '#ffffff' : '#94a3b8'} fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">L2</text>
 
@@ -702,10 +746,10 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                   <rect x="270" y="10" width="40" height="19" rx="5" fill={r2BumperOn ? dsL2R2Bumper : 'rgba(255,255,255,0.10)'} stroke={r2BumperOn ? '#ffffff' : 'rgba(255,255,255,0.18)'} strokeWidth="1.2" filter={r2BumperOn ? 'url(#dsGlow)' : undefined} />
                   <text x="290" y="23" textAnchor="middle" fill={r2BumperOn ? '#ffffff' : '#94a3b8'} fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">R2</text>
 
-                  {/* NativeStudioView Rounded Shell (#182133, r=16) */}
+                  {/* NativeStudioView Rounded Shell */}
                   <rect x="14" y="34" width="312" height="184" rx="16" fill={dsShellBg} stroke="rgba(255,255,255,0.12)" strokeWidth="1.4" />
 
-                  {/* Touchpad & PS/FOCUS/OPT Mini Pills */}
+                  {/* Touchpad & PS/FOCUS/OPT */}
                   <rect x="128" y="46" width="84" height="36" rx="6" fill={isPressed('TOUCHPAD', 'TP') ? 'rgba(10,132,255,0.35)' : 'rgba(0,0,0,0.55)'} stroke="rgba(10,132,255,0.55)" strokeWidth="1.3" />
                   <text x="170" y="67" textAnchor="middle" fill="#64748b" fontSize="8" fontWeight="600" fontFamily="JetBrains Mono, monospace">TOUCHPAD</text>
 
@@ -716,7 +760,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                   <rect x="188" y="90" width="24" height="15" rx="4" fill={isPressed('OPTIONS', 'OPT') ? dsL1R1Active : 'rgba(255,255,255,0.09)'} />
                   <text x="200" y="100" textAnchor="middle" fill={isPressed('OPTIONS', 'OPT') ? '#ffffff' : '#94a3b8'} fontSize="7.2" fontFamily="JetBrains Mono, monospace">OPT</text>
 
-                  {/* D-Pad (Cyan #32D7EE active) */}
+                  {/* D-Pad */}
                   {[
                     { k: ['DPAD_UP', 'UP'], x: 58, y: 48, w: 22, h: 19, lbl: '▲' },
                     { k: ['DPAD_DOWN', 'DOWN'], x: 58, y: 88, w: 22, h: 19, lbl: '▼' },
@@ -732,7 +776,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                     );
                   })}
 
-                  {/* PlayStation Face Diamond (Exact PS5AIStudio Face Colors) */}
+                  {/* Face Diamond */}
                   {[
                     { k: ['TRIANGLE', 'TRI'], cx: 270, cy: 56, sym: '△', col: faceCols.triangle },
                     { k: ['CIRCLE', 'CIR'], cx: 294, cy: 78, sym: '○', col: faceCols.circle },
@@ -750,46 +794,40 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                     );
                   })}
 
-                  {/* Left AnalogStickPad + 12-Frame Trail + Cyan Vector */}
+                  {/* Left AnalogStickPad */}
                   <circle cx="112" cy="148" r="28" fill={dsWellBg} stroke={isPressed('L3') ? dsKnobPressed : leftMoved ? dsStickCyan : 'rgba(255,255,255,0.18)'} strokeWidth={leftMoved || isPressed('L3') ? '2' : '1.3'} />
                   <line x1="112" y1="124" x2="112" y2="172" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
                   <line x1="88" y1="148" x2="136" y2="148" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-                  {leftTrail.map((pt, i) => {
-                    const alpha = ((i + 1) / leftTrail.length) * 0.45;
-                    return (
-                      <circle
-                        key={`lt-${i}`}
-                        cx={112 + Math.max(-1, Math.min(1, pt.lx)) * 20}
-                        cy={148 + Math.max(-1, Math.min(1, pt.ly)) * 20}
-                        r={1.8 + (i / leftTrail.length) * 2.4}
-                        fill={dsStickCyan}
-                        opacity={alpha}
-                      />
-                    );
-                  })}
+                  {leftTrail.map((pt, i) => (
+                    <circle
+                      key={`lt-${i}`}
+                      cx={112 + Math.max(-1, Math.min(1, pt.lx)) * 20}
+                      cy={148 + Math.max(-1, Math.min(1, pt.ly)) * 20}
+                      r={1.8 + (i / leftTrail.length) * 2.4}
+                      fill={dsStickCyan}
+                      opacity={((i + 1) / leftTrail.length) * 0.45}
+                    />
+                  ))}
                   {leftMoved && <line x1="112" y1="148" x2={lsX} y2={lsY} stroke={dsStickCyan} strokeWidth="2.2" />}
                   <circle cx={lsX} cy={lsY} r="9.5" fill={isPressed('L3') ? dsKnobPressed : leftMoved ? dsKnobMoved : dsKnobIdle} stroke={leftMoved ? '#ffffff' : 'rgba(255,255,255,0.35)'} strokeWidth="1.5" filter={leftMoved ? 'url(#dsGlow)' : undefined} />
                   <text x="112" y="191" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
                     {isPressed('L3') ? 'L3 pressed' : leftDeg !== null ? `L:${leftDeg}° (${activeFrame.lx >= 0 ? '+' : ''}${activeFrame.lx.toFixed(2)})` : 'L neutral'}
                   </text>
 
-                  {/* Right AnalogStickPad + 12-Frame Trail */}
+                  {/* Right AnalogStickPad */}
                   <circle cx="228" cy="148" r="28" fill={dsWellBg} stroke={isPressed('R3') ? dsKnobPressed : rightMoved ? dsStickCyan : 'rgba(255,255,255,0.18)'} strokeWidth={rightMoved || isPressed('R3') ? '2' : '1.3'} />
                   <line x1="228" y1="124" x2="228" y2="172" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
                   <line x1="204" y1="148" x2="252" y2="148" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-                  {rightTrail.map((pt, i) => {
-                    const alpha = ((i + 1) / rightTrail.length) * 0.4;
-                    return (
-                      <circle
-                        key={`rt-${i}`}
-                        cx={228 + Math.max(-1, Math.min(1, pt.rx)) * 20}
-                        cy={148 + Math.max(-1, Math.min(1, pt.ry)) * 20}
-                        r={1.8 + (i / rightTrail.length) * 2.2}
-                        fill={dsStickCyan}
-                        opacity={alpha}
-                      />
-                    );
-                  })}
+                  {rightTrail.map((pt, i) => (
+                    <circle
+                      key={`rt-${i}`}
+                      cx={228 + Math.max(-1, Math.min(1, pt.rx)) * 20}
+                      cy={148 + Math.max(-1, Math.min(1, pt.ry)) * 20}
+                      r={1.8 + (i / rightTrail.length) * 2.2}
+                      fill={dsStickCyan}
+                      opacity={((i + 1) / rightTrail.length) * 0.4}
+                    />
+                  ))}
                   {rightMoved && <line x1="228" y1="148" x2={rsX} y2={rsY} stroke={dsStickCyan} strokeWidth="2.2" />}
                   <circle cx={rsX} cy={rsY} r="9.5" fill={isPressed('R3') ? dsKnobPressed : rightMoved ? dsKnobMoved : dsKnobIdle} stroke={rightMoved ? '#ffffff' : 'rgba(255,255,255,0.35)'} strokeWidth="1.5" filter={rightMoved ? 'url(#dsGlow)' : undefined} />
                   <text x="228" y="191" textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
@@ -797,7 +835,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                   </text>
                 </svg>
 
-                {/* Dedicated V3SingleTriggerBar R2 Throttle & L2 Brake Pressure Bars DIRECTLY BENEATH DualSense */}
+                {/* Dedicated V3SingleTriggerBar R2 Throttle & L2 Brake Pressure Bars */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: '0.73rem', marginBottom: 4 }}>
@@ -853,8 +891,8 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: 4,
-                          background: 'rgba(50, 215, 238, 0.20)',
-                          border: '1px solid rgba(50, 215, 238, 0.55)',
+                          background: 'rgba(50, 215, 238, 0.22)',
+                          border: '1px solid rgba(50, 215, 238, 0.6)',
                           color: dsDpadActive,
                         }}
                       >
@@ -893,7 +931,6 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                   seekToFrame(Math.round(frac * (totalFrames - 1)));
                 }}
               >
-                {/* Midline (LX = 0 / 50%) */}
                 <line x1={tlPadL} y1={tlPadT} x2={TL_W - tlPadR} y2={tlPadT} stroke="var(--border-hairline)" strokeDasharray="3 3" />
                 <line x1={tlPadL} y1={(tlPadT + TL_H - tlPadB) / 2} x2={TL_W - tlPadR} y2={(tlPadT + TL_H - tlPadB) / 2} stroke="var(--border-medium)" strokeDasharray="4 4" />
                 <line x1={tlPadL} y1={TL_H - tlPadB} x2={TL_W - tlPadR} y2={TL_H - tlPadB} stroke="var(--border-hairline)" />
@@ -902,12 +939,10 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
                 <text x={tlPadL - 6} y={(tlPadT + TL_H - tlPadB) / 2 + 3} textAnchor="end" fill="var(--ink-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace">0.5</text>
                 <text x={tlPadL - 6} y={TL_H - tlPadB + 3} textAnchor="end" fill="var(--ink-muted)" fontSize="8.5" fontFamily="JetBrains Mono, monospace">0.0</text>
 
-                {/* Waveform Paths */}
                 {r2Path && <path d={r2Path} fill="none" stroke="#059669" strokeWidth="2.1" opacity="0.9" />}
                 {l2Path && <path d={l2Path} fill="none" stroke="#e11d48" strokeWidth="2" opacity="0.88" />}
                 {lxPath && <path d={lxPath} fill="none" stroke="#0284c7" strokeWidth="2" opacity="0.92" />}
 
-                {/* Playhead */}
                 <line x1={playheadX} y1={tlPadT - 4} x2={playheadX} y2={TL_H - tlPadB + 4} stroke="var(--accent-amber)" strokeWidth="2.4" />
                 <circle cx={playheadX} cy={tlPadT - 4} r="4" fill="var(--accent-amber)" />
 
@@ -946,7 +981,7 @@ export const AppendixDatasetPlayer: React.FC<Props> = ({
       </div>
 
       <div className="widget-footer">
-        <span>{t('短 GOP 關鍵幀編碼 (-g 2) 確保瀏覽器前後逐幀切換零延遲、1:1 對齊 actions.jsonl', 'Short-GOP keyframe encoding (-g 2) guarantees instant frame-exact stepping aligned 1:1 with actions.jsonl')}</span>
+        <span>{t('同源 video/mp4 短 GOP 關鍵幀編碼 (-g 2)，Safari / Chrome 原生逐幀零延遲對齊 actions.jsonl', 'Same-origin video/mp4 short-GOP (-g 2) ensures native Safari/Chrome frame-exact sync with actions.jsonl')}</span>
         <span>{t('支援鍵盤 ← / → 逐幀檢視與 Shift+←/→ 跳躍 10 幀', 'Use keyboard ← / → for ±1f step and Shift+←/→ for ±10f jump')}</span>
       </div>
     </div>

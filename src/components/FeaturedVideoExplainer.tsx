@@ -80,8 +80,9 @@ export const FeaturedVideoExplainer: React.FC<Props> = ({ config, mediaMap }) =>
   const activeEdition = editions.find((e) => e.id === selectedEditionId) ?? editions[0];
   const mediaItem = mediaMap.get(activeEdition.mediaId);
 
-  const useNativeStream = Boolean(mediaItem?.streamUrl && !streamFailed);
-  const isLiveReady = Boolean(mediaItem && (mediaItem.streamUrl || mediaItem.embedUrl));
+  const resolvedStreamUrl = resolvePoster(mediaItem?.streamUrl);
+  const useNativeStream = Boolean(resolvedStreamUrl && !streamFailed);
+  const isLiveReady = Boolean(mediaItem && (resolvedStreamUrl || mediaItem.embedUrl));
   const posterUrl = !posterErr
     ? resolvePoster(mediaItem?.fallbackLocalPath) || mediaItem?.imageUrl
     : mediaItem?.imageUrl;
@@ -233,9 +234,9 @@ export const FeaturedVideoExplainer: React.FC<Props> = ({ config, mediaMap }) =>
               }}
             >
               {isLiveReady && playing ? (
-                useNativeStream && mediaItem?.streamUrl ? (
+                useNativeStream && resolvedStreamUrl ? (
                   <video
-                    key={mediaItem.streamUrl}
+                    key={resolvedStreamUrl}
                     ref={videoRef}
                     className="media-iframe"
                     controls
@@ -243,7 +244,7 @@ export const FeaturedVideoExplainer: React.FC<Props> = ({ config, mediaMap }) =>
                     autoPlay
                     preload="metadata"
                     poster={posterUrl}
-                    src={mediaItem.streamUrl}
+                    src={resolvedStreamUrl}
                     onLoadedMetadata={handleLoadedMetadata}
                     onTimeUpdate={() => {
                       if (videoRef.current) setCurrentTimeSec(videoRef.current.currentTime);

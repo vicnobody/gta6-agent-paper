@@ -59,6 +59,8 @@ interface BlockRendererProps {
   visualCompareManifest: any | null;
   trainingPipelineSpec: any | null;
   trainingSamplesManifest: any | null;
+  journalMethodologySpec: any | null;
+  annotationExamplesManifest: any | null;
   appendixDatasetSpec: any | null;
   literatureEntries: LiteratureEntry[];
   literatureDecisionTree: DecisionTreeNode[];
@@ -89,6 +91,8 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   visualCompareManifest,
   trainingPipelineSpec,
   trainingSamplesManifest,
+  journalMethodologySpec,
+  annotationExamplesManifest,
   appendixDatasetSpec,
   literatureEntries,
   literatureDecisionTree,
@@ -276,6 +280,8 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
               pipelineSpec={trainingPipelineSpec}
               samplesManifest={trainingSamplesManifest}
               visualCompareManifest={visualCompareManifest}
+              journalSpec={journalMethodologySpec}
+              annotationExamples={annotationExamplesManifest}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

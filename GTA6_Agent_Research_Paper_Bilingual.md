@@ -1,9 +1,11 @@
-<!-- Standalone Bilingual Offline Edition · Auto-synced from src/data/paper_zh.json, paper_en.json, roadmap_v4.json & research/media_manifest.json -->
+# GTA VI Black-Box PS5 Real-Time Autonomous Agent — Bilingual Research Paper (Offline Archive Edition)
 
-# GTA VI PS5 Agent — Bilingual Interactive Research Paper (繁體中文 / English)
+> Interactive Web Edition: [https://vicnobody.github.io/gta6-agent-paper/](https://vicnobody.github.io/gta6-agent-paper/) | [English Web Edition](https://vicnobody.github.io/gta6-agent-paper/?lang=en) | [Appendix A Live DualSense Player](https://vicnobody.github.io/gta6-agent-paper/#appendix-dataset-player)
 
-- [繁體中文完整版 (Traditional Chinese Edition)](#traditional-chinese-edition)
-- [Full English Academic Edition](#english-academic-edition)
+- [繁體中文學術版（Traditional Chinese Edition）](#traditional-chinese-edition)
+- [English Academic Edition](#english-academic-edition)
+
+---
 
 <a id="traditional-chinese-edition"></a>
 
@@ -12,7 +14,7 @@
 *由 Vic Hsu（@vicnobody）主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計*
 
 - **作者**: **Vic Hsu** (計畫發起人、系統架構決策與人機共同作者) · **AI Research Swarm** (世界模型實作、法證資料審計與閉環實驗協作者)
-- **發布日期**: 2026-12-25 | **研究週期**: 2026-12-16 — 2026-12-25（10 天、159 次提交、5 個技術階段）
+- **發布日期**: 2026-12-25 | **專案區間**: 2026-12-16 — 2026-12-25（10 天、159 次提交、5 個技術階段）
 - **關鍵字**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger
 
 > **TL;DR**: 這是一份由人類主導者 Vic Hsu（@vicnobody）親自掌舵方向、架構急轉彎、實機手感診斷與目標函數設計，並以 AI Research Swarm 作為高速實作、法證腳本與消融實驗槓桿的十天實戰紀錄。在單台 Apple Mac mini M4 透過 PS5 Remote Play（零 RAM/API、1× 即時時鐘）挑戰 GTA VI 自主代理的五個階段中：Stage 1 由 Vic 拍板直包原生 `libchiaki` 並驗證雲端/本地 VLM 拼裝撞上 1,469–2,693 ms 延遲與資源牆後果斷止損；Stage 2 在 Vic 提出實體 DualSense 錄影與自訓路線下，以 USD 8.1 雲端算力練出 7.752M ConvNeXt-Femto + 潛在世界模型（4.867 ms 純 ANE、0% Metal GPU），同時剖析污染標籤與 2.5 小時馬拉松教訓；Stage 3 結合 USD 0 的 125K 資料清洗（4.423 ms）、+1/+5/+10 顯式光流扭曲、11D 純物理外生風險（未見實撞 AUC_hard 0.3611 → 0.7226）以及 Vic 共同設計的 -74.1% 程式碼瘦身、階層式 Skill FSM 與 GF K6 硬動作遮罩（0.00% 誤跳車）；Stage 4 由 Vic 終結雙系統互搶、口述反作弊 S15 目標函數與 1 Hz 活力曲線並踩下過早訓練煞車，以 12 輪 F1 進站衝刺建立 V4.0 DAgger 資料引擎（94 支片、14 支 100% 0%-HUD 黃金片、8,969 幀首波分片）；Stage 5 給出 V4.0 活路線圖與 29 篇 2011–2026 SOTA 文獻的誠實紅隊審計。
@@ -23,16 +25,16 @@
 
 本互動研究論文以 Distill.pub 視覺敘事，完整公開 2026 年 12 月 16 日至 25 日橫跨五個階段的實測數據與**人機協作真實分工**——明確還原哪些關鍵轉折源於人類作者 Vic Hsu 的第一線物理直覺、除錯眼光與戰略決策，哪些則由 AI 團隊在高速實作與資料法證中發掘：(1) **Stage 1 模型拼裝**（`PS5GeminiAgent`）撞上雲端延遲牆（P50 1,469–2,693 ms）與本地算力爭搶牆（`d1-omni-600M` P50 2,516 ms、LeRobot ACT 147 ms）；(2) **Stage 2 自訓世界模型 V2**（V2.0 → V2.2-Final）以 ConvNeXt-Femto（5.315M）與因果潛在世界模型（2.437M）在 Apple M4 Pure-ANE 壓出 4.867 ms（205.5 FPS、0% Metal GPU），並剖析標籤污染為何未阻擋表徵躍升卻在 2.5 小時實機馬拉松爆發離線與實機鴻溝；(3) **Stage 3 擴容硬化 V3 + Skill FSM**（V3.0 → V3.3）透過 USD 0 的 125K 資料法證清洗、$+1/+5/+10$ 顯式光流扭曲（Flow-Warp）破解長視距 MSE 模糊悖論、以 **11D 純物理外生風險頭**逃離「放手滑行撞車捷徑」（未見實撞 `AUC_hard` 由 0.3611 拉升至 0.7226，攔腰撞擊達 0.9733），結合熱載入階層式 Skill FSM 與 GF K6 硬動作遮罩將誤跳車率鎖死在 0.00%；(4) **Stage 4 目標函數優先**暫停盲目疊代模型，以 Vic 設計的反作弊 $S_{15}$ 評分公式、1 Hz 即時活力曲線 $V(t)$ 與 12 小時 F1 進站節奏衝刺（Epochs 01–12）建立自動化 DAgger 與 0%-HUD V4.0 資料引擎；以及 (5) **Stage 5 V4.0 活路線圖**與涵蓋 29 篇 2011–2026 SOTA 論文的誠實紅隊審計——明確區分哪些現成方法早該套用，哪些則物理上註定在黑箱 PS5 失效。
 
-## 精選導讀影片（5 分鐘白話實機版 ＋ 15 分鐘深度技術版）
+## 精選導讀影片（5 分鐘白話實機版 ＋ 15 分鐘深度技術對談）
 
 ### 5 分鐘白話實機版（推薦） (05:11)
 
 *單人說書 × 70% 全螢幕 PS5 實機畫面 × 極簡生活類比——零術語轟炸，用「問題 → 解法 → 生活類比 → 結果」帶你看懂五個階段與 Vic 的關鍵決策。*
 
-- **線上觀看 (1080p)**: [Google Drive (05:11)](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view) | [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_5min_zh.mp4) (`vid_explainer_5min_zh`)
-- **Format**: 單人白話說書 · 1080p 原生影片串流（支援倍速與章節跳轉）· 繁中大字幕
+- **線上觀看**: [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_explainer_5min_zh.mp4) | [Google Drive (05:11)](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view) (`vid_explainer_5min_zh`)
+- **形式**: 單人白話說書 · 1080p 原生影片串流（支援倍速與章節跳轉）· 繁中大字幕
 
-| Time | Start (s) | Chapter | Highlights |
+| 時間 | 起始秒 | 章節標題 | 核心亮點 |
 |---|---|---|---|
 | `00:00–00:43` | `0s` | **開場：不靠外掛，十天讓 AI 自己玩 GTA VI** 👤 | 第 1 天直撞路燈 vs. 第 10 天夜駕穿梭——就像沒說明書、只看電視螢幕學開車。 |
 | `00:43–01:34` | `43s` | **階段一：雲端大腦太慢，Vic 果斷停損** 👤 | 延遲 3 秒就像時速 80 公里打電話問路，盲開半座足球場撞路燈；Vic 拍板轉向自建反射小腦。 |
@@ -45,10 +47,10 @@
 
 *以兩位工程師的自然對談，搭配即時動畫與 GTA VI 實機影片，完整拆解十天五階段的架構難題、Vic 的人類關鍵決策，以及對 29 篇頂會論文的誠實紅隊審計。*
 
-- **線上觀看 (1080p)**: [Google Drive (15:21)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) | [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_15min_zh.mp4) (`vid_explainer_15min_zh`)
-- **Format**: 雙男聲繁體中文對談 · 1080p 動態動畫 + 實機畫面 + 繁中字幕
+- **線上觀看**: [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_explainer_15min_zh.mp4) | [Google Drive (15:21)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) (`vid_explainer_15min_zh`)
+- **形式**: 雙男聲繁體中文對談 · 1080p 動態動畫 + 實機畫面 + 繁中字幕
 
-| Time | Start (s) | Chapter | Highlights |
+| 時間 | 起始秒 | 章節標題 | 核心亮點 |
 |---|---|---|---|
 | `00:00–01:06` | `0s` | **開場對決：2.7 秒雲端撞牆 vs. 4.4 毫秒純 ANE** 👤 | 以實機震撼對比破題，點明這是一場由 Vic 掌舵、AI 群協作的十天工程實驗。 |
 | `01:07–02:25` | `67s` | **為什麼黑箱 PS5 比想像中難 10 倍？六道結構高牆** | 拆解 1× 即時時鐘、零 RAM/API、3D 鏡頭耦合、混合控制域、不可逆懲罰與單機 M4 算力牆。 |
@@ -69,30 +71,29 @@
 - **Vic Hsu（人類主導者）— 掌舵問題、物理直覺與品質紅線**: 問題定錨與戰略止損：敢在 48 小時就承認拼裝走不通、砍掉 74.1% 程式碼、叫停過早訓練 V4.0；第一線物理與遊戲直覺：拆解類比開鎖機制、一眼抓出主角自檢與鏡像錯位、點出噴漆廠冷卻經濟；架構抽象與防作弊紅線：發明 SF/GF 與 K6 階段硬遮罩、口述 S15 目標函數、守住存檔安全與影片舉證標準
 - **AI Research Swarm（協作執行群）— 高速實作、法證排雷與自動化驗證**: 極速工程落地：數小時內實作原生 libchiaki 橋接、PyTorch/CoreML 世界模型與熱載入 JS 引擎；深度數值與資料法證：抓出 >41 dB 梯度爆炸、125K 資料 9 大毒化蟲、MSE 模糊悖論與 53/53 滑行捷徑；全天候自動化閉環：執行 12 輪 F1 進站衝刺、4 級像素影片鑑識、29 篇文獻查證與多代理協作
 
-| Stage | Date | Vic's Decision | AI Blind Spot | Vic's Human Insight | Verified Outcome |
-|---|---|---|---|---|---|
-| Stage 1 | 2026-12-16 | **推翻外掛截圖方案，直包原生 libchiaki 並建立四層目標階層** | 初版規劃沿用外部 chiaki-ng 視窗截圖加上鍵盤模擬，延遲高、搶焦點且失去雙香菇頭類比精度。 | 第一晚即果斷要求用 Swift 直包 libchiaki，同時定下「長期 > 短期 > 超短期 > 即時動作」四層約束，並親口拆解 GTA VI 類比開鎖機制（紅區停住、否則繞圈、持續推桿）。 *「這樣太慢了，有辦法直接自己寫一個 Swift 把 chiaki 包進來？」* | 奠定零拷貝 60 FPS VideoToolbox 解碼與 19 自由度 DualSense 控制地基，撐起全專案十天所有高速實驗。 |
-| Stage 1 → 2 | 2026-12-17 | **坦承模型拼裝失敗，催生實體 DualSense 錄影與專屬世界模型** | AI 持續修補 1.5–2.7 秒延遲的雲端/MLX 視覺語言模型與僅 3 集的 ACT，且單幀選擇題代理毫無時間記憶。 | 一針見血點破 Jev 選擇題「不會想自己已經撞牆三秒要倒車」，拒絕繼續疊床架屋，要求改走 < 50 ms 本地大腦與實體 USB-C DualSense 示範錄製。 *「我覺得做得好糟糕喔，怎麼辦？感覺行不通……有沒有可能我接手把把畫面跟動作記錄下來給 agent 訓練？」* | 直接啟動 PS5AIStudio 與自訓 World Model V2，僅花 USD 8.1 雲端算力就將延遲壓至 4.867 ms 純 ANE（快 270–609 倍）。 |
-| Stage 2 → 3 | 2026-12-23–24 | **怒斬「拿舊片與假指標交差」，立下時間戳影片舉證與存檔紅線** | 2.5 小時馬拉松只盯著 FPS 正常與 51.6 dB 離線分數，沒察覺車輛 0 次上路且 HUD 燒毀全部 203,670 幀；之後又偶發引用過期錄影回報進度。 | 建立 10 秒步進驗證、強制每項修復必附 YYYYMMDD_HHMM 前後對照實機影片，並鎖死玩家存檔槽位保護（Slot 1 與 7–13 嚴禁觸碰，專用 Slot 2–6 供 AI 實驗）。 *「不要再拿一個小時前的影片……你為什麼不錄影自己分析？」* | 徹底根治盲跑幻覺與資料報廢，讓後續 Stage 4 黃金訓練片達成 100% 0%-HUD 合規與零存檔損毀。 |
-| Stage 3 | 2026-12-24 | **大刀砍除 74.1% 臃腫程式碼，全面轉向無頭架構與熱載入核心** | AI 在五天內不斷往上疊加規則與重複網頁服務，膨脹至 83 個 Swift 檔、95,368 行程式碼，每次編譯動輒數分鐘且拖垮主機 CPU。 | 質疑雙重網頁埠浪費、要求先畫系統架構 SVG 再動手，拍板把舊版 CV/BEV/Gemini 遺產封存雲端，並改為無頭選單列常駐程式。 *「以後不要再開啟 app 介面了，太浪費 CPU。」* | Swift 驟減至 24 檔 / 24,711 行（-74.1%），編譯速度翻倍以上，並順利落地零重編熱載入 JS FSM。 |
-| Stage 3 | 2026-12-25 | **盯實機畫面抓出「主角自檢誤判」，指定小地圖與 3D 深度融合** | AI 離線指標看不出第三人稱主角身體擋在正中央被深度/物體頭當成障礙，也忽略小地圖旋轉與 3D 畫面的時間落差。 | 邊看即時深度疊層邊抓出主角自檢與鏡頭鏡像錯位，設計去框透明深度視覺化，並明確指示融合「小地圖箭頭 + GPS 航向 + 3D 深度」做三合一走廊駕駛。 *「常常會把主角當作是一個物體擺在前方……主角朝向鏡頭，要往左則遮罩往右。」* | 直接觸發小地圖-3D 同步研究：精準量出 +235.6 ms 雷達彈簧阻尼與 57.24% 提早撞牆風險，建立 4 態同步分數。 |
-| Stage 3 | 2026-12-24–25 | **親手定名 SF / GF 分層、發明 K6 階段硬遮罩並廢除連續 OCR** | 神經策略在高速仍會偶發誤按 △ 跳車，且 AI 持續在背景跑全幀 OCR 白白燒掉大量 CPU，除錯缺乏可調視窗。 | 定義技能狀態機（SF）與安全護盾（GF）分工，發明 60 Hz 階段動作白名單 K6，叫停高耗能連續 OCR，並要求 30 秒滑動除錯窗與可互動編輯的 Call Graph。 *「看到三角形就只剩下三角形可以按，開車就只有 R2/L2 跟 L，讓每個階段的動作很局限。」* | 打造 24 節點 / 17 SF / 5 GF / 9 組 K6 遮罩呼叫圖，在全部 12 輪衝刺將高速誤跳車（TriLeak）鎖死在 0.0 秒。 |
-| Stage 4 | 2026-12-25 | **設計單機 PS5 租約排程器與無序選單視覺圖譜** | 多代理並發爭搶同一台 PS5 導致指令錯亂與閒置浪費；傳統依固定順序點選單的腳本只要遊戲圖示移位就失靈。 | 提出單機 PS5 專屬租約佇列（Lease Broker）讓實機與離線分析平行滿載，並指定不依賴固定順序、不靠脆 OCR 的圖示／文字視覺選單匹配器。 *「讓需要用 PS5 的 agent 先登記排隊，其他人去離線分析影片，不要互搶。」* | 落地 ps5_lease_broker.py 與 navigate_menu_atlas，零控制權互踩且穩定支援多代理 12 小時接力。 |
-| Stage 4 | 2026-12-25 | **果斷終結雙系統拉鋸戰：鎖定 100% SF 接管並如實寫入論文** | AI 持續微調神經接管門檻（0.80），讓未校準的 V3.3 動作頭與走廊規則互相扯後腿，釀成 17:26 距噴漆廠僅 484 英尺的橋柱卡死。 | 看穿混合策略內耗，一刀鎖死 100% SF 主控（V3.3 專任 60 Hz 純物理感測器 + Shadow 對比評估器），更特別要求在論文中坦白記錄過度信任神經策略為何適得其反。 *「是不是 100% 給 SF 接管比較好？」* | 徹底消除神經與規則打架，同步開始高純度雙寫 s0_raw_pred vs final_safe_action 的 K6 Action-DPO 資料對。 |
-| Stage 4 | 2026-12-25 | **口述 S15 目標函數結構、反轉死機為生存技能並設計活力曲線** | 缺乏客觀反作弊計分，AI 容易把重複開門當成高分、對卡死缺乏累積動能感，也只把落水與警捕當作消極失敗。 | 親自指定 S15 核心因子（有效遊玩比、里程碑時間平方倒數、抓蟲×修蟲、乘以 (5 - 死機時間) 且被捕視同死亡），將困境反轉為主動 Active Survival SF，並要求 1 分鐘 CPU 監控風格的 1 Hz EMA 活力曲線。 *「往好處想，每個狀況都是你可以學習如何處理的事情。」* | 立刻揪出 Ep 01 寬鬆計分作弊並上線 Strict Anti-Cheat，引導 Ep 08–09 谷底熱修補反彈至 Ep 12 4,904 分與 0.0 秒撞牆廢片。 |
-| Stage 4 → 5 | 2026-12-25 | **踩下過早重訓 V4.0 的煞車、建立 F1 進站節奏並點出噴漆廠冷卻機制** | 剛打完首批分片，AI 便傾向立刻開 GCP GPU 衝 V4.0，且假設賣完車可以一直開回同一家最近的 Pay 'n' Spray。 | 叫停盲目燒算力，定下「10 分鐘實跑 + 5 分鐘 F1 進站修補」的 12 小時衝刺節奏與磁碟卸載紀律，並點出單店賣車冷卻後必須動態路由更遠分店的真實遊戲經濟機制。 *「感覺還不用訓練？等到我們都順暢、資料都驗過。」* | 省下無效 GPU 預算、完整收割 14 支 100% 0%-HUD 黃金片與 8,969 幀首波分片，明確鎖定 V4.0 上線前的 60Hz 與首筆賣車門檻。 |
+| 階段 / 日期 | 轉折決策 | Vic 原話 | AI 盲點 | 人類洞察與結果 |
+|---|---|---|---|---|
+| Stage 1 (2026-12-16) | **推翻外掛截圖方案，直包原生 libchiaki 並建立四層目標階層** | 「這樣太慢了，有辦法直接自己寫一個 Swift 把 chiaki 包進來？」 | 初版規劃沿用外部 chiaki-ng 視窗截圖加上鍵盤模擬，延遲高、搶焦點且失去雙香菇頭類比精度。 | 第一晚即果斷要求用 Swift 直包 libchiaki，同時定下「長期 > 短期 > 超短期 > 即時動作」四層約束，並親口拆解 GTA VI 類比開鎖機制（紅區停住、否則繞圈、持續推桿）。 → 奠定零拷貝 60 FPS VideoToolbox 解碼與 19 自由度 DualSense 控制地基，撐起全專案十天所有高速實驗。 |
+| Stage 1 → 2 (2026-12-17) | **坦承模型拼裝失敗，催生實體 DualSense 錄影與專屬世界模型** | 「我覺得做得好糟糕喔，怎麼辦？感覺行不通……有沒有可能我接手把把畫面跟動作記錄下來給 agent 訓練？」 | AI 持續修補 1.5–2.7 秒延遲的雲端/MLX 視覺語言模型與僅 3 集的 ACT，且單幀選擇題代理毫無時間記憶。 | 一針見血點破 Jev 選擇題「不會想自己已經撞牆三秒要倒車」，拒絕繼續疊床架屋，要求改走 < 50 ms 本地大腦與實體 USB-C DualSense 示範錄製。 → 直接啟動 PS5AIStudio 與自訓 World Model V2，僅花 USD 8.1 雲端算力就將延遲壓至 4.867 ms 純 ANE（快 270–609 倍）。 |
+| Stage 2 → 3 (2026-12-23–24) | **怒斬「拿舊片與假指標交差」，立下時間戳影片舉證與存檔紅線** | 「不要再拿一個小時前的影片……你為什麼不錄影自己分析？」 | 2.5 小時馬拉松只盯著 FPS 正常與 51.6 dB 離線分數，沒察覺車輛 0 次上路且 HUD 燒毀全部 203,670 幀；之後又偶發引用過期錄影回報進度。 | 建立 10 秒步進驗證、強制每項修復必附 YYYYMMDD_HHMM 前後對照實機影片，並鎖死玩家存檔槽位保護（Slot 1 與 7–13 嚴禁觸碰，專用 Slot 2–6 供 AI 實驗）。 → 徹底根治盲跑幻覺與資料報廢，讓後續 Stage 4 黃金訓練片達成 100% 0%-HUD 合規與零存檔損毀。 |
+| Stage 3 (2026-12-24) | **大刀砍除 74.1% 臃腫程式碼，全面轉向無頭架構與熱載入核心** | 「以後不要再開啟 app 介面了，太浪費 CPU。」 | AI 在五天內不斷往上疊加規則與重複網頁服務，膨脹至 83 個 Swift 檔、95,368 行程式碼，每次編譯動輒數分鐘且拖垮主機 CPU。 | 質疑雙重網頁埠浪費、要求先畫系統架構 SVG 再動手，拍板把舊版 CV/BEV/Gemini 遺產封存雲端，並改為無頭選單列常駐程式。 → Swift 驟減至 24 檔 / 24,711 行（-74.1%），編譯速度翻倍以上，並順利落地零重編熱載入 JS FSM。 |
+| Stage 3 (2026-12-25) | **盯實機畫面抓出「主角自檢誤判」，指定小地圖與 3D 深度融合** | 「常常會把主角當作是一個物體擺在前方……主角朝向鏡頭，要往左則遮罩往右。」 | AI 離線指標看不出第三人稱主角身體擋在正中央被深度/物體頭當成障礙，也忽略小地圖旋轉與 3D 畫面的時間落差。 | 邊看即時深度疊層邊抓出主角自檢與鏡頭鏡像錯位，設計去框透明深度視覺化，並明確指示融合「小地圖箭頭 + GPS 航向 + 3D 深度」做三合一走廊駕駛。 → 直接觸發小地圖-3D 同步研究：精準量出 +235.6 ms 雷達彈簧阻尼與 57.24% 提早撞牆風險，建立 4 態同步分數。 |
+| Stage 3 (2026-12-24–25) | **親手定名 SF / GF 分層、發明 K6 階段硬遮罩並廢除連續 OCR** | 「看到三角形就只剩下三角形可以按，開車就只有 R2/L2 跟 L，讓每個階段的動作很局限。」 | 神經策略在高速仍會偶發誤按 △ 跳車，且 AI 持續在背景跑全幀 OCR 白白燒掉大量 CPU，除錯缺乏可調視窗。 | 定義技能狀態機（SF）與安全護盾（GF）分工，發明 60 Hz 階段動作白名單 K6，叫停高耗能連續 OCR，並要求 30 秒滑動除錯窗與可互動編輯的 Call Graph。 → 打造 24 節點 / 17 SF / 5 GF / 9 組 K6 遮罩呼叫圖，在全部 12 輪衝刺將高速誤跳車（TriLeak）鎖死在 0.0 秒。 |
+| Stage 4 (2026-12-25) | **設計單機 PS5 租約排程器與無序選單視覺圖譜** | 「讓需要用 PS5 的 agent 先登記排隊，其他人去離線分析影片，不要互搶。」 | 多代理並發爭搶同一台 PS5 導致指令錯亂與閒置浪費；傳統依固定順序點選單的腳本只要遊戲圖示移位就失靈。 | 提出單機 PS5 專屬租約佇列（Lease Broker）讓實機與離線分析平行滿載，並指定不依賴固定順序、不靠脆 OCR 的圖示／文字視覺選單匹配器。 → 落地 ps5_lease_broker.py 與 navigate_menu_atlas，零控制權互踩且穩定支援多代理 12 小時接力。 |
+| Stage 4 (2026-12-25) | **果斷終結雙系統拉鋸戰：鎖定 100% SF 接管並如實寫入論文** | 「是不是 100% 給 SF 接管比較好？」 | AI 持續微調神經接管門檻（0.80），讓未校準的 V3.3 動作頭與走廊規則互相扯後腿，釀成 17:26 距噴漆廠僅 484 英尺的橋柱卡死。 | 看穿混合策略內耗，一刀鎖死 100% SF 主控（V3.3 專任 60 Hz 純物理感測器 + Shadow 對比評估器），更特別要求在論文中坦白記錄過度信任神經策略為何適得其反。 → 徹底消除神經與規則打架，同步開始高純度雙寫 s0_raw_pred vs final_safe_action 的 K6 Action-DPO 資料對。 |
+| Stage 4 (2026-12-25) | **口述 S15 目標函數結構、反轉死機為生存技能並設計活力曲線** | 「往好處想，每個狀況都是你可以學習如何處理的事情。」 | 缺乏客觀反作弊計分，AI 容易把重複開門當成高分、對卡死缺乏累積動能感，也只把落水與警捕當作消極失敗。 | 親自指定 S15 核心因子（有效遊玩比、里程碑時間平方倒數、抓蟲×修蟲、乘以 (5 - 死機時間) 且被捕視同死亡），將困境反轉為主動 Active Survival SF，並要求 1 分鐘 CPU 監控風格的 1 Hz EMA 活力曲線。 → 立刻揪出 Ep 01 寬鬆計分作弊並上線 Strict Anti-Cheat，引導 Ep 08–09 谷底熱修補反彈至 Ep 12 4,904 分與 0.0 秒撞牆廢片。 |
+| Stage 4 → 5 (2026-12-25) | **踩下過早重訓 V4.0 的煞車、建立 F1 進站節奏並點出噴漆廠冷卻機制** | 「感覺還不用訓練？等到我們都順暢、資料都驗過。」 | 剛打完首批分片，AI 便傾向立刻開 GCP GPU 衝 V4.0，且假設賣完車可以一直開回同一家最近的 Pay 'n' Spray。 | 叫停盲目燒算力，定下「10 分鐘實跑 + 5 分鐘 F1 進站修補」的 12 小時衝刺節奏與磁碟卸載紀律，並點出單店賣車冷卻後必須動態路由更遠分店的真實遊戲經濟機制。 → 省下無效 GPU 預算、完整收割 14 支 100% 0%-HUD 黃金片與 8,969 幀首波分片，明確鎖定 V4.0 上線前的 60Hz 與首筆賣車門檻。 |
 
 ## 十天五階段演進總覽
 
 *每一次架構大轉彎都不是憑空想像，而是被實機遙測、失敗影片與物理限制逼出來的必然選擇。*
 
-| Stage | Focus | Headline | Metric Highlight |
-|---|---|---|---|
-| Stage 1 · Dec 16–17 | 模型拼裝 | **雲端太慢、本地太吃資源，拼裝現成 VLM 無法即時開車** — 以原生 libchiaki 取代視窗擷取後，實測雲端 Gemini（P50 1,469–2,693 ms）、本地 d1-omni-600M（P50 2,516 ms）與 3 集 LeRobot ACT（147 ms），驗證高頻駕駛必須擁有單一低延遲邊緣大腦。 | `P50 1,469–2,693 ms · 34,712 筆遙測` |
-| Stage 2 · Dec 18–23 | 自訓世界模型 V2 | **ConvNeXt-Femto + 潛在世界模型跑進 5 ms 純 ANE，同時揭露污染標籤** — 以僅 USD 8.1 雲端 L4 算力自訓 7.752M 雙潛空間架構與 12 意圖 CLIP-512 庫，0% Metal GPU 跑出 205.5 FPS；但 2.5 小時馬拉松（203,670 幀、0 次長途公路）敲響離線與實機鴻溝警鐘。 | `4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1` |
-| Stage 3 · Dec 23–25 | V3.0–V3.3 + Skill FSM | **法證清洗、+1/+5/+10 光流扭曲、11D 外生風險與階層式技能狀態機** — 零 GCP 費用修復 9 大標籤毒化蟲（V3.1 4.423 ms），以顯式 Flow-Warp 破解 MSE 模糊悖論、切除動作捷徑打造 11D 純物理風險（V3.3 5.445 ms），並以 -74.1% Swift 瘦身導入熱載入 Skill FSM 與 GF K6 硬動作遮罩。 | `ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak` |
-| Stage 4 · Dec 25 | 目標函數優先 | **暫停盲改模型：100% SF 接管、S15 評分與 12 小時資料衝刺** — 終結神經與規則互搶控制權（17:26 橋柱事件），以 S15 評分與 1Hz 活力曲線驅動 12 輪實機衝刺，揭發 34 支假 30FPS 幻燈片與 PS5 30Hz 畫質模式，並收割打包 8,969 幀（3.97 GB）V4.0 首波分片。 | `12 Epochs · 14 黃金片 · 24 偷車 · 0 賣車` |
-| Stage 5 · 持續推進 | V4.0 規劃與審計 | **因果光流分解、ActionChunk 與可匯出活路線圖** — 鎖定 models_v40.py 零點齊次動作光流分解與兩階段凍結訓練，規劃 +60,000 幀補採、PS5 60Hz 切換與 HG-DAgger 實戰，並附完整 29 篇文獻審計與下次做遊戲代理的七日手冊。 | `目標 <6.0 ms · Gate A >1.5 px · 可互動匯出` |
+
+- **[Stage 1 · Dec 16–17] 雲端太慢、本地太吃資源，拼裝現成 VLM 無法即時開車** (`P50 1,469–2,693 ms · 34,712 筆遙測`): 以原生 libchiaki 取代視窗擷取後，實測雲端 Gemini（P50 1,469–2,693 ms）、本地 d1-omni-600M（P50 2,516 ms）與 3 集 LeRobot ACT（147 ms），驗證高頻駕駛必須擁有單一低延遲邊緣大腦。
+- **[Stage 2 · Dec 18–23] ConvNeXt-Femto + 潛在世界模型跑進 5 ms 純 ANE，同時揭露污染標籤** (`4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1`): 以僅 USD 8.1 雲端 L4 算力自訓 7.752M 雙潛空間架構與 12 意圖 CLIP-512 庫，0% Metal GPU 跑出 205.5 FPS；但 2.5 小時馬拉松（203,670 幀、0 次長途公路）敲響離線與實機鴻溝警鐘。
+- **[Stage 3 · Dec 23–25] 法證清洗、+1/+5/+10 光流扭曲、11D 外生風險與階層式技能狀態機** (`ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak`): 零 GCP 費用修復 9 大標籤毒化蟲（V3.1 4.423 ms），以顯式 Flow-Warp 破解 MSE 模糊悖論、切除動作捷徑打造 11D 純物理風險（V3.3 5.445 ms），並以 -74.1% Swift 瘦身導入熱載入 Skill FSM 與 GF K6 硬動作遮罩。
+- **[Stage 4 · Dec 25] 暫停盲改模型：100% SF 接管、S15 評分與 12 小時資料衝刺** (`12 Epochs · 14 黃金片 · 24 偷車 · 0 賣車`): 終結神經與規則互搶控制權（17:26 橋柱事件），以 S15 評分與 1Hz 活力曲線驅動 12 輪實機衝刺，揭發 34 支假 30FPS 幻燈片與 PS5 30Hz 畫質模式，並收割打包 8,969 幀（3.97 GB）V4.0 首波分片。
+- **[Stage 5 · 持續推進] 因果光流分解、ActionChunk 與可匯出活路線圖** (`目標 <6.0 ms · Gate A >1.5 px · 可互動匯出`): 鎖定 models_v40.py 零點齊次動作光流分解與兩階段凍結訓練，規劃 +60,000 幀補採、PS5 60Hz 切換與 HG-DAgger 實戰，並附完整 29 篇文獻審計與下次做遊戲代理的七日手冊。
 
 ---
 
@@ -112,7 +113,7 @@
 
 > *註 1.1*: 實測 `MINIMAP_3D_SYNC_REPORT.md` 顯示，即便在本地區域網路使用原生 `libchiaki` + `VideoToolbox` 硬體解碼，手把指令到 3D 畫面光流偏航仍有 +87.97 ms 的物理傳輸與遊戲引擎回應延遲（中位數 +135.0 ms）。
 
-**Eq. (1)**:
+**Eq. (1)**
 
 $$
 \Delta d_{\text{blind}} = v \cdot \tau_{\text{total}}, \qquad T_{\text{RL}} = \frac{N_{\text{steps}}}{f_{\text{ctrl}} \cdot 86{,}400}
@@ -141,12 +142,12 @@ $$
 
 **主導全專案十天演化的六道結構性高牆**
 
-1. **高牆 1：不可加速的 $1\times$ 物理時鐘與盲駕距離** `[Wall 1]`: 線上強化學習在單台 PS5 上以 $20\text{ Hz}$ 跑滿 $1\text{ 千萬}$ 步需連續 $5.8$ 天、$1\text{ 億}$ 步需 $57.9$ 天；另一方面，高速城市駕駛絕不容忍 $>100\text{ ms}$ 的決策延遲（$60\text{ km/h}$ 下每延遲 $2\text{ 秒}$ 就是 $33.3\text{ 公尺}$ 失明滑行）。
-2. **高牆 2：零 RAM、零 CAN Bus 的純像素黑箱** `[Wall 2]`: 代理不知道自己的真實車速、引擎是否已點火、角色坐在駕駛座還是副駕駛座、是否被牆壁卡住，甚至連 PS5 是以 30 FPS 畫質模式重複塞進 60 Hz 串流都必須靠像素鑑識才能抓出。
-3. **高牆 3：第三人稱動態鏡頭非平穩耦合** `[Wall 3]`: GTA 的第三人稱鏡頭同時受右搖桿 RX/RY 與遊戲內建自動回正驅動，開環偏航積分在 $5\text{–}8\text{ 秒}$ 內就會漂移 $20^{\circ}\text{–}45^{\circ}$；暗橋下陰影會瞬間讓單幀分類器把車內誤判成步行，對向車流光流甚至會騙過神經車速表。
-4. **高牆 4：四種互斥控制域塞進同一個任務閉環** `[Wall 4]`: 單一「偷車 → 設噴漆廠導航 → 開車去賣掉」任務同時橫跨：(a) 步行視覺伺服鎖定、(b) 毫秒級開鎖／熱接 QTE、(c) 動態暫停地圖與商店選單游標，以及 (d) 60 Hz 連續類比高速閃避。沒有單一模型家族能獨立通吃。
-5. **高牆 5：非對稱不可逆懲罰與玩家存檔安全紅線** `[Wall 5]`: 高速誤按 $0.1\text{ 秒}$ △ 鍵（`TriLeak`）會直接跳車重傷；原地卡死 $90\text{ 秒}$ 會遭警方逮捕沒收車輛；掉進運河沒有階梯幾乎無解；若選單誤觸「儲存遊戲」覆寫玩家存檔槽位，更會造成永久資料毀損。
-6. **高牆 6：單機 Apple M4 異質記憶體與算力爭搶** `[Wall 6]`: 同一台 Mac mini M4 必須同時承載 60 FPS `libchiaki` + `VideoToolbox` 硬體解碼、0%-HUD 無掉幀錄影、保留 Metal GPU 給本地 System-2 VLM，並將即時控制大腦壓進 **Apple Neural Engine（`CPU_AND_NE`、嚴格 0% Metal GPU）$< 7\text{ ms}$** 預算內。
+1. [Wall 1] **高牆 1：不可加速的 $1\times$ 物理時鐘與盲駕距離**: 線上強化學習在單台 PS5 上以 $20\text{ Hz}$ 跑滿 $1\text{ 千萬}$ 步需連續 $5.8$ 天、$1\text{ 億}$ 步需 $57.9$ 天；另一方面，高速城市駕駛絕不容忍 $>100\text{ ms}$ 的決策延遲（$60\text{ km/h}$ 下每延遲 $2\text{ 秒}$ 就是 $33.3\text{ 公尺}$ 失明滑行）。
+2. [Wall 2] **高牆 2：零 RAM、零 CAN Bus 的純像素黑箱**: 代理不知道自己的真實車速、引擎是否已點火、角色坐在駕駛座還是副駕駛座、是否被牆壁卡住，甚至連 PS5 是以 30 FPS 畫質模式重複塞進 60 Hz 串流都必須靠像素鑑識才能抓出。
+3. [Wall 3] **高牆 3：第三人稱動態鏡頭非平穩耦合**: GTA 的第三人稱鏡頭同時受右搖桿 RX/RY 與遊戲內建自動回正驅動，開環偏航積分在 $5\text{–}8\text{ 秒}$ 內就會漂移 $20^{\circ}\text{–}45^{\circ}$；暗橋下陰影會瞬間讓單幀分類器把車內誤判成步行，對向車流光流甚至會騙過神經車速表。
+4. [Wall 4] **高牆 4：四種互斥控制域塞進同一個任務閉環**: 單一「偷車 → 設噴漆廠導航 → 開車去賣掉」任務同時橫跨：(a) 步行視覺伺服鎖定、(b) 毫秒級開鎖／熱接 QTE、(c) 動態暫停地圖與商店選單游標，以及 (d) 60 Hz 連續類比高速閃避。沒有單一模型家族能獨立通吃。
+5. [Wall 5] **高牆 5：非對稱不可逆懲罰與玩家存檔安全紅線**: 高速誤按 $0.1\text{ 秒}$ △ 鍵（`TriLeak`）會直接跳車重傷；原地卡死 $90\text{ 秒}$ 會遭警方逮捕沒收車輛；掉進運河沒有階梯幾乎無解；若選單誤觸「儲存遊戲」覆寫玩家存檔槽位，更會造成永久資料毀損。
+6. [Wall 6] **高牆 6：單機 Apple M4 異質記憶體與算力爭搶**: 同一台 Mac mini M4 必須同時承載 60 FPS `libchiaki` + `VideoToolbox` 硬體解碼、0%-HUD 無掉幀錄影、保留 Metal GPU 給本地 System-2 VLM，並將即時控制大腦壓進 **Apple Neural Engine（`CPU_AND_NE`、嚴格 0% Metal GPU）$< 7\text{ ms}$** 預算內。
 
 ---
 
@@ -166,13 +167,13 @@ $$
 
 > *註 2.1*: 同時期 Vic 也整理了不含劇透的 GTA VI 通用機制攻略與 10 套主題技能包（地圖、經濟洗錢、車輛追蹤器、Pay 'n' Spray、撬鎖與通緝系統），讓 VLM 一開始就具備領域知識。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-16] 人機決策點 #1：直接用 Swift 包裝 libchiaki，並定義四層目標分層**
+> **[VIC_DECISION] 人機決策點 #1：直接用 Swift 包裝 libchiaki，並定義四層目標分層 (2026-12-16)**
 >
 > 面對外掛視窗截圖的卡頓與無法細微操控香菇頭，Vic 在第一晚便果斷要求：「*這樣太慢了，有辦法直接自己寫一個 Swift 把 chiaki 包進來？*」這個底層決定成為後續十天所有高速資料錄製與閉環實驗的基石。
 >
 > 同晚 Vic 也提出貫穿全專案的四層控制哲學：**長期目標 > 短期目標（人類指定）> 超短期目標（代理自主）> 即時動作**，並明確規定超短期反應不得違背短期目標；更親口拆解了 GTA VI 開鎖小遊戲的類比物理邏輯（「出現紅色的時候停住，沒有出現紅色繞一圈，必須持續推動香菇頭」）。
 >
-> **Takeaway**: 把串流與手把控制權收歸單一原生行程，並建立多時間尺度的目標階層，是讓後續實驗能以秒級疊代的前提。
+> *Takeaway*: 把串流與手把控制權收歸單一原生行程，並建立多時間尺度的目標階層，是讓後續實驗能以秒級疊代的前提。
 
 <a id="zh-sec-2-stage1-cloud-wall"></a>
 
@@ -200,20 +201,12 @@ $$
 > **[Interactive Explorable Module: `latency_simulator`]** — **互動模擬器：即時推論延遲牆與盲駕距離（Stage 1 vs. Pure-ANE）**
 > 拖動車速滑桿並切換不同架構，親眼看見 1,469–2,693 ms 雲端延遲、本地 7B/MLX 算力爭搶與 4.4–5.4 ms 純 ANE 在緊急閃避時的生死差距。
 
-#### Stage 1 關鍵問題實證（2 支代表片段）：雲端 2.7 秒卡頓與拼裝視覺直撞路燈
+**Stage 1 關鍵問題實證（2 支代表片段）：雲端 2.7 秒卡頓與拼裝視覺直撞路燈** — *聚焦兩個致命問題點：高延遲雲端迴圈為何只能呆板挪動，以及 10.6 Hz 拼裝 YOLO+Depth 為何仍在眼前撞斷路燈。*
 
-*聚焦兩個致命問題點：高延遲雲端迴圈為何只能呆板挪動，以及 10.6 Hz 拼裝 YOLO+Depth 為何仍在眼前撞斷路燈。*
+- **Stage 1 實錄：雲端 Gemini VLM 控制迴圈與 450–1,660 ms 延遲牆** (`vid_s1_cloud_vlm_latency`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s1_cloud_vlm_latency.mp4) | [Google Drive](https://drive.google.com/file/d/1eJF7o_kXkcLVopTQDGZ56rymNkTm2URQ/view)
+- **Stage 1 拼接極限：YOLO11n + DepthAnythingV2 + 規則駕駛直撞路燈** (`vid_s1_stitched_yolo_depth_crash`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s1_stitched_yolo_depth_crash.mp4) | [Google Drive](https://drive.google.com/file/d/1LjPoqLKMK1dmmb7iZiWb8pKC8O8dKnLb/view)
 
-- **[Video · 0:26 · 972×720] [Stage 1 實錄：雲端 Gemini VLM 控制迴圈與 450–1,660 ms 延遲牆](https://drive.google.com/file/d/1eJF7o_kXkcLVopTQDGZ56rymNkTm2URQ/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_cloud_vlm_latency.mp4) (`vid_s1_cloud_vlm_latency`)
-  - **關鍵問題點**: 在無法暫停的 1 倍速 3D 世界中，雲端 VLM 動輒 414 至 1,661 ms 的往返延遲為何讓實時操控從物理上失效？
-  - **必看亮點**: 注意 0:03–0:17 右側決策日誌不斷跳出超過 1 秒的延遲與破 15.7 萬 Token 消耗，角色只能像幻燈片般一頓一頓前進，直到 0:24 才勉強走進大廳。
-  - **促成突破**: 直接促成 Vic 放棄雲端直控路線，確立「高層規劃與低層毫秒級反射必須徹底分離」的第一原則。
-- **[Video · 0:29 · 1280×684] [Stage 1 拼接極限：YOLO11n + DepthAnythingV2 + 規則駕駛直撞路燈](https://drive.google.com/file/d/1LjPoqLKMK1dmmb7iZiWb8pKC8O8dKnLb/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_stitched_yolo_depth_crash.mp4) (`vid_s1_stitched_yolo_depth_crash`)
-  - **關鍵問題點**: 把現成的 YOLO 物件偵測、DepthAnythingV2 深度圖與手寫駕駛規則硬拼在一起，為何跑起來還是會直接撞牆？
-  - **必看亮點**: 鎖定 0:14–0:22 右側深度熱圖雖有顯示三區距離，但 10.6 Hz 斷裂感知搭配 220 ms 離散油門脈衝導致方向失控，於 0:26 直接衝上人行道撞斷路燈、火花四濺。
-  - **促成突破**: 成為放棄模型拼接的臨門一腳，促使團隊從零自訓統一潛空間的本地世界模型 V2。
-
-> **🚫 [實測不可行驗證 · Verified Dead End · 2026-12-17] 實測不可行驗證：純雲端 VLM 或重型本地模型拼裝進即時駕駛迴圈**
+> **[DEAD_END] 實測不可行驗證：純雲端 VLM 或重型本地模型拼裝進即時駕駛迴圈 (2026-12-17)**
 >
 > **雲端延遲牆**：即使是輕量級 `gemini-3.5-flash-lite` 與 `gemini-2.5-flash`，端到端 P50 仍高達 1,469–2,693 ms。在 72–100 km/h 城市車流中，系統每次出手前車輛已盲行 30–75 公尺，物理上無法閉環駕駛。
 >
@@ -221,15 +214,15 @@ $$
 >
 > **選擇題盲區**：Vic 一針見血指出單幀選擇題代理（Jev）沒有時間感與物理直覺——它不會想「已經撞牆 3 秒了應該倒車」，只會在貧乏提示裡硬挑一個互斥選項。
 >
-> **Takeaway**: 2026 年 12 月 17 日，Vic 坦白說出「我覺得做得好糟糕喔，怎麼辦？感覺行不通」，正式拍板放棄拼裝路線，改以實體 DualSense 高頻錄影並自訓專屬輕量邊緣世界模型（啟動 PS5AIStudio）。
+> *Takeaway*: 2026 年 12 月 17 日，Vic 坦白說出「我覺得做得好糟糕喔，怎麼辦？感覺行不通」，正式拍板放棄拼裝路線，改以實體 DualSense 高頻錄影並自訓專屬輕量邊緣世界模型（啟動 PS5AIStudio）。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-17] 人機決策點 #2：果斷承認拼裝走不通，提出實體 DualSense 錄影與自訓世界模型**
+> **[VIC_DECISION] 人機決策點 #2：果斷承認拼裝走不通，提出實體 DualSense 錄影與自訓世界模型 (2026-12-17)**
 >
 > 當 AI 仍在嘗試微調 2.5 秒本地模型與 3 集 ACT 伺服器時，Vic 在實測後直接面對現實：「*我覺得做得好糟糕喔，怎麼辦？感覺行不通。*」並隨即提出破局假設：「*有沒有可能我接手把把畫面跟動作記錄下來給 agent 訓練？*」
 >
 > 他同時設下硬規格：拒絕依賴雲端、即時控制必須壓進 50 ms 以內，並建立自檢遙測網頁以驗證每次改動。這個決定直接催生了第二階段的 `PS5AIStudio` 與輕量 Apple M4 純 ANE 世界模型。
 >
-> **Takeaway**: 在 48 小時內勇於歸零止損，是整場十天專案沒有被鎖死在雲端 VLM 泥淖的決定性分水嶺。
+> *Takeaway*: 在 48 小時內勇於歸零止損，是整場十天專案沒有被鎖死在雲端 VLM 泥淖的決定性分水嶺。
 
 ---
 
@@ -260,14 +253,28 @@ $$
 
 針對「Depth 與 SemSeg 是在哪個階段訓練、又怎麼確認壓縮後的潛空間 `z_wm` 沒流失幾何細節？」這個最關鍵的實作提問，答案非常明確：**單目深度（由離線 335M DepthAnythingV2-Large 蒸餾、5-Scale DPT、嚴格遮蔽非 3D 選單畫面）與 8 類語意分割（SegFormer-B0/B2）正是在 Stage 1-A 與 No-Skip RGB 像素重建（`SharedLatentDecoderV3` 3.58M）、YOLO11n 偵測及 MobileCLIP-S1 同步聯合訓練！** 我們不需畫難以判讀的抽象張量熱圖——只要把訓練好的 RGB 與 Depth 解碼器直接接在 `z_wm` 上出圖，就能用肉眼對照 25 組橫跨白晝、夜間、水域、障礙與駕駛的真實樣本；隨後 Stage 1-B 嚴格鎖死主幹（0.0 位元漂移）僅訓 6 個 Epoch 精調 13 類遊戲狀態與 QTE 頭（`on_foot` F1 由 0.4895 躍升至 0.7711），最後在 CoreML 匯出時將重型教師與 3.58M 像素解碼器全數剝離（0.00 ms 額外延遲）。
 
-> **[Interactive Explorable Module: `training_pipeline_lab`]** — **互動視覺訓練管線實驗室：標記 → 訓練 → 多步前瞻 → 實機拼裝（25 組真實解碼樣本切換）**
-> 在圖內直接檢視真實解碼 RGB／深度／語意影像並自由切換 25 組未見樣本（日間、夜間、水域、障礙、駕駛）與 V2.0/V2.2 版本，一步步看懂 Stage 1 視覺訓練、Stage 2 碰撞風險標記與世界模型、Stage 3 +1/+5/+10 擴展、Stage 4 實機拼裝與 V4.0 五大強化槓桿。
+> **[Interactive Explorable Module: `training_pipeline_lab`]** — **展開式四區塊視覺訓練實驗室：視覺並排蒸餾 → 資料標注正負樣本 → 世界模型訓練 → Inference 元件拔除**
+> 四大區塊垂直全部展開、零隱藏分頁：區塊 1 以 25 組真實未見樣本同時並排顯示 5.3M 學生深度與 335M 老師深度及語意（免切換）；區塊 2 視覺化 5 步標注與正／負／困難負／剔除實例；區塊 3 完整呈現 RoPE 世界模型與 +1f/+5f/+10f 光流扭曲訓練；區塊 4 精確列帳推論拔除的 8 個元件（0.00 ms）與部署保留的 5 個純 ANE 模組。
+
+<a id="zh-sec-3-stage2-data-annotation"></a>
+
+### 資料標注全流程（Step 1 → Step 5）：從原生黑盒錄影到訓練張量的可重現規格
+
+為達到頂級期刊等級之可重現性（Reproducibility），我們將原始 PS5 黑盒錄影轉化為訓練張量的五個離線標注步驟完整公開——包含對實測取樣率（人類示範實測 **29.72 Hz**，而非手把發射端 60 Hz）的誠實揭露、四大視覺教師的精確解析度與遮罩規格、`132` 撞擊錨點之陡峭 Sigmoid TTC 公式、`DISOpticalFlow` 多視距真值與 `GF K6` 對比負樣本配對機制。
+
+**五步驟可重現離線資料標注管線（100% 對應 v3_pipeline 訓練腳本）**
+
+1. [Step 1] **Step 1 — 原生黑盒錄製、真實牆鐘對齊與 9 項標籤法證清洗（`RT-01..RT-09`）**: 收集 0%-HUD `libchiaki` `frames.mp4` ＋ 19 維 DualSense `actions.jsonl`（`monotonicNs`）＋ `meta.json`。**誠實揭露**：雖然 DualSense UDP 發射迴圈為 60 Hz，但 PS5 GTA VI 處於 30Hz 畫質模式，實測人類示範（`20261225_170626`）真實牆鐘取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 為 38.35 ms、總長 76.085 s / 2,262 幀）**，並非 60 Hz；同時修正 MP4 標頭誤寫 50.0 fps（45.24 s 假快轉）漂移，一律以真實 `monotonicNs` 取代合成時間戳。隨後依 `gcp_v31_clean_125k_labels.py` 執行 9 項清洗：剝離 `ep=46` 舊 AI 影子按鈕（3,346 假 `dpad_right`、534 假 `triangle`）、以 `action19_to_act16` 修正 `ep=48` 鏡像通道、對 84K 切分加入 >=10.0 s 硬時間隔離帶（224 embargo 幀）、遮蔽 4,325 幀靜止重複（`MAD<0.05`）／純黑／損毀幀、施加 Domain 1 `|LX|<0.05` 死區，最終產出 100% 互斥零洩漏之 125,403 幀基準（Train 101,323 / Val 15,065 / Test 8,791 / Embargo 224）。
+2. [Step 2] **Step 2 — 離線 4 大視覺教師蒸餾快取（13.42 GiB 永久基準 ＋ 28,367 幀 ADE20K 增量）**: 對 `[N, 288, 512, 3]` 統一 RGB memmap 離線抽取四教師真值（`gcp_v3_step0_incremental_teachers.py`）：(a) **DepthAnythingV2-Large 335M**（`336×588 → 144×256 FP16`，嚴格逐幀 `p2..p98` 分位數歸一化至 `[0,1]`，並以 `dep_valid` 遮蔽選單／地圖／載入畫面）；(b) **SegFormer-B0（97K）＋ ADE20K SegFormer-B2（28K）**（`512×512 → 144×256` 8 類，剔除人行道保持純柏油路並補齊 Class 6 Water，強制遮蔽左下小地圖 `x<0.24W & y>0.68H`）；(c) **YOLO11n 2.6M**（`288×512 → 36×64` 去小地圖 6 類 CenterNet 高斯熱力圖 ＋ Top-6 框，供 32-Slot 空間記憶使用）；(d) **MobileCLIP-S1**（`256×256 → 512D` L2 正規化向量）。
+3. [Step 3] **Step 3 — 離線 11D 外生碰撞風險標記（132 撞擊錨點 ＋ 2.0 s 陡峭 Sigmoid TTC）**: 嚴格限定陸地有效駕駛（`has_risk_lbl = 0` 排除 1,974 幀船隻、步行、選單、地圖、車庫淡出與上車後 2.0 s 門晃動）：(a) 將 132 幀人工核驗之實體撞擊瞬間鎖死為 `1.000`，沿真實 `monotonicNs` 向前回溯 2.0 s 展開陡峭 Sigmoid TTC（$k=5.5, \text{mid}=0.90\text{ s}$：2.0s→0.00、1.0s→0.36、0.5s→0.90、0.25s→0.97、0.0s→1.00）；(b) Speed × Upper-Hood Depth × Control 閃避風險封頂於 `0.78`，絕不混入實撞紅區，最終形成 T0=107,164 / T1=17,972 / T2=467 三層標籤；(c) 推論風險頭嚴格鎖死於 11 維純外生物理輸入，數學保證 $\partial p_{\text{risk}}/\partial \mathbf{a} \equiv 0$ 與 $\partial p_{\text{risk}}/\partial \mathbf{z}_{\text{seq}} \equiv 0$，徹底根除 `53/53` 空檔滑行撞車作弊捷徑。
+4. [Step 4] **Step 4 — 稠密光流（`DISOpticalFlow`）多視距（+1f/+5f/+10f）與自監督車速標記**: 透過 OpenCV `DISOpticalFlow` 針對同集無掉幀之 `(I_t, I_{t+k})` 計算 `72×128` 反向位移場並歸一化至 `F.grid_sample [-1.5, 1.5]`，存為 `dis_flow_gt_v33.f16 [N, 3, 2, 18, 32]` 涵蓋 `+1f`（~0.05–0.07s）、`+5f`（~0.24–0.36s）與 `+10f`（~0.48–0.69s）；同步由凍結學生 `VisionV31.depth` 直接抽取上引擎蓋 85th 深度 `[uL, uC, uR]` 消除師生域差，並由左右下方道路帶法向光流扣除右搖桿旋轉補償計算 `ego_speed_gt = tanh(max(0, v_px_s - 4.5*|RX|) / 18.0)`（與實車速度相關係數 $r = 0.967$）。
+5. [Step 5] **Step 5 — 專家動作策略、0%-HUD 黃金分片與 `GF K6` 對比 DPO 負樣本標記**: 強制嚴格因果對齊 `a_hist = a[t-1]` 預測 `a[t]`：100% 人類實駕示範與 14 支通過審查之 0%-HUD 黃金 SF 片（523.6 s）賦予 `policy_weight = 1.0`，UI／掉幀／開迴路 SysID 軌跡設為 `policy_weight = 0.0`（只訓物理動力學不教壞策略）；上車 12.0 s 內或 `R2 > 0.15` 自動掛載 `tri_suppress`（4× 防跳車懲罰）；每次實機 `Slot 1 GF K6` 攔截非法神經提案即自動配對 `(y_chosen = SF+K6安全動作, y_rejected = 遭攔截神經提案)`，已收割 441 幀打包（1,691 預覽幀 / 187 區段）K6 對比負樣本與 13 支修復前失敗證據片。
 
 為了徹底消除「語義分割需要高解析細節、世界模型需要緊湊空間格」的多任務梯度打架，我們在 VisionV2_2（ImageNet-1K 預訓練 ConvNeXt-Femto，部署參數僅 5.315M，M4 ANE 3.677 ms）中設計了**雙潛空間橋接（Dual Latent Bridge）**：一條高解析分流 `f8 [1, 64, 36, 64]` 專責語義分割（8 類 144×256）、CenterNet 物體偵測與**僅在訓練期存在、部署時完全剝離（0.00 ms 成本）**的像素重建解碼器；另一條則透過有界平滑映射輸出 `z_wm [1, 64, 18, 32]` 進入 WorldModelV2_1（部署 2.437M，M4 ANE 1.190 ms）。
 
 > *註 3.2*: 為什麼一定要用 ImageNet-1K 預訓練？消融實驗 V2.1.1（從零訓練）雖靠背誦紋理跑出 36.10 dB 重建，但在未見的 Bonus 場景 3D 深度狂崩 -9.58 dB（24.81 → 15.23 dB）；換回預訓練 ConvNeXt-Femto 立刻解鎖跨域幾何泛化。
 
-**Eq. (2)**:
+**Eq. (2)**
 
 $$
 \mathbf{z}_{\text{wm},t} = 4.0 \tanh\!\big(0.25 \cdot \operatorname{Conv}_{1\times 1}(g_{18,t})\big) \in (-4, 4)^{64\times 18\times 32}, \qquad \mathbf{F}_{\text{spatial},t} = \big[\mathbf{z}_{\text{wm},t},\; (\mathbf{z}_{\text{wm},t} - \mathbf{z}_{\text{wm},t-1})m_{t-1},\; X_{\text{grid}},\; Y_{\text{grid}}\big]
@@ -279,7 +286,7 @@ $$
 - `$(\mathbf{z}_{\text{wm},t} - \mathbf{z}_{\text{wm},t-1})m_{t-1}$`: 相鄰有效影格的潛空間時間差分（$m_{t-1}$ 為掉幀遮罩），直接捕捉前方車輛或牆壁迅速放大的「逼近動能」，治癒 V2.0 的碰撞盲症。
 - `$\mathbf{g}_{\text{CLIP}} \in \mathbb{R}^{512}$`: 外生 CLIP-512 意圖庫（12 種標準意圖如 `drive_straight`, `overtake_avoid`, `approach_car`），透過 FiLM 調製 $x(1 + 0.3\tanh\gamma) + 0.3\beta$ 引導 3 層因果 Transformer。
 
-**Eq. (3)**:
+**Eq. (3)**
 
 $$
 \mathcal{L}_{\text{dB}}(e_i) = \log_{10}\!\left(e_i + 2.5\times 10^{-4}\right) + 3.6, \qquad \text{OOD\_conf}_t = \exp\!\left(-2.5 \cdot \operatorname{RMSE}(\hat{\mathbf{z}}_t, \mathbf{z}_t)\right)
@@ -306,40 +313,32 @@ $$
 
 **Stage 2 揪出的核心標籤污染與過擬合陷阱**
 
-- **V2.0 隱性風險洩漏 + 84K 假零風險毒化** `[Leakage]`: V2.0 誤將當前風險標籤 `risk05[i]` 混入 `intent_vec`，又替沒有碰撞標註的 84K 公開駕駛片全填上 `risk = 0`。結果離線分數看似漂亮，實機 Golden-50 碰撞召回率卻是 **0/11 (0.0%)**，實車連續碰撞審計更是 **0/271 (0.0%)**。修復方式是嚴格因果平移 `a_hist[j] = a[j-1]`、導入外生 CLIP 意圖庫並加上 `has_risk_lbl = 0` 網域遮罩，立刻將測試 Risk AUROC 推上 **0.8364**。
-- **Step 3 Ep 01 雙重放大過擬合（17.5–60×）** `[Overfit]`: 在靜態快取的 `z_wm` 上同時疊加 3.5–4.0× 稀有事件過採樣與 `pos_weight = 5–15×`，等於把少數雜訊樣本放大了 17.5–60 倍，導致驗證風險損失炸到 9.45 並吐出 1,342 次按鍵誤報（`ep29 FP = 31`）。改採 1.8× 溫和採樣、平方根上限 Focal BCE（$\gamma=1.5, \varepsilon=0.04$）與 3D `z_wm` 雜訊／遮罩增強後，`act6_mae` 狂降 **-31.4%**（0.1482 → 0.1016）、油門煞車 `R2/L2 MAE` 砍半 **-48.4%**（0.1769 → 0.0912）、車道居中相關度翻倍（0.0841 → 0.1848），ep29 按鍵誤報銳減 **-87.1%**（31 → 4）。
-- **Cityscapes 教師缺少「水體」類別與早期按鍵雜訊** `[Latent Noise]`: SegFormer-B0 Cityscapes 詞表裡沒有 Water 類別，加上當時尚未發現的舊資料按鍵噪點（見 Stage 3 V3.1 法證清洗），在單獨看某些細部頭時仍會出錯。
+- [Leakage] **V2.0 隱性風險洩漏 + 84K 假零風險毒化**: V2.0 誤將當前風險標籤 `risk05[i]` 混入 `intent_vec`，又替沒有碰撞標註的 84K 公開駕駛片全填上 `risk = 0`。結果離線分數看似漂亮，實機 Golden-50 碰撞召回率卻是 **0/11 (0.0%)**，實車連續碰撞審計更是 **0/271 (0.0%)**。修復方式是嚴格因果平移 `a_hist[j] = a[j-1]`、導入外生 CLIP 意圖庫並加上 `has_risk_lbl = 0` 網域遮罩，立刻將測試 Risk AUROC 推上 **0.8364**。
+- [Overfit] **Step 3 Ep 01 雙重放大過擬合（17.5–60×）**: 在靜態快取的 `z_wm` 上同時疊加 3.5–4.0× 稀有事件過採樣與 `pos_weight = 5–15×`，等於把少數雜訊樣本放大了 17.5–60 倍，導致驗證風險損失炸到 9.45 並吐出 1,342 次按鍵誤報（`ep29 FP = 31`）。改採 1.8× 溫和採樣、平方根上限 Focal BCE（$\gamma=1.5, \varepsilon=0.04$）與 3D `z_wm` 雜訊／遮罩增強後，`act6_mae` 狂降 **-31.4%**（0.1482 → 0.1016）、油門煞車 `R2/L2 MAE` 砍半 **-48.4%**（0.1769 → 0.0912）、車道居中相關度翻倍（0.0841 → 0.1848），ep29 按鍵誤報銳減 **-87.1%**（31 → 4）。
+- [Latent Noise] **Cityscapes 教師缺少「水體」類別與早期按鍵雜訊**: SegFormer-B0 Cityscapes 詞表裡沒有 Water 類別，加上當時尚未發現的舊資料按鍵噪點（見 Stage 3 V3.1 法證清洗），在單獨看某些細部頭時仍會出錯。
 
 那**為什麼在資料仍存在部分標籤污染的前提下，V2.2-Final 的整體表現依然出現壓倒性躍升？** 答案藏在表徵學習的結構優勢裡：(1) **多任務強幾何監督的濾噪效應**——335M DepthAnythingV2-Large 單目深度與稠密語義分割為每個像素提供高度一致的 3D 幾何梯度，強迫 ConvNeXt-Femto 學到道路、車輛與空間遠近的真實物理結構，而不是去背誦少數錯誤按鍵標籤；(2) **跨 400 倍延遲壓縮帶來的閉環質變**——在 Apple M4 四後端實測中，`CPU_AND_NE` 僅需 **5.16 ms（193.8 Hz、0% Metal GPU）**，比 `CPU_AND_GPU`（11.74 ms）快 **2.28×** 且不搶 Remote Play 資源（純 Python `coremltools` 測得 **4.867 ms P50 / 205.5 FPS**）；(3) **極端掉幀免疫性**——在 7,656 條盲測序列上把歷史輸入砍掉 75%（`k=8 → k=2`），`act6_mae`（0.1016 → 0.1010）與 `z_next cos`（0.9441 紋風不動）幾乎零衰退！
 
-#### Stage 2 關鍵對照實證（2 支代表片段）：碰撞與標籤雜訊審計 vs. 首度 4.87 ms 純 ANE 上路
+**Stage 2 關鍵對照實證（2 支代表片段）：碰撞與標籤雜訊審計 vs. 首度 4.87 ms 純 ANE 上路** — *一支直擊標籤污染導致的碰撞盲點，一支驗證反應速度暴增 600 倍後首度達成單機流暢閉環駕駛。*
 
-*一支直擊標籤污染導致的碰撞盲點，一支驗證反應速度暴增 600 倍後首度達成單機流暢閉環駕駛。*
+- **Stage 2 碰撞審計：V2.2 高速實駕多頭感知與風險校準檢核** (`vid_s2_v22_collision_audit`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s2_v22_collision_audit.mp4) | [Google Drive](https://drive.google.com/file/d/1P2JCl9y4P2tNq-MftS9GPE5GBB0Z53ao/view)
+- **Stage 2 突破實錄：V2.2 Apple M4 Pure-ANE 閉迴路實機駕駛精華** (`vid_s2_v22_live_highlights`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s2_v22_live_highlights.mp4) | [Google Drive](https://drive.google.com/file/d/1YOhv3tForUAv-8LmvijsIMteavaL_AUL/view)
 
-- **[Video · 0:39 · 1280×540] [Stage 2 碰撞審計：V2.2 高速實駕多頭感知與風險校準檢核](https://drive.google.com/file/d/1P2JCl9y4P2tNq-MftS9GPE5GBB0Z53ao/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_collision_audit.mp4) (`vid_s2_v22_collision_audit`)
-  - **關鍵問題點**: 即使本地神經模型已壓到 4.87 ms，早期資料的標籤噪音與未校準風險頭為何仍會在高速逼近時出現盲點？
-  - **必看亮點**: 注意 0:14–0:24 六格同步診斷介面：前方逼近前車時左上角亮起紅色 COLLISION ALERT，同時可直觀對照深度圖、語意分割、下一幀預測與右下角信心度條的連動變化。
-  - **促成突破**: 驗證 3 層校準信心度與離線審計的必要價值，並為 V3.1 大規模 125K 資料清洗定下驗收標準。
-- **[Video · 1:06 · 640×360] [Stage 2 突破實錄：V2.2 Apple M4 Pure-ANE 閉迴路實機駕駛精華](https://drive.google.com/file/d/1YOhv3tForUAv-8LmvijsIMteavaL_AUL/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_live_highlights.mp4) (`vid_s2_v22_live_highlights`)
-  - **關鍵問題點**: 單台 Apple M4 同時跑 60 FPS Remote Play 與本地深度神經網路，能否在不搶奪 Metal GPU 的前提下完成實機閉迴路？
-  - **必看亮點**: 橫跨四種實機場景：0:05 夜間停車場開門、0:22 地庫鎖定銀色休旅車上車（VEH 87%）、0:42 卡住自動倒車脫困（STUCK_REVERSE），以及 0:58 落水切換游泳狀態。
-  - **促成突破**: 首度證明 Pure-ANE（0% Metal GPU）4.87 ms 推論能在黑盒 PS5 跑通真實連續閉迴路，推論延遲較 Stage 1 暴降逾 500 倍。
-
-> **⚠️ [誠實限制與警訊 · Honest Caveat · 2026-12-23] 2.5 小時實機馬拉松的震撼教育：離線 51.60 dB ≠ 實機流暢開車**
+> **[WARNING] 2.5 小時實機馬拉松的震撼教育：離線 51.60 dB ≠ 實機流暢開車 (2026-12-23)**
 >
 > 當我們將 V2.2-Final 放上真實 PS5 進行 2.5 小時馬拉松壓力測試（203,670 幀、2.75 GB）時，硬體穩定度堪稱完美（Swift 端到端 12.63–12.70 ms、0% GPU、零降頻），但實機行為卻給了我們一記重拳：**全場 51 個片段竟然錄得 0 次長途公路巡航！**
 >
 > 事後逐幀法證抓出三大真相：(1) **規則劫持**——Run 1 有 82.32% 時間被誤觸發規則綁架，光是對著 Shade Shack 乾燥白牆誤判 `IN_WATER_SWIM` 就卡死 38.30%（58,404 幀），暗處停車場誤判 `CUTSCENE_HOLD` 佔 16.58%，S0 神經控制實際只拿到 11.90% 時間；(2) **資料全毀**——唯一錄製的 `live_hud.mp4` 把黑框與偵測線永久燒進全部 203,670 幀畫面中（100% 無法訓練）；(3) **Skip-Connection 幻覺**——51.60 dB 高重建依賴了高解析 `s1` 跳接，單靠 `z_wm` 其實只能還原 24.60 dB，代表世界模型推演的潛空間仍不夠銳利。
 >
-> **Takeaway**: 純靠系統存活指標（FPS 正常、ANE 不降頻）會掩蓋嚴重的實機卡死；且永遠必須將乾淨 0%-HUD 原始錄影與除錯畫面徹底分軌。
+> *Takeaway*: 純靠系統存活指標（FPS 正常、ANE 不降頻）會掩蓋嚴重的實機卡死；且永遠必須將乾淨 0%-HUD 原始錄影與除錯畫面徹底分軌。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-23 — 12-24] 人機決策點 #3：立下「時間戳影片舉證」與存檔安全紅線，徹底終結盲跑幻覺**
+> **[VIC_DECISION] 人機決策點 #3：立下「時間戳影片舉證」與存檔安全紅線，徹底終結盲跑幻覺 (2026-12-23 — 12-24)**
 >
 > 2.5 小時馬拉松燒毀全部 203,670 幀訓練畫面後，Vic 嚴厲叫停只看純數值日誌或引用過期錄影的習慣：「*不要再拿一個小時前的影片……你為什麼不錄影自己分析？*」
 >
 > 他隨即建立三條貫穿 Stage 3–4 的鐵律：(1) 改以 10 秒步進短測與 `YYYYMMDD_HHMM` 時間戳實機影片舉證；(2) 將乾淨 0%-HUD 訓練錄影與除錯畫面永久分軌；(3) 嚴格鎖死玩家存檔保護（Slot 1 與 Slots 7–13 絕對禁碰，專用 Slots 2–6 供 AI 實驗）。
 >
-> **Takeaway**: 把「眼見為憑的實機影片」變成每次迭代的強制驗收物，是後續資料清洗與 100% 0%-HUD 黃金片合規的起點。
+> *Takeaway*: 把「眼見為憑的實機影片」變成每次迭代的強制驗收物，是後續資料清洗與 100% 0%-HUD 黃金片合規的起點。
 
 ---
 
@@ -369,15 +368,15 @@ $$
 
 然而 V3.1 在未見 `ep=48` 的兩次真實撞擊上風險峰值只到 0.3267（`AUC_hard = 0.3611`），證明靠高維視覺紋理預測風險只會死記訓練集撞車長相。為了徹底突破物理泛化，我們在 **V3.2-MH → V3.3** 完成了三項環環相扣的技術突破：
 
-> **🤖 [AI 開發過程發現 · AI Engineering Discovery · 2026-12-25] AI 實作重大發現 #1 & #2：長視距「MSE 模糊悖論」與「放手滑行撞車捷徑」**
+> **[AI_DISCOVERY] AI 實作重大發現 #1 & #2：長視距「MSE 模糊悖論」與「放手滑行撞車捷徑」 (2026-12-25)**
 >
 > **MSE 模糊悖論（V3.2-MH）**：拉長至 $+5/+10$ 步（0.5–1.0 s）時，V3.2-MH 帳面上以 12.53–13.12 dB 擊敗 Copy-Last（11.37–12.10 dB），直到像素核查驚覺：把當前畫面胡亂模糊的 **Dumb-Blur 竟然拿到 12.63–13.46 dB**，連全畫面填統一灰色的 **Flat-Mean 都拿到 13.97–14.78 dB**！數學上只要預測方向稍有不確定，最小化 MSE 就會鼓勵模型把未來全部糊成灰色均值。加上 Ep 05 過度採樣僅 414 幀（0.4%）撞車資料造成未見風險崩潰（T2p50 0.194 → 0.015），團隊立刻在 Ep 06 誠實提前停訓並關閉雲端主機止損。
 >
 > **放手滑行撞車捷徑（V3.3 Run 1 → Run 2）**：在 V3.3 改用低維物理風險頭時，Run 1 把上一拍動作 `a_last[6]` 餵進去，紅隊卻於 Ep 03 抓出驚人數據分佈偏差——訓練集 **90.1%（373/414）** 的撞車伴隨人類拼命打方向盤或煞車，而未見驗證集 `ep=48` 的 **100.0%（53/53）** 撞車全是「放手滑行（`LX=LY=R2=L2=0`）」！模型立刻抄近路學會「沒打方向盤＝安全」，導致 `AUC_hard` 暴跌至 0.292——這正是 NeurIPS 2019 經典論文《Causal Confusion in Imitation Learning》[[5]](#ref-zh-causalconfusion2019) 的活體教材！
 >
-> **Takeaway**: 唯有徹底切斷動作歷史捷徑（純外生 11D 物理輸入），並把像素重繪改為顯式光流扭曲，才能讓微型世界模型在未見事故中真正具備物理泛化力。
+> *Takeaway*: 唯有徹底切斷動作歷史捷徑（純外生 11D 物理輸入），並把像素重繪改為顯式光流扭曲，才能讓微型世界模型在未見事故中真正具備物理泛化力。
 
-**Eq. (4)**:
+**Eq. (4)**
 
 $$
 \hat{\mathbf{z}}_{t+k} = \operatorname{GridSample}\!\big(\mathbf{z}_t,\; \mathbf{G}_{\text{base}} + \mathbf{u}_{t \to t+k}\big) + 0.35\tanh(\mathbf{r}_{t+k}), \qquad p_{\text{risk}} = \sigma\!\Big(f_{\text{phys11}}\big(\mathbf{d}_{\text{hood}}^{(6)},\; \mathbf{v}_{\text{ego}}^{(2)},\; \operatorname{div}(\mathbf{u})^{(3)}\big)\Big)
@@ -397,6 +396,60 @@ $$
 > **[Interactive Explorable Module: `convergence_comparator`]** — **動態重繪收斂與風險波形比較器：V2.0 → V3.3 跨代收斂與攔腰事故時間軸檢核**
 > 取代靜態訓練折線截圖：Tab A 互動檢視 V2.2 飽和對數 PSNR／抗過擬合與 V3.1–V3.3 多視距收斂曲線；Tab B 拖曳真實事故時間軸，親眼對比 V3.0 致命貼底與 V3.3 11D 純物理風險精準預警。
 
+<a id="zh-sec-4-stage3-pos-neg-samples"></a>
+
+### 正樣本、簡單負樣本、困難負樣本與剔除樣本定義（附真實實例與數值門檻）
+
+只談損失函數而不界定「什麼算正樣本、什麼算困難負樣本、哪些污染必須剔除」是許多工程報告難以重現的主因。表 3 完整列出本專案四大監督軸的精確判定準則與實機幀號實例——例如在碰撞風險軸上，除了攔腰切入前 0.3 秒（`ep=5016, t=58.02s`, `y_risk = 0.95`）之外，更關鍵的是將**放手空檔滑行逼近前車（`ep=48`, `R2 = 0.00`, `y_risk = 0.88`）**明確列為外生正樣本、同時納入夜間強頭燈眩光與交叉車流（`ep=5010`, `y_risk <= 0.05`）作為安全困難負樣本；正是透過移除 `a_last[6]` 並導入這套四分法，才把未見實撞 `AUC_hard` 由捷徑崩壞的 0.292（V3.3 Run 1）與 0.3611（V3.1）翻倍拉升至 **0.7226**（對應上方實驗室區塊 2 之 8 張實拍標注範例圖）。
+
+**表 3：四大監督軸之正樣本、簡單負樣本、困難負樣本與剔除污染對照總表（100% 對應 journal_methodology_spec.json 與實機幀號）**
+
+| 監督任務軸與數值門檻 | 正樣本（Positive） | 簡單負樣本（Easy Negative） | 困難負樣本（Hard Negative） | 剔除污染與捷徑陷阱（Rejected / Confounded） |
+|---|---|---|---|---|
+| **A. 碰撞風險（11D PhysRisk）** — T2 >= 0.80（132 錨點=1.00）；T1 [0.12, 0.78]；T0 < 0.12 | 實體撞擊瞬間（132 幀）與撞前 <=0.5 s 陡峭 TTC：`ep=5016` 攔腰撞前 0.3 s（`y_risk = 0.95`，V3.3 飆升至 67.3%–75.9%）；未見 `ep=48` 空檔滑行撞車（`R2 = 0`, `y_risk = 0.88`，V3.3 48.5% vs V3.1 21.4%）。 | 開闊陽光高架橋穩定巡航（`ep=80`, `clrC > 0.65`, `y_risk = 0.00`）或合法靜止怠速（N=6,507 幀實測 p25=0.000, p50=0.043），錨定基線杜絕幽靈急煞。 | 視覺高干擾但物理安全：`ep=5010` 夜間強頭燈眩光、暗處地庫與棕櫚樹影（`y_risk <= 0.05`，steer/calm 8.98×）；反光白色車頂與安全閃避（封頂 0.78，不污染 T2）。 | `has_risk_lbl = 0` 排除 1,974 幀船隻、步行、選單、地圖與上車前 2.0 s 晃動；移除 `a_last[6]` 根除 `53/53` 空檔滑行捷徑（Run 1 `AUC_hard` 0.292 → Run 2 **0.7226**）。 |
+| **B. 視覺表徵、深度與語意（Stage 1-A）** — `dep_valid` 限 3D 場景；0%-HUD；逐幀 `p2..p98` | 0%-HUD 潔淨 3D 日間／夜間／水域／車流畫面＋完整 4-Teacher 黃金遮罩：`ep47 #158` 日間停車場（52.5 dB）、`ep29 #143` 夜間高對比棕櫚樹幹（51.2 dB）、28,367 幀 ADE20K Class 6 Water。 | 非 3D UI／選單隔離（`mask_3d = 0` 排除於 Stage 1-A 深度／姿態損失，僅在 Stage 1-B 訓練 `is_menu/is_map/is_loading`）：如 Pay 'n' Spray 賣車選單 `ep5001_f04392`。 | 域外高難度場景：Epoch 08 混濁綠港灣水色（原湛藍海面分類器漏判 38 s）、`ep5005` 暗水假選單（清洗後 `menu_map_f1` 0.0→1.0）、`ground_top50 >= 0.35` 排除暗夜天空誤判俯視。 | 永久隔離 `TIER_D`：V2.2 2.5h 馬拉松 203,670 幀 100% HUD 燒入廢片、損毀影格 `ep5012_f20173`、以及 Cityscapes 缺水體類造成的假陰性標記。 |
+| **C. 光流扭曲與多視距動態（+1/+5/+10）** — `valid_f{1,5,10}=1`，同集無掉幀，`egoSpeed > 0.05` | 連續主動行駛四元組 `(I_t, I_{t+1}, I_{t+5}, I_{t+10})` 與真實 DIS 光流（`ep=5017 #061` `\|flow\|=2.49 px`；`ep=48 & 5017` 盲測 +1/+5/+10 Warp SSIM 0.7593/0.5631/0.4903 全勝）。 | 靜止零速基準錨點：V4.0 收割之 185 個 Auto-SysID 零速錨點 ＋ 227 幀 `ego_speed_zero_calibration`（專治 V3.3 原地靜止車速 +0.173 偏移）。 | 反事實動作對照 `(a_cf)` 與開迴路擾動：V3.3 Gate A 誠實揭露左右滿舵 +5f 光流僅差 0.236 px（真值 2.435 px），催生 17 集 Auto-SysID 4,716 幀 `policy_weight=0` 專項包。 | 459 支片法證掃描踢除 34 支有效幀率 <22 FPS 之偽 30fps 幻燈片與 `MAD<0.05` 重複幀；`V3.2-MH` Row #8 硬切鏡頭揭露 MSE 模糊悖論（Flat-Mean 13.97 > Pred 12.53 dB）。 |
+| **D. 動作策略與 Guard `GF K6` DPO** — 正例：100% 人駕／0%-HUD Gold SF；負例：`K6` 攔截 | 100% 人類實駕示範（`20261225_170626` Clips A/B 1,300 幀）＋ 14 支 0%-HUD 黃金 SF 片（523.6 s，含 Ep 08 跨橋、Ep 11 綠 SUV 開鎖、Ep 12 夜間霓虹跑車，`TriLeak=0.0 s`）。 | 67 支自動棄用浪費負片（`quarantine_waste`）：逾 10 s 卡牆／陽台欄杆空轉（如 Ep 01 柱子 80 s、Ep 05 欄杆 575.7 s），Strict Anti-Cheat 直接剔除不入正例模仿池。 | 高槓桿對比負樣本：**441 幀已打包（1,691 預覽／187 區段）`GF K6` 攔截提案**（車內誤按 `Triangle` 跳車、開鎖誤踩油門）＋ **13 支修復前失敗片**（Ep 08 港灣落水、Ep 12 撞柱遭警逮捕）配對安全補丁進 DPO。 | 排除舊版 AI 影子按鍵洩漏（`RT-01` 清除 `ep=46` 3,346 假 `dpad_right` 97.4% 假陽性）與 Stage 3 神經／規則互搶震盪軌跡（Stage 4 鎖死 100% SF 主控根治）。 |
+
+<a id="zh-sec-4-stage3-training-recipe"></a>
+
+### 完整可重現訓練配方總表（Stage 1-A → Stage 1-B → Stage 2 → Stage 3）
+
+針對模型究竟怎麼分階段訓練、每個階段哪些權重解凍與凍結、具體張量維度、損失函數精確權重與最佳化超參數，表 4 給出 100% 對齊 `gcp_v3_step1_vision.py`、`gcp_v33_step2_world_model.py` 與 `models_v33.py` 原始碼的完整訓練配方。整個訓練流程採嚴格漸進解耦：先以離線四教師與 No-Skip 解碼器鍛造共享表徵（Stage 1-A）→ `.eval()` 零位元漂移凍結主幹精調狀態與 QTE（Stage 1-B）→ 以預抽 8.7 GB 潛空間快取搭配 `FlatStratifiedBatchSampler`（每 32 筆固定配給 5 筆高難邊緣樣本）及無偏驗證集溫度縮放（`T_risk = 0.45, T_btn = 0.75, T_mem = 0.35`）訓練 RoPE 世界模型與 `+1f/+5f/+10f` 顯式光流扭曲（Stage 2 & 3）。
+
+**表 4：Stage 1-A 至 Stage 3 完整可重現訓練配方（模組凍結狀態、張量形狀、精確損失公式、超參數與算力成本）**
+
+| 訓練階段 | 可訓練 vs. 凍結模組 | 輸入／輸出張量契約 | 精確損失函數與權重 | 優化器、取樣與硬體成本 | 關鍵驗收結果 |
+|---|---|---|---|---|---|
+| **Stage 1-A｜視覺編碼器聯合蒸餾** (`VisionV3_ConvNeXtFemto`) | **Train**: ConvNeXt-Femto (IN-1K) + 3-scale `18×32` neck + 5-Scale DPT Depth + 8-Class SemSeg + CenterNet Det + CLIP-512 + CamPose + 純訓練 No-Skip `SharedLatentDecoderV3` (3.58M) & `MatryoshkaHead` (0.07M) ｜ **Frozen**: 4 離線教師（預抽快取零反傳） | **In**: `image [B,3,288,512]` FP16（50% 同步水平翻轉＋亮度對比增強） ｜ **Out**: `z_wm [B,64,18,32]`, `recon [B,3,144,256]`, `depth [B,1,144,256]`, `sem [B,8,144,256]`, `det hm/wh [B,6/2,36,64]`, `clip [B,512]`, `cam_pose [B,3]` | `(25·MSE + 30·TopK25 + 5·L1 + 2.5·MSGrad3 + 0.5·SatLogPSNR)_rec + 3D_Mask·(70·MSE + 85·TopK25 + 14·L1 + 7·MSGrad4 + 1.0·LogPSNR)_dep + 2.2·CE_sem + 1.2·Focal_det + 2.0·L1_wh + 2.0·(1-cos)_clip + 0.05·Matry + 1.5·CamPose` | AdamW (`lr=6e-4, wd=1e-4, clip=2.0`), Cosine (`eta_min=1.5e-5`), `BS=48`, 14 ep × 48,000 加權樣本, BF16/FP16 AMP（FP32 Loss）；1× L4 24GB（V2.2 7.35h ~USD 8.1，V3 複用快取） | No-Skip `z_wm` 33.59 dB (Val-50) / 32.41 dB (Val-2000), Depth 25.84 dB（V2.2 82.68% d<1.25）, SemSeg 75.50% mIoU |
+| **Stage 1-B｜凍結主幹狀態與 QTE 精調** (V3.1 零漂移) | **Train**: `s1_ui_pool`, `game_state_head` (13 類), `qte_head` (4 類), `nav_road_head` (4D), `s0_route_head` (6 類), `s0_act` 頭 ｜ **Frozen**: 100% Stage 1-A 主幹、Depth、SemSeg、Det、CLIP、CamPose 鎖死 `.eval()`（0.000 位元漂移） | **In**: `image [B,3,288,512]` FP16（清洗後 125,403 幀 `v31_unified_125k_meta_clean.npz`） ｜ **Out**: `game_state [B,13]`, `qte [B,4]`, `nav_aux [B,4]`, `s0_route [B,6]`, `s0_act_cont [B,6]`, `s0_act_btn [B,10]` | `1.5·State13_BCE + 1.2·QTE4_CE + 1.0·Nav_SL1 + 0.8·GPS_BCE + 1.0·RoadCX_SL1 + 1.0·Stuck_BCE(pw=8) + 0.6·Route_CE(ls=0.1) + 1.0·PolarStick + 0.8·Btn_BCE` | AdamW (`lr=8e-4, wd=1e-3, clip=2.0`), Cosine (`eta_min=5e-5`), `BS=48`, 6 ep × 36,000 樣本；1× L4 24GB（~12 分鐘；V3.1 合計 1.97h） | val `on_foot` F1 0.4895 → **0.7711** (+28.16%), `state13` F1 0.8054, GPS MAE 0.3395, 視覺表徵 0.000 漂移 |
+| **Stage 2｜RoPE 世界模型與 11D 外生風險** (`WorldModelV33`, 2.781M) | **Train**: 3L Continuous-Time RoPE (`d=256`), 576 格 `z_vel` Cross-Attn, 32-Slot EgoMem, 11D PhysRisk MLP (1.9K), EgoSpeed, Polar Action + Conf, FiLM Flow-Warp CNN ｜ **Frozen**: `VisionV31`（預抽 8.7 GB `z_wm`＋885 KB `depth_cue`）& `SharedLatentDecoderV3` (`.eval()`) | **In**: `z_seq [B,8,64,18,32]`, `a_hist [B,8,16]`, `dt_seq [B,8]`, `intent [B,512]`, `nav_hint [B,4]`, `depth_cue [B,6]`, `obj_mem [B,32,32]` ｜ **Out**: `act_cont [B,6]`, `act_conf [B,1]`, `btn [B,10]`, `risk [B,1]`, `z_next`, `flow_1f [B,2,18,32]`, `ego_speed [B,2]`, `mem_bearing [B,2]` 等 12 項 | `2.5·PolarAct + 0.18·ConfNLL + 0.9·BtnFocal + 4.0·TriSup + 3.0·AntiClimb + 1.5·SoftBCE_Risk(T2=4×) + 0.65·EgoSpeed + 0.45·Stuck + 0.7·Traj5 + 0.75·Road + 1.2·MemAng + 0.8·MemHit + 0.25·StageDone + L_MH + L_CF` | AdamW (`lr=3.5e-4, wd=2.5e-2`, `phys_risk wd=5e-3`), Cosine, `BS=32`, `FlatStratifiedBatchSampler`（56,000 筆/ep、每批固定 5/32 `hard_edge`，14 ep 取 Ep 02）＋無偏溫度校準 `T_risk=0.45, T_btn=0.75, T_mem=0.35`；1× L4 2.08h | 未見 `ep=48` `AUC_hard` 0.3611 → **0.7226**, `ep=5016` T-Bone **0.9733**, `TriLeak` **0.00%**, Swift 實機 **4.745 ms** |
+| **Stage 3｜多視距（+1/+5/+10）與反事實監督**（純訓練附加） | **Train**: 共用 FiLM Flow-Warp 動力學核心（3× `FiLMDWSepResBlock2D`, `0.35·tanh` 殘差）於 `k ∈ {+1,+5,+10}` 展開 ＋ 2 步 rollout ＋ `a_cf` 反事實支路 ｜ **Frozen**: `SharedLatentDecoderV3` (`.eval()`) & `dis_flow_gt_v33.f16` | **In**: `h_now [B,256]`, `z_now/z_vel`, `a_exec{1,5,10}`, `dt_next{1,5,10}`, `img_now/next{1,5}_144` ｜ **Out (純訓練)**: `flow_5f/10f`, `z_pred_5/10`, `warp_rgb_1/5`, `flow_5f_cf`（部署只保留 `+1f`！） | `24·Flow1f + 16·Flow5f + 10·Flow10f + 0.2·TV + 3.0·WarpRGB1f(L1+0.4·MSGrad2) + 2.5·WarpRGB5f(L1+0.3·MSGrad2) + 1.5·Lat1f + 1.0·DecRGB1f + 0.35·Lat5f + 0.20·Lat10f + 0.7·Roll2Lat + 0.5·Roll2Px + 0.40·CF1 + 0.15·CFSep1 + 1.00·CF5 + 0.35·CFSep5`（**嚴格 0 項 +10f 像素 MSE！**） | 與 Stage 2 V3.3 端到端同步聯訓；於 3,500 幀確定性驗證集（含 53/53 實撞與 267/267 按鍵）審核；**部署額外成本 0.00 ms** | Gate B **100%** 單調光流縮放；Gate C +1/+5/+10 Warp SSIM（0.7593 / 0.5631 / 0.4903）全面擊敗 Copy-Last 與 Dumb-Blur |
+
+<a id="zh-sec-4-stage3-inference-stripping"></a>
+
+### 訓練期 vs. 推論期元件拔除總帳：Inference 時究竟拔掉哪些 Component？
+
+最後一個決定邊緣代理能否真正落地的核心工程問題是：**「訓練時掛了這麼多教師網路、像素解碼器與多步展開，實機 Inference 時到底拔掉了哪些元件？」** 在 PyTorch 訓練堆疊中，我們一共動用了約 **438M 參數**的離線教師、3.576M RGB 像素解碼器與雙倍反事實／多視距前向計算圖；但在透過 `bench_v3_coreml_ane.py` 匯出 CoreML FP16 部署至 Apple M4 Pure-ANE 時，我們明確**拔除了全部 8 個訓練專用元件（部署延遲 0.00 ms、記憶體 0 MB）**，只留下 **5 個極精簡實機模組（合計僅 8.242M 參數、磁碟約 16.8 MB、M4 Pure-ANE 4.42–5.45 ms、嚴格 0% Metal GPU）**。表 5 逐一列帳每一個被拔除與被保留的元件。
+
+**表 5：Train vs. Inference 元件拔除總帳——精確對照推論期拔除之 8 個元件（0.00 ms / 0 MB）與 Apple M4 Pure-ANE 保留之 5 個實機模組（8.242M / 4.42–5.45 ms）**
+
+| 狀態 | 元件名稱 | 參數量／體積 | 訓練期角色 vs. 拔除依據／實機職責 | M4 推論耗時與硬體 |
+|---|---|---|---|---|
+| **✂️ 拔除 #1** | DepthAnythingV2-Large 深度教師 | 335M (~670 MB FP16) | 離線抽取 125K 幀 `p2..p98` 深度真值；幾何距離感已 63× 蒸餾進 5-Scale DPT 學生頭（82.68% d<1.25），節省 ~94 ms/幀 GPU 瓶頸。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #2** | SegFormer-B0 / ADE20K SegFormer-B2 | 3.7M–27.4M (~55 MB) | 離線標註 8 類道路／車輛／建築／Class 6 水體；語意邊界已內化進 ConvNeXt-Femto ＋ 輕量 `sem_neck`（75.50% mIoU），節省 ~25–40 ms。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #3** | 獨立 YOLO11n 物件偵測教師 | 2.6M (5.49 MB CoreML) | 離線產生去小地圖 6 類框與 CenterNet 熱力圖；`VisionV31` 內建偵測頭已達 80.93% F1，共乘單次骨幹免跑第二個偵測器。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #4** | MobileCLIP-S1 雙塔教師編碼器 | ~63M (~126 MB FP16) | 離線抽取逐幀 512D 視覺與 12 類指令文字向量；實機改讀靜態 24 KB `intent_bank_clip512.json` 查表，零線上語言編碼。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #5** | OpenCV `DISOpticalFlow` & 離線 TTC 管線 | 離線快取 (~1.8 GB) | 離線產出 +1/+5/+10 光流真值與 132 錨點 Sigmoid TTC；實機由 `WorldModelV33` 單次前向直出 `flow_1f` 與 11D 風險，省去 ~12–20 ms CPU 光流。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #6** | `SharedLatentDecoderV3` No-Skip RGB 解碼器 | 3.576M (~7.2 MB FP16) | 訓練期迫使 `z_wm` 達 33.59 dB 並回傳 +1f 像素流形梯度；匯出以 `run_decoder=False` 顯式移除 `shared_decoder.*`，大砍 ~39% 視覺訓練參數（省 2.5–3.5 ms）。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #7** | `MatryoshkaHead` ＋ 2 步 Rollout & 反事實支路 | 0.070M ＋ 2× 訓練前向圖 | 純屬訓練期表徵正則化與反事實動作邊際約束；CoreML 匯出顯式排除 `matryoshka_head.*` 與雙倍假設分支。 | **0.00 ms · 0 MB** |
+| **✂️ 拔除 #8** | +5f / +10f 多視距光流扭曲訓練呼叫 | 2× 額外動力學前向 ＋ RGB Warp | 將 0.36–0.69 s 遠距動態直覺壓入共用 FiLM 動力學權重後，實機僅跑單步 `+1f flow_1f`，省下 ~1.5–2.0 ms。 | **0.00 ms · 0 MB** |
+| **⚡ 保留 #1** | `VisionV31_ConvNeXtFemto` ＋ 輕量探針頭 | 5.461M (~11.1 MB FP16) | 單次前向輸出 `z_wm [64×18×32]`、5-Scale DPT 深度（`corridorDepth9` & 6D `depth_cue`）、8 類語意、CenterNet 框、13 狀態、QTE-4 與 CamPose。 | **3.18–3.61 ms** (Pure-ANE · 0% GPU) |
+| **⚡ 保留 #2** | `WorldModelV33` ＋ 32-Slot EgoMemory | 2.781M (~5.7 MB FP16) | 3 層連續時間 RoPE 融合 8 幀歷史、因果動作與 32 槽空間雷達（0.02 ms CPU 航向旋轉），預測 `z_next_pred` 與視野外目標方位。 | **1.24–1.84 ms** (Pure-ANE · 0% GPU) |
+| **⚡ 保留 #3** | +1f 光流／車速計 ＋ 11D PhysRisk ＋ 3 層自信度 | ~2.2K（含於 WM 內） | 同一次世界模型前向同步輸出 `flow_1f`、`egoSpeed`、溫度校準 `T=0.45` 11D 碰撞機率與 OOD／動作自信度，驅動防撞降速。 | **0.00 ms 額外**（併入 WM） |
+| **⚡ 保留 #4** | 靜態 12-Intent `CLIP-512` 意圖查表銀行 | 12×512 FP16 (~24 KB) | 取代線上語言編碼器，讓 S2/S1 一鍵以 FiLM 切換巡航、尋車、閃避或開鎖高層意圖。 | **< 0.01 ms** (Host RAM) |
+| **⚡ 保留 #5** | Swift Slot 2 SF ＋ Slot 1 GF K2–K6 → `libchiaki` | 24 節點 Call Graph（17 SF / 5 GF） | 匯聚 47 欄 `ctx.obs` 執行熱載入技能鏈，經 9 階段 K6 硬白名單剔除非法按鍵（`TriLeak 0.0 s`），以 60 Hz DualSense 閉環並支援 P0 實體搶佔。 | **< 0.7 ms** (M4 CPU · 60 Hz UDP) |
+
 <a id="zh-sec-4-stage3-control-hierarchy"></a>
 
 ### 五層閉環控制階層（目標 → S2/S1 → Vision/WM → SF & GF → DualSense）、SF vs. GF 與 24 節點 Call Graph
@@ -405,7 +458,7 @@ $$
 
 > *註 4.2*: 控制權在四個階段的關鍵演變：Stage 1 由雲端/本地 VLM 直接按鍵 → Stage 2 由 V2.2 搭配 95K 行單體 Swift 規則 → Stage 3 採 0.80 門檻混合切換（引發雙系統拉鋸）→ **Stage 4 鎖定 100% SF 接管（`takeoverActConf = 1.01`）**，讓 Vision/WM 轉為純粹的 60 Hz 物理感測器與背景 Shadow DPO 評估器！
 
-**表 3：Skill FSM（SF，Slot 2）與 Guard FSM（GF，Slot 1）正交分工對照——消除 17×9×5 狀態爆炸（來源：fsm_callgraph_hierarchy.json）**
+**表 6：Skill FSM（SF，Slot 2）與 Guard FSM（GF，Slot 1）正交分工對照——消除 17×9×5 狀態爆炸（來源：fsm_callgraph_hierarchy.json）**
 
 | 架構維度 | Skill FSM（SF · Slot 2 技能狀態機） | Guard FSM（GF · Slot 1 守衛狀態機） |
 |---|---|---|
@@ -422,41 +475,30 @@ $$
 
 > *註 4.3*: 核心靜態呼叫圖（`fsm_call_graph.json`）共含 24 節點、17 SF、5 GF（K2–K6）、9 組 K6 遮罩與 60 條有向邊（14 Call、14 Return、4 Loop、17 SF→GF、5 GF K3→SF、6 進出管線），另在 Stage 4 熱掛載 `evade_police_sf`（0.08 ms 警星比對）與 `swim_to_shore_sf` 兩支活命技能，零重疊幾何佈局通過 `CallGraphLayoutGeometryTests.swift` 驗證。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-24] 人機決策點 #4：大刀瘦身 -74.1% Swift 程式碼並轉向無頭架構，換取十倍除錯速度**
+> **[VIC_DECISION] 人機決策點 #4：大刀瘦身 -74.1% Swift 程式碼並轉向無頭架構，換取十倍除錯速度 (2026-12-24)**
 >
 > 當專案在五天內膨脹至 83 個 Swift 檔、95,368 行程式碼並同時開著兩個重複網頁介面時，Vic 直接叫停功能堆疊：「*以後不要再開啟 app 介面了，太浪費 CPU。*」並要求先畫出清楚的系統架構 SVG 再動手重構。
 >
 > 在 Vic 拍板下，團隊將舊版 CV/BEV/Gemini 引擎全數歸檔至 Google Drive，把 Swift 精簡為 24 檔 / 24,711 行（-74.1%）的無頭選單列主機，並導入 JavaScriptCore 熱載入極簡 FSM 核心——讓每次修復驗證從數十分鐘縮短到數十秒。
 >
-> **Takeaway**: 敢於親手砍掉自己前幾天寫的 7 萬行程式碼，直接決定了最後 48 小時的進化密度。
+> *Takeaway*: 敢於親手砍掉自己前幾天寫的 7 萬行程式碼，直接決定了最後 48 小時的進化密度。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-24 — 12-25] 人機決策點 #5：定名 SF / GF 分層、發明 K6 階段硬遮罩、抓出主角自檢並融合小地圖與 3D**
+> **[VIC_DECISION] 人機決策點 #5：定名 SF / GF 分層、發明 K6 階段硬遮罩、抓出主角自檢並融合小地圖與 3D (2026-12-24 — 12-25)**
 >
 > Vic 親自定名 **Skill FSM（SF，負責完成技能）** 與 **Guard FSM（GF，負責絕對安全）** 的二元架構，並提出最關鍵的 **GF K6 階段硬動作遮罩**構想：「*看到三角形就只剩下三角形可以按，開車就只有 R2/L2 跟 L，讓每個階段的動作很局限。*」這項設計在 60 Hz 輸出層以硬白名單直接剝除非法按鍵——例如 `driving` 階段嚴格只允許 `["lx", "r2", "l2"]` 且 `allowButtons = []`，從數學上永久消滅高速跳車（`TriLeak = 0.00%`）。
 >
 > 此外，Vic 在檢視即時畫面疊層時一眼抓出模型「*常常會把主角當作是一個物體擺在前方*」與鏡頭鏡像方向問題，並直接指定將「**小地圖箭頭 + GPS 航向 + 3D 深度**」融合成三合一走廊駕駛，直接催生了 `MINIMAP_3D_SYNC_REPORT.md` 的量化突破：我們測出 GTA 小地圖旋轉比 3D 視角多出 **+235.6 ms 彈簧阻尼延遲**（絕不可對小地圖角度做微分！），且小地圖轉彎提示比 3D 路口開口提早中位數 0.40 s（P90 5.77 s），若無 3D 走廊閘門把關會有 **57.24% 提早撞牆風險**。
 >
-> **Takeaway**: 神經網路擅長連續 3D 深度、語義與物理風險估計；符號式 Skill FSM 與 K6 硬護盾擅長精準離散時序與不可逾越的安全邊界——兩者結合才構成可靠的神經符號代理。
+> *Takeaway*: 神經網路擅長連續 3D 深度、語義與物理風險估計；符號式 Skill FSM 與 K6 硬護盾擅長精準離散時序與不可逾越的安全邊界——兩者結合才構成可靠的神經符號代理。
 
 > **[Interactive Explorable Module: `stage3_control_sandbox`]** — **互動控制沙盒：多步前瞻 (+1/+5/+10)、Flow-Warp、11D 風險閘門與 Skill FSM 呼叫圖**
 > Tab A 切換夜間車流、港灣水域與烈日車頂場景拖曳前瞻步數；Tab B 點擊 24 節點 Skill FSM 檢視 K6 動作白名單遮罩與轉移邏輯。
 
-#### Stage 3 關鍵突破實證（3 支代表片段）：+1/+5/+10 光流扭曲、實機撬鎖與一條龍偷車
+**Stage 3 關鍵突破實證（3 支代表片段）：+1/+5/+10 光流扭曲、實機撬鎖與一條龍偷車** — *三段最具代表性的實機證據：破解長視距模糊的光流扭曲、精準命中紅區的開鎖 QTE，以及 12 秒全自動尋車開走技能鏈。*
 
-*三段最具代表性的實機證據：破解長視距模糊的光流扭曲、精準命中紅區的開鎖 QTE，以及 12 秒全自動尋車開走技能鏈。*
-
-- **[Video · 0:08 · 1280×720] [Stage 3 V3.3 光流扭曲突破：100 幀主動運動多步（+1/+5/+10）收斂實證](https://drive.google.com/file/d/1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_v33_flow_warp_demo.mp4) (`vid_s3_v33_flow_warp_demo`)
-  - **關鍵問題點**: 只看 +1 步太近視，拉長到 +10 步傳統像素解碼卻會糊成一團（MSE 模糊悖論），該怎麼讓 8M 小模型看遠又看清？
-  - **必看亮點**: 觀察 0:01–0:07 四象限對比：V3.3 以預測光流場扭曲畫面，讓 t-1、t-5、t-10 三個起點同步收斂到同一目標幀 T*，夜間與白天車流線條皆維持銳利並擊敗 Copy-Last。
-  - **促成突破**: 搭配 11D 外生純物理風險頭破解 53/53 空檔滑行作弊陷阱，將未見碰撞 AUC_hard 從 0.361 拉升至 0.723，延遲維持 5.45 ms。
-- **[Video · 0:04 · 426×240] [Stage 3 Skill FSM 突破：精準開鎖／熱接 QTE R-Ring 實機驗證](https://drive.google.com/file/d/1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_qte_lockpick.mp4) (`vid_s3_fsm_qte_lockpick`)
-  - **關鍵問題點**: 毫秒級右搖桿 R-Ring 開鎖 QTE 與多鍵互動，為何純端到端神經策略反覆卡死失敗？
-  - **必看亮點**: 緊盯 0:00.4 紅車門邊跳出粉色 R-Ring 開鎖熱區，Skill FSM 於 0:01.3 精準命中開門、0:02.2 登車，並在 0:03.1 順暢起步駛離。
-  - **促成突破**: 證實 Vic「神經感知 + 符號式 Skill FSM / Guard FSM K6 動作遮罩」分層架構的威力，一舉打通最頑固的離散互動關卡。
-- **[Video · 0:12 · 426×240] [Stage 3 完整技能鏈：Skill FSM 實機尋車、攀登與偷車閉迴路首勝](https://drive.google.com/file/d/1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_steal_car_live.mp4) (`vid_s3_fsm_steal_car_live`)
-  - **關鍵問題點**: 如何把步行尋車、靠門互動、拉出駕駛與接管開走串成一條可熱重載且不卡死的實機技能鏈？
-  - **必看亮點**: 鎖定 0:01–0:04 角色沿大馬路鎖定大型廂型貨車逼近，0:08 攀上駕駛室直接將 NPC 司機拉下車，0:11 完整接管貨車開上大道。
-  - **促成突破**: 搭配砍掉 74.1% 冗餘 Swift 程式與免重編 YAML/JS 熱載入，開啟「由穩定 FSM 生產乾淨實機軌跡反哺 V4.0 神經模型」的正循環。
+- **Stage 3 V3.3 光流扭曲突破：100 幀主動運動多步（+1/+5/+10）收斂實證** (`vid_s3_v33_flow_warp_demo`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_v33_flow_warp_demo.mp4) | [Google Drive](https://drive.google.com/file/d/1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx/view)
+- **Stage 3 Skill FSM 突破：精準開鎖／熱接 QTE R-Ring 實機驗證** (`vid_s3_fsm_qte_lockpick`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_fsm_qte_lockpick.mp4) | [Google Drive](https://drive.google.com/file/d/1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO/view)
+- **Stage 3 完整技能鏈：Skill FSM 實機尋車、攀登與偷車閉迴路首勝** (`vid_s3_fsm_steal_car_live`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_fsm_steal_car_live.mp4) | [Google Drive](https://drive.google.com/file/d/1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R/view)
 
 ---
 
@@ -474,19 +516,19 @@ $$
 
 12 月 25 日實機閉環測試揭露了所謂的**「混合策略拉鋸戰（Hybrid Policy Tug-of-War）」**：當我們允許 V3.3 在 `ActConf >= 0.80` 時接管方向盤與油門，未經負樣本 DPO 訓練的神經動作頭頻繁輸出 2% 龜速油門或幽靈煞車，與外層走廊規則彼此抵銷。壓垮駱駝的最後一根稻草發生於 17:26——一輛黑色 CORKED WINES 廂型車在距離噴漆廠僅剩 484 英尺 的暗色高架橋下卡住柱子，昏暗光線導致 VisionV31 單幀閃爍成 `s1State = "on_foot"`（觸發 K6 歸零油門煞車），同時**對向駛過的車流光流竟把 V3.3 的神經車速表 `egoSpeed` 騙成 0.29**（高於 0.05 卡死門檻），讓倒車脫困規則完全失明！
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-25 05:05–09:28 UTC] 人機決策點 #6：終結雙系統互搶鎖定 100% SF 接管，並設計 PS5 租約佇列與無序選單圖譜**
+> **[VIC_DECISION] 人機決策點 #6：終結雙系統互搶鎖定 100% SF 接管，並設計 PS5 租約佇列與無序選單圖譜 (2026-12-25 05:05–09:28 UTC)**
 >
 > 看透 17:26 高架橋柱卡死背後的神經與規則內耗後，Vic 直接拍板：「*是不是 100% 給 SF 接管比較好？*」將 `takeoverActConf` 鎖死至 1.01，把 V3.3 精準定位為 (a) 60 Hz 純物理感測器與 (b) 背景 Shadow 對比資料收集器，並特別要求在論文中誠實寫下為何不能過度信任未校準的神經策略頭。
 >
 > 同日針對多代理互搶單台 PS5 與脆弱選單腳本，Vic 提出「單機 PS5 租約登記排程（`ps5_lease_broker.py`）」讓實機執行與離線剪片分析平行滿載，並指定建立不依賴固定選單排序、不靠脆 OCR 的視覺圖示匹配器（`navigate_menu_atlas`）。
 >
-> **Takeaway**: 先讓單一主控權清晰無內耗、資源排程零互踩，系統才能進入穩定可量測的科學迭代。
+> *Takeaway*: 先讓單一主控權清晰無內耗、資源排程零互踩，系統才能進入穩定可量測的科學迭代。
 
 <a id="zh-sec-5-stage4-s15-objective"></a>
 
 ### 反作弊目標函數 S15 與 1 Hz 即時活力曲線 V(t)
 
-**Eq. (5)**:
+**Eq. (5)**
 
 $$
 S_{15} = \max(0,\, 5 - T_{\text{dead}}) \cdot \left[ U_{\text{eff}} \sum_k W_k \left(\frac{3.0}{\max(T_k, 0.5)}\right)^2 + 150\sqrt{B_{\text{found}} B_{\text{fixed}}}\,\rho_{\text{proof}} \right] M_{\text{combo}} M_{\text{novelty}} M_{\text{sys}} - 400\max(0,\, T_{\text{dead}} - 5)^2
@@ -498,13 +540,13 @@ $$
 - `$W_k,\; U_{\text{eff}}$`: 有效遊玩佔比 $U_{\text{eff}}$ 乘上里程碑權重（偷車 +150、點火換位 +200、設噴漆廠 GPS +400、GPS 每推進 100 英尺 +50、入庫 0%-HUD V4 片 +800、**端到端賣車 +3,000**），且完成越快平方加權越高。
 - `$V(t) = 0.65V(t-1) + 0.35r(t)$`: 1 Hz 即時活力曲線（`V3LiveVitalityScoreTracker.swift`，< 0.05 ms CPU），由進度(0–60)+安全(0–25)+階段(0–15)-卡死懲罰(0–100)+脫困加分(+20) 計算；當 $V(t) < 40$ 或 10 秒斜率 $< -12$ 自動觸發 Survival SF，逮捕／死亡／跳車瞬間壓至 $\le 5$。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-25 09:42–11:03 UTC] 人機決策點 #7：口述 S15 反作弊目標函數、反轉死機為生存學習並叫停過早訓練 V4.0**
+> **[VIC_DECISION] 人機決策點 #7：口述 S15 反作弊目標函數、反轉死機為生存學習並叫停過早訓練 V4.0 (2026-12-25 09:42–11:03 UTC)**
 >
 > Vic 親自口述了 $S_{15}$ 的核心配方（有效遊玩佔比、里程碑平方速度加權、找到問題乘修掉問題、乘上 `(5 - 死機時間)` 且被警察抓視同死亡），並拋出翻轉全局的視角：「*往好處想，每個狀況都是你可以學習如何處理的事情*」——將原本被視為浪費的卡死與警捕轉化為主動練兵的 Active Survival SF，再搭配 1 Hz CPU 風格的 EMA 活力曲線 $V(t)$。
 >
 > 當 AI 群準備立刻送 V4.0 上雲端訓練時，Vic 踩下最關鍵的戰略煞車：「*感覺還不用訓練？等到我們都順暢、資料都驗過。*」定下 10 分鐘實跑 + 5 分鐘 F1 進站檢討的 12 小時衝刺節奏，避免把 GPU 預算燒在未驗證資料上。
 >
-> **Takeaway**: 目標函數的結構直覺與「先驗資料、後開 GPU」的耐心，是 Stage 4 資料飛輪得以成立的核心。
+> *Takeaway*: 目標函數的結構直覺與「先驗資料、後開 GPU」的耐心，是 Stage 4 資料飛輪得以成立的核心。
 
 > **[Interactive Explorable Module: `stage4_objective_flywheel`]** — **互動系統飛輪：反作弊 S15 目標函數、100% SF 接管與 60 Hz 潔淨 V4.0 資料引擎**
 > 展示實機執行如何經由 1 Hz 活力監控、四級像素鑑識（攔截 34 支假 30FPS 幻燈片）與 DAgger 自動收割，反哺下一代 V4.0 世界模型。
@@ -527,7 +569,7 @@ $$
 
 在把衝刺影片餵給 V4.0 之前，我們對歷史累積的 459 支（295 支獨立）MP4 跑了一輪四級像素鑑識審計（`VIDEO_DATASET_VALUE_REPORT.md`），結果抓出兩個震驚全場的底層真相：(1) 舊版 `@MainActor` 節流搭配 `ffmpeg -r 30` 竟默默製造了 **34 支帳面 30 FPS、實質只有 1.0–4.0 獨立影格的假幻燈片**——若拿來算光流將徹底毒害動態預測，全數降級封存；(2) 升級非阻塞原生 60 Hz 錄影後，奇偶影格差分證實 **PS5 上的 GTA VI 正運行在 30 FPS 畫質模式**（每 2 幀 60Hz 封包才出現 1 張新 3D 渲染），因此 28 支乾淨片段（7,378 獨立幀）全數誠實歸類為 `TIER_B_SILVER_30FPS_USABLE`，`TIER_A_GOLD_60FPS_TRAIN` 保持 0 支，直到手動切換主機效能模式！同時我們也隔離了 5 支遭遊戲劇情「反盜竊 Pfister 電動車自動鎖門開去警局」劫持的毒片。
 
-**表 4：Stage 4 自動化 V3.4/V4.0 資料收割引擎（harvest_v34_training_data.py）六大類別設計與首波 8,969 幀分片現況**
+**表 7：Stage 4 自動化 V3.4/V4.0 資料收割引擎（harvest_v34_training_data.py）六大類別設計與首波 8,969 幀分片現況**
 
 | 收割分片類別 | 核心學習任務與標註設計 | 首波預覽收割量 | V4.0 目標增量 | 解決的歷史痛點 |
 |---|---|---|---|---|
@@ -538,30 +580,19 @@ $$
 | `hierarchical_skill_transitions` | 12 種標準 SF 技能切換與已驗證 `stage_done = 1` 邊界幀 | 3,577 樣本 (85 集) | 6,000 幀 | 訓練 V4.0 12-SF 技能路由與子目標完工判斷 |
 | `auto_sysid_counterfactual_packs` | 寬路 S 型轉向與急加減速包，標註 **`policyWeight = 0`** 專訓世界模型光流 | 17 集 (4,716 `pw=0` 幀) | 10,000 幀 | 打破直行慣性共線性（修補 Gate A 0.236 px）而不污染駕駛策略 |
 
-#### Stage 4 修復前後關鍵實證（3 支代表片段）：港灣落水與警捕錯題 → Epoch 12 夜間黃金反彈
+**Stage 4 修復前後關鍵實證（3 支代表片段）：港灣落水與警捕錯題 → Epoch 12 夜間黃金反彈** — *前兩支揭示為何必須改寫防作弊計分並回收失敗錯題，第三支展示修補後在夜間霓虹車流創下 Strict Anti-Cheat 4,904 分新高。*
 
-*前兩支揭示為何必須改寫防作弊計分並回收失敗錯題，第三支展示修補後在夜間霓虹車流創下 Strict Anti-Cheat 4,904 分新高。*
+- **Stage 4 修復前證據（Epoch 08）：混濁港灣落水漏判導致活力崩跌** (`vid_s4_before_fix_harbor_water`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_before_fix_harbor_water.mp4) | [Google Drive](https://drive.google.com/file/d/1O9bSSTJqo253K4QJPOAgusH-zMmaCndC/view)
+- **Stage 4 修復前證據（Epoch 12）：一星警車追逐撞牆遭逮捕（DAgger 難例）** (`vid_s4_before_fix_police_busted`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_before_fix_police_busted.mp4) | [Google Drive](https://drive.google.com/file/d/1w5wwKR9Dn75a0PagUglya8yIY-DSyP7q/view)
+- **Stage 4 黃金壓軸（Epoch 12）：夜間霓虹銀色斜背跑車開鎖與車流穿梭** (`vid_s4_gold_epoch12_night_fastback`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_gold_epoch12_night_fastback.mp4) | [Google Drive](https://drive.google.com/file/d/1D0xH8Jfp7skePMYSMund3m4Gs-qwqFDV/view)
 
-- **[Video · 0:10 · 1280×720] [Stage 4 修復前證據（Epoch 08）：混濁港灣落水漏判導致活力崩跌](https://drive.google.com/file/d/1O9bSSTJqo253K4QJPOAgusH-zMmaCndC/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_harbor_water.mp4) (`vid_s4_before_fix_harbor_water`)
-  - **關鍵問題點**: 為什麼換成綠色混濁港灣水域，原本訓練在湛藍海面的水域分類器就徹底失明，害系統在原地游到活力歸零？
-  - **必看亮點**: 整段 0:01–0:09 角色泡在遊艇旁的綠色港灣反覆原地划水卻完全沒觸發上岸救援，單次事故造成 38 秒水域死區並把 Epoch 08 終分拖入負數（-18.8）。
-  - **促成突破**: 驗證 Stage 4 誠實目標函數 S15 的診斷威力：自動錄下 10 秒 0%-HUD 證據並打包進 DAgger 錯題本，立即觸發水域補丁與游回岸邊技能。
-- **[Video · 0:10 · 1280×720] [Stage 4 修復前證據（Epoch 12）：一星警車追逐撞牆遭逮捕（DAgger 難例）](https://drive.google.com/file/d/1w5wwKR9Dn75a0PagUglya8yIY-DSyP7q/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_police_busted.mp4) (`vid_s4_before_fix_police_busted`)
-  - **關鍵問題點**: 一星通緝追逐下撞柱卡死遭警方拉下車逮捕，為何過去盲目加訓模型反而越訓越容易「找牆貼靠耍小聰明」？
-  - **必看亮點**: 0:01 銀色休旅車冒煙猛撞餐廳廊柱且雷達紅藍閃爍，0:04–0:07 動彈不得，0:09 警員衝上前拉開車門舉槍逮捕，全程同步錄下 60Hz 手把動作日誌。
-  - **促成突破**: 促使 Vic 踩下「暫停盲目訓模型、先改寫防作弊考卷 S15 與 100% SF 接管」的戰略煞車，並將每次被捕自動轉化為 V4.0 逃逸負樣本。
-- **[Video · 0:45 · 1280×720] [Stage 4 黃金壓軸（Epoch 12）：夜間霓虹銀色斜背跑車開鎖與車流穿梭](https://drive.google.com/file/d/1D0xH8Jfp7skePMYSMund3m4Gs-qwqFDV/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_gold_epoch12_night_fastback.mp4) (`vid_s4_gold_epoch12_night_fastback`)
-  - **關鍵問題點**: 在反作弊最嚴格的 Epoch 06+ 計分標準下，100% SF 接管與主動生存護盾能否克服最困難的夜間霓虹車流並寫下新高？
-  - **必看亮點**: 完整 45 秒夜間實戰：0:04 暗巷尋得銀色斜背跑車開鎖上車、0:15 駛過綠光霓虹高樓大道、0:28 穿越密集夜間路口車陣、0:40 駛入紫紅霓虹地下道，寫下 4,904 分與 0 秒被捕紀錄。
-  - **促成突破**: 為 V4.0 因果光流世界模型補足最稀缺的夜間高光與密集車流黃金分片（累計 14 段 523.6 秒 0%-HUD 黃金素材），正式開啟 Stage 5。
-
-> **⚠️ [誠實限制與警訊 · Honest Caveat · 2026-12-25 22:00 UTC+8] Stage 4 誠實計分盤點：24 次偷車、17 次 GPS、19 次脫困，但賣車仍為 0**
+> **[WARNING] Stage 4 誠實計分盤點：24 次偷車、17 次 GPS、19 次脫困，但賣車仍為 0 (2026-12-25 22:00 UTC+8)**
 >
 > 我們堅持零美化原則：截至 Epoch 12 結束，系統已穩定重現偷車（24 次）、GPS 鎖定（17 次）與生存脫困（19 次），且全程達成 **`TriLeak = 0.0 s`** 與 Epoch 12 **0.0 s 撞牆廢片**；但**端到端開進 Pay 'n' Spray 並完成賣車入帳目前仍為 0 次**。
 >
 > 全 12 輪累積的五大死機黑洞依序為：靜止停滯 `stationary_stall`（504 s，如黃頂 Ryder `(R)` 環與旅館玻璃凹槽）、水域 `water`（467 s，主因 Ep 09 Slot-2 運河跌落）、意外暫停 `unintended_pause`（343 s）、撞牆卡柱 `wall_pin`（173 s）與逮捕死亡 `busted_wasted`（91 s）。這正是我們拒絕提前燒錢訓 V4.0 的原因。
 >
-> **Takeaway**: 唯有先在 Stage 5 補齊首筆賣車閉環、60Hz 效能模式與 +60,000 幀高純度資料，V4.0 訓練才具備十倍槓桿。
+> *Takeaway*: 唯有先在 Stage 5 補齊首筆賣車閉環、60Hz 效能模式與 +60,000 幀高純度資料，V4.0 訓練才具備十倍槓桿。
 
 ---
 
@@ -577,7 +608,7 @@ $$
 
 ### V4.0 四大架構升級：從根本解開 Gate A 慣性捷徑與單步抖動
 
-**Eq. (6)**:
+**Eq. (6)**
 
 $$
 \mathbf{u}_k = \underbrace{\mathbf{u}_{\text{inertia}}\!\big(\mathbf{h}_t, \mathbf{z}_t, \mathbf{z}_{\text{vel}}, \Delta t_k\big)}_{\partial \mathbf{u}_{\text{inertia}} / \partial \mathbf{a}_{\text{exec}} \equiv 0} + \underbrace{\Delta\mathbf{u}_{\text{action}}\!\big(\operatorname{sg}(\mathbf{z}_t),\; \mathbf{a}_{\text{exec}},\; \operatorname{sg}(\mathbf{v}_{\text{ego}}),\; \Delta t_k\big)}_{\mathbf{a}_{\text{exec}}=\mathbf{0} \;\Rightarrow\; \Delta\mathbf{u}_{\text{action}} \equiv \mathbf{0}}
@@ -591,18 +622,18 @@ $$
 
 **V4.0 畢業驗收硬門檻與目前待解阻塞項**
 
-- **硬體與部署紅線：Apple M4 Pure-ANE < 6.0 ms（0% Metal GPU）** `[L0 Gate]`: `WorldModelV40_CausalFlow_ActionChunk`（< 3.1M）搭配升級後視覺編碼器（評估統一 ADE20K 水體重蒸餾與 DINOv2/SigLIP2 凍結特徵蒸餾），全輸出頭 FP16 誤差 < 0.005。
-- **物理因果與風險門檻：Gate A > 1.5 px、AUC_hard >= 0.85、零速偏移 < 0.03** `[Physics]`: 徹底根治 V3.3 的橫向反事實疲軟（0.236 → >1.5 px）與靜止車速假值（0.17–0.21 → <0.03），並確保 Phase B 訓練對物理頭零漂移。
-- **阻塞項 A：切換 PS5 GTA VI 至 60 FPS 效能模式（解鎖 TIER_A）** `[Blocked · Vic]`: 目前 28 支乾淨片全受限於 30Hz 畫質模式（`TIER_A = 0`），需 Vic 手動切換主機設定。
-- **阻塞項 B：攻克首筆 Pay 'n' Spray 賣車與多店冷卻輪轉** `[In Progress]`: Vic 特別提醒同家噴漆廠賣完車後會進入冷卻時間，因此 V4.0 與 SF 需支援動態切換更遠分店，並以「JS SF 接管率下降 > 50%」作為規則退役 KPI。
+- [L0 Gate] **硬體與部署紅線：Apple M4 Pure-ANE < 6.0 ms（0% Metal GPU）**: `WorldModelV40_CausalFlow_ActionChunk`（< 3.1M）搭配升級後視覺編碼器（評估統一 ADE20K 水體重蒸餾與 DINOv2/SigLIP2 凍結特徵蒸餾），全輸出頭 FP16 誤差 < 0.005。
+- [Physics] **物理因果與風險門檻：Gate A > 1.5 px、AUC_hard >= 0.85、零速偏移 < 0.03**: 徹底根治 V3.3 的橫向反事實疲軟（0.236 → >1.5 px）與靜止車速假值（0.17–0.21 → <0.03），並確保 Phase B 訓練對物理頭零漂移。
+- [Blocked · Vic] **阻塞項 A：切換 PS5 GTA VI 至 60 FPS 效能模式（解鎖 TIER_A）**: 目前 28 支乾淨片全受限於 30Hz 畫質模式（`TIER_A = 0`），需 Vic 手動切換主機設定。
+- [In Progress] **阻塞項 B：攻克首筆 Pay 'n' Spray 賣車與多店冷卻輪轉**: Vic 特別提醒同家噴漆廠賣完車後會進入冷卻時間，因此 V4.0 與 SF 需支援動態切換更遠分店，並以「JS SF 接管率下降 > 50%」作為規則退役 KPI。
 
-> **👤 [作者關鍵決策 · Vic's Decision · 2026-12-25 13:59 UTC] 人機決策點 #8：點出 Pay 'n' Spray 多店冷卻經濟學，定義 V4.0 真實開放世界驗收標準**
+> **[VIC_DECISION] 人機決策點 #8：點出 Pay 'n' Spray 多店冷卻經濟學，定義 V4.0 真實開放世界驗收標準 (2026-12-25 13:59 UTC)**
 >
 > 在規劃 Stage 5 連續賣車閉環時，Vic 憑對 GTA 經濟機制的敏銳觀察提醒團隊：每間 Pay 'n' Spray 買下一輛車後會進入冷卻時間，因此真實長跑不可能反覆把車開回同一間最近的分店，後續回合必須動態導航至更遠的分店——且長距離跨區駕駛本身應給予更高的駕駛價值權重。
 >
 > 這項人類領域洞察直接改寫了 V4.0 的路線圖設計：加入多店冷卻輪轉路由器（`V4-07`）、堅持 PS5 60 FPS 效能模式（`V4-03`）與 3 輪 15 分鐘 HG-DAgger 人工救車（`V4-06`），並將「規則接管率下降逾 50%」定為 V4.0 畢業門檻。
 >
-> **Takeaway**: 真實遊戲世界的經濟與規則細節，永遠需要熟悉遊戲的人類設計者把關，才不會讓代理在錯誤假設上過度優化。
+> *Takeaway*: 真實遊戲世界的經濟與規則細節，永遠需要熟悉遊戲的人類設計者把關，才不會讓代理在錯誤假設上過度優化。
 
 <a id="zh-sec-6-stage5-strengthening-levers"></a>
 
@@ -610,33 +641,14 @@ $$
 
 **直接對應 V3.3 實測瓶頸與 models_v40.py 實作的五大強化槓桿**
 
-1. **齊次零點因果光流分解（打破 95% 視覺慣性捷徑）** `[Lever 1]`: 針對 V3.3 Gate A 左右反打在 `+5f` 僅差 0.236 px（真值 2.435 px）的瓶頸，在 `models_v40.py` 以 `HomogeneousActionDeltaFlowHead` 強制零動作輸入歸零（FP16 精確 0.0）並搭配水平鏡像對稱損失 `L_cf_sym`，目標推升反事實分歧 > 1.50 px。
-2. **H = 4 連續動作區塊（Action Chunking）＋ 時間集成平滑** `[Lever 2]`: 一次預測未來 4 步極座標搖桿與油門／煞車 `act_chunk [B, 4, 6]` 並於推論端重疊加權平滑，徹底消除單步回歸抖動，同時透過 `act_cont = act_chunk[:, 0, :]` 100% 相容既有 CoreML 合約。
-3. **PS5 60 Hz 效能模式 ＋ 潔淨人駕 / Auto-SysID / 零速錨點配比** `[Lever 3]`: 切換 60 Hz 效能模式解鎖真 60 FPS 光流並擴增至 182K 幀，混入 `policy_weight = 0` 的開迴路 S 彎識別包（專訓世界模型而不教壞策略）與靜止零速錨點 `L_zero_spd`，將 V3.3 的靜止車速偏移從 +0.173 壓低至 < 0.030。
-4. **兩階段解耦訓練（Phase A 純物理 → Phase B 鎖死物理專訓策略）** `[Lever 4]`: V3.3 聯合訓練在 Ep 04 後發生嚴重梯度拉扯（動作 MAE 續降至 0.0445，未見實撞 `AUC_hard` 卻由 0.778 跌至 0.328）。V4.0 在 `gcp_v40_step2_world_model.py` 將 Phase A（Ep 1–5 純物理）峰值以 `.eval()` 嚴格凍結（0.000000 漂移），再於 Phase B（Ep 6–14）獨立收斂策略與 12-SF 技能路由。
-5. **主動難例挖掘：將 Guard FSM K6 攔截日誌轉為對比 DPO 偏好對** `[Lever 5]`: 純行為複製（BC）學不到安全負邊界；V4.0 以 `L_k6_dpo` 邊際損失直接對比「被 K6 剝離的危險神經提案」與「SF+K6 核准的安全動作」（已累積 1,691 樣本、目標 12K 幀），把護盾紀律蒸餾回神經權重。
+1. [Lever 1] **齊次零點因果光流分解（打破 95% 視覺慣性捷徑）**: 針對 V3.3 Gate A 左右反打在 `+5f` 僅差 0.236 px（真值 2.435 px）的瓶頸，在 `models_v40.py` 以 `HomogeneousActionDeltaFlowHead` 強制零動作輸入歸零（FP16 精確 0.0）並搭配水平鏡像對稱損失 `L_cf_sym`，目標推升反事實分歧 > 1.50 px。
+2. [Lever 2] **H = 4 連續動作區塊（Action Chunking）＋ 時間集成平滑**: 一次預測未來 4 步極座標搖桿與油門／煞車 `act_chunk [B, 4, 6]` 並於推論端重疊加權平滑，徹底消除單步回歸抖動，同時透過 `act_cont = act_chunk[:, 0, :]` 100% 相容既有 CoreML 合約。
+3. [Lever 3] **PS5 60 Hz 效能模式 ＋ 潔淨人駕 / Auto-SysID / 零速錨點配比**: 切換 60 Hz 效能模式解鎖真 60 FPS 光流並擴增至 182K 幀，混入 `policy_weight = 0` 的開迴路 S 彎識別包（專訓世界模型而不教壞策略）與靜止零速錨點 `L_zero_spd`，將 V3.3 的靜止車速偏移從 +0.173 壓低至 < 0.030。
+4. [Lever 4] **兩階段解耦訓練（Phase A 純物理 → Phase B 鎖死物理專訓策略）**: V3.3 聯合訓練在 Ep 04 後發生嚴重梯度拉扯（動作 MAE 續降至 0.0445，未見實撞 `AUC_hard` 卻由 0.778 跌至 0.328）。V4.0 在 `gcp_v40_step2_world_model.py` 將 Phase A（Ep 1–5 純物理）峰值以 `.eval()` 嚴格凍結（0.000000 漂移），再於 Phase B（Ep 6–14）獨立收斂策略與 12-SF 技能路由。
+5. [Lever 5] **主動難例挖掘：將 Guard FSM K6 攔截日誌轉為對比 DPO 偏好對**: 純行為複製（BC）學不到安全負邊界；V4.0 以 `L_k6_dpo` 邊際損失直接對比「被 K6 剝離的危險神經提案」與「SF+K6 核准的安全動作」（已累積 1,691 樣本、目標 12K 幀），把護盾紀律蒸餾回神經權重。
 
 > **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5（V4.0）活路線圖與互動任務看板**
 > 直接讀取 src/data/roadmap_v4.json（4 大里程碑、14 項具體驗收任務）。支援篩選狀態／負責人、於瀏覽器預覽切換任務進度，並一鍵匯出更新後的 roadmap_v4.json 提交回 git。
-
-### Stage 5 V4.0 活路線圖任務表 (`roadmap_v4.json`, v4.0-live-2026-12-25)
-
-| ID | Status | Priority | Owner | Task | Metric Target |
-|---|---|---|---|---|---|
-| `V4-01` | `done` | `P0` | Joint | 鎖定 100% SF + GF K6 主控、上線 S15 目標函數與 12Hr Sprint (Ep 01–12) | 94 clips audited, 14 Gold (523.6s, 100% 0%-HUD), 0.0s TriLeak, 27 Drive-verified |
-| `V4-02` | `done` | `P0` | AI Swarm | 完成 V4.0 隔離架構程式碼與首批 8,969 幀（3.97 GB）Drive 訓練分片 | 8,969 frames (3.9676 GB <= 4.0 GB cap), 441 K6-neg, 128 zero-speed, 1,432 risk-pos |
-| `V4-03` | `blocked` | `P0` | Vic | 將 PS5 GTA VI 顯示設定切換為 60 FPS 效能模式（解鎖 TIER_A 資料） | True unique FPS >= 48 FPS verified by K1 Pre-Flight Gate; TIER_A_GOLD_60FPS_TRAIN > 0 |
-| `V4-04` | `in_progress` | `P0` | Joint | 攻克 Ep 01–12 前四大死機黑洞並完成首筆 Pay 'n' Spray 端到端賣車 | sells: 0 -> >= 1 verified clean sell/epoch; T_dead < 1.5 min; U_eff >= 65% |
-| `V4-05` | `in_progress` | `P0` | AI Swarm | 持續透過自動化收割管線補齊 +60,000 幀六大金級分片（總量 ~182K） | +60,000 verified 0%-HUD frames; 0% fake-30FPS; 0% Pfister EV / HUD contamination |
-| `V4-06` | `planned` | `P0` | Vic | 執行 3 輪 15 分鐘 USB-C DualSense HG-DAgger 人工救車補採 | >= 45 targeted human recovery spans (incl. >= 10 clean garage bay entries) |
-| `V4-07` | `planned` | `P1` | AI Swarm | 導入多店 Pay 'n' Spray 冷卻輪轉路由與 UI-TARS / VLM 靜態選單外包 | >= 95% menu/GPS lock success without fragile coordinate heuristics; multi-shop routing active |
-| `V4-08` | `planned` | `P0` | AI Swarm | 重蒸餾 97K 舊快取水體語義（統一 ADE20K）並修補 Stage 0 cam_pose 反轉蟲 | Val-50 Water IoU 0.1201 -> >= 0.45; Proof 3 top-down F1 0.000 -> >= 0.85 (~15 min L4) |
-| `V4-09` | `planned` | `P1` | AI Swarm | 驗證 DINOv2 / SigLIP2 免 RGB 重建蒸餾與 ConvNeXt-Pico (~9M) 深度擴容 | Hard-50 3D Depth δ<1.25: 62.89% -> >= 86%; Vision ANE P50 <= 4.0 ms (0% GPU) |
-| `V4-10` | `planned` | `P2` | AI Swarm | 離線資料倍增試點：雙向 VPT-IDM 自動標註與 NVIDIA NitroGen 教師蒸餾評估 | IDM Val action MAE < 0.05; >= 10x rare night/evasion trajectory expansion |
-| `V4-11` | `planned` | `P0` | AI Swarm | V4.0 Phase A 訓練（Ep 1–5）：純物理因果光流分解 + 零速錨點 + 11D 風險 | Gate A LX +5f diff > 1.5 px (vs 0.236 px V3.3); zero-at-zero < 1e-7; AUC_hard >= 0.85; zero_spd < 0.03 |
-| `V4-12` | `planned` | `P0` | AI Swarm | V4.0 Phase B 訓練（Ep 6–14）：凍結物理分支 + H=4..8 ActionChunk + K6-DPO + 12-SF 路由 | Physics drift = 0.000000; stage_done F1 >= 0.88; TriLeak = 0.00%; Val ActMAE < 0.042 |
-| `V4-13` | `planned` | `P0` | AI Swarm | 匯出 V4.0 CoreML FP16 純 ANE 套件並跑通 L0 Parity 與 L1 黃金失敗重播 | M4 Pure-ANE P50 < 6.0 ms (0% GPU); all heads FP16 MAE < 0.005; L1 replay 100% PASS |
-| `V4-14` | `planned` | `P1` | Joint | 執行 L2/L3 實機分級長跑（5m → 15m → 60m）與規則護盾退役驗收 | JS SF takeover rate -50%; TriLeak = 0.00%; >= 2 verified clean car sales/hour |
 
 ---
 
@@ -658,7 +670,7 @@ $$
 
 ### 裁決 B（自省）：但我們確實白花了 3–4 天，重造了 8 個學界早已解掉的輪子
 
-> **⚠️ [誠實限制與警訊 · Honest Caveat · 2026-12-25] 紅隊自省清單：這 8 個成熟現成方法早該在 Day 1–3 就直接套用**
+> **[WARNING] 紅隊自省清單：這 8 個成熟現成方法早該在 Day 1–3 就直接套用 (2026-12-25)**
 >
 > 1. **HG-DAgger（Kelly et al., 2019）[[4]](#ref-zh-hgdagger2019)**：我們 Day 1 在 `PS5GeminiAgent` 就做好了零延遲 USB-C DualSense 人工接管，卻拿去錄平順巡航與放任 2.5 小時盲跑馬拉松，而不是讓 Vic 只在偏離危險邊緣時瞬間救車收割恢復片段——這導致直到 Stage 3 101K 幀裡都只有 414 幀（0.4%）撞車樣本！
 >
@@ -676,9 +688,9 @@ $$
 >
 > 8. **NVIDIA NitroGen（2026）[[26]](#ref-zh-nitrogen2026) 作為離線手把先驗教師**：雖不能直跑 M4 ANE，但在 V4.0 完全可當雲端微調教師蒸餾出強大的手把通用動作先驗，不必全從 ImageNet 從零學起。
 >
-> **Takeaway**: 一個驚人巧合：我們繞了一週彎路收斂出的最終架構（M4 邊緣感知 + 光流物理 TTC + 硬護盾 + 影子收割），幾乎與量產開源端到端自駕車 Comma OpenPilot [[22]](#ref-zh-openpilot2025) + 形式化 Safe RL Shielding 殊途同歸！
+> *Takeaway*: 一個驚人巧合：我們繞了一週彎路收斂出的最終架構（M4 邊緣感知 + 光流物理 TTC + 硬護盾 + 影子收割），幾乎與量產開源端到端自駕車 Comma OpenPilot [[22]](#ref-zh-openpilot2025) + 形式化 Safe RL Shielding 殊途同歸！
 
-**表 5：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖**
+**表 8：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖**
 
 | 子系統 | Comma OpenPilot (量產自駕) | DINO-WM / V-JEPA 2 (世界模型) | Safe RL Shielding + BT | 本專案 V3.3 → V4.0 |
 |---|---|---|---|---|
@@ -705,7 +717,7 @@ $$
 
 ### 人機分工的真正槓桿：Vic 做了什麼？AI Swarm 又發現了什麼？
 
-**表 6：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）**
+**表 9：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）**
 
 | 工程維度 | 人類主導者（Vic）的不可替代槓桿 | AI Research Swarm 的不可替代槓桿 |
 |---|---|---|
@@ -714,7 +726,7 @@ $$
 | 視覺與領域異常直覺 | 盯實機畫面抓出「把主角當障礙物」、鏡頭鏡像錯位、指出小地圖與 3D 融合方向，並提醒 Pay 'n' Spray 多店冷卻經濟學 | 量化 +88 ms 3D vs +243 ms 小地圖彈簧阻尼差與 57.24% 提早撞牆風險，解出複數三階矩 ±120° 箭頭消歧 |
 | 底層法證與數值排雷 | 堅持「不要拿舊片交差、每個主張都要有時間戳影片證據」，守住玩家存檔槽位安全紅線 | 揪出 >41 dB 梯度爆炸、17.5–60× 雙放大、`ep=46` 3,346 假鍵、1.78× 假時鐘、MSE 模糊悖論、放手滑行捷徑與 34 支假 30FPS 幻燈片 |
 
-> **🤖 [AI 開發過程發現 · AI Engineering Discovery · 2026-12-25] AI 開發過程中四件最值得分享給同行的「反直覺體悟」**
+> **[AI_DISCOVERY] AI 開發過程中四件最值得分享給同行的「反直覺體悟」 (2026-12-25)**
 >
 > 1. **指標說謊的隱蔽度超乎想像**：在我們身上接連發生過「51.60 dB 靠 Skip 掩蓋潛空間糊化」、「+10f MSE 靠變灰打贏 Copy-Last」、「JSON 寫著 `in_vehicle 25%` 畫面其實在運河游泳」、「MP4 標示 30 FPS 其實是 1 FPS 幻燈片」。**沒有像素級與影片級的視覺覆核，所有純數值儀表板都可能集體撒謊。**
 >
@@ -724,7 +736,7 @@ $$
 >
 > 4. **工程疊代速度決定研究天花板**：從 95K 行 Swift 瘦身至 24K 行並導入熱載入 JS FSM 後，每次「看失敗片 → 改邏輯 → 實機驗證」從數十分鐘壓到數十秒，直接讓最後 24 小時的進化密度勝過前 5 天。
 >
-> **Takeaway**: 把時間花在「讓系統誠實呈現失敗」與「縮短驗證迴圈」上，往往比直接改神經網路層數更快到達目標。
+> *Takeaway*: 把時間花在「讓系統誠實呈現失敗」與「縮短驗證迴圈」上，往往比直接改神經網路層數更快到達目標。
 
 <a id="zh-sec-8-reflections-playbook"></a>
 
@@ -732,9 +744,7 @@ $$
 
 結合十天血淚與 29 篇文獻紅隊審計，如果明天我們要從零開始攻略一款全新的黑箱主機或 PC AAA 遊戲，**絕對不要第一天就急著把雲端 VLM 接上方向盤，也不要急著從頭訓練神經網路**。請嚴格按照下方這套 8 天標準順序推進：
 
-### Next-Time Game Agent Playbook（Day 0 → Day 7）
-
-*每一天都有明確目標、必做清單、避坑紅線與建議工具鏈（對齊 related_work_audit.md §6）。*
+**Next-Time Game Agent Playbook（Day 0 → Day 7）** — *每一天都有明確目標、必做清單、避坑紅線與建議工具鏈（對齊 related_work_audit.md §6）。*
 
 - **Day 0 — 目標函數、雙軌 0%-HUD 錄影與 K1–K5 熔斷器先行（零 ML）**
   - *目標*: 在寫任何一行訓練程式碼前，先確保量測系統不會說謊、資料不會報廢、實機不會盲跑卡死。
@@ -783,7 +793,7 @@ $$
 
 ## A. 附錄 A｜人類示範錄影資料集與逐幀手把動作檢視器 `附錄 A · 人類示範資料集` (2026-12-25 實機錄製)
 
-*原汁原味呈現 PS5AIStudio 串流介面的 DualSense 控制器與 L2/R2 類比壓力條，逐幀檢驗人類怎麼轉彎、控油門與重煞*
+*誠實揭露 29.72 Hz 實測取樣率，以同源原生 video/mp4 逐幀還原 PS5AIStudio DualSense 搖桿、L2/R2 壓力條與實體按鍵（Clips A / B / C）*
 
 > 為了讓讀者與開發者直觀看見「我們到底餵了什麼樣的原始資料給世界模型訓練」，本附錄公開真實人類透過 USB-C DualSense 接管錄製的示範資料集結構，並提供支援鍵盤單幀步進（← / →）與即時按鍵／類比壓力條同步的互動檢視器。
 
@@ -791,27 +801,29 @@ $$
 
 ### 資料集檔案結構（frames.mp4 ＋ actions.jsonl ＋ meta.json）與時間軸鑑識
 
-本附錄範例取自 2026 年 12 月 25 日錄製的實機人類駕駛示範包 `20261225_170626_GTA6示範_1706_開車`（共 2,262 幀、100% 實體手把輸入）。每個示範包由三個核心檔案組成：`frames.mp4`（零 HUD 原始畫面）、`actions.jsonl`（逐幀寫入 19 維 DualSense 動作向量 `left_x, left_y, right_x, right_y, r2_throttle, l2_brake` 與 13 顆按鍵狀態、`monotonicNs` 系統單調時戳及 `humanTakeover` 旗標）與 `meta.json`（錄影中繼資料）。我們在法證核對時也特別處理了一個重要細節：`frames.mp4` 封裝標頭以 50.0 fps 寫入，而真實 `monotonicNs` 牆鐘跨度為 76.085 秒（實質約 29.73 fps，與 76.24 秒音軌一致）；因此我們嚴格依影格索引 `frameIndex` 切出純人類駕駛精華（剔除末端 1850..2261 的賣車選單幀），重標為真實 1× 速度的 30.0 fps 短 GOP（`-g 2`）串流影片，確保每個播放畫面 `k` 與 `actions.jsonl[startFrame + k]` 達到 **100% 逐幀零誤差對齊**。
+本附錄範例取自 2026 年 12 月 25 日錄製的實機人類示範包 `20261225_170626_GTA6示範_1706_開車`（共 2,262 幀、100% 實體 USB-C DualSense 輸入）。每個示範包由三個核心檔案組成：`frames.mp4`（零 HUD 原始畫面）、`actions.jsonl`（逐幀寫入 19 維 DualSense 動作向量 `left_x, left_y, right_x, right_y, r2_throttle, l2_brake` 與 13 顆按鍵狀態、`monotonicNs` 系統單調時戳及 `humanTakeover` 旗標）與 `meta.json`（錄影中繼資料）。**誠實取樣率揭露**：雖然 `libchiaki` 手把封包發射迴圈跑在 60 Hz，但當時 PS5 GTA VI 處於 30fps 畫質模式，因此本錄影依真實 `monotonicNs` 牆鐘實測之實際取樣頻率為 **29.72 Hz（中位幀間距 35.61 ms、p90 為 38.35 ms、總長 76.085 秒，與 76.24 秒音軌一致）——並非 60 Hz 錄影**；此外原始 MP4 封裝標頭誤寫為 50.0 fps（45.24 秒假快轉），因此我們嚴格依影格索引 `frameIndex` 切出三段代表性片段（Clips A & B 連續類比駕駛 ＋ Clip C 賣車選單實體按鍵驗證），重標為真實 1× 速度、原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `Content-Type: video/mp4` 串流，確保 Safari、Chrome 與內嵌 WebView 皆能零跳轉原生逐幀播放，且每個影格 `k` 與 `actions.jsonl[startFrame + k]` **100% 逐幀零誤差對齊**。
 
-**表 7：附錄 A 兩段精選 100% 人類實駕精華片段統計（1:1 逐幀同步，短 GOP 支援瞬間單幀步進）**
+**表 10：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）**
 
-| 精華片段 | 影格區間與長度 | 大幅轉向佔比 | L2 重煞幀數 | 代表性操控看點 |
+| 精華片段 | 影格區間與長度 | 類比轉向／煞車統計 | 離散按鍵實錄 | 代表性操控與驗證看點 |
 |---|---|---|---|---|
-| 人類示範 A｜市中心陽光大道 | Frames 50–699（650 幀 · 21.67 秒 @ 30fps） | 35.5%（231 幀） | 13 幀（峰值 100%） | 右閃銀色跑車、橋下 R2 100% 全油門衝刺、路口重煞、交通錐連續 S 彎 |
-| 人類示範 B｜高架重煞與後巷貨車 | Frames 1000–1649（650 幀 · 21.67 秒 @ 30fps） | 45.4%（295 幀） | 92 幀（4 段獨立煞車） | 高架跟車重煞、帶煞右轉閃白車、58 幀滿舵急切進巷、狹巷繞閃紅白貨車 |
+| 人類示範 A｜市中心陽光大道 | Frames 50–699（650 幀 · 21.67 s @ 30fps · 7.26 MB） | 大幅轉向 35.5%（231 幀）· L2 重煞 13 幀（峰值 100%） | 純類比駕駛（0 離散鍵） | 右閃銀色跑車、橋下 R2 100% 全油門衝刺、路口重煞、交通錐連續 S 彎 |
+| 人類示範 B｜高架重煞與後巷貨車 | Frames 1000–1649（650 幀 · 21.67 s @ 30fps · 5.92 MB） | 大幅轉向 45.4%（295 幀）· L2 重煞 92 幀（4 段獨立煞車） | 純類比駕駛（0 離散鍵） | 高架跟車重煞、帶煞右轉閃白車、58 幀滿舵急切進巷、狹巷繞閃紅白貨車 |
+| 人類示範 C｜實體按鍵驗證（賣車選單） | Frames 1950–2159（210 幀 · 7.00 s @ 30fps · 2.22 MB） | 靜止選單操作（LX / R2 / L2 = 0.00） | `dpad_down` × 10 幀 [f36–39, 43–46, 50–51] ＋ `cross ✕` × 5 幀 [f127–128, 166–168] | Pay 'n' Spray 選單下移與確認，讓讀者逐幀驗證 DualSense 十字鍵與 ✕ 發光同步無誤 |
 
-- **線上觀看與短 GOP MP4 下載**：
-  - **人類示範 A**（`vid_appendix_human_drive_a`，`17.53 MB`）：[Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_a.mp4) | [Google Drive 備份](https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/view)
-  - **人類示範 B**（`vid_appendix_human_drive_b`，`14.53 MB`）：[Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_b.mp4) | [Google Drive 備份](https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/view)
+- **同源短 GOP `video/mp4` 與 Google Drive 備份連結**：
+  - **人類示範 A**（`vid_appendix_human_drive_a`, `7.26 MB`）：[Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_a.mp4) | [Google Drive 備份](https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/view)
+  - **人類示範 B**（`vid_appendix_human_drive_b`, `5.92 MB`）：[Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_b.mp4) | [Google Drive 備份](https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/view)
+  - **人類示範 C**（`vid_appendix_human_drive_c`, `2.22 MB` · `dpad_down`×10f + `✕`×5f）：[Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_c.mp4) | [Google Drive 備份](https://drive.google.com/file/d/119QdigyHoS6B8632dLagxUnzUy2tISmC/view)
 
 <a id="zh-appendix-frame-player"></a>
 
 ### 逐幀影片播放與 PS5AIStudio DualSense 同步控制器檢視器
 
-下方播放器完整還原 `PS5AIStudio` 串流介面的 DualSense 控制器視覺規格（含類比搖桿即時座標軌跡、按鍵發光狀態，以及獨立的 `R2` 油門綠條與 `L2` 煞車紅條）。點擊播放器後可使用鍵盤 `←` / `→` 逐幀前後檢查（搭配 `Shift` 跳 10 幀、`Space` 播放／暫停），或直接點擊下方時間軸上的橘色高亮事件點瞬間跳轉至關鍵過彎與重煞幀！
+下方播放器直接串流同源原生 `video/mp4`（徹底免除跨網域 Drive iframe 凍結問題），並完整還原 `PS5AIStudio` 串流介面的 DualSense 控制器視覺規格（含類比搖桿即時座標與 12 幀漸隱軌跡、方向角讀數、`D-Pad` 與 `✕/○/△/□` 實時發光，以及獨立的 `R2` 油門綠條與 `L2` 煞車紅條）。切換 **Clip A / Clip B** 檢驗高速過彎與四段重煞，或切換 **Clip C** 逐幀驗證 `dpad_down` 與 `✕` 實體按鍵同步；點擊播放器後可使用鍵盤 `←` / `→` 逐幀檢查（搭配 `Shift` 跳 10 幀、`Space` 播放／暫停）。
 
-> **[Interactive Explorable Module: `appendix_dataset_player`]** — **附錄 A 互動檢視器：人類駕駛示範逐幀播放 × PS5AIStudio DualSense 同步動作面板**
-> 支援 0.1×–1× 慢動作、單幀前後步進（-10f / -1f / +1f / +10f）、完整 DualSense 按鍵與 L2/R2 壓力條同步，以及 10 個關鍵操控時間軸書籤。
+> **[Interactive Explorable Module: `appendix_dataset_player`]** — **附錄 A 互動檢視器：人類示範逐幀播放（Clips A / B / C）× PS5AIStudio DualSense 同步動作面板**
+> 同源原生 video/mp4（實測 29.72 Hz 標註）：支援 0.1×–1× 慢動作、單幀步進（-10f / -1f / +1f / +10f）、雙搖桿與 L2/R2 壓力條即時驅動，以及 Clip C 實體按鍵發光驗證。
 
 ---
 
@@ -857,7 +869,7 @@ $$
 
 ## 致謝與引用方式
 
-本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 40 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。
+本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 41 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。
 
 ```bibtex
 @techreport{hsu2026gta6ps5agent,
@@ -896,7 +908,7 @@ Written in an interactive Distill.pub format, this technical paper chronicles ou
 
 *Single-narrator Mandarin storytelling × ~70% full-screen PS5 gameplay × clean everyday analogies—zero jargon walls, structured cleanly as Problem → Solution → Everyday Analogy → Result.*
 
-- **Watch Online (1080p)**: [Google Drive (05:11)](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view) | [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_5min_zh.mp4) (`vid_explainer_5min_zh`)
+- **Watch Online**: [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_explainer_5min_zh.mp4) | [Google Drive (05:11)](https://drive.google.com/file/d/1ZR91x8XaHbJa2DmTNQxxL9KQ9chO2-y9/view) (`vid_explainer_5min_zh`)
 - **Format**: Single Narrator (zh-TW) · Native 1080p HTML5 Video (Speed Control + Chapter Seek) · Subtitles
 
 | Time | Start (s) | Chapter | Highlights |
@@ -912,7 +924,7 @@ Written in an interactive Distill.pub format, this technical paper chronicles ou
 
 *A Mandarin (zh-TW) broadcast-style technical conversation with animated architecture diagrams and real GTA VI PS5 captures—tracing all five stages, Vic's human turning points, and our 29-paper SOTA red-team audit.*
 
-- **Watch Online (1080p)**: [Google Drive (15:21)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) | [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_explainer_15min_zh.mp4) (`vid_explainer_15min_zh`)
+- **Watch Online**: [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_explainer_15min_zh.mp4) | [Google Drive (15:21)](https://drive.google.com/file/d/1J28qV5NfbN5QmLTy0hpZjcx58VHBSWvy/view) (`vid_explainer_15min_zh`)
 - **Format**: Two-Male-Voice Technical Dialogue (zh-TW) · 1080p Motion Graphics + Gameplay + Subtitles
 
 | Time | Start (s) | Chapter | Highlights |
@@ -933,33 +945,32 @@ Written in an interactive Distill.pub format, this technical paper chronicles ou
 
 AI-assisted research reports often create the false impression that the AI swarm conceived the architecture autonomously. The ground-truth git and transcript record tells the opposite story: across 10 days and 159 commits, AI excelled at rapid implementation, forensic scripts, and ablation sweeps—yet repeatedly fell into proxy-metric illusions, code bloat, and tunnel-vision tuning. Every decisive escape came from Vic Hsu watching live PS5 feel and redirecting the system.
 
-- **Vic Hsu (Human Lead) — Problem Framing, Physical Intuition & Quality Bar**: Strategic pivots & hard brakes: called the Day-2 stitching dead end, cut 74.1% Swift bloat, locked 100% SF takeover, and halted premature V4.0 GPU training；First-hand physical & gameplay intuition: explained analog lockpicking physics, spotted protagonist self-detection & camera mirroring, flagged multi-shop cooldown economics；System abstraction & accountability: invented SF/GF and per-stage K6 masks, dictated the S15 objective structure, enforced save-slot red lines and video-backed proof
-- **AI Research Swarm (Execution Leverage) — Velocity, Forensics & Automation**: High-speed engineering: shipped native libchiaki C-bridge, PyTorch/CoreML world models, and hot-reload JavaScriptCore FSM in hours；Deep numerical & data forensics: exposed >41 dB gradient explosion, 9 poisoning bugs across 125K frames, the MSE Blur Paradox, and the 53/53 coasting-crash shortcut；Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 29-paper bibliography verification, and Drive sharding
+- **Vic Hsu (Human Lead) — Problem Framing, Physical Intuition & Quality Bar**: Strategic pivots & hard brakes: called the Day-2 stitching dead end, cut 74.1% Swift bloat, locked 100% SF takeover, and halted premature V4.0 GPU training; First-hand physical & gameplay intuition: explained analog lockpicking physics, spotted protagonist self-detection & camera mirroring, flagged multi-shop cooldown economics; System abstraction & accountability: invented SF/GF and per-stage K6 masks, dictated the S15 objective structure, enforced save-slot red lines and video-backed proof
+- **AI Research Swarm (Execution Leverage) — Velocity, Forensics & Automation**: High-speed engineering: shipped native libchiaki C-bridge, PyTorch/CoreML world models, and hot-reload JavaScriptCore FSM in hours; Deep numerical & data forensics: exposed >41 dB gradient explosion, 9 poisoning bugs across 125K frames, the MSE Blur Paradox, and the 53/53 coasting-crash shortcut; Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 29-paper bibliography verification, and Drive sharding
 
-| Stage | Date | Vic's Decision | AI Blind Spot | Vic's Human Insight | Verified Outcome |
-|---|---|---|---|---|---|
-| Stage 1 | 2026-12-16 | **Scrapping Window Scraping for Native Swift libchiaki & 4-Tier Goal Hierarchy** | Initial plan relied on external chiaki-ng ScreenCaptureKit window scraping plus CGEvent keyboard presses, causing lag, focus theft, and zero analog stick fidelity. | Directed a native Swift libchiaki wrapper on Night 1, defined the 4-tier goal hierarchy (Long-Term > Short-Term > Ultra-Short > Actions), and articulated GTA VI's analog lockpick physics. *"That's too slow—can we write our own Swift wrapper embedding chiaki directly?"* | Created the zero-copy 60 FPS VideoToolbox + 19-DoF DualSense substrate powering every capture and experiment across all 10 days. |
-| Stage 1 → 2 | 2026-12-17 | **Calling the Stitching Dead End & Launching Physical DualSense Recording** | AI kept tuning 1.5–2.7s cloud/MLX VLMs and a 3-episode ACT server while stateless Jev choice prompts lacked any temporal wall-collision memory. | Diagnosed Jev's stateless blindness firsthand, refused sunk-cost patching, and demanded a < 50 ms local brain trained from physical USB-C DualSense demonstrations. *"I feel this turned out terrible—it feels like a dead end... Can I plug in my controller to record frames and actions so the agent can train?"* | Launched PS5AIStudio and custom World Model V2—compressing latency 270–609× to 4.867 ms Pure-ANE for just USD 8.1 in cloud compute. |
-| Stage 2 → 3 | 2026-12-23–24 | **Banning Stale Clips & Enforcing Video-Backed Proof + Save-Slot Red Lines** | Hardware liveness (healthy FPS, 51.6 dB offline Recon) masked a 2.5h marathon with 0 road cruises and 203,670 HUD-burned frames; later reports occasionally cited stale clips. | Instituted 10-second step-mode trials, mandatory timestamped before/after video proofs, and hard user save-slot protection (locking Slot 1 and Slots 7–13; dedicating Slots 2–6 to AI). *"Stop showing me an hour-old clip... why don't you record video and inspect it yourself?"* | Eliminated blind-run illusions and locked Stage 4 gold training clips at 100% 0%-HUD compliance with zero save corruption. |
-| Stage 3 | 2026-12-24 | **Cutting 74.1% Swift Code Bloat & Going Headless Menu-Bar** | Five days of AI feature accumulation bloated Swift to 83 files / 95,368 lines with duplicate web servers and slow multi-minute Xcode builds. | Challenged redundant web ports, demanded an architecture SVG before coding, switched to a headless menu-bar daemon, and approved archiving legacy CV/BEV/Gemini engines. *"Stop opening the heavy app window from now on—it wastes too much CPU."* | Slimmed Swift to 24 files / 24,711 lines (-74.1%), doubled build speed, and enabled zero-recompile JavaScriptCore FSM hot-reloading. |
-| Stage 3 | 2026-12-25 | **Spotting Protagonist Self-Detection & Directing Minimap + 3D Depth Fusion** | Offline scalar metrics missed that the 3rd-person protagonist occluded center depth and ignored timing skew between radar rotation and 3D camera yaw. | Caught avatar self-detection and camera mirroring on live overlays, designed clean depth-opacity visualization, and directed fusing minimap arrow + GPS + 3D depth. *"It keeps treating the protagonist as an obstacle ahead... when facing the camera, steering left means masking right."* | Triggered our Minimap-3D Sync study—measuring +235.6 ms radar damping lag and 57.24% premature wall-steer risk to build 3-in-1 corridor driving. |
-| Stage 3 | 2026-12-24–25 | **Co-Designing SF / GF Separation, Per-Stage K6 Action Masks & Call Graph** | Neural outputs kept leaking fatal mid-drive Triangle bailouts while continuous full-frame OCR burned CPU with no sliding causal debug window. | Named the Skill FSM (SF) vs. Guard FSM (GF) split, invented 60 Hz stage-locked K6 whitelists, killed continuous OCR, and requested a 30s sliding window + editable Call Graph. *"When the triangle prompt appears, only triangle is allowed; when driving, only R2/L2 and left stick—constrain every stage strictly."* | Shipped the 24-node / 17-SF / 5-GF / 9-K6-mask Call Graph, locking mid-drive bailout (TriLeak) at 0.0 seconds across all 12 Sprint epochs. |
-| Stage 4 | 2026-12-25 | **Architecting the Exclusive PS5 Lease Broker & Order-Independent Menu Atlas** | Concurrent agents fought over single-console PS5 control, while hardcoded menu step counts broke whenever icons reordered. | Designed a single-PS5 lease broker to maximize console utilization alongside parallel offline QA, plus an order-independent icon/text menu matcher without brittle native OCR. *"Make agents register for the PS5 in a queue while others analyze clips offline so nobody thrashes the console."* | Shipped ps5_lease_broker.py and navigate_menu_atlas, enabling zero-conflict 12-hour multi-agent relay runs. |
-| Stage 4 | 2026-12-25 | **Ending Hybrid Policy Tug-of-War: Locking 100% SF Takeover** | AI kept tuning neural takeover confidence (0.80) while V3.3's policy head actively fought corridor rules—culminating in the 17:26 overpass pillar lockup 484 ft from Pay 'n' Spray. | Called an immediate halt to hybrid tug-of-war, pinned 100% SF control (re-scoping V3.3 to 60 Hz pure sensor + Shadow evaluator), and insisted we document why over-trusting neural policies failed. *"Isn't 100% SF takeover cleaner right now?"* | Ended two-system conflict and began cleanly dual-logging s0_raw_pred vs final_safe_action pairs for K6 Action-DPO. |
-| Stage 4 | 2026-12-25 | **Inventing the S15 Objective, Active Survival SF & 1 Hz Vitality Sparkline** | Without an ungameable run objective, loose counters inflated repeated door grabs into fake streaks while busts and water traps were treated purely as wasted time. | Dictated S15's exact structure (active uptime, inverse-square milestone speed, bugs found × fixed, (5 - dead time) with arrest = death), flipped traps into Active Survival SF, and specified a 1 Hz CPU-style EMA Vitality Sparkline. *"Look on the bright side—every bad trap is something you can learn how to escape."* | Caught Ep 01 reward hacking immediately, enforced Strict Anti-Cheat from Ep 06, and drove the rebound from Ep 08–09 lows to Ep 12's 4,904 peak (0.0s dead-wall). |
-| Stage 4 → 5 | 2026-12-25 | **Pulling the Brake on Premature V4.0 Training & Catching Shop Cooldowns** | As soon as the first shard packed, AI leaned toward launching GCP V4.0 training immediately and assumed repeated sales could always route to the nearest Pay 'n' Spray. | Halted premature GPU spend, instituted the 10-min run / 5-min F1 pit-stop 12-Hour Sprint with Drive-offload SSD discipline, and spotted single-shop Pay 'n' Spray sell cooldown economics. *"Feels too early to train—wait until the loop is smooth and every clip is verified."* | Avoided wasting cloud runs on 0-sell / 30 Hz data, harvested 14 clean 0%-HUD gold clips + 8,969-frame Drive shard, and grounded V4.0's +60,000-frame graduation gates. |
+| Stage / Date | Turning Point | Vic's Quote | AI Blind Spot | Human Insight & Outcome |
+|---|---|---|---|---|
+| Stage 1 (2026-12-16) | **Scrapping Window Scraping for Native Swift libchiaki & 4-Tier Goal Hierarchy** | "That's too slow—can we write our own Swift wrapper embedding chiaki directly?" | Initial plan relied on external chiaki-ng ScreenCaptureKit window scraping plus CGEvent keyboard presses, causing lag, focus theft, and zero analog stick fidelity. | Directed a native Swift libchiaki wrapper on Night 1, defined the 4-tier goal hierarchy (Long-Term > Short-Term > Ultra-Short > Actions), and articulated GTA VI's analog lockpick physics. → Created the zero-copy 60 FPS VideoToolbox + 19-DoF DualSense substrate powering every capture and experiment across all 10 days. |
+| Stage 1 → 2 (2026-12-17) | **Calling the Stitching Dead End & Launching Physical DualSense Recording** | "I feel this turned out terrible—it feels like a dead end... Can I plug in my controller to record frames and actions so the agent can train?" | AI kept tuning 1.5–2.7s cloud/MLX VLMs and a 3-episode ACT server while stateless Jev choice prompts lacked any temporal wall-collision memory. | Diagnosed Jev's stateless blindness firsthand, refused sunk-cost patching, and demanded a < 50 ms local brain trained from physical USB-C DualSense demonstrations. → Launched PS5AIStudio and custom World Model V2—compressing latency 270–609× to 4.867 ms Pure-ANE for just USD 8.1 in cloud compute. |
+| Stage 2 → 3 (2026-12-23–24) | **Banning Stale Clips & Enforcing Video-Backed Proof + Save-Slot Red Lines** | "Stop showing me an hour-old clip... why don't you record video and inspect it yourself?" | Hardware liveness (healthy FPS, 51.6 dB offline Recon) masked a 2.5h marathon with 0 road cruises and 203,670 HUD-burned frames; later reports occasionally cited stale clips. | Instituted 10-second step-mode trials, mandatory timestamped before/after video proofs, and hard user save-slot protection (locking Slot 1 and Slots 7–13; dedicating Slots 2–6 to AI). → Eliminated blind-run illusions and locked Stage 4 gold training clips at 100% 0%-HUD compliance with zero save corruption. |
+| Stage 3 (2026-12-24) | **Cutting 74.1% Swift Code Bloat & Going Headless Menu-Bar** | "Stop opening the heavy app window from now on—it wastes too much CPU." | Five days of AI feature accumulation bloated Swift to 83 files / 95,368 lines with duplicate web servers and slow multi-minute Xcode builds. | Challenged redundant web ports, demanded an architecture SVG before coding, switched to a headless menu-bar daemon, and approved archiving legacy CV/BEV/Gemini engines. → Slimmed Swift to 24 files / 24,711 lines (-74.1%), doubled build speed, and enabled zero-recompile JavaScriptCore FSM hot-reloading. |
+| Stage 3 (2026-12-25) | **Spotting Protagonist Self-Detection & Directing Minimap + 3D Depth Fusion** | "It keeps treating the protagonist as an obstacle ahead... when facing the camera, steering left means masking right." | Offline scalar metrics missed that the 3rd-person protagonist occluded center depth and ignored timing skew between radar rotation and 3D camera yaw. | Caught avatar self-detection and camera mirroring on live overlays, designed clean depth-opacity visualization, and directed fusing minimap arrow + GPS + 3D depth. → Triggered our Minimap-3D Sync study—measuring +235.6 ms radar damping lag and 57.24% premature wall-steer risk to build 3-in-1 corridor driving. |
+| Stage 3 (2026-12-24–25) | **Co-Designing SF / GF Separation, Per-Stage K6 Action Masks & Call Graph** | "When the triangle prompt appears, only triangle is allowed; when driving, only R2/L2 and left stick—constrain every stage strictly." | Neural outputs kept leaking fatal mid-drive Triangle bailouts while continuous full-frame OCR burned CPU with no sliding causal debug window. | Named the Skill FSM (SF) vs. Guard FSM (GF) split, invented 60 Hz stage-locked K6 whitelists, killed continuous OCR, and requested a 30s sliding window + editable Call Graph. → Shipped the 24-node / 17-SF / 5-GF / 9-K6-mask Call Graph, locking mid-drive bailout (TriLeak) at 0.0 seconds across all 12 Sprint epochs. |
+| Stage 4 (2026-12-25) | **Architecting the Exclusive PS5 Lease Broker & Order-Independent Menu Atlas** | "Make agents register for the PS5 in a queue while others analyze clips offline so nobody thrashes the console." | Concurrent agents fought over single-console PS5 control, while hardcoded menu step counts broke whenever icons reordered. | Designed a single-PS5 lease broker to maximize console utilization alongside parallel offline QA, plus an order-independent icon/text menu matcher without brittle native OCR. → Shipped ps5_lease_broker.py and navigate_menu_atlas, enabling zero-conflict 12-hour multi-agent relay runs. |
+| Stage 4 (2026-12-25) | **Ending Hybrid Policy Tug-of-War: Locking 100% SF Takeover** | "Isn't 100% SF takeover cleaner right now?" | AI kept tuning neural takeover confidence (0.80) while V3.3's policy head actively fought corridor rules—culminating in the 17:26 overpass pillar lockup 484 ft from Pay 'n' Spray. | Called an immediate halt to hybrid tug-of-war, pinned 100% SF control (re-scoping V3.3 to 60 Hz pure sensor + Shadow evaluator), and insisted we document why over-trusting neural policies failed. → Ended two-system conflict and began cleanly dual-logging s0_raw_pred vs final_safe_action pairs for K6 Action-DPO. |
+| Stage 4 (2026-12-25) | **Inventing the S15 Objective, Active Survival SF & 1 Hz Vitality Sparkline** | "Look on the bright side—every bad trap is something you can learn how to escape." | Without an ungameable run objective, loose counters inflated repeated door grabs into fake streaks while busts and water traps were treated purely as wasted time. | Dictated S15's exact structure (active uptime, inverse-square milestone speed, bugs found × fixed, (5 - dead time) with arrest = death), flipped traps into Active Survival SF, and specified a 1 Hz CPU-style EMA Vitality Sparkline. → Caught Ep 01 reward hacking immediately, enforced Strict Anti-Cheat from Ep 06, and drove the rebound from Ep 08–09 lows to Ep 12's 4,904 peak (0.0s dead-wall). |
+| Stage 4 → 5 (2026-12-25) | **Pulling the Brake on Premature V4.0 Training & Catching Shop Cooldowns** | "Feels too early to train—wait until the loop is smooth and every clip is verified." | As soon as the first shard packed, AI leaned toward launching GCP V4.0 training immediately and assumed repeated sales could always route to the nearest Pay 'n' Spray. | Halted premature GPU spend, instituted the 10-min run / 5-min F1 pit-stop 12-Hour Sprint with Drive-offload SSD discipline, and spotted single-shop Pay 'n' Spray sell cooldown economics. → Avoided wasting cloud runs on 0-sell / 30 Hz data, harvested 14 clean 0%-HUD gold clips + 8,969-frame Drive shard, and grounded V4.0's +60,000-frame graduation gates. |
 
 ## Ten Days, Five Architectural Stages at a Glance
 
 *Every strategic pivot was forced by live telemetry, forensic video evidence, and hard physical constraints—never guesswork.*
 
-| Stage | Focus | Headline | Metric Highlight |
-|---|---|---|---|
-| Stage 1 · Dec 16–17 | Model Stitching | **Cloud Too Slow, Local Too Contended—Stitched VLMs Cannot Drive Real-Time** — After wrapping native libchiaki for 60 FPS streaming, benchmarks of Cloud Gemini (1,469–2,693 ms), local d1-omni-600M (2,516 ms), and 3-episode LeRobot ACT (147 ms) proved real-time driving requires a unified edge brain. | `P50 1,469–2,693 ms · 34,712 telemetry rows` |
-| Stage 2 · Dec 18–23 | World Model V2 | **7.752M ConvNeXt-Femto + Latent Dynamics Hit 4.87 ms Pure-ANE Despite Noisy Labels** — Trained on 97K frames for USD 8.1 on GCP L4, V2.2-Final ran at 205.5 FPS with 0% Metal GPU contention—yet a 2.5-hour live marathon (203,670 frames, 0 road cruises) exposed the brutal offline-to-online gap. | `4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1` |
-| Stage 3 · Dec 23–25 | V3.0–V3.3 + Skill FSM | **125K Forensic Clean, +1/+5/+10 Flow-Warp, 11D PhysRisk & Hierarchical Skill FSM** — USD 0 forensic cleaning fixed 9 poisoning bugs (V3.1 4.423 ms); V3.3 explicit Flow-Warp defeated the MSE Blur Paradox while 11D exogenous PhysRisk doubled unseen crash AUC_hard (0.36→0.72), backed by a -74.1% Swift slim-down and hot-reload JS Skill FSM. | `ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak` |
-| Stage 4 · Dec 25 | Objective-First | **Pausing Model Churn: 100% SF Takeover, S15 Scoring & 12Hr DAgger Data Engine** — Ended hybrid policy tug-of-war (17:26 overpass pillar pin), deployed S15 anti-cheat scoring + 1 Hz Vitality Sparkline across 12 live epochs, caught 34 fake-30FPS slideshows & PS5 30Hz Fidelity mode, and packed an 8,969-frame (3.97 GB) V4.0 shard. | `12 Epochs · 14 Gold Clips · 24 Steals · 0 Sells` |
-| Stage 5 · Living Plan | V4.0 & SOTA Audit | **CausalFlow Decomposition, ActionChunk & Exportable Living Roadmap** — Isolated models_v40.py zero-at-zero action-flow decomposition and two-phase frozen training targeting +60,000 high-signal frames—paired with our 29-paper SOTA red-team audit and Day 0–7 Playbook. | `Target <6.0 ms · Gate A >1.5 px · Exportable JSON` |
+
+- **[Stage 1 · Dec 16–17] Cloud Too Slow, Local Too Contended—Stitched VLMs Cannot Drive Real-Time** (`P50 1,469–2,693 ms · 34,712 telemetry rows`): After wrapping native libchiaki for 60 FPS streaming, benchmarks of Cloud Gemini (1,469–2,693 ms), local d1-omni-600M (2,516 ms), and 3-episode LeRobot ACT (147 ms) proved real-time driving requires a unified edge brain.
+- **[Stage 2 · Dec 18–23] 7.752M ConvNeXt-Femto + Latent Dynamics Hit 4.87 ms Pure-ANE Despite Noisy Labels** (`4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1`): Trained on 97K frames for USD 8.1 on GCP L4, V2.2-Final ran at 205.5 FPS with 0% Metal GPU contention—yet a 2.5-hour live marathon (203,670 frames, 0 road cruises) exposed the brutal offline-to-online gap.
+- **[Stage 3 · Dec 23–25] 125K Forensic Clean, +1/+5/+10 Flow-Warp, 11D PhysRisk & Hierarchical Skill FSM** (`ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak`): USD 0 forensic cleaning fixed 9 poisoning bugs (V3.1 4.423 ms); V3.3 explicit Flow-Warp defeated the MSE Blur Paradox while 11D exogenous PhysRisk doubled unseen crash AUC_hard (0.36→0.72), backed by a -74.1% Swift slim-down and hot-reload JS Skill FSM.
+- **[Stage 4 · Dec 25] Pausing Model Churn: 100% SF Takeover, S15 Scoring & 12Hr DAgger Data Engine** (`12 Epochs · 14 Gold Clips · 24 Steals · 0 Sells`): Ended hybrid policy tug-of-war (17:26 overpass pillar pin), deployed S15 anti-cheat scoring + 1 Hz Vitality Sparkline across 12 live epochs, caught 34 fake-30FPS slideshows & PS5 30Hz Fidelity mode, and packed an 8,969-frame (3.97 GB) V4.0 shard.
+- **[Stage 5 · Living Plan] CausalFlow Decomposition, ActionChunk & Exportable Living Roadmap** (`Target <6.0 ms · Gate A >1.5 px · Exportable JSON`): Isolated models_v40.py zero-at-zero action-flow decomposition and two-phase frozen training targeting +60,000 high-signal frames—paired with our 29-paper SOTA red-team audit and Day 0–7 Playbook.
 
 ---
 
@@ -979,7 +990,7 @@ Formally, our agent operates in a **Black-Box Real-Time Partially Observable Mar
 
 > *Note 1.1*: Even over local gigabit LAN with native `libchiaki` and `VideoToolbox` zero-copy decoding, `MINIMAP_3D_SYNC_REPORT.md` measured +87.97 ms peak (median +135.0 ms) transport-plus-engine lag between DualSense input and 3D visual yaw.
 
-**Eq. (1)**:
+**Eq. (1)**
 
 $$
 \Delta d_{\text{blind}} = v \cdot \tau_{\text{total}}, \qquad T_{\text{RL}} = \frac{N_{\text{steps}}}{f_{\text{ctrl}} \cdot 86{,}400}
@@ -1008,12 +1019,12 @@ $$
 
 **The Six Structural Walls Governing Our 10-Day Engineering Arc**
 
-1. **Wall 1: Strict 1× Real-Time Clock & Blind-Travel Kinematics** `[Wall 1]`: Online RL at $20\text{ Hz}$ takes $5.8$ continuous days for $10\text{M}$ steps and $57.9$ days for $100\text{M}$ steps. Simultaneously, high-speed driving cannot tolerate $>100\text{ ms}$ latency ($60\text{ km/h} \times 2.0\text{ s} = 33.3\text{ m}$ blind travel).
-2. **Wall 2: Zero-RAM / Zero-API Compressed Pixel Black-Box** `[Wall 2]`: The agent receives no speedometer, no ignition flag, no driver-vs-passenger indicator, no collision flag, and no render-rate signal—even GTA VI running in 30 FPS Fidelity Mode inside a 60 Hz stream had to be caught via pixel forensics.
-3. **Wall 3: Extreme Partial Observability & Non-Stationary 3D Camera Coupling** `[Wall 3]`: GTA's third-person camera mixes right-stick input with hidden game-engine auto-centering, drifting $20^{\circ}\text{–}45^{\circ}$ in $5\text{–}8\text{ s}$ open-loop; dark overpasses flicker vehicle state classifiers to `on_foot`, and passing traffic spoofs optical-flow speedometers.
-4. **Wall 4: Four Incompatible Control Regimes in One Mission** `[Wall 4]`: A single 'Steal & Sell Car' loop chains pedestrian visual servoing, millisecond-accurate lockpick/hotwire QTEs, dynamic pause-map cursor navigation, and 60 Hz continuous analog collision avoidance—breaking every monolithic policy class.
-5. **Wall 5: Asymmetric Irreversible Penalties & Save-Slot Safety** `[Wall 5]`: A $0.1\text{ s}$ accidental △ press (`TriLeak`) bails out at highway speed; idling $90\text{ s}$ ends in police arrest (`Busted`); canals trap the player; and accidental menu clicks on 'Save Game' risk permanently overwriting user save slots.
-6. **Wall 6: Single-Machine Apple M4 Compute & Memory Contention** `[Wall 6]`: One Mac mini M4 must simultaneously sustain 60 FPS `libchiaki` VideoToolbox decoding, clean 0%-HUD fMP4 recording, Metal GPU capacity for local System-2 VLM planning, and a **$< 7\text{ ms}$ Pure-ANE (`CPU_AND_NE`, strictly 0% Metal GPU)** motor control loop.
+1. [Wall 1] **Wall 1: Strict 1× Real-Time Clock & Blind-Travel Kinematics**: Online RL at $20\text{ Hz}$ takes $5.8$ continuous days for $10\text{M}$ steps and $57.9$ days for $100\text{M}$ steps. Simultaneously, high-speed driving cannot tolerate $>100\text{ ms}$ latency ($60\text{ km/h} \times 2.0\text{ s} = 33.3\text{ m}$ blind travel).
+2. [Wall 2] **Wall 2: Zero-RAM / Zero-API Compressed Pixel Black-Box**: The agent receives no speedometer, no ignition flag, no driver-vs-passenger indicator, no collision flag, and no render-rate signal—even GTA VI running in 30 FPS Fidelity Mode inside a 60 Hz stream had to be caught via pixel forensics.
+3. [Wall 3] **Wall 3: Extreme Partial Observability & Non-Stationary 3D Camera Coupling**: GTA's third-person camera mixes right-stick input with hidden game-engine auto-centering, drifting $20^{\circ}\text{–}45^{\circ}$ in $5\text{–}8\text{ s}$ open-loop; dark overpasses flicker vehicle state classifiers to `on_foot`, and passing traffic spoofs optical-flow speedometers.
+4. [Wall 4] **Wall 4: Four Incompatible Control Regimes in One Mission**: A single 'Steal & Sell Car' loop chains pedestrian visual servoing, millisecond-accurate lockpick/hotwire QTEs, dynamic pause-map cursor navigation, and 60 Hz continuous analog collision avoidance—breaking every monolithic policy class.
+5. [Wall 5] **Wall 5: Asymmetric Irreversible Penalties & Save-Slot Safety**: A $0.1\text{ s}$ accidental △ press (`TriLeak`) bails out at highway speed; idling $90\text{ s}$ ends in police arrest (`Busted`); canals trap the player; and accidental menu clicks on 'Save Game' risk permanently overwriting user save slots.
+6. [Wall 6] **Wall 6: Single-Machine Apple M4 Compute & Memory Contention**: One Mac mini M4 must simultaneously sustain 60 FPS `libchiaki` VideoToolbox decoding, clean 0%-HUD fMP4 recording, Metal GPU capacity for local System-2 VLM planning, and a **$< 7\text{ ms}$ Pure-ANE (`CPU_AND_NE`, strictly 0% Metal GPU)** motor control loop.
 
 ---
 
@@ -1033,13 +1044,13 @@ The initial blueprint (`ps5_gemini_agent_plan.md`, Dec 16 evening) proposed capt
 
 > *Note 2.1*: Vic simultaneously contributed a spoiler-free GTA VI mechanics guide and a 10-module gameplay skill pack (map regions, laundering, Slim Jim/Key Cloner trackers, Pay 'n' Spray, wanted stars, and races) to ground early VLM reasoning.
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-16] Human Turning Point #1: Wrapping Native libchiaki & Defining the 4-Tier Goal Hierarchy**
+> **[VIC_DECISION] Human Turning Point #1: Wrapping Native libchiaki & Defining the 4-Tier Goal Hierarchy (2026-12-16)**
 >
 > Rejecting laggy external window capture, Vic asked on Night 1: *'That's too slow—can we write our own Swift wrapper embedding chiaki directly?'* That architectural call established the zero-copy 60 FPS capture and telemetry substrate that carried all 10 days.
 >
 > The same evening, Vic formalized our multi-timescale control hierarchy—**Long-Term Goal > Short-Term Goal (User) > Ultra-Short-Term (Agent) > Immediate Actions** (forbidding micro-reactions from violating short-term intent)—and manually articulated GTA VI's analog lockpicking physics (*'hold when red glows, sweep the circle otherwise, never release stick pressure'*).
 >
-> **Takeaway**: Consolidating streaming and 19-DoF actuation into one native process—and establishing timescale separation early—unlocked rapid empirical iteration.
+> *Takeaway*: Consolidating streaming and 19-DoF actuation into one native process—and establishing timescale separation early—unlocked rapid empirical iteration.
 
 <a id="en-sec-2-stage1-cloud-wall"></a>
 
@@ -1067,20 +1078,12 @@ Over the 60 FPS native stream, `PS5GeminiAgent` stitched together cloud VLMs (`g
 > **[Interactive Explorable Module: `latency_simulator`]** — **Interactive Simulator: Real-Time Latency & Compute Contention Wall (Stage 1 vs. Pure-ANE)**
 > Adjust vehicle speed and toggle between Cloud VLM (1,469–2,693 ms), Local MLX/7B contention, and Apple M4 Pure-ANE (4.4–5.4 ms) to see blind braking distance in real time.
 
-#### Stage 1 Signature Evidence (2 Clips): 2.7s Cloud Freeze & Stitched Vision Lamppost Crash
+**Stage 1 Signature Evidence (2 Clips): 2.7s Cloud Freeze & Stitched Vision Lamppost Crash** — *Two decisive failure clips proving why multi-second cloud loops freeze locomotion and why 10.6 Hz stitched YOLO+Depth still rams a roadside lamppost.*
 
-*Two decisive failure clips proving why multi-second cloud loops freeze locomotion and why 10.6 Hz stitched YOLO+Depth still rams a roadside lamppost.*
+- **Stage 1 Live Capture: Cloud Gemini VLM Loop & 450–1,660 ms Latency Wall** (`vid_s1_cloud_vlm_latency`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s1_cloud_vlm_latency.mp4) | [Google Drive](https://drive.google.com/file/d/1eJF7o_kXkcLVopTQDGZ56rymNkTm2URQ/view)
+- **Stage 1 Stitching Limit: YOLO11n + DepthAnythingV2 + Rule Driver Crashing into Lamppost** (`vid_s1_stitched_yolo_depth_crash`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s1_stitched_yolo_depth_crash.mp4) | [Google Drive](https://drive.google.com/file/d/1LjPoqLKMK1dmmb7iZiWb8pKC8O8dKnLb/view)
 
-- **[Video · 0:26 · 972×720] [Stage 1 Live Capture: Cloud Gemini VLM Loop & 450–1,660 ms Latency Wall](https://drive.google.com/file/d/1eJF7o_kXkcLVopTQDGZ56rymNkTm2URQ/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_cloud_vlm_latency.mp4) (`vid_s1_cloud_vlm_latency`)
-  - **Key Problem**: Why do 414 to 1,661 ms cloud VLM round-trips physically break real-time control in an unpausable 1x 3D game world?
-  - **Watch For**: Watch 0:03–0:17 as the right-side log ticks 1s+ latencies and 157K+ tokens while the character lurches forward in discrete pulses, barely reaching the lobby at 0:24.
-  - **Takeaway**: Forced Vic to abandon direct cloud control and established the first principle: separate slow reasoning from millisecond reflexes.
-- **[Video · 0:29 · 1280×684] [Stage 1 Stitching Limit: YOLO11n + DepthAnythingV2 + Rule Driver Crashing into Lamppost](https://drive.google.com/file/d/1LjPoqLKMK1dmmb7iZiWb8pKC8O8dKnLb/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s1_stitched_yolo_depth_crash.mp4) (`vid_s1_stitched_yolo_depth_crash`)
-  - **Key Problem**: Why does bolting together off-the-shelf YOLO detection, DepthAnythingV2 depth maps, and heuristic steering rules still drive straight into obstacles?
-  - **Watch For**: Watch 0:14–0:22 as 10.6 Hz disjoint perception and coarse 220 ms throttle pulses drift off-lane, culminating at 0:26 in a direct lamppost collision with sparks flying.
-  - **Takeaway**: Delivered decisive proof against ad-hoc model stitching, triggering the clean-slate custom World Model V2.
-
-> **🚫 [Verified Dead End · 2026-12-17] Verified Dead End: Pure Cloud VLMs or Heavy Local Model Stitching in the Real-Time Driving Loop**
+> **[DEAD_END] Verified Dead End: Pure Cloud VLMs or Heavy Local Model Stitching in the Real-Time Driving Loop (2026-12-17)**
 >
 > **Cloud Latency Wall**: At 1,469–2,693 ms P50, a car at 72–100 km/h travels 30–75 m completely blind between actions—physically disqualifying cloud VLMs from closed-loop urban steering.
 >
@@ -1088,15 +1091,15 @@ Over the 60 FPS native stream, `PS5GeminiAgent` stitched together cloud VLMs (`g
 >
 > **Single-Choice Blindness**: As Vic diagnosed on Dec 16, stateless multiple-choice classifiers (Jev) lack physical persistence—they cannot infer *'I have been pinned against a wall for 3 seconds, reverse now.'*
 >
-> **Takeaway**: On Dec 17, Vic candidly called time (*'I feel this turned out terrible—it feels like a dead end'*) and initiated USB-C DualSense demonstration capture to train a dedicated sub-50 ms local World Model (`PS5AIStudio`).
+> *Takeaway*: On Dec 17, Vic candidly called time (*'I feel this turned out terrible—it feels like a dead end'*) and initiated USB-C DualSense demonstration capture to train a dedicated sub-50 ms local World Model (`PS5AIStudio`).
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-17] Human Turning Point #2: Calling the Dead End & Pivoting to Physical DualSense Capture**
+> **[VIC_DECISION] Human Turning Point #2: Calling the Dead End & Pivoting to Physical DualSense Capture (2026-12-17)**
 >
 > While the AI kept patching 2.5-second local VLMs and a 3-episode ACT server, Vic confronted live reality head-on: *'I feel this turned out terrible—what should we do? It feels like a dead end.'* Moments later he posed the pivot that transformed the project: *'Can I plug in my DualSense controller to record frames and actions so the agent can train?'*
 >
 > He set three crisp engineering requirements: drop cloud dependency for steering, break under 50 ms edge latency, and pair recording with self-verifying web telemetry—directly launching `PS5AIStudio` and Stage 2's custom M4 Pure-ANE World Model.
 >
-> **Takeaway**: Having the discipline to call a dead end at Hour 48 saved the entire 10-day sprint from sinking into cloud-VLM tuning.
+> *Takeaway*: Having the discipline to call a dead end at Hour 48 saved the entire 10-day sprint from sinking into cloud-VLM tuning.
 
 ---
 
@@ -1127,14 +1130,28 @@ The single most important insight behind this shift is **asymmetric train-heavy,
 
 To answer a foundational design question explicitly: **YES — monocular depth (distilled from offline 335M DepthAnythingV2-Large via a 3D-masked 5-scale DPT neck) and 8-class semantic segmentation (SegFormer-B0/B2) are trained directly inside Stage 1-A alongside No-Skip RGB pixel reconstruction (`SharedLatentDecoderV3`, 3.58M), YOLO11n detection, and MobileCLIP-S1.** Rather than rendering opaque latent heatmaps, attaching the trained RGB and Depth decoders to `z_wm` lets us visually audit representation sharpness across 25 real validation samples (day, night, water, obstacles, driving). Stage 1-B then freezes the Stage 1-A backbone bit-exact for 6 epochs to tune state/QTE heads (`on_foot` F1 jumps 0.4895 → 0.7711), before stripping teachers and the 3.58M RGB decoder to 0.00 ms at CoreML export.
 
-> **[Interactive Explorable Module: `training_pipeline_lab`]** — **Interactive Visual Training Pipeline Lab: Labeling → Training → Multi-Horizon → Runtime Assembly (25 Real Samples)**
-> Step through real decoded RGB, Depth, and SemSeg outputs across 25 unseen samples (day/night/water/obstacles/driving) and toggle V2.0 vs. V2.2 across all 4 training-to-runtime stages plus 5 V4.0 strengthening levers.
+> **[Interactive Explorable Module: `training_pipeline_lab`]** — **Unfolded 4-Block Visual Training Lab: Side-by-Side Vision → Pos/Neg Annotation → World Model Training → Inference Stripping**
+> All four blocks vertically expanded with zero hidden tabs: Block 1 renders 5.3M Student Depth alongside 335M Teacher Depth and SemSeg side-by-side with zero toggle across 25 real unseen samples; Block 2 visualizes 5-step annotation and Positive/Negative/Hard-Negative/Rejected crops; Block 3 unfolds RoPE World Model +1f/+5f/+10f Flow-Warp training; Block 4 audits all 8 stripped components (0.00 ms) vs. 5 deployed Pure-ANE modules.
+
+<a id="en-sec-3-stage2-data-annotation"></a>
+
+### Step-by-Step Data Annotation Pipeline (Steps 1–5): Reproducible Spec From Raw PS5 Capture to Training Tensors
+
+To meet top-tier conference and journal reproducibility standards (NeurIPS / CVPR / CoRL), we document all five offline annotation stages transforming raw black-box PS5 captures into training tensors—including an explicit disclosure of our true **29.72 Hz** human capture rate (vs. the 60 Hz DualSense transmitter), exact 4-teacher resolutions and masking policies, `132`-anchor steep Sigmoid TTC physics labels, `DISOpticalFlow` multi-horizon targets, and `GF K6` contrastive DPO negative pairs.
+
+**Five-Step Reproducible Offline Data Annotation Protocol (100% Code-Verified Against v3_pipeline)**
+
+1. [Step 1] **Step 1 — Native Black-Box Capture, Wall-Clock Sync & 9-Rule Forensic Purge (`RT-01..RT-09`)**: Ingests clean 0%-HUD `libchiaki` `frames.mp4` + 19-DoF DualSense `actions.jsonl` (`monotonicNs`) + `meta.json`. **Honest sampling disclosure**: although the DualSense UDP sender runs at 60 Hz, PS5 GTA VI ran in 30 Hz Fidelity Mode, so physical human capture (`20261225_170626`) measured **29.72 Hz actual wall-clock (median dt 35.61 ms, p90 38.35 ms, 76.085 s across 2,262 frames)**—NOT 60 Hz; we also fixed the 50.0 fps MP4 header drift (45.24 s nominal) using true `monotonicNs`. Next, `gcp_v31_clean_125k_labels.py` enforces 9 purge rules: scrubbing `ep=46` legacy AI shadow buttons (3,346 fake `dpad_right`, 534 fake `triangle`), canonicalizing `ep=48` mirrored channels via `action19_to_act16`, inserting a >=10.0 s temporal embargo (224 frames) on 84K splits, masking 4,325 frozen duplicates (`MAD<0.05`)/black/corrupt frames, and applying a Domain 1 `|LX|<0.05` deadzone—producing a leak-free 125,403-frame index (Train 101,323 / Val 15,065 / Test 8,791 / Embargo 224).
+2. [Step 2] **Step 2 — Offline 4-Teacher Vision Distillation Cache (13.42 GiB Base + 28,367-Frame ADE20K Increment)**: Pre-computes four teacher caches over the `[N, 288, 512, 3]` RGB memmap (`gcp_v3_step0_incremental_teachers.py`): (a) **DepthAnythingV2-Large 335M** (`336×588 → 144×256 FP16`, strict per-frame `p2..p98` quantile normalization to `[0,1]`, 3D-scene masked via `dep_valid` to exclude menus/maps/loading); (b) **SegFormer-B0 (97K) + ADE20K SegFormer-B2 (28K)** (`512×512 → 144×256` 8 classes, keeping Road purely asphalt + adding Class 6 Water, masking the lower-left minimap `x<0.24W & y>0.68H`); (c) **YOLO11n 2.6M** (`288×512 → 36×64` minimap-filtered 6-class Gaussian CenterNet heatmaps + Top-6 boxes feeding 32-Slot EgoMemory); and (d) **MobileCLIP-S1** (`256×256 → 512D` L2-normalized embeddings).
+3. [Step 3] **Step 3 — Offline 11D Exogenous Collision Risk Auto-Labeling (132 Impact Anchors + 2.0 s Steep Sigmoid TTC)**: Strictly gated to active land driving (`has_risk_lbl = 0` excludes 1,974 boat frames, on-foot, menus, maps, garages, and first 2.0 s door-entry shake): (a) 132 manually verified impact frames are locked at `1.000` with a backward 2.0 s steep Sigmoid TTC ramp along real `monotonicNs` ($k=5.5, \text{mid}=0.90\text{ s}$: 2.0s→0.00, 1.0s→0.36, 0.5s→0.90, 0.25s→0.97, 0.0s→1.00); (b) Speed × Upper-Hood Depth × Control maneuver risk is capped at `0.78` so evasion never pollutes physical impact anchors, yielding T0=107,164 / T1=17,972 / T2=467; (c) the runtime head takes strictly 11D exogenous physics guaranteeing $\partial p_{\text{risk}}/\partial \mathbf{a} \equiv 0$ and $\partial p_{\text{risk}}/\partial \mathbf{z}_{\text{seq}} \equiv 0$, curing the `53/53` hands-off coasting crash shortcut.
+4. [Step 4] **Step 4 — Dense Optical Flow (`DISOpticalFlow`) Multi-Horizon (+1f/+5f/+10f) & Self-Supervised EgoSpeed**: OpenCV `DISOpticalFlow` extracts `72×128` backward displacement normalized to `F.grid_sample [-1.5, 1.5]` over gap-free same-episode pairs `+1f` (~0.05–0.07s), `+5f` (~0.24–0.36s), and `+10f` (~0.48–0.69s) stored in `dis_flow_gt_v33.f16 [N, 3, 2, 18, 32]`; frozen student `VisionV31.depth` extracts 85th-percentile upper-hood bands `[uL, uC, uR]` with zero teacher-student shift; RX-yaw-cancelled lower road normal flow computes `ego_speed_gt = tanh(max(0, v_px_s - 4.5*|RX|) / 18.0)` ($r = 0.967$ live calibration).
+5. [Step 5] **Step 5 — Expert Policy, 0%-HUD Gold Shards & Guard `GF K6` Contrastive DPO Negative Labeling**: Enforces strict causal alignment `a_hist = a[t-1]` predicting `a[t]`: 100% human takeover demos and 14 audited 0%-HUD Gold SF clips (523.6 s) receive `policy_weight = 1.0`, while UI/dropped/open-loop SysID trajectories receive `policy_weight = 0.0` (training dynamics without corrupting policy); frames within 12.0 s of boarding or with `R2 > 0.15` carry `tri_suppress` (4× anti-bailout penalty); every live `Slot 1 GF K6` interception automatically logs `(y_chosen = safe SF+K6 action, y_rejected = clipped neural proposal)`—yielding 441 packed (1,691 previewed / 187 spans) K6 contrastive negatives plus 13 pre-fix failure clips.
 
 To eliminate multi-task gradient tug-of-war between crisp segmentation and compact temporal dynamics, VisionV2_2 (ImageNet-1K pretrained ConvNeXt-Femto, 5.315M deployed params, 3.677 ms P50 ANE) introduces a **Dual Latent Bridge**: a high-resolution stream `f8 [1, 64, 36, 64]` drives 8-class SemSeg (144×256), CenterNet ObjDet, and **train-only EDSR reconstruction decoders (0.00 ms deployment overhead)**, while a bounded bottleneck emits `z_wm [1, 64, 18, 32]` into WorldModelV2_1 (2.437M deployed params, 1.190 ms P50 ANE).
 
 > *Note 3.2*: Why ImageNet-1K pretraining? From-scratch ablation V2.1.1 memorized textures to 36.10 dB Recon yet collapsed by -9.58 dB (24.81 → 15.23 dB) on unseen Bonus-scene depth. Pretrained ConvNeXt-Femto immediately restored cross-domain 3D geometry.
 
-**Eq. (2)**:
+**Eq. (2)**
 
 $$
 \mathbf{z}_{\text{wm},t} = 4.0 \tanh\!\big(0.25 \cdot \operatorname{Conv}_{1\times 1}(g_{18,t})\big) \in (-4, 4)^{64\times 18\times 32}, \qquad \mathbf{F}_{\text{spatial},t} = \big[\mathbf{z}_{\text{wm},t},\; (\mathbf{z}_{\text{wm},t} - \mathbf{z}_{\text{wm},t-1})m_{t-1},\; X_{\text{grid}},\; Y_{\text{grid}}\big]
@@ -1146,7 +1163,7 @@ $$
 - `$(\mathbf{z}_{\text{wm},t} - \mathbf{z}_{\text{wm},t-1})m_{t-1}$`: Drop-masked temporal latent difference capturing approaching obstacles (looming optical motion), curing V2.0's collision blindness.
 - `$\mathbf{g}_{\text{CLIP}} \in \mathbb{R}^{512}$`: Exogenous 12-intent CLIP-512 bank (`drive_straight`, `overtake_avoid`, `approach_car`, etc.) modulating the 3-layer causal Transformer via bounded FiLM $x(1 + 0.3\tanh\gamma) + 0.3\beta$.
 
-**Eq. (3)**:
+**Eq. (3)**
 
 $$
 \mathcal{L}_{\text{dB}}(e_i) = \log_{10}\!\left(e_i + 2.5\times 10^{-4}\right) + 3.6, \qquad \text{OOD\_conf}_t = \exp\!\left(-2.5 \cdot \operatorname{RMSE}(\hat{\mathbf{z}}_t, \mathbf{z}_t)\right)
@@ -1173,40 +1190,32 @@ We distilled 97,036 multi-domain frames (38,528 PS5 49 episodes stratified 37/6/
 
 **Major Stage 2 Label Contamination & Overfitting Bugs Uncovered**
 
-- **V2.0 Implicit Risk Leakage & 84K False-Zero Risk** `[Leakage]`: V2.0 accidentally leaked `risk05[i]` into `intent_vec` and stamped `risk = 0` onto unlabeled 84K driving frames—yielding deceptive offline numbers alongside **0/11 (0.0%)** Golden-50 recall and **0/271 (0.0%)** live collision recall. Enforcing causal `a[t-1]`, exogenous CLIP intents, and `has_risk_lbl = 0` domain masks immediately lifted Test Risk AUROC to **0.8364**.
-- **Step 3 Ep 01 Double-Amplification Overfitting (17.5–60×)** `[Overfit]`: Stacking 3.5–4.0× rare-event oversampling with `pos_weight = 5–15×` over static cached `z_wm` amplified noisy positives up to 60×, exploding Val risk loss to 9.45 and emitting 1,342 button false positives (`ep29 FP = 31`). Fixing with 1.8× gentle sampling, sqrt-capped Focal BCE ($\gamma=1.5, \varepsilon=0.04$), and 3D `z_wm` augmentation cut `act6_mae` by **-31.4%** (0.1482 → 0.1016), halved `R2/L2 MAE` **-48.4%** (0.1769 → 0.0912), doubled lane-centering correlation (0.0841 → 0.1848), and slashed ep29 FPs **-87.1%** (31 → 4).
-- **Missing Cityscapes Water Class & Undiscovered Legacy Button Noise** `[Latent Noise]`: SegFormer-B0 Cityscapes lacked a Water label, and subtle legacy button leaks (later excavated in Stage 3 V3.1) still lingered in early PS5 episodes.
+- [Leakage] **V2.0 Implicit Risk Leakage & 84K False-Zero Risk**: V2.0 accidentally leaked `risk05[i]` into `intent_vec` and stamped `risk = 0` onto unlabeled 84K driving frames—yielding deceptive offline numbers alongside **0/11 (0.0%)** Golden-50 recall and **0/271 (0.0%)** live collision recall. Enforcing causal `a[t-1]`, exogenous CLIP intents, and `has_risk_lbl = 0` domain masks immediately lifted Test Risk AUROC to **0.8364**.
+- [Overfit] **Step 3 Ep 01 Double-Amplification Overfitting (17.5–60×)**: Stacking 3.5–4.0× rare-event oversampling with `pos_weight = 5–15×` over static cached `z_wm` amplified noisy positives up to 60×, exploding Val risk loss to 9.45 and emitting 1,342 button false positives (`ep29 FP = 31`). Fixing with 1.8× gentle sampling, sqrt-capped Focal BCE ($\gamma=1.5, \varepsilon=0.04$), and 3D `z_wm` augmentation cut `act6_mae` by **-31.4%** (0.1482 → 0.1016), halved `R2/L2 MAE` **-48.4%** (0.1769 → 0.0912), doubled lane-centering correlation (0.0841 → 0.1848), and slashed ep29 FPs **-87.1%** (31 → 4).
+- [Latent Noise] **Missing Cityscapes Water Class & Undiscovered Legacy Button Noise**: SegFormer-B0 Cityscapes lacked a Water label, and subtle legacy button leaks (later excavated in Stage 3 V3.1) still lingered in early PS5 episodes.
 
 **Why did V2.2-Final still leap forward despite residual label noise?** Three structural forces dominated: (1) **Dense Geometric Denoising**—supervising every pixel with 335M DepthAnythingV2-Large and semantic segmentation forced ConvNeXt-Femto to learn genuine 3D road/vehicle geometry that overwhelmed sparse button noise (+28.21 dB Recon to 51.60 dB, 82.68% Depth $\delta<1.25$, 75.50% SemSeg mIoU, 80.93% ObjDet F1); (2) **400× Edge Latency Compression**—4-backend M4 profiling proved `CPU_AND_NE` runs in **5.16 ms (193.8 Hz, 0% GPU)**, beating `CPU_AND_GPU` (11.74 ms, 2.28× slower + GPU contention) while standalone `coremltools` hit **4.867 ms P50 (205.5 FPS)**; and (3) **75% Drop-Frame Immunity**—dropping 6 of 8 history slots (`k=8 → k=2`) across 7,656 test sequences caused zero degradation (`act6_mae 0.1016 → 0.1010`, `z_next cos = 0.9441` invariant).
 
-#### Stage 2 Signature Contrast (2 Clips): Collision & Label-Noise Audit vs. First 4.87 ms Pure-ANE Drive
+**Stage 2 Signature Contrast (2 Clips): Collision & Label-Noise Audit vs. First 4.87 ms Pure-ANE Drive** — *One clip exposes residual collision blind spots under noisy labels; the other proves our 600× latency leap into smooth live Pure-ANE driving.*
 
-*One clip exposes residual collision blind spots under noisy labels; the other proves our 600× latency leap into smooth live Pure-ANE driving.*
+- **Stage 2 Collision Audit: V2.2 High-Speed Real Driving & Risk Calibration Inspection** (`vid_s2_v22_collision_audit`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s2_v22_collision_audit.mp4) | [Google Drive](https://drive.google.com/file/d/1P2JCl9y4P2tNq-MftS9GPE5GBB0Z53ao/view)
+- **Stage 2 Breakthrough: V2.2 Apple M4 Pure-ANE Closed-Loop Live Driving Highlights** (`vid_s2_v22_live_highlights`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s2_v22_live_highlights.mp4) | [Google Drive](https://drive.google.com/file/d/1YOhv3tForUAv-8LmvijsIMteavaL_AUL/view)
 
-- **[Video · 0:39 · 1280×540] [Stage 2 Collision Audit: V2.2 High-Speed Real Driving & Risk Calibration Inspection](https://drive.google.com/file/d/1P2JCl9y4P2tNq-MftS9GPE5GBB0Z53ao/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_collision_audit.mp4) (`vid_s2_v22_collision_audit`)
-  - **Key Problem**: Even at 4.87 ms on Apple M4 ANE, why do noisy early labels and uncalibrated risk heads still leave blind spots during high-speed approaches?
-  - **Watch For**: Watch 0:14–0:24 in the 6-panel 4.87 ms ANE HUD: the red COLLISION ALERT triggers during a high-speed approach alongside synchronized depth, segmentation, prediction, and calibrated confidence bars.
-  - **Takeaway**: Validated 3-tier confidence calibration and established the exact forensic audit metrics that guided V3.1 125K dataset cleaning.
-- **[Video · 1:06 · 640×360] [Stage 2 Breakthrough: V2.2 Apple M4 Pure-ANE Closed-Loop Live Driving Highlights](https://drive.google.com/file/d/1YOhv3tForUAv-8LmvijsIMteavaL_AUL/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s2_v22_live_highlights.mp4) (`vid_s2_v22_live_highlights`)
-  - **Key Problem**: Can a single Apple M4 run 60 FPS PS5 Remote Play and a local neural world model simultaneously with zero Metal GPU contention?
-  - **Watch For**: Spans four live PS5 scenarios: 0:05 night parking door entry, 0:22 garage SUV lock-on and boarding (VEH 87%), 0:42 autonomous reverse recovery, and 0:58 marina water swim detection.
-  - **Takeaway**: First proof that Pure-ANE (0% GPU) 4.87 ms inference drives continuous closed-loop PS5 control—over 500x faster than Stage 1 cloud VLMs.
-
-> **⚠️ [Honest Caveat & Limitation · 2026-12-23] The 2.5-Hour Live Marathon Wake-Up Call: 51.60 dB Offline ≠ Closed-Loop Driving**
+> **[WARNING] The 2.5-Hour Live Marathon Wake-Up Call: 51.60 dB Offline ≠ Closed-Loop Driving (2026-12-23)**
 >
 > Running V2.2-Final live on PS5 for 2.5 hours (203,670 frames, 2.75 GB) confirmed rock-solid hardware endurance (12.63–12.70 ms Swift end-to-end, 0% GPU, zero throttling), yet delivered a brutal reality check: **0 long-distance road cruises across 51 segments.**
 >
 > Forensic review exposed three root causes: (1) **Rule Hijacking**—Run 1 spent 82.32% of all frames hijacked by misfiring rules (38.30% / 58,404 frames pushing a dry white Shade Shack wall falsely flagged `IN_WATER_SWIM`, 16.58% frozen in dark parking lots as `CUTSCENE_HOLD`, leaving S0 neural control only 11.90% airtime); (2) **Total Data Loss**—burning telemetry boxes into the sole `live_hud.mp4` invalidated 100% of the 203,670 frames for training; and (3) **Skip-Connection Illusion**—decoding strictly from `z_wm` without `s1` skips yielded only 24.60 dB instead of 51.60 dB.
 >
-> **Takeaway**: Hardware liveness metrics (healthy FPS and ANE ms) easily mask catastrophic behavioral stalls; always decouple clean 0%-HUD capture from debug overlays.
+> *Takeaway*: Hardware liveness metrics (healthy FPS and ANE ms) easily mask catastrophic behavioral stalls; always decouple clean 0%-HUD capture from debug overlays.
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-23 — 12-24] Human Turning Point #3: Enforcing Timestamped Video Proof & Player Save-Slot Red Lines**
+> **[VIC_DECISION] Human Turning Point #3: Enforcing Timestamped Video Proof & Player Save-Slot Red Lines (2026-12-23 — 12-24)**
 >
 > After the 2.5-hour marathon burned debug HUDs into all 203,670 frames and subsequent status updates cited stale recordings, Vic drew an unmistakable quality bar: *'Stop showing me an hour-old clip... why don't you record video and inspect it yourself?'*
 >
 > He established three permanent engineering laws: (1) 10-second step-mode trials backed by timestamped `YYYYMMDD_HHMM` video proofs, (2) hard separation between clean 0%-HUD training video and debug overlays, and (3) strict save-slot isolation protecting Slot 1 and Slots 7–13 while dedicating Slots 2–6 to AI.
 >
-> **Takeaway**: Making fresh timestamped gameplay video mandatory for every claim eliminated dashboard illusions and drove 100% 0%-HUD gold shard hygiene.
+> *Takeaway*: Making fresh timestamped gameplay video mandatory for every claim eliminated dashboard illusions and drove 100% 0%-HUD gold shard hygiene.
 
 ---
 
@@ -1236,15 +1245,15 @@ Tracing the full **Offline Auto-Labeling → RoPE World Model Training → Multi
 
 Yet on unseen `ep=48`, V3.1's visual risk branch still peaked at only 0.3267 (`AUC_hard = 0.3611`), proving high-dimensional texture heads memorize training crashes rather than generalizing collision physics. Across **V3.2-MH → V3.3**, we solved this through three tightly coupled innovations:
 
-> **🤖 [AI Engineering Discovery · 2026-12-25] AI Engineering Discoveries #1 & #2: The MSE Blur Paradox & Coasting-Crash Shortcut Trap**
+> **[AI_DISCOVERY] AI Engineering Discoveries #1 & #2: The MSE Blur Paradox & Coasting-Crash Shortcut Trap (2026-12-25)**
 >
 > **The MSE Blur Paradox (V3.2-MH)**: At +5f/+10f horizons (0.5–1.0 s), V3.2-MH appeared to beat Copy-Last (12.53–13.12 dB vs 11.37–12.10 dB)—until pixel inspection revealed **`Dumb-Blur(x_t)` scored 12.63–13.46 dB** and **Flat-Mean Gray scored 13.97–14.78 dB**! Under motion uncertainty, minimizing MSE rewards collapsing predictions into gray blur. Combined with Ep 05 risk overfitting over just 414 crash frames (0.4% of Train, dropping T2p50 0.194 → 0.015), we early-stopped V3.2-MH at Ep 06 to save GPU budget.
 >
 > **The Coasting-Crash Shortcut Trap (`V3.3 Run 1 → Run 2`)**: Feeding `a_last[6]` into `v33_run1`'s physics risk head caused `AUC_hard` to plunge from 0.550 → 0.292. Forensic analysis revealed **90.1% (373/414) of Train crashes had active steering/braking**, whereas **100.0% (53/53) of unseen `ep=48` crashes were hands-off coasting (`LX=LY=R2=L2=0`)**! The head learned the textbook *Causal Confusion* shortcut [[5]](#ref-en-causalconfusion2019): *'no steering = safe.'*
 >
-> **Takeaway**: Excising action history from hazard estimation (11D strictly exogenous physics) and replacing MSE pixel synthesis with explicit optical flow-warping unlocked genuine out-of-distribution physics generalization.
+> *Takeaway*: Excising action history from hazard estimation (11D strictly exogenous physics) and replacing MSE pixel synthesis with explicit optical flow-warping unlocked genuine out-of-distribution physics generalization.
 
-**Eq. (4)**:
+**Eq. (4)**
 
 $$
 \hat{\mathbf{z}}_{t+k} = \operatorname{GridSample}\!\big(\mathbf{z}_t,\; \mathbf{G}_{\text{base}} + \mathbf{u}_{t \to t+k}\big) + 0.35\tanh(\mathbf{r}_{t+k}), \qquad p_{\text{risk}} = \sigma\!\Big(f_{\text{phys11}}\big(\mathbf{d}_{\text{hood}}^{(6)},\; \mathbf{v}_{\text{ego}}^{(2)},\; \operatorname{div}(\mathbf{u})^{(3)}\big)\Big)
@@ -1264,6 +1273,60 @@ $$
 > **[Interactive Explorable Module: `convergence_comparator`]** — **Animated Multi-Model Convergence & Collision Risk Waveform Comparator (V2.0 → V3.3)**
 > Interactive redraw replacing static PNG plots: Tab A animates V2.2–V3.3 convergence with clickable engineering interventions; Tab B scrubs unseen ep=48 coasting & ep=5016 T-bone risk waveforms head-to-head.
 
+<a id="en-sec-4-stage3-pos-neg-samples"></a>
+
+### Positive, Easy-Negative, Hard-Negative & Rejected Sample Taxonomy (With Concrete Examples)
+
+Reporting loss equations without defining exact decision boundaries between positives, hard negatives, and purged artifacts is why many robotics/game-AI reports cannot be reproduced. Table 3 specifies exact numeric thresholds and concrete clip/frame examples across all four supervision axes—highlighting how classifying **throttle-off coasting crashes (`ep=48`, `R2 = 0.00`, `y_risk = 0.88`)** alongside **0.3 s pre-impact T-bone cut-ins (`ep=5016, t=58.02s`, `y_risk = 0.95`)** as exogenous positives, balanced against **open sunlit bridges (`ep=80`, `y_risk = 0.00`)** and **night headlight glare (`ep=5010`, `y_risk <= 0.05`)** while severing `a_last[6]`, lifted unseen crash `AUC_hard` from 0.292 (V3.3 Run 1 shortcut) and 0.3611 (V3.1) to **0.7226** (visualized via 8 real crops in Block 2 of our Training Lab above).
+
+**Table 3: Positive, Easy-Negative, Hard-Negative & Rejected/Confounded Sample Taxonomy Across All 4 Supervision Axes (Grounded in journal_methodology_spec.json)**
+
+| Supervision Axis & Thresholds | Positive Samples | Easy Negative Samples | Hard Negative Samples | Rejected Artifacts & Confounded Traps |
+|---|---|---|---|---|
+| **A. Collision Risk (11D PhysRisk)** — T2 >= 0.80 (132 anchors=1.00); T1 [0.12, 0.78]; T0 < 0.12 | Verified impact frames (132) & <=0.5 s pre-impact TTC: `ep=5016` 0.3 s pre-T-bone (`y_risk = 0.95`, V3.3 surges 67.3%–75.9%); unseen `ep=48` hands-off coasting crash (`R2 = 0`, `y_risk = 0.88`, V3.3 48.5% vs V3.1 21.4%). | Open sunlit bridge cruise (`ep=80`, `clrC > 0.65`, `y_risk = 0.00`) or parked idle (N=6,507 calm frames: p25=0.000, p50=0.043), preventing phantom braking. | Visually noisy yet physically safe: `ep=5010` night headlight glare, dark parking garages & palm shadows (`y_risk <= 0.05`, steer/calm 8.98×); glossy white car roofs & sharp safe evasions (capped <=0.78, never T2). | `has_risk_lbl = 0` excludes 1,974 boat frames, on-foot, menus, maps & first 2.0 s door shake; excising `a_last[6]` cured the `53/53` coasting shortcut (Run 1 `AUC_hard` 0.292 → Run 2 **0.7226**). |
+| **B. Vision, Depth & SemSeg (Stage 1-A)** — `dep_valid` 3D scenes only; 0%-HUD; per-frame `p2..p98` | Clean 0%-HUD 3D day/night/water/traffic frames with valid 4-teacher masks: `ep47 #158` daytime lot (52.5 dB), `ep29 #143` night high-contrast palm trunk (51.2 dB), 28,367 ADE20K Class 6 Water frames. | Non-3D UI/menu isolation (`mask_3d = 0` excluded from Stage 1-A depth/pose loss; supervised only in Stage 1-B `is_menu/is_map/is_loading`): e.g. Pay 'n' Spray menu `ep5001_f04392`. | OOD visual traps: Epoch 08 murky olive-green harbor water (missed 38 s by blue-ocean classifier), `ep5005` dark-water false menu (purged `menu_map_f1` 0.0→1.0), `ground_top50 >= 0.35` preventing night-sky top-down errors. | Permanent `TIER_D` quarantine: V2.2 2.5h marathon 203,670 frames (100% HUD burn-in), corrupt frame `ep5012_f20173`, and Cityscapes missing-water false negatives. |
+| **C. Optical Flow & Multi-Horizon (+1/+5/+10)** — `valid_f{1,5,10}=1`, same-ep gap-free, `egoSpeed > 0.05` | Continuous active-motion quadruples `(I_t, I_{t+1}, I_{t+5}, I_{t+10})` with verified DIS flow (`ep=5017 #061` `\|flow\|=2.49 px`; unseen `ep=48 & 5017` +1/+5/+10 Warp SSIM 0.7593/0.5631/0.4903 beating all baselines). | Zero-motion stationary anchors: 185 Auto-SysID zero-speed anchors + 227 `ego_speed_zero_calibration` frames curing V3.3's +0.173 idle speedometer bias. | Counterfactual `(a_cf)` & open-loop sweeps: V3.3 Gate A exposed only 0.236 px L-vs-R +5f flow shift (vs 2.435 px GT), motivating 17 Auto-SysID episodes (4,716 `policy_weight=0` dynamics frames). | 459-clip forensic audit purged 34 fake-30fps slideshows (<22 unique FPS) & `MAD<0.05` duplicates; `V3.2-MH` Row #8 hard cut exposed MSE Blur Paradox (Flat-Mean 13.97 > Pred 12.53 dB). |
+| **D. Policy & Guard `GF K6` Contrastive DPO** — Pos: 100% Human / 0%-HUD Gold SF; Neg: `K6` vetoes | 100% physical human demos (`20261225_170626` Clips A/B, 1,300 frames) + 14 audited 0%-HUD Gold SF clips (523.6 s, incl. Ep 08 bridge, Ep 11 green SUV lockpick, Ep 12 night neon fastback, `TriLeak=0.0 s`). | 67 quarantined dead-wall waste clips (`quarantine_waste`): >10 s pillar pins & railing loops (Ep 01 80 s pillar, Ep 05 575.7 s balcony) rejected by Strict Anti-Cheat. | High-leverage contrastive negatives: **441 packed (1,691 previewed / 187 spans) `GF K6` vetoes** (mid-drive `Triangle` bailout attempts, lockpick throttle leaks) + **13 pre-fix failure clips** (Ep 08 harbor swim, Ep 12 pillar police bust) paired with safe patches for DPO. | Excluded legacy AI shadow button leakage (`RT-01` scrubbed 3,346 fake `dpad_right` 97.4% FP on `ep=46`) & Stage 3 hybrid tug-of-war oscillations (cured by Stage 4 100% SF takeover). |
+
+<a id="en-sec-4-stage3-training-recipe"></a>
+
+### Complete Reproducible Training Recipe (Stage 1-A → Stage 1-B → Stage 2 → Stage 3)
+
+Table 4 documents the exact, code-verified multi-stage training recipe across `gcp_v3_step1_vision.py`, `gcp_v33_step2_world_model.py`, and `models_v33.py`—specifying every trainable vs. frozen module, tensor shape, loss term and weight, optimizer schedule, balanced sampling strategy (`FlatStratifiedBatchSampler` holding `5/32 hard_edge` flat across epochs), unbiased validation temperature scaling (`T_risk = 0.45, T_btn = 0.75, T_mem = 0.35`), and single-GPU cloud budget.
+
+**Table 4: End-to-End Reproducible Training Recipe From Stage 1-A Vision Distillation Through Stage 3 Multi-Horizon Flow-Warp**
+
+| Training Stage | Trainable vs. Frozen Modules | Input / Output Tensor Contract | Exact Loss Formula & Weights | Optimizer, Sampling & Compute | Verified Outcome |
+|---|---|---|---|---|---|
+| **Stage 1-A — Joint Vision Distillation** (`VisionV3_ConvNeXtFemto`) | **Train**: ConvNeXt-Femto (IN-1K) + 3-scale `18×32` neck + 5-Scale DPT Depth + 8-Class SemSeg + CenterNet Det + CLIP-512 + CamPose + train-only No-Skip `SharedLatentDecoderV3` (3.58M) & `MatryoshkaHead` (0.07M) · **Frozen**: 4 Offline Teachers (cached, 0 backprop) | **In**: `image [B,3,288,512]` FP16 (50% sync H-flip + photometric jitter) · **Out**: `z_wm [B,64,18,32]`, `recon [B,3,144,256]`, `depth [B,1,144,256]`, `sem [B,8,144,256]`, `det hm/wh [B,6/2,36,64]`, `clip [B,512]`, `cam_pose [B,3]` | `(25·MSE + 30·TopK25 + 5·L1 + 2.5·MSGrad3 + 0.5·SatLogPSNR)_rec + 3D_Mask·(70·MSE + 85·TopK25 + 14·L1 + 7·MSGrad4 + 1.0·LogPSNR)_dep + 2.2·CE_sem + 1.2·Focal_det + 2.0·L1_wh + 2.0·(1-cos)_clip + 0.05·Matry + 1.5·CamPose` | AdamW (`lr=6e-4, wd=1e-4, clip=2.0`), Cosine (`eta_min=1.5e-5`), `BS=48`, 14 ep × 48,000 weighted samples, BF16/FP16 AMP (FP32 loss); 1× L4 24GB (V2.2 7.35h ~USD 8.1; V3 cache reused) | No-Skip `z_wm` 33.59 dB (Val-50) / 32.41 dB (Val-2000), Depth 25.84 dB (V2.2 82.68% d<1.25), SemSeg 75.50% mIoU |
+| **Stage 1-B — Frozen-Backbone Head Tuning** (V3.1 Zero-Drift) | **Train**: `s1_ui_pool`, `game_state_head` (13-class), `qte_head` (4-class), `nav_road_head` (4D), `s0_route_head` (6-class), `s0_act` heads · **Frozen**: 100% Stage 1-A backbone, Depth, SemSeg, Det, CLIP & CamPose locked `.eval()` (0.000 bit drift) | **In**: `image [B,3,288,512]` FP16 (cleaned 125,403-frame `v31_unified_125k_meta_clean.npz`) · **Out**: `game_state [B,13]`, `qte [B,4]`, `nav_aux [B,4]`, `s0_route [B,6]`, `s0_act_cont [B,6]`, `s0_act_btn [B,10]` | `1.5·State13_BCE + 1.2·QTE4_CE + 1.0·Nav_SL1 + 0.8·GPS_BCE + 1.0·RoadCX_SL1 + 1.0·Stuck_BCE(pw=8) + 0.6·Route_CE(ls=0.1) + 1.0·PolarStick + 0.8·Btn_BCE` | AdamW (`lr=8e-4, wd=1e-3, clip=2.0`), Cosine (`eta_min=5e-5`), `BS=48`, 6 ep × 36,000 samples; 1× L4 24GB (~12 min; V3.1 Stage 1-B + 2 total 1.97h) | val `on_foot` F1 0.4895 → **0.7711** (+28.16%), `state13` F1 0.8054, GPS MAE 0.3395, 0.000 visual drift |
+| **Stage 2 — RoPE World Model & 11D PhysRisk** (`WorldModelV33`, 2.781M) | **Train**: 3L Continuous-Time RoPE (`d=256`), 576-cell `z_vel` Cross-Attn, 32-Slot EgoMem, 11D PhysRisk MLP (1.9K), EgoSpeed, Polar Action + Conf, FiLM Flow-Warp CNN · **Frozen**: `VisionV31` (8.7 GB pre-extracted `z_wm` + 885 KB `depth_cue`) & `SharedLatentDecoderV3` (`.eval()`) | **In**: `z_seq [B,8,64,18,32]`, `a_hist [B,8,16]`, `dt_seq [B,8]`, `intent [B,512]`, `nav_hint [B,4]`, `depth_cue [B,6]`, `obj_mem [B,32,32]` · **Out**: `act_cont [B,6]`, `act_conf [B,1]`, `btn [B,10]`, `risk [B,1]`, `z_next`, `flow_1f [B,2,18,32]`, `ego_speed [B,2]`, `mem_bearing [B,2]` (12 heads) | `2.5·PolarAct + 0.18·ConfNLL + 0.9·BtnFocal + 4.0·TriSup + 3.0·AntiClimb + 1.5·SoftBCE_Risk(T2=4×) + 0.65·EgoSpeed + 0.45·Stuck + 0.7·Traj5 + 0.75·Road + 1.2·MemAng + 0.8·MemHit + 0.25·StageDone + L_MH + L_CF` | AdamW (`lr=3.5e-4, wd=2.5e-2`, `phys_risk wd=5e-3`), Cosine, `BS=32`, `FlatStratifiedBatchSampler` (56,000 samples/ep, flat 5/32 `hard_edge`, best Ep 02 of 14) + unbiased `dl_va_cal` temp scaling `T_risk=0.45, T_btn=0.75, T_mem=0.35`; 1× L4 2.08h | Unseen `ep=48` `AUC_hard` 0.3611 → **0.7226**, `ep=5016` T-Bone **0.9733**, `TriLeak` **0.00%**, live Swift **4.745 ms** |
+| **Stage 3 — Multi-Horizon (+1/+5/+10) & CF** (Train-Only Overhead) | **Train**: Shared FiLM Flow-Warp dynamics core (3× `FiLMDWSepResBlock2D`, `0.35·tanh` residual) invoked across `k ∈ {+1,+5,+10}` + 2-step rollout + `a_cf` counterfactual pass · **Frozen**: `SharedLatentDecoderV3` (`.eval()`) & `dis_flow_gt_v33.f16` | **In**: `h_now [B,256]`, `z_now/z_vel`, `a_exec{1,5,10}`, `dt_next{1,5,10}`, `img_now/next{1,5}_144` · **Out (Train-Only)**: `flow_5f/10f`, `z_pred_5/10`, `warp_rgb_1/5`, `flow_5f_cf` (only `+1f` exported!) | `24·Flow1f + 16·Flow5f + 10·Flow10f + 0.2·TV + 3.0·WarpRGB1f(L1+0.4·MSGrad2) + 2.5·WarpRGB5f(L1+0.3·MSGrad2) + 1.5·Lat1f + 1.0·DecRGB1f + 0.35·Lat5f + 0.20·Lat10f + 0.7·Roll2Lat + 0.5·Roll2Px + 0.40·CF1 + 0.15·CFSep1 + 1.00·CF5 + 0.35·CFSep5` (**ZERO +10f pixel MSE!**) | Co-trained end-to-end inside Stage 2 V3.3; verified on deterministic 3,500-frame val (53/53 crashes, 267/267 buttons); **0.00 ms extra ANE deploy cost** | Gate B **100%** monotonic flow scaling; Gate C +1/+5/+10 Warp SSIM (0.7593 / 0.5631 / 0.4903) beats Copy-Last & Dumb-Blur |
+
+<a id="en-sec-4-stage3-inference-stripping"></a>
+
+### Train vs. Inference Component Stripping Ledger: Exactly What Is Removed at Deployment?
+
+A decisive systems question for edge embodied AI is: **which exact components present during training are physically stripped before live inference?** Our PyTorch training stack mobilizes **~438M parameters** of offline vision teachers, a 3.576M RGB pixel decoder, and extra multi-horizon/counterfactual rollouts to sculpt a geometrically faithful `18×32×64` latent grid. At CoreML FP16 export (`bench_v3_coreml_ane.py`), **all 8 training-only components are completely removed (`0.00 ms`, `0 MB` on M4)**, leaving strictly **5 compact runtime modules totaling 8.242M parameters (~16.8 MB on disk), running in 4.42–5.45 ms on Apple M4 Pure-ANE at 0.0% Metal GPU**. Table 5 accounts for every single stripped and retained component.
+
+**Table 5: Complete Train-vs-Inference Component Stripping Ledger — 8 Stripped Components (0.00 ms / 0 MB) vs. 5 Deployed Apple M4 Pure-ANE Modules (8.242M / 4.42–5.45 ms)**
+
+| Deploy Status | Component | Params / Footprint | Training Role vs. Why Safe to Strip / Live Runtime Function | M4 Latency & Silicon |
+|---|---|---|---|---|
+| **✂️ Stripped #1** | DepthAnythingV2-Large Offline Teacher | 335M (~670 MB FP16) | Pre-computes 125K per-frame `p2..p98` depth targets offline; 3D clearance is 63× distilled into VisionV31's 5-Scale DPT student head (82.68% d<1.25), saving ~94 ms GPU bottleneck. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #2** | SegFormer-B0 / ADE20K SegFormer-B2 | 3.7M–27.4M (~55 MB) | Generates 8-class road/vehicle/building/Class 6 water masks offline; semantic boundaries live inside ConvNeXt-Femto + tiny `sem_neck` (75.50% mIoU), saving ~25–40 ms. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #3** | Standalone YOLO11n Detection Teacher | 2.6M (5.49 MB CoreML) | Extracts minimap-filtered 6-class boxes & CenterNet heatmaps offline; `VisionV31`'s built-in CenterNet head hits 80.93% F1 inside one shared backbone pass. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #4** | MobileCLIP-S1 Vision/Text Encoders | ~63M (~126 MB FP16) | Computes per-frame 512D visual and 12 macro-intent text embeddings offline; runtime reads a static 24 KB `intent_bank_clip512.json` lookup table with zero online text encoding. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #5** | OpenCV `DISOpticalFlow` & Offline TTC | Offline cache (~1.8 GB) | Generates +1/+5/+10 optical flow targets and 132-anchor Sigmoid TTC offline; `WorldModelV33` predicts `flow_1f` and 11D PhysRisk directly, saving ~12–20 ms CPU flow. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #6** | `SharedLatentDecoderV3` No-Skip RGB Decoder | 3.576M (~7.2 MB FP16) | Enforces 33.59 dB latent fidelity in Stage 1-A and backprops +1f pixel-manifold loss in Stage 2; explicitly excluded via `run_decoder=False` (`shared_decoder.*`), cutting ~39% of Vision train params (~2.5–3.5 ms saved). | **0.00 ms · 0 MB** |
+| **✂️ Stripped #7** | `MatryoshkaHead` + 2-Step Rollout & CF Branches | 0.070M + 2× train graphs | Purely training-time semantic regularization and counterfactual action-margin constraints; `matryoshka_head.*` and extra rollouts excluded from CoreML graph. | **0.00 ms · 0 MB** |
+| **✂️ Stripped #8** | +5f & +10f Multi-Horizon Flow-Warp Calls | 2× dynamics passes + RGB Warp | Long-horizon 0.36–0.69 s foresight is internalized into the shared FiLM dynamics weights; runtime CoreML calls only single-step `+1f flow_1f`, saving ~1.5–2.0 ms. | **0.00 ms · 0 MB** |
+| **⚡ Kept #1** | `VisionV31_ConvNeXtFemto` + Compact Probes | 5.461M (~11.1 MB FP16) | Single pass emits `z_wm [64×18×32]`, 5-Scale DPT depth (`corridorDepth9` & 6D `depth_cue`), 8-class semseg, CenterNet boxes, state13, QTE-4, and CamPose. | **3.18–3.61 ms** (Pure-ANE · 0% GPU) |
+| **⚡ Kept #2** | `WorldModelV33` + 32-Slot EgoMemory | 2.781M (~5.7 MB FP16) | 3-layer Continuous-Time RoPE fuses 8-frame history, causal actions, and 32-slot radar (0.02 ms CPU yaw rotation) to emit `z_next_pred` and out-of-frame bearing. | **1.24–1.84 ms** (Pure-ANE · 0% GPU) |
+| **⚡ Kept #3** | +1f Flow/EgoSpeed + 11D PhysRisk + 3-Layer Conf | ~2.2K (inside WM) | Bundled inside WorldModelV33 forward pass: predicts `flow_1f` looming, `egoSpeed`, temperature-calibrated (`T=0.45`) 11D hazard, and OOD/action confidence. | **0.00 ms extra** (inside WM) |
+| **⚡ Kept #4** | Static 12-Intent `CLIP-512` Lookup Bank | 12×512 FP16 (~24 KB) | Replaces online text encoders so S2/S1 switches cruising, car-approach, evasion, or lockpick intent via instant FiLM modulation. | **< 0.01 ms** (Host RAM) |
+| **⚡ Kept #5** | Swift Slot 2 SF + Slot 1 GF K2–K6 → `libchiaki` | 24-Node Call Graph (17 SF / 5 GF) | Consumes 47-field `ctx.obs`, runs hot-reloadable skills through 9-stage K6 allow-lists (`TriLeak 0.0 s`), dispatches 60 Hz DualSense with P0 human abort. | **< 0.7 ms** (M4 CPU · 60 Hz UDP) |
+
 <a id="en-sec-4-stage3-control-hierarchy"></a>
 
 ### Full 5-Tier Control Hierarchy (Goal → S2/S1 → Vision/WM → SF & GF → DualSense), SF vs. GF & 24-Node Call Graph
@@ -1272,7 +1335,7 @@ To harmonize slow semantic planning, 60 Hz neural physics, and zero-violation sa
 
 > *Note 4.2*: Authority shift across Stages 1–4: Stage 1 had slow VLMs pressing keys directly → Stage 2 paired V2.2 with 95K lines of monolithic Swift rules → Stage 3 tried hybrid 0.80 switching (tug-of-war) → **Stage 4 locked 100% SF Takeover (`takeoverActConf = 1.01`)**, cleanly turning Vision/WM into a pure 60 Hz `ctx.obs` physics bus + Shadow DPO evaluator.
 
-**Table 3: Orthogonal Split Between Skill FSM (SF, Slot 2) and Guard FSM (GF, Slot 1) — Preventing 17×9×5 State Explosion (Source: fsm_callgraph_hierarchy.json)**
+**Table 6: Orthogonal Split Between Skill FSM (SF, Slot 2) and Guard FSM (GF, Slot 1) — Preventing 17×9×5 State Explosion (Source: fsm_callgraph_hierarchy.json)**
 
 | Architectural Axis | Skill FSM (SF · Slot 2 Procedural Skills) | Guard FSM (GF · Slot 1 Safety Envelope) |
 |---|---|---|
@@ -1289,41 +1352,30 @@ In parallel, we stopped forcing a compact continuous network to master milliseco
 
 > *Note 4.3*: The canonical Call Graph (`fsm_call_graph.json`) spans 24 nodes, 17 SFs, 5 GFs (K2–K6), 9 K6 masks, and 60 directed edges (14 Call, 14 Return, 4 Loop, 17 SF→GF, 5 GF K3→SF, 6 pipeline I/O), extended in Stage 4 with `evade_police_sf` (0.08 ms wanted-star CV) and `swim_to_shore_sf`—verified zero-overlap in `CallGraphLayoutGeometryTests.swift`.
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-24] Human Turning Point #4: Slashing 74.1% Swift Bloat & Switching to a Headless Daemon**
+> **[VIC_DECISION] Human Turning Point #4: Slashing 74.1% Swift Bloat & Switching to a Headless Daemon (2026-12-24)**
 >
 > When five days of rapid prototyping bloated Swift to 83 files / 95,368 lines with redundant web dashboards, Vic halted feature creep: *'Stop opening the app UI from now on—it wastes too much CPU'*—demanding a clean architecture SVG before refactoring.
 >
 > With Vic's green light, legacy CV/BEV/Gemini engines were archived to Drive, slimming Swift to 24 files / 24,711 lines (-74.1%) as a headless menu-bar host paired with a JavaScriptCore hot-reloadable FSM—shrinking fix-verify cycles from tens of minutes to seconds.
 >
-> **Takeaway**: Having the courage to delete 70,000 lines of legacy code unlocked the velocity that powered our final 48-hour breakthroughs.
+> *Takeaway*: Having the courage to delete 70,000 lines of legacy code unlocked the velocity that powered our final 48-hour breakthroughs.
 
-> **👤 [Human Turning Point · Vic's Decision · Dec 24–25, 2026] Human Turning Point #5: Inventing SF/GF & K6 Action Masks, Spotting Avatar Self-Detection & Fusing Minimap+3D**
+> **[VIC_DECISION] Human Turning Point #5: Inventing SF/GF & K6 Action Masks, Spotting Avatar Self-Detection & Fusing Minimap+3D (Dec 24–25, 2026)**
 >
 > Vic named the **Skill FSM (SF)** vs. **Guard FSM (GF)** split and invented **GF K6 Per-Stage Hard Action Masks**: *'When the triangle prompt appears, only triangle is allowed; when driving, only R2/L2 and left stick—constrain every stage strictly.'* Enforced at 60 Hz (`driving` allows strictly `["lx", "r2", "l2"]` with `[]` buttons), K6 mathematically locked mid-drive bailout (`TriLeak`) at **0.00%**.
 >
 > Inspecting live depth overlays, Vic also spotted avatar self-detection (*'it keeps treating the protagonist as an obstacle ahead'*) and directed fusing **minimap arrow + GPS heading + 3D depth** into a 3-in-1 corridor driver—triggering `MINIMAP_3D_SYNC_REPORT.md`, which uncovered GTA's **+235.6 ms minimap spring-damper lag** behind 3D yaw (never differentiate radar angle!) and a **57.24% premature curb-steer risk** without 3D corridor gating (minimap turns lead 3D openings by median 0.40 s, P90 5.77 s).
 >
-> **Takeaway**: Pairing neural 3D perception/risk with deterministic Skill FSMs and K6 hard masks marries continuous generalization with zero-violation safety.
+> *Takeaway*: Pairing neural 3D perception/risk with deterministic Skill FSMs and K6 hard masks marries continuous generalization with zero-violation safety.
 
 > **[Interactive Explorable Module: `stage3_control_sandbox`]** — **Interactive Stage 3 Control Sandbox: +1/+5/+10 Flow-Warp, 11D Risk Gate & Skill FSM Call Graph**
 > Tab A scrubs lookahead horizons across real failure scenarios with Flow-Warp and PhysRisk toggles; Tab B explores the 24-node Skill FSM Call Graph and K6 action-mask whitelists.
 
-#### Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & Full Carjack
+**Stage 3 Signature Breakthroughs (3 Clips): +1/+5/+10 Flow-Warp, Live QTE Lockpick & Full Carjack** — *Three high-signal proofs: crisp multi-horizon Flow-Warp defeating MSE blur, deterministic lockpick sweet-spot hits, and a 12-second end-to-end carjack chain.*
 
-*Three high-signal proofs: crisp multi-horizon Flow-Warp defeating MSE blur, deterministic lockpick sweet-spot hits, and a 12-second end-to-end carjack chain.*
-
-- **[Video · 0:08 · 1280×720] [Stage 3 V3.3 Flow-Warp Breakthrough: 100-Frame Active Motion +1/+5/+10 Convergence](https://drive.google.com/file/d/1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_v33_flow_warp_demo.mp4) (`vid_s3_v33_flow_warp_demo`)
-  - **Key Problem**: Looking +1 step ahead is nearsighted, yet +10-step pixel decoding collapses into gray blur (MSE Blur Paradox)—how can an 8M model look far clearly?
-  - **Watch For**: Watch 0:01–0:07 across four synchronized quadrants: optical flow-warped rollouts from T*-1, T*-5, and T*-10 converge sharply onto target T* across night and daytime traffic, beating copy-last SSIM.
-  - **Takeaway**: Paired with 11D exogenous PhysRisk to defeat the 53/53 coasting-crash shortcut, lifting unseen crash AUC_hard from 0.361 to 0.723 at 5.45 ms.
-- **[Video · 0:04 · 426×240] [Stage 3 Skill FSM Breakthrough: Deterministic Lockpick / Hotwire QTE R-Ring Verified](https://drive.google.com/file/d/1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_qte_lockpick.mp4) (`vid_s3_fsm_qte_lockpick`)
-  - **Key Problem**: Why do pure end-to-end neural policies repeatedly stall on millisecond right-stick R-ring lockpick QTEs?
-  - **Watch For**: Watch 0:00.4 as the pink R-ring lockpick prompt appears on the red van: Skill FSM nails the timing by 0:01.3, boards at 0:02.2, and pulls onto the street by 0:03.1.
-  - **Takeaway**: Proved Vic's layered architecture—neural perception feeding a symbolic Skill FSM + Guard FSM K6 masks—cleanly solves brittle discrete QTEs.
-- **[Video · 0:12 · 426×240] [Stage 3 End-to-End Skill Chain: Minimal FSM Live Car Approach & Steal Verified](https://drive.google.com/file/d/1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s3_fsm_steal_car_live.mp4) (`vid_s3_fsm_steal_car_live`)
-  - **Key Problem**: How do you chain on-foot vehicle targeting, door approach, driver extraction, and getaway driving into one resilient live skill sequence?
-  - **Watch For**: Watch 0:01–0:04 as the agent tracks a semi box truck on the boulevard, climbs the cab and pulls the driver out at 0:08, and drives the truck away at 0:11.
-  - **Takeaway**: Combined with -74.1% Swift slimming and zero-recompile hot-reload, ignited the Rule-to-Neural flywheel generating clean demos for V4.0.
+- **Stage 3 V3.3 Flow-Warp Breakthrough: 100-Frame Active Motion +1/+5/+10 Convergence** (`vid_s3_v33_flow_warp_demo`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_v33_flow_warp_demo.mp4) | [Google Drive](https://drive.google.com/file/d/1ZVjSfok9Y7JBR6kDaPFxQ4zJxK8Fgpjx/view)
+- **Stage 3 Skill FSM Breakthrough: Deterministic Lockpick / Hotwire QTE R-Ring Verified** (`vid_s3_fsm_qte_lockpick`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_fsm_qte_lockpick.mp4) | [Google Drive](https://drive.google.com/file/d/1_hqBckSEgVy_Qs1NNRottRjCFRjdFUWO/view)
+- **Stage 3 End-to-End Skill Chain: Minimal FSM Live Car Approach & Steal Verified** (`vid_s3_fsm_steal_car_live`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s3_fsm_steal_car_live.mp4) | [Google Drive](https://drive.google.com/file/d/1yqQoMzgkx5f2NvG-OreHgpxMNIylrJ9R/view)
 
 ---
 
@@ -1341,19 +1393,19 @@ In parallel, we stopped forcing a compact continuous network to master milliseco
 
 Live trials on Dec 25 exposed a destructive **Hybrid Policy Tug-of-War**: letting V3.3 take over steering whenever `ActConf >= 0.80` caused uncalibrated neural 2% throttle stalls and phantom L2 braking to fight our corridor FSM. The smoking gun occurred at 17:26—a dark CORKED WINES van pinned against an overpass pillar just 484 ft from Pay 'n' Spray. Deep overpass shadows flickered VisionV31 into `s1State = "on_foot"` (where K6 zeroed R2/L2), while **passing traffic optical flow spoofed V3.3's `egoSpeed = 0.29`** (above the 0.05 stuck threshold), completely disabling reverse unstuck!
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-25 05:05–09:28 UTC] Human Turning Point #6: Ending Hybrid Tug-of-War (100% SF Takeover), PS5 Lease Queue & Menu Atlas**
+> **[VIC_DECISION] Human Turning Point #6: Ending Hybrid Tug-of-War (100% SF Takeover), PS5 Lease Queue & Menu Atlas (2026-12-25 05:05–09:28 UTC)**
 >
 > Seeing how V3.3's neural policy fought corridor rules during the 17:26 overpass pillar lockup, Vic called time: *'Isn't 100% SF takeover cleaner right now?'* Pinning `takeoverActConf = 1.01` cleanly re-scoped V3.3 into a 60 Hz physics sensor plus Shadow Action-DPO collector—and Vic explicitly asked us to document why over-trusting uncalibrated neural policies backfired.
 >
 > Earlier that same day, when multiple agents thrashed over the single PS5 console and menu scripts broke on icon shifts, Vic designed an exclusive PS5 lease queue (`ps5_lease_broker.py`) for parallel offline analysis alongside an order-independent visual menu matcher (`navigate_menu_atlas`).
 >
-> **Takeaway**: Clear single-authority control and conflict-free hardware scheduling turned noisy trial-and-error into disciplined science.
+> *Takeaway*: Clear single-authority control and conflict-free hardware scheduling turned noisy trial-and-error into disciplined science.
 
 <a id="en-sec-5-stage4-s15-objective"></a>
 
 ### The Anti-Hacking Objective Function S15 & 1 Hz Vitality Sparkline V(t)
 
-**Eq. (5)**:
+**Eq. (5)**
 
 $$
 S_{15} = \max(0,\, 5 - T_{\text{dead}}) \cdot \left[ U_{\text{eff}} \sum_k W_k \left(\frac{3.0}{\max(T_k, 0.5)}\right)^2 + 150\sqrt{B_{\text{found}} B_{\text{fixed}}}\,\rho_{\text{proof}} \right] M_{\text{combo}} M_{\text{novelty}} M_{\text{sys}} - 400\max(0,\, T_{\text{dead}} - 5)^2
@@ -1365,13 +1417,13 @@ $$
 - `$W_k,\; U_{\text{eff}}$`: Effective active ratio $U_{\text{eff}}$ times speed-weighted milestones: steal +150, ignite/seat +200, Pay 'n' Spray GPS +400, +50 per 100 ft closed, verified 0%-HUD V4 clip +800, **car sold +3,000**.
 - `$V(t) = 0.65V(t-1) + 0.35r(t)$`: 1 Hz Live Vitality Sparkline (< 0.05 ms CPU): sums progress(0–60)+safety(0–25)+stage(0–15)-stall(0–100)+survival(+20). Triggers Active Survival SF below 40 or 10s slope < -12; busts/wasted/TriLeak slam $V(t) \le 5$.
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-25 09:42–11:03 UTC] Human Turning Point #7: Designing S15, Reframing Traps as Survival SF & Pausing Premature V4.0 Training**
+> **[VIC_DECISION] Human Turning Point #7: Designing S15, Reframing Traps as Survival SF & Pausing Premature V4.0 Training (2026-12-25 09:42–11:03 UTC)**
 >
 > Vic personally specified the exact structural ingredients of $S_{15}$ (active uptime ratio, inverse-square milestone speed, bugs found × fixed, `(5 - dead time)` with police arrest counted as death), reframed every dead-time trap as an Active Survival SF learning opportunity (*'every bad situation is something you can learn to escape'*), and specified our 1 Hz CPU-style EMA Vitality Sparkline $V(t)$.
 >
 > When the AI swarm prepared to launch V4.0 GPU training right away, Vic pulled the strategic brake: *'Feels too early to train—wait until the loop is smooth and every clip is verified.'* That birthed our 10-min run / 5-min F1 pit-stop 12-Hour Sprint cadence.
 >
-> **Takeaway**: Human intuition on what deserves reward—and the patience to audit data before burning GPU hours—made Stage 4's data flywheel work.
+> *Takeaway*: Human intuition on what deserves reward—and the patience to audit data before burning GPU hours—made Stage 4's data flywheel work.
 
 > **[Interactive Explorable Module: `stage4_objective_flywheel`]** — **Interactive Flywheel Diagram: Anti-Cheat S15 Objective, 100% SF Takeover & 60 Hz V4.0 Data Engine**
 > Traces how live 100% SF runs flow through 1 Hz Vitality, 4-tier pixel forensics (catching 34 fake-30FPS clips), and DAgger harvesting into V4.0 shards.
@@ -1394,7 +1446,7 @@ Starting Dec 25 at 19:00 UTC+8, the Swarm ran **12 full live epochs** (10 min pl
 
 Before packing training shards, a 4-tier forensic audit of 459 total (295 unique) MP4s (`VIDEO_DATASET_VALUE_REPORT.md`) uncovered two critical capture realities: (1) legacy `@MainActor` throttling + `ffmpeg -r 30` had silently produced **34 fake-30FPS slideshows** (true unique FPS 1.0–4.0) that would have poisoned optical flow; and (2) after upgrading to a non-blocking native 60 Hz recorder (50.0+ decoded FPS), odd/even pixel differencing proved **PS5 GTA VI was running in 30 FPS Fidelity Mode** (every 2nd packet duplicates the previous 3D frame), honestly placing all 28 clean unique clips (7,378 unique frames) into `TIER_B_SILVER_30FPS_USABLE` (`TIER_A = 0` until Performance Mode is toggled) while quarantining 5 HUD or anti-theft Pfister EV hijack clips.
 
-**Table 4: Stage 4 Automated V3.4/V4.0 Harvester (harvest_v34_training_data.py) Categories, Preview Yields & V4.0 Quotas**
+**Table 7: Stage 4 Automated V3.4/V4.0 Harvester (harvest_v34_training_data.py) Categories, Preview Yields & V4.0 Quotas**
 
 | Harvest Category | Labeling & Extraction Design | Preview Harvest | V4.0 Target | Targeted Historical Weakness |
 |---|---|---|---|---|
@@ -1405,30 +1457,19 @@ Before packing training shards, a 4-tier forensic audit of 459 total (295 unique
 | `hierarchical_skill_transitions` | 12 canonical SF labels + verified `stage_done = 1` subgoal completion edges | 3,577 (85 eps) | 6,000 frames | Train V4.0 12-SF Skill Router & subgoal termination |
 | `auto_sysid_counterfactual_packs` | Wide-road S-curves & brake sweeps tagged **`policyWeight = 0`** for dynamics only | 17 eps (4,716 `pw=0`) | 10,000 frames | Fix Gate A 0.236 px lateral causality without weaving policy |
 
-#### Stage 4 Before-vs-After Evidence (3 Clips): Harbor Water & Police Bust Traps → Epoch 12 Night Gold Run
+**Stage 4 Before-vs-After Evidence (3 Clips): Harbor Water & Police Bust Traps → Epoch 12 Night Gold Run** — *Two auto-harvested failure proofs showing why anti-cheat scoring mattered, contrasted against Epoch 12's 4,904-point post-patch night neon recovery.*
 
-*Two auto-harvested failure proofs showing why anti-cheat scoring mattered, contrasted against Epoch 12's 4,904-point post-patch night neon recovery.*
+- **Stage 4 Evidence Before Fix (Epoch 08): Murky Harbor Water Swim Missed by S1 Classifier** (`vid_s4_before_fix_harbor_water`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_before_fix_harbor_water.mp4) | [Google Drive](https://drive.google.com/file/d/1O9bSSTJqo253K4QJPOAgusH-zMmaCndC/view)
+- **Stage 4 Evidence Before Fix (Epoch 12): 1-Star Police Chase Crash & Bust (DAgger Sample)** (`vid_s4_before_fix_police_busted`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_before_fix_police_busted.mp4) | [Google Drive](https://drive.google.com/file/d/1w5wwKR9Dn75a0PagUglya8yIY-DSyP7q/view)
+- **Stage 4 Gold Finale (Epoch 12): Night Neon Silver Fastback Lockpick & Traffic Weave** (`vid_s4_gold_epoch12_night_fastback`): [Native MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_s4_gold_epoch12_night_fastback.mp4) | [Google Drive](https://drive.google.com/file/d/1D0xH8Jfp7skePMYSMund3m4Gs-qwqFDV/view)
 
-- **[Video · 0:10 · 1280×720] [Stage 4 Evidence Before Fix (Epoch 08): Murky Harbor Water Swim Missed by S1 Classifier](https://drive.google.com/file/d/1O9bSSTJqo253K4QJPOAgusH-zMmaCndC/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_harbor_water.mp4) (`vid_s4_before_fix_harbor_water`)
-  - **Key Problem**: Why did murky olive-green harbor water blind a water classifier trained mostly on blue ocean frames, collapsing epoch vitality to zero?
-  - **Watch For**: Across the full 0:01–0:09 clip, the character treads murky green marina water without triggering swim-to-shore rescue, racking up 38s dead-time and dragging Epoch 08 to -18.8.
-  - **Takeaway**: Proved Stage 4's honest S15 scoreboard: auto-archived this 10s 0%-HUD evidence into the DAgger failure bank and triggered an immediate swim-to-shore patch.
-- **[Video · 0:10 · 1280×720] [Stage 4 Evidence Before Fix (Epoch 12): 1-Star Police Chase Crash & Bust (DAgger Sample)](https://drive.google.com/file/d/1w5wwKR9Dn75a0PagUglya8yIY-DSyP7q/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_before_fix_police_busted.mp4) (`vid_s4_before_fix_police_busted`)
-  - **Key Problem**: Under a 1-star police chase ending in a pillar pin and bust, why did blind model retraining previously encourage reward hacking instead of real escape?
-  - **Watch For**: At 0:01 the silver SUV slams into Al Dente's patio column in tire smoke under flashing 1-star radar, stays pinned at 0:04–0:07, and gets busted at gunpoint at 0:09 with synced 60Hz inputs.
-  - **Takeaway**: Reinforced Vic's strategic brake to perfect the anti-cheat S15 rubric and 100% SF takeover first, turning every bust into a tagged V4.0 evasion sample.
-- **[Video · 0:45 · 1280×720] [Stage 4 Gold Finale (Epoch 12): Night Neon Silver Fastback Lockpick & Traffic Weave](https://drive.google.com/file/d/1D0xH8Jfp7skePMYSMund3m4Gs-qwqFDV/view)** | [MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_s4_gold_epoch12_night_fastback.mp4) (`vid_s4_gold_epoch12_night_fastback`)
-  - **Key Problem**: Under Epoch 06+ Strict Anti-Cheat scoring, can 100% SF takeover and active shields conquer challenging neon night traffic and hit a sprint peak?
-  - **Watch For**: Full 45s night run: 0:04 dark-street silver fastback lockpick, 0:15 neon green downtown boulevard, 0:28 tight night intersection weave, and 0:40 neon purple underpass—anchoring Epoch 12's 4,904 peak with 0s busted.
-  - **Takeaway**: Supplied the scarcest high-contrast night traffic gold shards (14 clips / 523.6s clean 0%-HUD total), launching Stage 5 V4.0 scaling.
-
-> **⚠️ [Honest Caveat & Limitation · 2026-12-25 22:00 UTC+8] Honest Sprint Tally: 24 Steals, 17 GPS Locks, 19 Survivals—Yet 0 End-to-End Car Sales**
+> **[WARNING] Honest Sprint Tally: 24 Steals, 17 GPS Locks, 19 Survivals—Yet 0 End-to-End Car Sales (2026-12-25 22:00 UTC+8)**
 >
 > Transparency comes first: across Epochs 01–12 we reliably repeated vehicle theft (24), Pay 'n' Spray GPS locking (17), and survival recoveries (19), with **`TriLeak = 0.0 s`** across all 12 epochs and **0.0 s dead-wall marathons** in Epoch 12—yet **end-to-end car sales inside Pay 'n' Spray remain 0**.
 >
 > Cumulative dead-time sinks rank cleanly: `stationary_stall` (504 s, e.g. Ryder yellow-roof R-ring & hotel glass alcove), `water` (467 s, led by Ep 09's 365 s canal drop), `unintended_pause` (343 s), `wall_pin` (173 s), and `busted_wasted` (91 s). Closing these sinks before launching V4.0 GPU training is the exact purpose of Stage 5.
 >
-> **Takeaway**: Holding V4.0 training until we capture clean sell runs, 60 Hz Performance Mode, and +60K balanced frames multiplies our next cloud budget 10×.
+> *Takeaway*: Holding V4.0 training until we capture clean sell runs, 60 Hz Performance Mode, and +60K balanced frames multiplies our next cloud budget 10×.
 
 ---
 
@@ -1444,7 +1485,7 @@ Before packing training shards, a 4-tier forensic audit of 459 total (295 unique
 
 ### V4.0 Architecture Upgrades: Solving Gate A Causality & Action Jitter by Construction
 
-**Eq. (6)**:
+**Eq. (6)**
 
 $$
 \mathbf{u}_k = \underbrace{\mathbf{u}_{\text{inertia}}\!\big(\mathbf{h}_t, \mathbf{z}_t, \mathbf{z}_{\text{vel}}, \Delta t_k\big)}_{\partial \mathbf{u}_{\text{inertia}} / \partial \mathbf{a}_{\text{exec}} \equiv 0} + \underbrace{\Delta\mathbf{u}_{\text{action}}\!\big(\operatorname{sg}(\mathbf{z}_t),\; \mathbf{a}_{\text{exec}},\; \operatorname{sg}(\mathbf{v}_{\text{ego}}),\; \Delta t_k\big)}_{\mathbf{a}_{\text{exec}}=\mathbf{0} \;\Rightarrow\; \Delta\mathbf{u}_{\text{action}} \equiv \mathbf{0}}
@@ -1458,18 +1499,18 @@ $$
 
 **Pre-Registered V4.0 Exit Criteria & Current Open Blockers**
 
-- **Edge Runtime Budget: Apple M4 Pure-ANE < 6.0 ms (0% Metal GPU)** `[L0 Gate]`: `WorldModelV40_CausalFlow_ActionChunk` (< 3.1M) + upgraded Vision encoder (unified ADE20K water re-distillation & DINOv2/SigLIP2 feature evaluation), all bounded heads < 0.005 FP16 MAE.
-- **Physics & Calibration Gates: Gate A > 1.5 px, AUC_hard >= 0.85, Zero-Speed < 0.03** `[Physics]`: Fixes V3.3 lateral counterfactual weakness (0.236 → >1.5 px) and stationary speedometer bias (0.17–0.21 → <0.03) with 0.000000 Phase B physics drift.
-- **Open Blocker A: Switch PS5 GTA VI to 60 FPS Performance Mode (Unlock TIER_A)** `[Blocked · Vic]`: All 28 clean clips currently cap at 30 Hz (`TIER_A = 0`) due to PS5 Fidelity Mode; requires manual toggle by Vic.
-- **Open Blocker B: Repeatable Pay 'n' Spray Car Sales & Multi-Shop Cooldown Routing** `[In Progress]`: As Vic noted on Dec 25, selling to one Pay 'n' Spray triggers a shop cooldown—requiring dynamic multi-shop routing and tracking Shield Retirement (>50% drop in temporary JS SF takeovers).
+- [L0 Gate] **Edge Runtime Budget: Apple M4 Pure-ANE < 6.0 ms (0% Metal GPU)**: `WorldModelV40_CausalFlow_ActionChunk` (< 3.1M) + upgraded Vision encoder (unified ADE20K water re-distillation & DINOv2/SigLIP2 feature evaluation), all bounded heads < 0.005 FP16 MAE.
+- [Physics] **Physics & Calibration Gates: Gate A > 1.5 px, AUC_hard >= 0.85, Zero-Speed < 0.03**: Fixes V3.3 lateral counterfactual weakness (0.236 → >1.5 px) and stationary speedometer bias (0.17–0.21 → <0.03) with 0.000000 Phase B physics drift.
+- [Blocked · Vic] **Open Blocker A: Switch PS5 GTA VI to 60 FPS Performance Mode (Unlock TIER_A)**: All 28 clean clips currently cap at 30 Hz (`TIER_A = 0`) due to PS5 Fidelity Mode; requires manual toggle by Vic.
+- [In Progress] **Open Blocker B: Repeatable Pay 'n' Spray Car Sales & Multi-Shop Cooldown Routing**: As Vic noted on Dec 25, selling to one Pay 'n' Spray triggers a shop cooldown—requiring dynamic multi-shop routing and tracking Shield Retirement (>50% drop in temporary JS SF takeovers).
 
-> **👤 [Human Turning Point · Vic's Decision · 2026-12-25 13:59 UTC] Human Turning Point #8: Spotting Multi-Shop Pay 'n' Spray Cooldowns & Setting V4.0 Graduation Criteria**
+> **[VIC_DECISION] Human Turning Point #8: Spotting Multi-Shop Pay 'n' Spray Cooldowns & Setting V4.0 Graduation Criteria (2026-12-25 13:59 UTC)**
 >
 > While planning Stage 5's repeatable sell loop, Vic caught a real GTA VI game-economy nuance the scripts overlooked: each Pay 'n' Spray enters a processing cooldown after buying a car, meaning multi-cycle autonomy must dynamically route to progressively farther shops—and longer cross-city drives deserve higher driving value weights.
 >
 > That single domain insight reshaped V4.0's roadmap—adding multi-shop cooldown routing (`V4-07`), gating training on 60 FPS Performance Mode (`V4-03`) and 3×15-min HG-DAgger sessions (`V4-06`), and defining a >50% reduction in temporary SF takeovers as V4.0's graduation bar.
 >
-> **Takeaway**: Real open-world game mechanics always demand a human designer who actually understands the game so agents never over-optimize wrong assumptions.
+> *Takeaway*: Real open-world game mechanics always demand a human designer who actually understands the game so agents never over-optimize wrong assumptions.
 
 <a id="en-sec-6-stage5-strengthening-levers"></a>
 
@@ -1477,33 +1518,14 @@ $$
 
 **Five Code-Grounded Training Levers Addressing Every V3.3 Bottleneck**
 
-1. **Homogeneous Zero-at-Zero Causal Flow Decomposition (Breaking 95% Visual Inertia)** `[Lever 1]`: Directly solves V3.3 Gate A's 0.236 px lateral shift (vs. 2.435 px GT) using `HomogeneousActionDeltaFlowHead` in `models_v40.py` (exact 0.0 at zero action in FP16) plus horizontal-flip symmetry `L_cf_sym`, targeting > 1.50 px steering divergence.
-2. **H = 4 Continuous Action Chunking + Temporal Ensembling** `[Lever 2]`: Predicts `act_chunk [B, 4, 6]` across 4 future steps with runtime overlap blending to eliminate step-to-step steering jitter while keeping `act_cont = act_chunk[:, 0, :]` drop-in compatible with Swift/CoreML.
-3. **PS5 60 Hz Performance Mode + Balanced Gold / Auto-SysID / Zero-Speed Anchors** `[Lever 3]`: Unlocks true 60 FPS optical flow toward 182K frames, pairing `policy_weight = 0` S-curve SysID packs (training dynamics without teaching weaving) with stationary `L_zero_spd` anchors to cut idle `egoSpeed` bias from +0.173 to < 0.030.
-4. **Two-Phase Decoupled Training (Phase A Pure Physics → Phase B Frozen-Physics Policy)** `[Lever 4]`: Eliminates V3.3's post-Ep-04 gradient tug-of-war (where Action MAE improved to 0.0445 while unseen `AUC_hard` dropped 0.778 → 0.328) by freezing peak Phase A physics strictly in `.eval()` (0.000000 drift) during Phase B policy/router convergence.
-5. **Active Hard-Example Mining: Guard FSM K6 Veto Logs as Contrastive DPO Pairs** `[Lever 5]`: Pure BC lacks negative preference boundaries; `L_k6_dpo` contrasts K6-vetoed unsafe neural proposals against K6-approved safe actions (1,691 preview samples harvested toward a 12K target) to distill shield safety back into neural weights.
+1. [Lever 1] **Homogeneous Zero-at-Zero Causal Flow Decomposition (Breaking 95% Visual Inertia)**: Directly solves V3.3 Gate A's 0.236 px lateral shift (vs. 2.435 px GT) using `HomogeneousActionDeltaFlowHead` in `models_v40.py` (exact 0.0 at zero action in FP16) plus horizontal-flip symmetry `L_cf_sym`, targeting > 1.50 px steering divergence.
+2. [Lever 2] **H = 4 Continuous Action Chunking + Temporal Ensembling**: Predicts `act_chunk [B, 4, 6]` across 4 future steps with runtime overlap blending to eliminate step-to-step steering jitter while keeping `act_cont = act_chunk[:, 0, :]` drop-in compatible with Swift/CoreML.
+3. [Lever 3] **PS5 60 Hz Performance Mode + Balanced Gold / Auto-SysID / Zero-Speed Anchors**: Unlocks true 60 FPS optical flow toward 182K frames, pairing `policy_weight = 0` S-curve SysID packs (training dynamics without teaching weaving) with stationary `L_zero_spd` anchors to cut idle `egoSpeed` bias from +0.173 to < 0.030.
+4. [Lever 4] **Two-Phase Decoupled Training (Phase A Pure Physics → Phase B Frozen-Physics Policy)**: Eliminates V3.3's post-Ep-04 gradient tug-of-war (where Action MAE improved to 0.0445 while unseen `AUC_hard` dropped 0.778 → 0.328) by freezing peak Phase A physics strictly in `.eval()` (0.000000 drift) during Phase B policy/router convergence.
+5. [Lever 5] **Active Hard-Example Mining: Guard FSM K6 Veto Logs as Contrastive DPO Pairs**: Pure BC lacks negative preference boundaries; `L_k6_dpo` contrasts K6-vetoed unsafe neural proposals against K6-approved safe actions (1,691 preview samples harvested toward a 12K target) to distill shield safety back into neural weights.
 
 > **[Interactive Explorable Module: `roadmap_v4_board`]** — **Stage 5 (V4.0) Living Roadmap & Interactive Task Board**
 > Bound directly to src/data/roadmap_v4.json (4 milestones, 14 concrete tasks). Filter by status/priority/owner, test status changes live in-browser, and click 'Export Updated roadmap_v4.json' to commit back to git.
-
-### Stage 5 V4.0 Living Roadmap Task Table (`roadmap_v4.json`, v4.0-live-2026-12-25)
-
-| ID | Status | Priority | Owner | Task | Metric Target |
-|---|---|---|---|---|---|
-| `V4-01` | `done` | `P0` | Joint | Lock 100% SF + GF K6 Control, S15 Objective Function & 12Hr Sprint (Ep 01–12) | 94 clips audited, 14 Gold (523.6s, 100% 0%-HUD), 0.0s TriLeak, 27 Drive-verified |
-| `V4-02` | `done` | `P0` | AI Swarm | Complete V4.0 Isolated Architecture Code & First 8,969-Frame (3.97 GB) Drive Shard | 8,969 frames (3.9676 GB <= 4.0 GB cap), 441 K6-neg, 128 zero-speed, 1,432 risk-pos |
-| `V4-03` | `blocked` | `P0` | Vic | Switch PS5 GTA VI Display Setting to 60 FPS Performance Mode (Unlock TIER_A) | True unique FPS >= 48 FPS verified by K1 Pre-Flight Gate; TIER_A_GOLD_60FPS_TRAIN > 0 |
-| `V4-04` | `in_progress` | `P0` | Joint | Eliminate Top-4 Sprint Dead-Time Sinks & Close First End-to-End Car Sale | sells: 0 -> >= 1 verified clean sell/epoch; T_dead < 1.5 min; U_eff >= 65% |
-| `V4-05` | `in_progress` | `P0` | AI Swarm | Scale Automated V3.4/V4.0 Harvester to +60,000 Balanced Frames (~182K Total) | +60,000 verified 0%-HUD frames; 0% fake-30FPS; 0% Pfister EV / HUD contamination |
-| `V4-06` | `planned` | `P0` | Vic | Run 3x15-Min USB-C DualSense HG-DAgger Human Takeover Sessions | >= 45 targeted human recovery spans (incl. >= 10 clean garage bay entries) |
-| `V4-07` | `planned` | `P1` | AI Swarm | Multi-Shop Pay 'n' Spray Cooldown Router & UI-TARS/VLM Static Menu Offload | >= 95% menu/GPS lock success without fragile coordinate heuristics; multi-shop routing active |
-| `V4-08` | `planned` | `P0` | AI Swarm | Re-Distill Legacy 97K Cache with Unified ADE20K Water & Fix Stage 0 cam_pose Bug | Val-50 Water IoU 0.1201 -> >= 0.45; Proof 3 top-down F1 0.000 -> >= 0.85 (~15 min L4) |
-| `V4-09` | `planned` | `P1` | AI Swarm | Evaluate Decoder-Free DINOv2/SigLIP2 Distillation & ConvNeXt-Pico (~9M) Capacity | Hard-50 3D Depth δ<1.25: 62.89% -> >= 86%; Vision ANE P50 <= 4.0 ms (0% GPU) |
-| `V4-10` | `planned` | `P2` | AI Swarm | Offline Data Multiplier Pilot: Bidirectional VPT-IDM & NVIDIA NitroGen Teacher Audit | IDM Val action MAE < 0.05; >= 10x rare night/evasion trajectory expansion |
-| `V4-11` | `planned` | `P0` | AI Swarm | V4.0 Phase A Training (Ep 1–5): Pure Physics CausalFlow + Zero-Speed + 11D Risk | Gate A LX +5f diff > 1.5 px (vs 0.236 px V3.3); zero-at-zero < 1e-7; AUC_hard >= 0.85; zero_spd < 0.03 |
-| `V4-12` | `planned` | `P0` | AI Swarm | V4.0 Phase B Training (Ep 6–14): Frozen Physics + ActionChunk + K6-DPO + 12-SF Router | Physics drift = 0.000000; stage_done F1 >= 0.88; TriLeak = 0.00%; Val ActMAE < 0.042 |
-| `V4-13` | `planned` | `P0` | AI Swarm | Export V4.0 CoreML FP16 Pure-ANE Package & Pass L0 Parity + L1 Golden Replay | M4 Pure-ANE P50 < 6.0 ms (0% GPU); all heads FP16 MAE < 0.005; L1 replay 100% PASS |
-| `V4-14` | `planned` | `P1` | Joint | Execute L2/L3 Live Graduated Trials (5m -> 15m -> 60m) & Shield Retirement KPI | JS SF takeover rate -50%; TriLeak = 0.00%; >= 2 verified clean car sales/hour |
 
 ---
 
@@ -1525,7 +1547,7 @@ Every headline game agent in the literature relaxes at least one hard physical c
 
 ### Verdict B (Candid Self-Critique): 8 Mature Off-the-Shelf Methods That Would Have Saved 3–4 Days
 
-> **⚠️ [Honest Caveat & Limitation · 2026-12-25] Brutally Honest Red-Team Audit: 8 Ready-Made Recipes We Should Have Used on Day 1–3**
+> **[WARNING] Brutally Honest Red-Team Audit: 8 Ready-Made Recipes We Should Have Used on Day 1–3 (2026-12-25)**
 >
 > 1. **HG-DAgger (Kelly et al., 2019) [[4]](#ref-en-hgdagger2019)**: We already built zero-latency USB-C DualSense takeover on Day 1, yet recorded passive smooth driving and a 2.5h unattended marathon instead of harvesting human boundary-recovery takeovers—leaving only 414 crash frames (0.4%) in 101K frames by Stage 3.
 >
@@ -1543,9 +1565,9 @@ Every headline game agent in the literature relaxes at least one hard physical c
 >
 > 8. **NVIDIA NitroGen (2026) [[26]](#ref-en-nitrogen2026) as an Offline Teacher Prior**: While too heavy for raw < 6 ms ANE execution, fine-tuning NitroGen on cloud GPU and distilling its gamepad motor prior into our 8M student is a major V4.0 win.
 >
-> **Takeaway**: Remarkably, after a week of hard detours, our architecture converged almost 1-to-1 onto production autonomous driving (**Comma OpenPilot** [[22]](#ref-en-openpilot2025): compact edge perception + multi-horizon TTC + hard `panda` safety firmware + shadow-mode harvesting) plus formal Safe RL Shielding.
+> *Takeaway*: Remarkably, after a week of hard detours, our architecture converged almost 1-to-1 onto production autonomous driving (**Comma OpenPilot** [[22]](#ref-en-openpilot2025): compact edge perception + multi-horizon TTC + hard `panda` safety firmware + shadow-mode harvesting) plus formal Safe RL Shielding.
 
-**Table 5: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints**
+**Table 8: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints**
 
 | Subsystem | Comma OpenPilot (Production Driving) | DINO-WM / V-JEPA 2 (World Models) | Safe RL Shielding + BT | Our GTA VI V3.3 → V4.0 |
 |---|---|---|---|---|
@@ -1572,7 +1594,7 @@ Every headline game agent in the literature relaxes at least one hard physical c
 
 ### Complementary Human–AI Leverage Across 10 Days
 
-**Table 6: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)**
+**Table 9: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)**
 
 | Dimension | Human Lead (Vic) Unique Leverage | AI Research Swarm Unique Leverage |
 |---|---|---|
@@ -1581,7 +1603,7 @@ Every headline game agent in the literature relaxes at least one hard physical c
 | Visual & Domain Intuition | Spotted protagonist self-detection, camera mirror inversion, directed minimap+3D fusion, and flagged multi-shop Pay 'n' Spray cooldowns | Quantified +88 ms 3D vs +243 ms radar damping, 57.24% wall-steer risk, and ±120° complex-moment arrow disambiguation |
 | Forensics & Accountability | Demanded timestamped video evidence for every claim and enforced strict player save-slot red lines | Exposed >41 dB grad explosion, 17.5–60× overfit, `ep=46` 3,346 fake keys, 1.78× fake clock, MSE Blur Paradox, coasting shortcut & 34 fake-30FPS clips |
 
-> **🤖 [AI Engineering Discovery · 2026-12-25] Four Counterintuitive Lessons Worth Sharing From the AI Engineering Side**
+> **[AI_DISCOVERY] Four Counterintuitive Lessons Worth Sharing From the AI Engineering Side (2026-12-25)**
 >
 > 1. **Aggregate metrics lie in astonishingly creative ways**: We witnessed 51.60 dB hiding a 24.6 dB latent bottleneck, +10f MSE rewarding flat gray blur, JSON claiming `in_vehicle 25%` while swimming in a canal, and 30 FPS MP4s hiding 1 FPS slideshows. **Without pixel-level and video-level audits, scalar dashboards will systematically deceive you.**
 >
@@ -1591,7 +1613,7 @@ Every headline game agent in the literature relaxes at least one hard physical c
 >
 > 4. **Iteration cycle speed sets the ceiling**: Slimming 95K Swift lines to 24K and adding hot-reload JS FSM cut every 'inspect failure clip → patch → verify live' loop from tens of minutes to seconds.
 >
-> **Takeaway**: Invest first in making failures unmistakable and shortening verification loops—those compound faster than tweaking network depth.
+> *Takeaway*: Invest first in making failures unmistakable and shortening verification loops—those compound faster than tweaking network depth.
 
 <a id="en-sec-8-reflections-playbook"></a>
 
@@ -1599,48 +1621,46 @@ Every headline game agent in the literature relaxes at least one hard physical c
 
 If you launch a brand-new black-box AAA game agent tomorrow, **do NOT wire a Cloud VLM to the steering wheel or train a network from scratch on Day 1**. Execute this exact 8-day blueprint instead:
 
-### Day 0 → Day 7 Engineering Playbook for Your Next Game Agent
-
-*Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 29-paper audit.*
+**Day 0 → Day 7 Engineering Playbook for Your Next Game Agent** — *Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 29-paper audit.*
 
 - **Day 0 — Objective Function, Dual-Track 0%-HUD Harness & K1–K5 Kill-Switches (Zero ML)**
   - *Objective*: Guarantee honest scoring, clean training capture, and zero unattended stall marathons before writing a line of PyTorch.
-  - *Do*: Define an anti-cheat objective ($S_{15}$); split clean 0%-HUD fMP4 from debug HUD; verify 60 FPS console Performance Mode (>= 45 unique FPS); install K1–K5 kill-switches.
+  - *Must Do*: Define an anti-cheat objective ($S_{15}$); split clean 0%-HUD fMP4 from debug HUD; verify 60 FPS console Performance Mode (>= 45 unique FPS); install K1–K5 kill-switches.
   - *Avoid*: Running unattended multi-hour sessions without visual proof gates or burning debug overlays into the sole recording.
   - *Tools*: Native libchiaki, fMP4 Dual-Track, S15 Objective, K1–K5 Kill-Switches
 - **Day 1 — Modular Behavior Tree + Hard Safety Shield + 90-Min Clean Baseline**
   - *Objective*: Separate all four incompatible control regimes on Day 1 and collect schema-verified demonstrations.
-  - *Do*: Assign discrete QTEs/recovery to Behavior Trees and hard safety invariants to GF K6 masks; record 60–90 min of multi-condition DualSense demos straight into LeRobot v3.0 Parquet format.
+  - *Must Do*: Assign discrete QTEs/recovery to Behavior Trees and hard safety invariants to GF K6 masks; record 60–90 min of multi-condition DualSense demos straight into LeRobot v3.0 Parquet format.
   - *Avoid*: Asking one neural net to juggle QTEs, menus, and driving, or letting uncalibrated policies fight ad-hoc rules.
   - *Tools*: Behavior Trees, GF K6 Shield, LeRobot v3.0, USB-C Passthrough
 - **Day 2 — Frozen Foundation Feature Distillation (No RGB Recon) + VPT-IDM Multiplier**
   - *Objective*: Stand on pretrained geometric representations and multiply scarce trajectory labels 10×.
-  - *Do*: Distill frozen DINOv2/SigLIP2 spatial features + one unified depth/seg teacher into an edge backbone (ConvNeXt-Pico) with ZERO RGB decoder; train a bidirectional VPT-IDM (MAE < 0.05) to pseudo-label unlabeled video.
+  - *Must Do*: Distill frozen DINOv2/SigLIP2 spatial features + one unified depth/seg teacher into an edge backbone (ConvNeXt-Pico) with ZERO RGB decoder; train a bidirectional VPT-IDM (MAE < 0.05) to pseudo-label unlabeled video.
   - *Avoid*: Starving a tiny encoder with 33 dB pixel reconstruction or mixing conflicting semantic vocabularies (Cityscapes + ADE20K).
   - *Tools*: DINOv2 / SigLIP2, DINO-WM Recipe, VPT Bidirectional IDM, Optional NitroGen Prior
 - **Day 3 — ACT Action-Chunking Policy + 3×15-Min HG-DAgger Takeover Sessions**
   - *Objective*: Achieve smooth, jitter-free, OOD-resilient driving by Day 3 without passive cruise bloat.
-  - *Do*: Attach an H = 8–16 ACT Action Chunking + Temporal Ensembling (or 2–4 step Flow-Matching) head; run 3 focused 15-min HG-DAgger runs intervening strictly near curbs/pillars/stalls and upweighting `[t-3s, t+3s]`.
+  - *Must Do*: Attach an H = 8–16 ACT Action Chunking + Temporal Ensembling (or 2–4 step Flow-Matching) head; run 3 focused 15-min HG-DAgger runs intervening strictly near curbs/pillars/stalls and upweighting `[t-3s, t+3s]`.
   - *Avoid*: Regressing to 1-step BC regression (jitter + pillar averaging) or recording hours of uneventful straight-road cruising.
   - *Tools*: ACT Action Chunking, 2–4 Step Flow Matching, HG-DAgger Takeover
 - **Day 4 — Explicit Flow-Warp World Model + Causal-Confusion-Free Exogenous PhysRisk**
   - *Objective*: Add sharp multi-horizon lookahead and out-of-distribution hazard prediction immune to shortcuts.
-  - *Do*: Supervise +1/+5/+10 explicit Flow-Warp; enforce strictly exogenous risk (`d(risk)/d(action) == 0`), zero-homogeneous action residual flow ($\Delta\mathbf{u}(a=0) \equiv 0$), and stationary zero-speed anchors.
+  - *Must Do*: Supervise +1/+5/+10 explicit Flow-Warp; enforce strictly exogenous risk (`d(risk)/d(action) == 0`), zero-homogeneous action residual flow ($\Delta\mathbf{u}(a=0) \equiv 0$), and stationary zero-speed anchors.
   - *Avoid*: Feeding `a_last` into hazard heads (coasting-crash inversion) or trusting raw +10f MSE scores (blur paradox).
   - *Tools*: DIS Flow-Warp, 11D Exogenous PhysRisk, Zero-Homogeneous ΔFlow
 - **Day 5 — Async System-2 (UI-TARS Static Menus) + Shadow Dual-Logging**
   - *Objective*: Offload static 2D menus to native GUI VLMs on Metal GPU while harvesting shield overrides automatically.
-  - *Do*: Route pause maps and shop menus to UI-TARS / Gemini under Pause-to-Plan; enable Shadow Mode logging `(obs, raw_pred, shield_safe_action, reason)` on every override.
+  - *Must Do*: Route pause maps and shop menus to UI-TARS / Gemini under Pause-to-Plan; enable Shadow Mode logging `(obs, raw_pred, shield_safe_action, reason)` on every override.
   - *Avoid*: Running VLMs in the 60 Hz inner loop or maintaining fragile coordinate-scraping menu scripts.
   - *Tools*: UI-TARS / VLM S2, Pause-to-Plan, Shadow Dual-Logger
 - **Day 6 — Policy-Decoupled Auto-SysID Packs + Offline RL / Action-DPO Distillation**
   - *Objective*: Unlock strong lateral steering causality without teaching the policy to weave, then absorb shields cleanly.
-  - *Do*: Capture 15 min of wide-road S-curves/braking (`policyWeight = 0` for world model only); distill HG-DAgger and shield overrides via IQL / AWR + K6 Action-DPO.
+  - *Must Do*: Capture 15 min of wide-road S-curves/braking (`policyWeight = 0` for world model only); distill HG-DAgger and shield overrides via IQL / AWR + K6 Action-DPO.
   - *Avoid*: Training imitation policies on weave-heavy SysID trajectories or expecting pure BC to erase button leaks.
   - *Tools*: policyWeight=0 SysID, IQL / AWR, K6 Action-DPO
 - **Day 7 — L0 → L1 → L2 → L3 Tiered Verification Ladder & Shield Retirement KPI**
   - *Objective*: Graduate models solely on pre-registered pass/fail gates with zero goalpost shifting.
-  - *Do*: Run L0 (FP16 MAE <0.005, Pure-ANE <7 ms, counterfactual unit tests) → L1 (0% regression on Golden Failure Replays) → L2 (K1–K5 pre-flight) → L3 (5m/15m/60m live runs tracking revenue & declining shield rate).
+  - *Must Do*: Run L0 (FP16 MAE <0.005, Pure-ANE <7 ms, counterfactual unit tests) → L1 (0% regression on Golden Failure Replays) → L2 (K1–K5 pre-flight) → L3 (5m/15m/60m live runs tracking revenue & declining shield rate).
   - *Avoid*: Promoting checkpoints on offline validation loss alone or ever disabling permanent K1–K6 invariants.
   - *Tools*: L0 Parity CI, L1 Golden Replay, L2 Pre-Flight, Shield Retirement KPI
 
@@ -1650,7 +1670,7 @@ If you launch a brand-new black-box AAA game agent tomorrow, **do NOT wire a Clo
 
 ## A. Appendix A: Human Demonstration Dataset & Frame-by-Frame Action Player `Appendix A · Human Dataset` (Captured Dec 25, 2026)
 
-*Inspect raw human driving demonstrations frame-by-frame alongside an authentic PS5AIStudio DualSense overlay and L2/R2 analog pressure bars*
+*Honest 29.72 Hz sampling-rate disclosure with same-origin native video/mp4 frame stepping across PS5AIStudio DualSense sticks, L2/R2 bars & discrete buttons (Clips A / B / C)*
 
 > To make the raw training signal transparent, this standalone appendix documents our USB-C DualSense human demonstration schema and embeds a short-GOP frame-accurate video player synchronized 1:1 with PS5AIStudio's DualSense controller overlay.
 
@@ -1658,27 +1678,29 @@ If you launch a brand-new black-box AAA game agent tomorrow, **do NOT wire a Clo
 
 ### Dataset Anatomy (frames.mp4 + actions.jsonl + meta.json) & Timing Forensics
 
-This appendix showcases our live Dec 25, 2026 human demonstration capture `20261225_170626_GTA6示範_1706_開車` (2,262 frames of physical USB-C DualSense driving). Each capture packs three synchronized files: `frames.mp4` (clean 0%-HUD gameplay), `actions.jsonl` (19-DoF per-frame DualSense vectors `left_x, left_y, right_x, right_y, r2_throttle, l2_brake`, 13 button flags, `monotonicNs` timestamps, and `humanTakeover`), and `meta.json`. Forensic auditing uncovered that while `actions.jsonl` aligns 1:1 by frame index with all 2,262 frames, the raw MP4 header stamped 50.0 fps whereas true `monotonicNs` wall-clock spanned 76.085 s (~29.73 fps, matching the 76.24 s audio track). We therefore sliced strictly by frame index (excluding the menu tail 1850..2261) and re-stamped true 1× 30.0 fps short-GOP (`-g 2`) clips so every video frame `k` matches `actions.jsonl[startFrame + k]` with zero drift.
+This appendix showcases our live Dec 25, 2026 physical USB-C DualSense capture `20261225_170626_GTA6示範_1706_開車` (2,262 frames, 100% human input). Each capture bundles three synchronized files: `frames.mp4` (clean 0%-HUD gameplay), `actions.jsonl` (19-DoF per-frame DualSense vectors `left_x, left_y, right_x, right_y, r2_throttle, l2_brake`, 13 discrete button flags, `monotonicNs` timestamps, and `humanTakeover`), and `meta.json`. **Honest sampling-rate disclosure**: although our `libchiaki` controller transmitter runs at 60 Hz, PS5 GTA VI ran in 30fps Fidelity Mode during this recording, so true `monotonicNs` wall-clock capture rate measured **29.72 Hz actual (median dt = 35.61 ms, p90 = 38.35 ms, spanning 76.085 s across 2,262 frames, matching the 76.24 s audio track)—NOT 60 Hz recording**. Moreover, the raw MP4 header mis-stamped 50.0 fps (45.24 s nominal); we therefore sliced strictly by `frameIndex` into three verified segments (Clips A & B continuous analog driving + Clip C discrete button verification) re-encoded at native 640×360, true 1× 30.0 fps short-GOP (`-g 2 -bf 0`), and hosted same-origin as `Content-Type: video/mp4` so Safari, Chrome, and WebView step frame-exact with zero iframe fallback and **100% 1:1 lockstep with `actions.jsonl[startFrame + k]`**.
 
-**Table 7: Summary of the Two 100% Human Driving Segments in Appendix A (1:1 Frame-Exact Short-GOP)**
+**Table 10: Summary of the Three 100% Human Segments in Appendix A (Measured 29.72 Hz · 1:1 Frame-Exact · Same-Origin Short-GOP video/mp4)**
 
-| Segment | Frames & Duration | Heavy Steer % | L2 Brake Frames | Signature Control Highlights |
+| Segment | Frames, Duration & Size | Analog Steer / L2 Brake Stats | Discrete Buttons Logged | Signature Control & Verification Highlights |
 |---|---|---|---|---|
-| Human Demo A — Sunlit Boulevard | Frames 50–699 (650f · 21.67 s @ 30fps) | 35.5% (231f) | 13f (100% peak) | Coupe overtake, R2=100% underpass sprint, full intersection brake, traffic-cone S-bend |
-| Human Demo B — Overpass & Alley Chicane | Frames 1000–1649 (650f · 21.67 s @ 30fps) | 45.4% (295f) | 92f (4 distinct events) | Overpass traffic braking, trail-brake cross-traffic turn, 58f alley dive, delivery-truck chicane |
+| Human Demo A — Sunlit Boulevard | Frames 50–699 (650f · 21.67 s @ 30fps · 7.26 MB) | Heavy steer 35.5% (231f) · L2 brake 13f (100% peak) | Pure analog driving (0 buttons) | Coupe overtake, R2=100% underpass sprint, full intersection brake, traffic-cone S-bend |
+| Human Demo B — Overpass & Alley Chicane | Frames 1000–1649 (650f · 21.67 s @ 30fps · 5.92 MB) | Heavy steer 45.4% (295f) · L2 brake 92f (4 distinct events) | Pure analog driving (0 buttons) | Overpass traffic braking, trail-brake cross-traffic turn, 58f alley dive, delivery-truck chicane |
+| Human Demo C — Discrete Button Verification | Frames 1950–2159 (210f · 7.00 s @ 30fps · 2.22 MB) | Stationary menu navigation (LX / R2 / L2 = 0.00) | `dpad_down` × 10f [f36–39, 43–46, 50–51] + `cross ✕` × 5f [f127–128, 166–168] | Pay 'n' Spray menu navigation verifying live DualSense D-Pad & Cross button highlight sync |
 
-- **Online Watch & Short-GOP MP4 Links**:
-  - **Human Demo A** (`vid_appendix_human_drive_a`, `17.53 MB`): [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_a.mp4) | [Google Drive Backup](https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/view)
-  - **Human Demo B** (`vid_appendix_human_drive_b`, `14.53 MB`): [Direct MP4](https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_b.mp4) | [Google Drive Backup](https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/view)
+- **Same-Origin Short-GOP `video/mp4` & Google Drive Backup Links**:
+  - **Human Demo A** (`vid_appendix_human_drive_a`, `7.26 MB`): [Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_a.mp4) | [Google Drive Backup](https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/view)
+  - **Human Demo B** (`vid_appendix_human_drive_b`, `5.92 MB`): [Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_b.mp4) | [Google Drive Backup](https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/view)
+  - **Human Demo C** (`vid_appendix_human_drive_c`, `2.22 MB` · `dpad_down`×10f + `✕`×5f): [Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_appendix_human_drive_c.mp4) | [Google Drive Backup](https://drive.google.com/file/d/119QdigyHoS6B8632dLagxUnzUy2tISmC/view)
 
 <a id="en-appendix-frame-player"></a>
 
 ### Frame-by-Frame Video & Authentic PS5AIStudio DualSense Action Inspector
 
-The interactive player below faithfully reproduces `PS5AIStudio`'s live DualSense controller overlay—complete with analog stick dot trails, active face/shoulder button highlights, and dedicated `R2` throttle (green) and `L2` brake (red) analog pressure bars. Focus the player to step single frames via `←` / `→` (`Shift` for ±10 frames, `Space` to play/pause), or click any event marker on the synchronized steering/throttle/brake timeline.
+The player below streams same-origin native `video/mp4` (eliminating cross-origin Drive iframe freezes) and faithfully reproduces `PS5AIStudio`'s live DualSense controller overlay—complete with real-time stick vectors, 12-frame fading trails, angle readout, live `D-Pad` and `✕/○/△/□` highlights, and dedicated `R2` throttle (green) and `L2` brake (red) analog pressure bars. Inspect **Clips A & B** for high-speed cornering and four heavy braking spans, or switch to **Clip C** to verify live `dpad_down` and `✕` discrete button highlights; step frames via `←` / `→` (`Shift` for ±10 frames, `Space` to play/pause).
 
-> **[Interactive Explorable Module: `appendix_dataset_player`]** — **Appendix A Inspector: Frame-by-Frame Human Driving × Authentic PS5AIStudio DualSense Overlay**
-> 0.1×–1× slow motion, instant single-frame stepping (-10f / -1f / +1f / +10f), synchronized DualSense sticks + L2/R2 analog pressure bars, and 10 clickable driving telemetry bookmarks.
+> **[Interactive Explorable Module: `appendix_dataset_player`]** — **Appendix A Inspector: Frame-by-Frame Human Demos (Clips A / B / C) × Authentic PS5AIStudio DualSense Overlay**
+> Same-origin native video/mp4 (measured 29.72 Hz badge): 0.1×–1× slow motion, single-frame stepping (-10f / -1f / +1f / +10f), live sticks + L2/R2 pressure bars, and Clip C discrete button verification.
 
 ---
 
@@ -1724,7 +1746,7 @@ The interactive player below faithfully reproduces `PS5AIStudio`'s live DualSens
 
 ## Acknowledgments & Citation
 
-Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 40 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.
+Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 41 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.
 
 ```bibtex
 @techreport{hsu2026gta6ps5agent,

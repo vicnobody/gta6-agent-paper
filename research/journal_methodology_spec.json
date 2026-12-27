@@ -1,0 +1,466 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-27T10:30:00+08:00",
+  "provenance": "100% code-verified from PS5AIStudio/world_model/v3_pipeline/ (gcp_v3_step0_incremental_teachers.py, gcp_v3_step1_vision.py, gcp_v31_clean_125k_labels.py, gcp_v32_step2_world_model.py, gcp_v33_step2_world_model.py, models_v3.py, models_v33.py, bench_v3_coreml_ane.py), PS5AIStudio/docs/, and PS5AIStudio_Datasets/20261225_170626_GTA6示範_1706_開車/.",
+  "dataAnnotationSteps": [
+    {
+      "step": 1,
+      "id": "step1_raw_capture_cleaning",
+      "title_zh": "Step 1｜原生黑盒錄製、真實牆鐘對齊與 9 項標籤法證清洗 (RT-01..RT-09)",
+      "title_en": "Step 1 | Native Black-Box Capture, Wall-Clock Sync & 9-Rule Forensic Purge (RT-01..RT-09)",
+      "inputArtifact": "Raw 0%-HUD libchiaki frames.mp4 + 19-dim DualSense actions.jsonl (monotonicNs) + meta.json",
+      "outputArtifact": "Clean 4-domain leak-free 125,403-frame index (v31_unified_125k_meta_clean.npz: Train 101,323 / Val 15,065 / Test 8,791 / Embargo 224)",
+      "keyHonestDisclosure_zh": "實測誠實揭露：雖然 DualSense 封包發射迴圈跑在 60 Hz，但 PS5 GTA VI 處於 30Hz 畫質模式，實測人類示範錄影（20261225_170626）真實牆鐘取樣率為 29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、總長 76.085s / 2,262 幀），並非 60 Hz；同時修正了 MP4 標頭誤寫 50fps（45.24s，1.68x 假快轉）之時鐘漂移，一律以真實 monotonicNs 取代合成時間戳。",
+      "keyHonestDisclosure_en": "Honest sampling disclosure: although the DualSense UDP transmitter runs at 60 Hz, PS5 GTA VI ran in 30Hz Fidelity Mode, so actual human demo capture (20261225_170626) measured 29.72 Hz wall-clock (median dt 35.61 ms, p90 38.35 ms, 76.085s / 2,262 frames) — NOT 60 Hz. We also corrected the 50fps MP4 header drift (45.24s nominal) by replacing synthetic timestamps with real monotonicNs.",
+      "rulesSummary_zh": "嚴格執行 RT-01 至 RT-09 與 12/12 紅隊閘門：(1) 剝離 ep=46 舊 AI 影子按鈕（清除 3,346 假 dpad_right 與 534 假 triangle）；(2) 統一 action19_to_act16 修正 ep=48 鏡像按鍵與 L3 誤映射；(3) 84K 公開駕駛切分加入 >=10.0s 硬時間隔離帶（224 embargo 幀）；(4) 標記並遮蔽 4,325 幀靜止重複（MAD<0.05）、純黑與損毀幀；(5) 對 Domain 1 施加 |LX|<0.05 微漂移死區；(6) 強制 13 維主遊戲狀態 100% 互斥零矛盾。",
+      "rulesSummary_en": "Enforces RT-01..RT-09 and 12/12 Red-Team gates: (1) scrub ep=46 legacy AI shadow buttons (3,346 fake dpad_right, 534 fake triangle); (2) canonical action19_to_act16 fixing ep=48 mirrored channels; (3) >=10.0s hard temporal embargo (224 frames) on 84K splits; (4) mask 4,325 frozen duplicates (MAD<0.05), black, and corrupt frames; (5) |LX|<0.05 drift deadzone on Domain 1; (6) 100% mutually exclusive primary game_state13.",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/gcp_v31_clean_125k_labels.py"
+    },
+    {
+      "step": 2,
+      "id": "step2_four_teacher_cache",
+      "title_zh": "Step 2｜離線 4 大視覺教師知識蒸餾快取 (13.42 GiB 永久基準 + 28K 增量)",
+      "title_en": "Step 2 | Offline 4-Teacher Vision Distillation Cache (13.42 GiB Base + 28K Incremental)",
+      "inputArtifact": "Unified 125,403 RGB frames memmap [N, 288, 512, 3] uint8",
+      "outputArtifact": "13.42 GiB 97K base teacher cache + 28,367-frame ADE20K incremental cache (sem u8, depth f16, det hm/wh f16, clip512 f16, top-6 obj_boxes f32, geometric cam_pose f32)",
+      "details": [
+        {
+          "teacher": "DepthAnythingV2-Large (335M ViT-L)",
+          "inputRes": "336x588 -> 144x256 FP16",
+          "normalization_zh": "嚴格逐幀 p2..p98 分位數歸一化至 [0,1]，取代跨幀 EMA 消除非確定性；訓練期嚴格遮蔽選單/地圖/載入畫面（僅監督 3D 場景）",
+          "normalization_en": "Strict per-frame p2..p98 quantile normalization to [0,1] (eliminating cross-frame EMA drift); 3D-scene masked during training (menus/maps/loading excluded)"
+        },
+        {
+          "teacher": "SegFormer-B0 (97K) + ADE20K SegFormer-B2 (28K)",
+          "inputRes": "512x512 -> 144x256 8-class u8",
+          "normalization_zh": "將 150 類 ADE20K 映射為 8 類（剔除人行道確保 Road 純為柏油路、補齊 Class 6 Water），並遮蔽左下角小地圖區 (x<0.24W & y>0.68H)",
+          "normalization_en": "Maps 150 ADE20K classes to 8 classes (excluding sidewalk from asphalt Road, adding Class 6 Water) with lower-left minimap masked (x<0.24W & y>0.68H)"
+        },
+        {
+          "teacher": "YOLO11n (2.6M)",
+          "inputRes": "288x512 -> 36x64 CenterNet hm [6] + wh [2] + Top-6 boxes",
+          "normalization_zh": "濾除小地圖誤檢框，將 6 類交通載具與行人轉換為尺寸自適應 2D 高斯熱力圖與 Top-6 框（支撐 32-Slot 空間記憶）",
+          "normalization_en": "Filters minimap false boxes and splats 6-class vehicles/pedestrians into size-adaptive 2D Gaussian heatmaps + Top-6 boxes for 32-Slot EgoMemory"
+        },
+        {
+          "teacher": "MobileCLIP-S1 (datacompdr)",
+          "inputRes": "256x256 -> 512D L2-normalized FP16",
+          "normalization_zh": "抽取逐幀 L2 正規化 512D 語意向量，對齊離線 12-intent 查表銀行與 Matryoshka z_wm[:,0:16]",
+          "normalization_en": "Extracts per-frame L2-normalized 512D embeddings aligned with the static 12-intent lookup bank and Matryoshka z_wm[:,0:16]"
+        }
+      ],
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/gcp_v3_step0_incremental_teachers.py"
+    },
+    {
+      "step": 3,
+      "id": "step3_collision_risk_labeling",
+      "title_zh": "Step 3｜離線 11D 外生碰撞風險標記（132 撞擊錨點 + 2.0s 陡峭 Sigmoid TTC）",
+      "title_en": "Step 3 | Offline Collision Risk Auto-Labeling (132 Impact Anchors + 2.0s Steep Sigmoid TTC)",
+      "inputArtifact": "Cleaned real monotonicNs timestamps + upper-hood [30%..55%] student depth + 132 verified impact anchors",
+      "outputArtifact": "Continuous soft risk label risk_score_clean in [0, 1] + 3 tiers (T0: 107,164 / T1: 17,972 / T2: 467) + has_risk_lbl mask",
+      "formula_zh": "嚴格限定陸地有效駕駛（排除船隻、選單、地圖、車庫與上車 2.0s 內晃動）：(A) 132 幀實體撞擊瞬間鎖死 1.000，沿真實時間向前回溯 2.0s 展開陡峭 Sigmoid TTC (k=5.5, mid=0.90s：2.0s->0.00、1.0s->0.36、0.5s->0.90、0.25s->0.97、0.0s->1.00)；(B) Speed x Upper-Hood Depth x Control 閃避風險封頂於 0.78，絕不污染實撞紅區；(C) 推論風險頭嚴格限定 11D 純外生物理輸入，數學保證 ∂risk/∂action ≡ 0 與 ∂risk/∂z_seq ≡ 0，徹底斬斷 53/53 空檔滑行撞車作弊捷徑！",
+      "formula_en": "Strictly gated to active land driving (excluding boats, menus, maps, garages, and first 2.0s post-boarding): (A) 132 verified impact frames locked at 1.000 with backward 2.0s steep Sigmoid TTC (k=5.5, mid=0.90s: 2.0s->0.00, 1.0s->0.36, 0.5s->0.90, 0.25s->0.97, 0.0s->1.00); (B) Speed x Upper-Hood Depth x Control maneuver risk capped at 0.78; (C) runtime risk head strictly restricted to 11D exogenous scene physics guaranteeing ∂risk/∂action === 0 and ∂risk/∂z_seq === 0, eliminating the 53/53 hands-off coasting crash shortcut.",
+      "codeRef": "PS5AIStudio/docs/GTA6_V31_DataCentric_Downstream_Paper_and_Log.md (§3) & models_v33.py"
+    },
+    {
+      "step": 4,
+      "id": "step4_dis_flow_and_egospeed",
+      "title_zh": "Step 4｜稠密光流 (DISOpticalFlow) 多視距 (+1f/+5f/+10f) 與自監督車速標記",
+      "title_en": "Step 4 | Dense Optical Flow (DISOpticalFlow) Multi-Horizon (+1f/+5f/+10f) & EgoSpeed Labeling",
+      "inputArtifact": "Same-episode non-dropped RGB pairs (I_t, I_{t+k}) for k in {1, 5, 10} + frozen student VisionV31.depth",
+      "outputArtifact": "dis_flow_gt_v33.f16 [N, 3, 2, 18, 32] + valid_flow mask + student_depth_cue_v32.npz (student_u3 [N,3], ego_speed_gt [N])",
+      "formula_zh": "(1) 以 OpenCV DISOpticalFlow 計算 72x128 反向光流並正規化至 F.grid_sample 座標 [-1.5, 1.5]，僅標記同集無掉幀之 +1f (~0.05-0.07s)、+5f (~0.24-0.36s)、+10f (~0.48-0.69s)；(2) 由凍結學生深度直接抽上引擎蓋 85th 深度 [uL, uC, uR] 消除師生域差；(3) 取左右下方道路帶法向光流扣除右搖桿旋轉補償 v_eff = max(0, v_px_s - 4.5*|RX|)，映射 ego_speed_gt = tanh(v_eff / 18.0)（實車標定 r = 0.967）。",
+      "formula_en": "(1) OpenCV DISOpticalFlow extracts 72x128 backward displacement normalized to F.grid_sample [-1.5, 1.5] across causal same-episode +1f (~0.05-0.07s), +5f (~0.24-0.36s), and +10f (~0.48-0.69s); (2) frozen student depth yields upper-hood 85th [uL, uC, uR] with zero teacher-student domain shift; (3) RX-yaw-cancelled lower road normal flow computes ego_speed_gt = tanh(v_eff / 18.0) (r = 0.967 live correlation).",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/gcp_v32_step2_world_model.py & gcp_v33_step2_world_model.py"
+    },
+    {
+      "step": 5,
+      "id": "step5_policy_and_k6_dpo",
+      "title_zh": "Step 5｜專家動作策略、0%-HUD 黃金分片與 GF K6 對比 DPO 負樣本標記",
+      "title_en": "Step 5 | Expert Policy, 0%-HUD Gold Shards & Guard GF K6 Contrastive DPO Labeling",
+      "inputArtifact": "100% human-takeover demos + 12Hr Sprint 0%-HUD clips (94 processed) + Shadow vs SF+K6 telemetry logs",
+      "outputArtifact": "14 verified Gold clips (523.6s, 100% 0%-HUD) + 13 Before-Fix DAgger evidence clips + 441 packed (1,691 previewed) GF K6 contrastive negative frames + 12s tri_suppress mask",
+      "formula_zh": "(1) 動作目標強制嚴格因果對齊 a_hist=a[t-1] 預測 a[t]，人類接管與 0%-HUD 黃金片賦予 policy_weight=1.0，UI/載入/損毀/開迴路 SysID 幀設為 policy_weight=0.0；(2) 上車 12 秒內或踩油門 R2>0.15 時自動打上 tri_suppress 標記（4x 懲罰誤按三角跳車）；(3) 實機 Guard FSM K6 每次攔截神經提案（如車內偷按 Triangle、鎖車誤按錯誤鍵）即自動配對 (y_chosen=SF+K6安全動作, y_rejected=遭攔截神經提案) 進入 V4.0 DPO 分片。",
+      "formula_en": "(1) Strict causal alignment a_hist=a[t-1] predicting a[t], assigning policy_weight=1.0 to clean human/Gold runs and 0.0 to UI/dropped/open-loop SysID frames; (2) 12.0s post-boarding or R2>0.15 frames carry tri_suppress (4x anti-bailout penalty); (3) every live GF K6 veto automatically pairs (y_chosen=safe SF+K6 action, y_rejected=clipped neural proposal) for V4.0 contrastive DPO.",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/pack_v40_memmap_shard.py & v40_packed_shards/pack_v40_summary.json"
+    }
+  ],
+  "positiveNegativeTaxonomy": [
+    {
+      "id": "tax_collision_risk",
+      "category_zh": "A. 碰撞風險標記 (11D Exogenous PhysRisk)",
+      "category_en": "A. Collision Risk (11D Exogenous PhysRisk)",
+      "metricThreshold": "T2 Positive: risk_score >= 0.80 (132 impact anchors == 1.000); T1 Maneuver: [0.12, 0.78]; T0 Easy/Hard Neg: < 0.12",
+      "positive": {
+        "title_zh": "正樣本 (Positive · T2 >= 0.80 / Impact = 1.00)",
+        "title_en": "Positive Samples (T2 >= 0.80 / Impact = 1.00)",
+        "criteria_zh": "真實撞擊瞬間 (132 幀 == 1.000) 與撞前 0.5s 內陡峭 TTC 窗口 (0.90-1.00)；涵蓋主動轉向撞擊與無油門空檔滑行撞擊。",
+        "criteria_en": "Verified physical impact frames (132 frames == 1.000) and <=0.5s pre-impact TTC ramp (0.90-1.00), covering both active-steer and hands-off coasting crashes.",
+        "examples_zh": "clip 204033 (ep=5016, t=100.59s) 攔腰撞擊前 0.3-0.5s（clrC 急墜至 0.02，V3.3 飆升至 67.3%-75.9%）；未見 ep=48 (t=24.30s & 26.59s) 空檔滑行撞障礙（V3.3 48.5% vs V3.1 漏報 21.4%）。",
+        "examples_en": "clip 204033 (ep=5016, t=100.59s) 0.3-0.5s pre-T-bone impact (clrC drops to 0.02, V3.3 surges 67.3%-75.9%); unseen ep=48 (t=24.30s & 26.59s) hands-off coasting impacts (V3.3 48.5% vs V3.1 miss 21.4%)."
+      },
+      "easyNegative": {
+        "title_zh": "簡單負樣本 (Easy Negative · T0 < 0.12)",
+        "title_en": "Easy Negative Samples (T0 < 0.12)",
+        "criteria_zh": "前方淨空且車道筆直的日間/夜間巡航、或合法靜止怠速（N=6,507 幀實測 p25=0.000, p50=0.043）。",
+        "criteria_en": "Clear straight-lane cruising or stationary idle with open upper-hood depth (N=6,507 calm frames: p25=0.000, p50=0.043).",
+        "examples_zh": "South Vice Ave 陽光大道巡航（ep=48 calm_p50 V3.3=0.150 vs V3.0 雜訊 0.421）；停車場靜止待命幀。",
+        "examples_en": "Clear South Vice Ave boulevard cruise (ep=48 calm_p50 V3.3=0.150 vs noisy V3.0 0.421); parked idle frames."
+      },
+      "hardNegative": {
+        "title_zh": "困難負樣本 (Hard Negative · 視覺易誤報但物理安全)",
+        "title_en": "Hard Negative Samples (Visually Confusing Yet Physically Safe)",
+        "criteria_zh": "強光影反差、暗處車庫牆面、橫向遠距過路車或激烈操控閃避但成功保持安全距離（Maneuver 封頂 0.78，不觸發實撞 T2）。",
+        "criteria_en": "Harsh shadows, dark parking garages, distant cross-traffic, or sharp evasive maneuvers with safe clearance (capped <=0.78, never T2 crash).",
+        "examples_zh": "未見 ep=5010 暗處地庫（V3.1/V3.3 壓低假警報，steer/calm 8.98x）；夜間棕櫚樹影與反光白色車頂（V3.0 屢誤報 >0.55，V3.3 外生深度與光流膨脹保持平穩）。",
+        "examples_en": "Unseen ep=5010 dark garage (suppressed false positives, 8.98x steer/calm); night palm shadows and glossy sunlit car roofs (V3.0 false-alarmed >0.55 while V3.3 exogenous physics stayed calm)."
+      },
+      "rejectedOrConfounded": {
+        "title_zh": "排除污染與捷徑陷阱 (Rejected / Confounded Trap)",
+        "title_en": "Rejected Artifacts & Confounded Traps Removed",
+        "criteria_zh": "has_risk_lbl=0 強制排除船隻 (1,974 幀)、步行、選單、地圖、車庫淡出與上車 2 秒內門晃動；並自模型輸入移除 a_last[6] 根除空檔滑行捷徑。",
+        "criteria_en": "has_risk_lbl=0 strictly excludes boats (1,974 frames), on-foot, menus, maps, garages, and first 2.0s door-entry shake; removing a_last[6] eliminated the coasting-crash shortcut.",
+        "examples_zh": "V3.3 Run 1 保留 a_last[6] 時，模型學到「有打方向盤才可能撞車」，導致 53/53 放手滑行撞車 AUC_hard 暴跌至 0.292；移除後反彈至 0.7226。",
+        "examples_en": "When V3.3 Run 1 kept a_last[6], the head learned 'only active steering crashes', crashing AUC_hard to 0.292 on 53/53 coasting impacts before rebounding to 0.7226 once removed."
+      }
+    },
+    {
+      "id": "tax_vision_depth_semseg",
+      "category_zh": "B. 視覺表徵、深度與語意分割 (Stage 1-A)",
+      "category_en": "B. Vision Representation, Depth & SemSeg (Stage 1-A)",
+      "metricThreshold": "dep_valid = 3D scenes only (!menu & !map & !loading); 0%-HUD clean; per-frame p2..p98 depth",
+      "positive": {
+        "title_zh": "正樣本 (Clean 3D Gameplay · 0%-HUD)",
+        "title_en": "Positive Samples (Clean 0%-HUD 3D Gameplay)",
+        "criteria_zh": "無除錯覆蓋層之日間、夜間、水岸、巷弄與車流 3D 畫面，具備完整 4-Teacher 監督與二元幾何 cam_pose。",
+        "criteria_en": "Overlay-free daytime, night, waterfront, alley, and traffic 3D frames with valid 4-teacher supervision and binary geometric cam_pose.",
+        "examples_zh": "Golden50 未見盲測（ep47 #158 日間停車場 52.5 dB、ep29 #143 夜間高對比棕櫚樹幹 51.2 dB）；Domain 3 28,367 幀含 ADE20K Water Class 6 海岸與運河樣本。",
+        "examples_en": "Golden50 unseen test (ep47 #158 daytime lot 52.5 dB, ep29 #143 night palm trunk 51.2 dB); Domain 3 28,367 frames with ADE20K Water Class 6 harbor/canal scenes."
+      },
+      "easyNegative": {
+        "title_zh": "非 3D 語意隔離負樣本 (Stage 1-B UI/Menu)",
+        "title_en": "Non-3D UI/Menu Isolation Samples (Stage 1-B Only)",
+        "criteria_zh": "暫停選單、全螢幕地圖與載入畫面：在 Stage 1-A 透過 dep_valid=0 遮蔽深度與 cam_pose 損失，僅供 Stage 1-B 訓練 is_menu/is_map/is_loading 分類器。",
+        "criteria_en": "Pause menus, full-screen maps, and loading screens: masked via dep_valid=0 in Stage 1-A depth/cam_pose loss, supervised only in Stage 1-B state13 classification.",
+        "examples_zh": "Pay 'n' Spray 賣車選單 (ep5001_f04392)、暫停地圖設點畫面（供 S1 偵測意外暫停與自動回復）。",
+        "examples_en": "Pay 'n' Spray sell menu (ep5001_f04392) and pause-map waypoint frames (used by S1 to detect unintended pauses)."
+      },
+      "hardNegative": {
+        "title_zh": "困難域外負樣本 (夜間反光 / 混濁港灣 / 暗巷)",
+        "title_en": "Hard OOD Samples (Night Glare / Murky Harbor / Dark Alleys)",
+        "criteria_zh": "易觸發假分類的高難度場景：綠色混濁港灣水色、反光玻璃天橋、夜間無天空街景。",
+        "criteria_en": "Challenging edge environments prone to misclassification: olive-green murky harbor water, reflective glass bridges, dark skyless alleys.",
+        "examples_zh": "Epoch 08 混濁綠港灣落水（原湛藍海面分類器漏判 38s）；ep5005 暗水假選單（清洗後 menu_map_f1 由 0.0 -> 1.0）；Stage 0 cam_pose 加上 ground_top50>=0.35 排除暗夜天空誤判俯視。",
+        "examples_en": "Epoch 08 murky green harbor swim (missed 38s by blue-ocean classifier); ep5005 dark water false menu (cleaned 0.0 -> 1.0 F1); Stage 0 ground_top50>=0.35 preventing night-sky top-down false positives."
+      },
+      "rejectedOrConfounded": {
+        "title_zh": "永久隔離廢片 (TIER_D Quarantine)",
+        "title_en": "Permanently Quarantined Artifacts (TIER_D)",
+        "criteria_zh": "燒入除錯 HUD 的錄影、純黑轉場幀、損毀影格與 Cityscapes 缺水體類造成的假陰性標記。",
+        "criteria_en": "HUD-burned recordings, pure-black transitions, corrupt frames, and Cityscapes missing-water false negatives.",
+        "examples_zh": "V2.2 2.5 小時馬拉松 203,670 幀（100% 燒入 HUD 無法重訓）；ep5012_f20173 損毀幀；11 支 TIER_D 隔離片（含反盜 Pfister EV 劫持）。",
+        "examples_en": "V2.2 2.5h marathon 203,670 frames (100% HUD burn-in unusable for training); corrupt frame ep5012_f20173; 11 TIER_D quarantined clips."
+      }
+    },
+    {
+      "id": "tax_flow_multihorizon",
+      "category_zh": "C. 光流扭曲與 +1/+5/+10 多視距動態 (Stage 2-3)",
+      "category_en": "C. Optical Flow-Warp & +1/+5/+10 Multi-Horizon Dynamics",
+      "metricThreshold": "Active motion valid_f{1,5,10}=1, same episode, non-dropped, egoSpeed > 0.05; Gate C Warp-SSIM > Copy & Blur",
+      "positive": {
+        "title_zh": "正樣本 (連續主動運動多步對)",
+        "title_en": "Positive Samples (Continuous Active-Motion Horizon Pairs)",
+        "criteria_zh": "同集無斷層且車輛實際移動之 (I_t, I_{t+1}, I_{t+5}, I_{t+10}) 四元組，具真實 DISOpticalFlow 位移場。",
+        "criteria_en": "Same-episode gap-free active-motion quadruples (I_t, I_{t+1}, I_{t+5}, I_{t+10}) with verified DISOpticalFlow fields.",
+        "examples_zh": "ep=48 & ep=5017 未見主動駕駛 100 幀評測集（+1f Warp SSIM 0.7593 / +5f 0.5631 / +10f 0.4903 全面擊敗 Copy-Last 與 Dumb-Blur）。",
+        "examples_en": "Unseen active-motion val ep=48 & ep=5017 100-frame benchmark (+1f Warp SSIM 0.7593, +5f 0.5631, +10f 0.4903 beating both Copy-Last and Dumb-Blur)."
+      },
+      "easyNegative": {
+        "title_zh": "零位移基準樣本 (靜止零速錨點)",
+        "title_en": "Zero-Motion Reference Samples (Stationary Anchors)",
+        "criteria_zh": "車輛完全靜止時應預測近似零光流與 ego_speed -> 0（避免模型在原地幻覺車速）。",
+        "criteria_en": "Stationary vehicle frames supervising near-zero flow and ego_speed -> 0 (preventing idle speedometer hallucination).",
+        "examples_zh": "V4.0 收割之 185 個 Auto-SysID 零速錨點與 227 幀 ego_speed_zero_calibration 樣本（專治 V3.3 +0.173 靜止車速偏高）。",
+        "examples_en": "185 Auto-SysID zero-speed anchors + 227 ego_speed_zero_calibration frames curing V3.3's +0.173 idle bias."
+      },
+      "hardNegative": {
+        "title_zh": "困難負樣本 (反事實動作對照 + 開迴路擾動)",
+        "title_en": "Hard Contrastive Samples (Counterfactual & Open-Loop Sweeps)",
+        "criteria_zh": "固定同一初始畫面注入相反轉向/煞車動作 (a_cf)，檢驗光流是否真的跟隨動作分叉而非只複製歷史慣性。",
+        "criteria_en": "Identical starting frame paired with inverted steering/braking (a_cf) testing true action-conditioned causality beyond inertia.",
+        "examples_zh": "V3.3 Gate A 誠實揭露左右滿舵 +5f 光流僅差 0.236 px（vs 真值 2.435 px），催生 V4.0 Auto-SysID 17 集開迴路擾動包（4,716 policy_weight=0 動態幀）。",
+        "examples_en": "V3.3 Gate A exposed only 0.236 px L-vs-R +5f flow shift (vs 2.435 px GT), driving 17 Auto-SysID open-loop episodes (4,716 policy_weight=0 dynamics frames)."
+      },
+      "rejectedOrConfounded": {
+        "title_zh": "排除偽幀率與硬切鏡頭 (Rejected Slideshows / Cuts)",
+        "title_en": "Rejected Fake-30FPS Slideshows & Hard Camera Cuts",
+        "criteria_zh": "MAD<0.05 重複影格、有效唯一幀率 <22 FPS 之偽 30fps 幻燈片，以及鏡頭瞬間切換造成的光流爆裂。",
+        "criteria_en": "MAD<0.05 frozen frames, <22 unique FPS fake-30fps slideshows, and instant camera-cut flow explosions.",
+        "examples_zh": "459 支片法證掃描揪出 34 支偽 30fps 幻燈片；V3.2-MH Row #8 硬鏡頭切換揭露 MSE 模糊悖論（Flat-Mean 13.97 dB > Pred 12.53 dB > Copy 11.37 dB）。",
+        "examples_en": "459-clip forensic audit caught 34 fake-30fps slideshows; V3.2-MH Row #8 hard cut exposed MSE Blur Paradox (Flat-Mean 13.97 > Pred 12.53 > Copy 11.37 dB)."
+      }
+    },
+    {
+      "id": "tax_policy_k6_dpo",
+      "category_zh": "D. 動作策略與 Guard GF K6 對比 DPO 標記",
+      "category_en": "D. Action Policy & Guard GF K6 Contrastive DPO",
+      "metricThreshold": "Positive: 100% Human or 0%-HUD Gold SF (TriLeak=0.0s); Negative: 441 packed (1,691 previewed) GF K6 vetoes & 67 waste clips",
+      "positive": {
+        "title_zh": "正樣本 (潔淨人類示範 & 0%-HUD 黃金 SF 軌跡)",
+        "title_en": "Positive Samples (Clean Human Demos & 0%-HUD Gold SF Runs)",
+        "criteria_zh": "人類實體手把 100% 接管片段或通過 0%-HUD 與零卡牆審查的黃金 Skill FSM 執行軌跡。",
+        "criteria_en": "100% human DualSense takeover recordings or 0%-HUD zero-deadwall Gold Skill FSM executions.",
+        "examples_zh": "20261225_170626 陽光大道過彎與後巷貨車繞行（Clip A/B 共 1,300 幀）；Sprint 14 支黃金片（523.6s，含 Ep 08 跨橋、Ep 11 開鎖綠 SUV、Ep 12 夜間霓虹跑車）。",
+        "examples_en": "20261225_170626 downtown & alley chicane (Clips A/B, 1,300 frames); 14 Sprint Gold clips (523.6s, incl. Ep 08 bridge, Ep 11 green SUV lockpick, Ep 12 night neon fastback)."
+      },
+      "easyNegative": {
+        "title_zh": "已棄用浪費負樣本 (67 支 Quarantine Waste)",
+        "title_en": "Quarantined Dead-Wall Waste (67 Waste Clips)",
+        "criteria_zh": "超過 10 秒原地推牆、欄杆死角空轉、閒置電影視角凍結，一律自動丟棄不入正例策略池。",
+        "criteria_en": ">10s dead-wall grinding, balcony railing spins, and idle cinematic camera freezes automatically purged from policy imitation.",
+        "examples_zh": "Epoch 01 車庫柱子卡死 80s、Epoch 05 陽台欄杆空轉 575.7s（S15 Strict Anti-Cheat 直接攔截）。",
+        "examples_en": "Epoch 01 80s garage pillar pin; Epoch 05 575.7s balcony railing loop (rejected by Strict Anti-Cheat)."
+      },
+      "hardNegative": {
+        "title_zh": "高價值對比負樣本 (GF K6 攔截提案 + 修復前失敗證據)",
+        "title_en": "High-Leverage Contrastive Negatives (GF K6 Vetoes & Before-Fix Evidence)",
+        "criteria_zh": "神經網路在實機試圖送出非法按鈕/軸（遭 Slot 1 GF K6 剝除），或 10 秒失敗現場（落水/遭警包夾），配對正確補丁動作作為 DPO 偏好對。",
+        "criteria_en": "Illegal neural proposals clipped by Slot 1 GF K6 or 10s failure clips (harbor swim, police box-in) paired with safe SF/patch actions for contrastive DPO.",
+        "examples_zh": "441 幀已打包（1,691 預覽幀 / 187 區段）K6 對比負樣本（含高速車內誤觸 Triangle 跳車、開鎖期間誤踩油門）；13 支 Before-Fix 證據片（Ep 08 混濁港灣落水、Ep 12 一星警車追逐撞柱被捕）。",
+        "examples_en": "441 packed (1,691 previewed / 187 spans) K6 contrastive negatives (in-vehicle Triangle bailout attempts, throttle leaks during lockpick); 13 Before-Fix clips (Ep 08 harbor swim, Ep 12 1-star police pillar bust)."
+      },
+      "rejectedOrConfounded": {
+        "title_zh": "排除動作污染來源 (AI Shadow 漏寫 + 跨人機衝突)",
+        "title_en": "Excluded Action Pollution (AI Shadow Leakage & Hybrid Tug-of-War)",
+        "criteria_zh": "舊版同時把 AI 預測按鈕混寫入人類動作陣列（RT-01），或雙系統同時搶方向盤產生的震盪軌跡。",
+        "criteria_en": "Legacy logs mixing AI-predicted buttons into human action arrays (RT-01) or oscillatory neural-vs-SF tug-of-war runs.",
+        "examples_zh": "ep=46 舊錄影混入 3,346 假 dpad_right（97.4% 假陽性）全數重抽清理；Stage 4 鎖定 100% SF 主控 + Neural 僅 Shadow 徹底杜絕雙系統互搶。",
+        "examples_en": "ep=46 mixed 3,346 fake dpad_right (97.4% false positives) purged via RT-01; Stage 4 locked 100% SF control with Neural Shadow-only to prevent tug-of-war."
+      }
+    }
+  ],
+  "trainingRecipes": [
+    {
+      "stageId": "stage_1a_vision",
+      "title_zh": "Stage 1-A｜視覺編碼器聯合蒸餾訓練 (VisionV3_ConvNeXtFemto)",
+      "title_en": "Stage 1-A | Joint Vision Encoder Distillation (VisionV3_ConvNeXtFemto)",
+      "trainableModules": "ConvNeXt-Femto backbone (ImageNet-1K init) + 3-scale 18x32 neck + 5-Scale DPT Depth + 8-Class SemSeg + CenterNet Det + CLIP-512 + CamPose + train-only No-Skip SharedLatentDecoderV3 (3.58M) & MatryoshkaHead (0.07M)",
+      "frozenModules": "All 4 Offline Teachers (pre-extracted to 13.42 GiB + 28K cache; zero teacher backprop)",
+      "inputTensors": "image [B, 3, 288, 512] FP16 (50% sync H-flip + brightness/contrast jitter)",
+      "outputHeads": "z_wm [B,64,18,32], recon [B,3,144,256], depth [B,1,144,256], sem_logits [B,8,144,256], det_hm/wh [B,6/2,36,64], clip [B,512], cam_pose [B,3]",
+      "exactLossFormula": "L = (25*MSE + 30*TopK25_MSE + 5*L1 + 2.5*MSGrad3 + 0.5*SatLogPSNR)_rec + 3D_Mask*(70*MSE + 85*TopK25_MSE + 14*L1 + 7*MSGrad4 + 1.0*LogPSNR)_dep + 2.2*CE_sem + 1.2*Focal_det + 2.0*L1_wh + 2.0*(1-cos)_clip + 0.05*Matryoshka + 1.5*CamPose",
+      "hyperparams": "AdamW (lr=6e-4, wd=1e-4, grad_clip=2.0), CosineAnnealingLR (eta_min=1.5e-5), BS=48, 14 epochs x 48,000 weighted samples/ep, BF16/FP16 AMP (FP32 losses)",
+      "hardwareAndCost": "1x NVIDIA L4 24GB (GCP g2-standard-8); V2.2 full 7.35h ~USD 8.1; V3.0 incremental cache reused",
+      "keyResult": "No-Skip z_wm 33.59 dB (Val-50) / 32.41 dB (Val-2000), Depth 25.84 dB 3D (V2.2 82.68% d<1.25), SemSeg 75.50% mIoU"
+    },
+    {
+      "stageId": "stage_1b_frozen_heads",
+      "title_zh": "Stage 1-B｜凍結主幹下游狀態與 QTE 精調 (V3.1 零漂移升級)",
+      "title_en": "Stage 1-B | Frozen-Backbone State, QTE & Nav Head Tuning (V3.1 Zero-Drift)",
+      "trainableModules": "s1_ui_pool, game_state_head (13-class), qte_head (4-class), nav_road_head (4D), s0_route_head (6-class), s0_act_trunk/sticks/triggers/buttons",
+      "frozenModules": "100% of Stage 1-A Vision backbone, z_wm neck, Depth, SemSeg, Det, CLIP, CamPose locked in .eval() (0.000 bit drift!)",
+      "inputTensors": "image [B, 3, 288, 512] FP16 (cleaned 125,403-frame v31_unified_125k_meta_clean.npz)",
+      "outputHeads": "game_state_logits [B,13], qte_logits [B,4], nav_aux [B,4], s0_route_logits [B,6], s0_act_cont [B,6], s0_act_btn_logits [B,10]",
+      "exactLossFormula": "L = 1.5*State13_BCE + 1.2*QTE4_CE + 1.0*Nav_SmoothL1 + 0.8*GPS_BCE + 1.0*RoadCX_SmoothL1 + 1.0*Stuck_BCE(pw=8) + 0.6*Route_CE(ls=0.1) + 1.0*PolarStick + 0.8*Btn_BCE",
+      "hyperparams": "AdamW (lr=8e-4, wd=1e-3, grad_clip=2.0), CosineAnnealingLR (eta_min=5e-5), BS=48, 6 epochs x 36,000 samples/ep",
+      "hardwareAndCost": "1x NVIDIA L4 24GB (~12 min; V3.1 Stage 1-B + Stage 2 total 1.97h)",
+      "keyResult": "val on_foot F1 0.4895 -> 0.7711 (+28.16%), state13 F1 0.8054, GPS MAE 0.3395, 0.000 visual drift"
+    },
+    {
+      "stageId": "stage_2_world_model",
+      "title_zh": "Stage 2｜RoPE 世界模型、11D 外生純物理風險與策略聯合訓練 (V3.3)",
+      "title_en": "Stage 2 | RoPE World Model, 11D Exogenous PhysRisk & Policy Training (V3.3)",
+      "trainableModules": "WorldModelV33_FlowWarp_PhysRisk (2.781M): RoPE 3L Causal Transformer (d=256), 576-cell z_vel Cross-Attn, 32-Slot EgoMem, 11D PhysRisk MLP (1.9K), EgoSpeed head, Polar Action + Conf heads, FiLM Flow-Warp CNN",
+      "frozenModules": "VisionV31_ConvNeXtFemto (pre-extracted 8.7 GB z_wm_v3_64x18x32.f16 + 885 KB student_depth_cue_v32.npz) & SharedLatentDecoderV3 (locked in .eval() for +1f pixel manifold loss)",
+      "inputTensors": "z_seq [B,8,64,18,32], a_hist [B,8,16], dt_seq [B,8], valid_mask [B,8], intent_vec [B,512], nav_hint [B,4], dt_next [B,1], depth_cue [B,6], obj_mem_slots [B,32,32]",
+      "outputHeads": "act_cont [B,6], act_conf [B,1], btn_prob_cal [B,10], risk_prob_cal [B,1], stuck_logit [B,1], traj5 [B,5,2], z_next_pred [B,64,18,32], flow_1f [B,2,18,32], mem_target_bearing [B,2], mem_hit_prob [B,1], stage_done_prob [B,1], ego_speed [B,2]",
+      "exactLossFormula": "L = 2.5*PolarAct + 0.18*ConfNLL + 0.9*BtnFocal + 4.0*TriSup + 3.0*AntiClimb + 1.5*SoftBCE_Risk(Tier2=4x) + 0.65*EgoSpeed + 0.45*Stuck + 0.7*Traj5 + 0.75*Road + 1.2*MemAng + 0.8*MemHit + 0.25*StageDone + L_FlowWarp_MH + L_CF",
+      "hyperparams": "AdamW (lr=3.5e-4, base wd=2.5e-2, phys_risk wd=5e-3), CosineAnnealingLR (eta_min=1.5e-5), BS=32, FlatStratifiedBatchSampler (56,000 samples/ep, flat hard_edge=5/32 across 14 ep, best Ep 02 selected) + unbiased dl_va_cal temperature scaling (T_risk=0.45, T_btn=0.75, T_mem=0.35)",
+      "hardwareAndCost": "1x NVIDIA L4 24GB (2.08h total incl. DIS flow cache)",
+      "keyResult": "Unseen ep=48 Risk AUC_hard 0.3611 -> 0.7226, ep5016 T-Bone AUC 0.9733, TriLeak 0.00%, 4.745 ms live Swift ANE"
+    },
+    {
+      "stageId": "stage_3_multihorizon",
+      "title_zh": "Stage 3｜多視距 (+1f / +5f / +10f) 光流扭曲與反事實因果監督（純訓練附加）",
+      "title_en": "Stage 3 | Multi-Horizon (+1f / +5f / +10f) Flow-Warp & Counterfactual Supervision (Train-Only Overhead)",
+      "trainableModules": "Shared FiLM Flow-Warp Dynamics Backbone (dyn_in, dyn_cond, 3x FiLMDWSepResBlock2D, flow_out, 0.35*tanh warp_res) invoked across k in {+1f, +5f, +10f} + 2-step rollout + a_cf counterfactual pass",
+      "frozenModules": "SharedLatentDecoderV3 (.eval()) & DISOpticalFlow GT cache (dis_flow_gt_v33.f16)",
+      "inputTensors": "h_now [B,256], z_now [B,64,18,32], z_vel [B,64,18,32], nav_hint [B,4], a_exec{1,5,10} [B,16], dt_next{1,5,10} [B,1], img_now_144 & img_next{1,5}_144",
+      "outputHeads": "Train-only flow_5f, flow_10f, z_pred_5, z_pred_10, warp_rgb_1, warp_rgb_5, flow_5f_cf (stripped to +1f flow_1f only at CoreML deploy!)",
+      "exactLossFormula": "L_MH = 24*Flow1f + 16*Flow5f + 10*Flow10f + 0.2*TV + 3.0*WarpRGB1f(L1+0.4*MSGrad2) + 2.5*WarpRGB5f(L1+0.3*MSGrad2) + 1.5*Lat1f + 1.0*DecRGB1f + 0.35*Lat5f + 0.20*Lat10f + 0.7*Roll2Lat + 0.5*Roll2Px + 0.40*CF1 + 0.15*CFSep1 + 1.00*CF5 + 0.35*CFSep5 (ZERO +10f pixel MSE!)",
+      "hyperparams": "Co-trained end-to-end inside Stage 2 V3.3 (same AdamW/Cosine schedule, verified on deterministic 3,500-frame Val incl. 53/53 unseen crashes & 267/267 buttons)",
+      "hardwareAndCost": "0.00 ms extra ANE deploy latency (only +1f flow_1f exported to CoreML)",
+      "keyResult": "Gate B 100% monotonic flow scaling; Gate C +1f/+5f/+10f Warp SSIM (0.7593/0.5631/0.4903) beats BOTH Copy-Last and Dumb-Blur"
+    }
+  ],
+  "inferenceComponentStripping": {
+    "summary_zh": "回答「Inference 時到底拔掉哪些 Component？」：在 PyTorch 訓練期，我們動用了超過 430M 參數的離線教師網路、3.58M RGB 像素解碼器與多視距展開支路來雕琢緊湊潛空間；匯出 CoreML FP16 部署至 Apple M4 Pure-ANE 時，以下 8 個訓練專用元件全數拔除（0.00 ms、0 MB），僅保留 5 個極精簡實機模組（總計 8.24M 參數、~16.8 MB、4.42–5.45 ms、0% Metal GPU）！",
+    "summary_en": "Answering 'Which exact components are stripped at inference?': PyTorch training leverages >430M parameters of offline teachers, a 3.58M RGB pixel decoder, and multi-horizon/counterfactual branches to forge a clean latent manifold. At CoreML FP16 deployment on Apple M4 Pure-ANE, all 8 training-only components below are completely stripped (0.00 ms, 0 MB), leaving only 5 lean runtime modules (8.24M params, ~16.8 MB, 4.42-5.45 ms, 0% Metal GPU).",
+    "totals": {
+      "trainStackApproxParamsM": 438.0,
+      "deployCoreMlParamsM": 8.242,
+      "deployCoreMlDiskMb": 16.8,
+      "strippedLatencySavedMs": "> 2,700 ms (vs Stage 1 stitched stack) / > 150 ms (vs live teachers)",
+      "liveAneLatencyMs": "4.423 ms (V3.1) / 5.445 ms (V3.3 bench) / 4.745 ms (V3.3 live Swift)",
+      "metalGpuPct": 0.0
+    },
+    "strippedAtInference": [
+      {
+        "id": "strip_depth_teacher",
+        "name_zh": "1. DepthAnythingV2-Large 深度教師網路",
+        "name_en": "1. DepthAnythingV2-Large Offline Teacher",
+        "paramsOrSize": "335M params (~670 MB FP16)",
+        "trainRole_zh": "離線抽取 125K 幀逐幀 p2..p98 高精度單目深度真值快取",
+        "trainRole_en": "Pre-computes 125K per-frame p2..p98 ground-truth monocular depth maps offline",
+        "whySafeToStrip_zh": "幾何距離感已 63 倍蒸餾進 VisionV31 內建的 5-Scale DPT 輕量學生深度頭（82.68% d<1.25）",
+        "whySafeToStrip_en": "3D clearance geometry is 63x distilled into VisionV31's lightweight 5-Scale DPT student head (82.68% d<1.25)",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Saves ~94 ms / 10.6 Hz GPU bottleneck seen in Stage 1"
+      },
+      {
+        "id": "strip_segformer_teacher",
+        "name_zh": "2. SegFormer-B0 / ADE20K SegFormer-B2 語意教師",
+        "name_en": "2. SegFormer-B0 / ADE20K SegFormer-B2 Teachers",
+        "paramsOrSize": "3.7M – 27.4M params (~55 MB FP16)",
+        "trainRole_zh": "離線標註 8 類道路、車輛、建築與 Class 6 水體語意邊界",
+        "trainRole_en": "Generates 8-class road, vehicle, building, and Class 6 water masks offline",
+        "whySafeToStrip_zh": "語意分類能力已內化進 ConvNeXt-Femto 共享特徵與輕量 sem_neck（75.50% mIoU）",
+        "whySafeToStrip_en": "Semantic boundaries live inside ConvNeXt-Femto's shared features and tiny sem_neck (75.50% mIoU)",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Saves ~25-40 ms standalone transformer pass"
+      },
+      {
+        "id": "strip_yolo_teacher",
+        "name_zh": "3. 獨立 YOLO11n 物件偵測教師",
+        "name_en": "3. Standalone YOLO11n Detection Teacher",
+        "paramsOrSize": "2.6M params (5.49 MB CoreML)",
+        "trainRole_zh": "離線產生去小地圖之 6 類物件框與 36x64 高斯 CenterNet 熱力圖",
+        "trainRole_en": "Produces minimap-filtered 6-class boxes and 36x64 Gaussian CenterNet heatmaps offline",
+        "whySafeToStrip_zh": "VisionV31 內建 CenterNet 偵測頭已達 80.93% F1，共乘單次骨幹無須外掛第二個偵測網路",
+        "whySafeToStrip_en": "VisionV31's built-in CenterNet head hits 80.93% F1 inside the single shared backbone pass",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Eliminates separate detector preprocessing & NMS pass"
+      },
+      {
+        "id": "strip_mobileclip_teacher",
+        "name_zh": "4. MobileCLIP-S1 雙塔視覺/文字教師編碼器",
+        "name_en": "4. MobileCLIP-S1 Vision/Text Teacher Encoders",
+        "paramsOrSize": "~63M params (~126 MB FP16)",
+        "trainRole_zh": "離線計算每幀 512D 語意向量與 12 類高層指令文字嵌入",
+        "trainRole_en": "Computes per-frame 512D visual embeddings and 12 macro-intent text embeddings offline",
+        "whySafeToStrip_zh": "實機直接查靜態 24 KB intent_bank_clip512.json 表注入世界模型，零線上文字編碼",
+        "whySafeToStrip_en": "Runtime reads a static 24 KB intent_bank_clip512.json lookup table with zero online text encoding",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Eliminates online VLM/CLIP text encoder overhead"
+      },
+      {
+        "id": "strip_dis_flow",
+        "name_zh": "5. OpenCV DISOpticalFlow 稠密光流標記器與離線 TTC 管線",
+        "name_en": "5. OpenCV DISOpticalFlow Labeler & Offline TTC Pipeline",
+        "paramsOrSize": "Offline CPU/GPU cache (~1.8 GB dis_flow_gt_v33.f16)",
+        "trainRole_zh": "離線為 125K 幀產出 +1f/+5f/+10f 真實光流場與 132 錨點 Sigmoid TTC 風險標籤",
+        "trainRole_en": "Extracts offline +1f/+5f/+10f optical flow targets and 132-anchor Sigmoid TTC risk labels",
+        "whySafeToStrip_zh": "推論期直接由 WorldModelV33 單次前向輸出 flow_1f 與 11D PhysRisk，不再跑稠密光流演算法",
+        "whySafeToStrip_en": "WorldModelV33 predicts flow_1f and 11D PhysRisk directly in one <1.84 ms forward pass",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Saves ~12-20 ms CPU dense optical flow per frame"
+      },
+      {
+        "id": "strip_rgb_decoder",
+        "name_zh": "6. SharedLatentDecoderV3 No-Skip RGB 像素重建解碼器",
+        "name_en": "6. SharedLatentDecoderV3 No-Skip RGB Pixel Decoder",
+        "paramsOrSize": "3.576M params (~7.2 MB FP16)",
+        "trainRole_zh": "Stage 1-A 強迫 z_wm 達到 33.59 dB 像素保真，Stage 2 凍結作為 +1f 像素流形梯度橋樑",
+        "trainRole_en": "Forces z_wm to 33.59 dB fidelity in Stage 1-A and backprops +1f pixel-manifold loss in Stage 2",
+        "whySafeToStrip_zh": "實機控制只需潛空間 z_wm，不需還原 RGB 畫面；bench_v3_coreml_ane.py 以 run_decoder=False 顯式剔除 shared_decoder.*",
+        "whySafeToStrip_en": "Live control consumes latent z_wm directly without redrawing RGB; explicitly excluded via run_decoder=False in CoreML export",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Cuts ~39% of Vision training params (~2.5-3.5 ms saved)"
+      },
+      {
+        "id": "strip_matryoshka_and_cf_branches",
+        "name_zh": "7. Matryoshka 物件對齊頭 + 2 步展開與反事實訓練支路",
+        "name_en": "7. Matryoshka Align Head + 2-Step Rollout & Counterfactual Branches",
+        "paramsOrSize": "0.070M params + 2x extra training forward graphs",
+        "trainRole_zh": "在訓練期對齊 z_wm[:,0:16] 語意結構並計算反向假設動作 a_cf 的因果邊際損失",
+        "trainRole_en": "Aligns z_wm[:,0:16] object semantics and computes counterfactual action-margin loss during training",
+        "whySafeToStrip_zh": "純屬表徵正則化與訓練期因果約束；匯出 CoreML 時顯式排除 matryoshka_head.* 與雙支路展開",
+        "whySafeToStrip_en": "Purely training-time regularization and causal margin constraints; excluded from TorchScript/CoreML deploy graph",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Saves 2x extra world-model forward passes per frame"
+      },
+      {
+        "id": "strip_multihorizon_5f_10f",
+        "name_zh": "8. +5f 與 +10f 多視距光流扭曲訓練呼叫及 RGB 光度扭曲損失",
+        "name_en": "8. +5f & +10f Multi-Horizon Flow-Warp Calls & Photometric Warp Losses",
+        "paramsOrSize": "2x extra training dynamics passes + RGB grid_sample",
+        "trainRole_zh": "迫使共用動力學權重學懂 0.36s–0.69s 遠距彎道與逼近速度，徹底擊敗 Copy-Last 與 MSE 糊化",
+        "trainRole_en": "Trains the shared dynamics core for 0.36s-0.69s curvature and looming foresight, defeating Copy-Last and MSE blur",
+        "whySafeToStrip_zh": "遠距物理直覺已寫進共用 FiLM 動力學權重，實機 CoreML 僅呼叫單次 +1f flow_1f 即可獲得平滑預演與光流膨脹",
+        "whySafeToStrip_en": "Long-horizon physics is distilled into the shared FiLM dynamics weights; runtime CoreML runs only single-step +1f flow_1f",
+        "deployLatencyMs": 0.0,
+        "deployMemoryMb": 0.0,
+        "latencySavedNote": "Saves 2x extra dynamics passes (~1.5-2.0 ms saved)"
+      }
+    ],
+    "keptAtInference": [
+      {
+        "id": "keep_vision_v31",
+        "name_zh": "1. VisionV31_ConvNeXtFemto + 輕量蒸餾探針頭",
+        "name_en": "1. VisionV31_ConvNeXtFemto + Compact Distilled Probe Heads",
+        "paramsOrSize": "5.461M params (~11.1 MB CoreML FP16)",
+        "hardware": "Apple M4 Pure-ANE (CPU_AND_NE, 0% Metal GPU)",
+        "latencyMs": "3.181 ms (V3.1) / 3.605 ms (V3.3 bench) / 3.412 ms (live Swift)",
+        "runtimeRole_zh": "單次前向同步產出 z_wm [64x18x32]、5-Scale DPT 深度 (corridorDepth9 & 6D depth_cue)、8 類語意 (corridorRoad9)、CenterNet 載具框、13 狀態、QTE-4 與 CamPose",
+        "runtimeRole_en": "Single forward pass emits z_wm [64x18x32], 5-Scale DPT depth (corridorDepth9 & 6D depth_cue), 8-class semseg (corridorRoad9), CenterNet boxes, state13, QTE-4, and CamPose"
+      },
+      {
+        "id": "keep_wm_v33",
+        "name_zh": "2. WorldModelV33_FlowWarp_PhysRisk + 32-Slot EgoMemory",
+        "name_en": "2. WorldModelV33_FlowWarp_PhysRisk + 32-Slot EgoMemory",
+        "paramsOrSize": "2.781M params (~5.7 MB CoreML FP16)",
+        "hardware": "Apple M4 Pure-ANE (CPU_AND_NE, 0% Metal GPU)",
+        "latencyMs": "1.242 ms (V3.1) / 1.840 ms (V3.3 bench) / 1.287 ms (live Swift)",
+        "runtimeRole_zh": "3 層連續時間 RoPE 融合 8 幀歷史、因果動作與 32 槽空間雷達（0.02 ms CPU 航向旋轉），輸出 z_next_pred 與 32 槽目標方位",
+        "runtimeRole_en": "3-layer Continuous-Time RoPE fuses 8-frame history, causal actions, and 32-slot radar (0.02 ms CPU yaw rotation) to emit z_next_pred and out-of-frame target bearing"
+      },
+      {
+        "id": "keep_physrisk_flow1f_conf",
+        "name_zh": "3. +1f 光流 / 神經車速計 + 11D 外生 PhysRisk + 3 層校準自信度",
+        "name_en": "3. +1f Flow / Neural EgoSpeed + 11D Exogenous PhysRisk + 3-Layer Calibrated Confidence",
+        "paramsOrSize": "~2.2K head params (included inside WorldModelV33)",
+        "hardware": "Inside WorldModelV33 ANE forward pass (0.00 ms extra)",
+        "latencyMs": "0.00 ms extra (bundled in WM pass)",
+        "runtimeRole_zh": "即時輸出 flow_1f 膨脹率、egoSpeed、11D 純物理碰撞機率（溫度 T=0.45 校準）與動作/OOD 自信度，驅動主動防撞與降速護盾",
+        "runtimeRole_en": "Outputs flow_1f looming, egoSpeed, temperature-calibrated 11D PhysRisk (T=0.45), and action/OOD confidence driving collision braking shields"
+      },
+      {
+        "id": "keep_clip_bank",
+        "name_zh": "4. 靜態 12-Intent CLIP-512 意圖查表銀行",
+        "name_en": "4. Static 12-Intent CLIP-512 Lookup Table",
+        "paramsOrSize": "12 x 512 FP16 (~24 KB JSON)",
+        "hardware": "Host RAM Lookup (0% GPU)",
+        "latencyMs": "< 0.01 ms",
+        "runtimeRole_zh": "取代線上語言編碼器，讓高層 S2/S1 一鍵透過 FiLM 調製切換巡航、尋車、閃避或開鎖意圖",
+        "runtimeRole_en": "Replaces online text encoders so S2/S1 switches driving, car-approach, evasion, or lockpick intent via instant FiLM lookup"
+      },
+      {
+        "id": "keep_swift_fsm_chiaki",
+        "name_zh": "5. Swift 雙插槽 Skill FSM (SF) + 不可變 Guard FSM (K2–K6) -> 60Hz libchiaki DualSense",
+        "name_en": "5. Swift Dual-Slot Skill FSM (SF) + Immutable Guard FSM (K2-K6) -> 60Hz libchiaki DualSense",
+        "paramsOrSize": "24-Node Call Graph (17 SF + 5 GF K2-K6 + 9 K6 Stage Masks)",
+        "hardware": "Apple M4 CPU + JavaScriptCore + Direct LAN UDP",
+        "latencyMs": "< 0.7 ms CPU (60Hz packet cadence)",
+        "runtimeRole_zh": "匯聚 47 欄 ctx.obs 執行熱載入技能鏈，經 9 階段 K6 硬白名單剔除非法按鍵（TriLeak 0.0s），並支援實體 DualSense P0 最高權限搶佔與 0%-HUD 錄影",
+        "runtimeRole_en": "Consumes 47-field ctx.obs across hot-reloadable skills, enforces 9-stage K6 hard allow-lists (0.0s TriLeak), and dispatches 60Hz DualSense packets with P0 physical abort & 0%-HUD capture"
+      }
+    ]
+  }
+}

@@ -128,8 +128,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
   const takeaway = lang === 'zh' ? item.takeaway_zh : item.takeaway_en;
   const hasStoryBeats = Boolean(keyProblem || highlightMoment || takeaway);
   const localPoster = resolveLocalAsset(item.fallbackLocalPath) || item.imageUrl;
-  const useNativeStream = Boolean(video && item.streamUrl && !streamFailed);
-  const canPlayInline = Boolean(video && (item.streamUrl || item.embedUrl));
+  const resolvedStreamUrl = resolveLocalAsset(item.streamUrl);
+  const useNativeStream = Boolean(video && resolvedStreamUrl && !streamFailed);
+  const canPlayInline = Boolean(video && (resolvedStreamUrl || item.embedUrl));
 
   const setSpeed = (nextRate: number) => {
     setRate(nextRate);
@@ -140,9 +141,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
     <article className="media-card">
       <div className="media-poster-wrap">
         {canPlayInline && playing ? (
-          useNativeStream && item.streamUrl ? (
+          useNativeStream && resolvedStreamUrl ? (
             <video
-              key={item.streamUrl}
+              key={resolvedStreamUrl}
               ref={videoRef}
               className="media-iframe"
               controls
@@ -150,7 +151,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ item, onExpandImage }) => 
               autoPlay
               preload="metadata"
               poster={localPoster}
-              src={item.streamUrl}
+              src={resolvedStreamUrl}
               onLoadedMetadata={() => {
                 if (videoRef.current) {
                   videoRef.current.playbackRate = rate;

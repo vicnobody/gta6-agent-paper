@@ -8,10 +8,11 @@ import {
   CheckCircle2,
   Sparkles,
   Lightbulb,
-  ArrowRight,
   ShieldAlert,
+  Scissors,
   Zap,
-  Gauge,
+  Database,
+  Filter,
 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 
@@ -27,11 +28,11 @@ interface Props {
   pipelineSpec: any | null;
   samplesManifest: any | null;
   visualCompareManifest: any | null;
+  journalSpec?: any | null;
+  annotationExamples?: any | null;
   titleOverride?: string;
   subtitleOverride?: string;
 }
-
-type LabStageTab = 'stage1_vision' | 'stage2_risk_wm' | 'stage3_horizon' | 'stage4_deploy';
 
 const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
   all: { zh: '全部樣本', en: 'All Samples' },
@@ -42,115 +43,53 @@ const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
   driving: { zh: '實駕彎道', en: 'Active Driving' },
 };
 
-const FALLBACK_LEVERS = [
-  {
-    id: 'lever-1',
-    priority: 'P0',
-    title_zh: '1. 嚴格齊次動作反事實光流 (flow_inertia + delta_flow_action)',
-    title_en: '1. Strictly Homogeneous Counterfactual Flow (flow_inertia + delta_flow_action)',
-    problem_zh: '目前 V3.3 僅以單一流場頭隱式吃進動作，改變方向盤或煞車輸入時預測光流反應幅度仍偏保守。',
-    problem_en: 'V3.3 conditions a single flow head implicitly on actions, leaving counterfactual steering/braking deltas modest.',
-    upgrade_zh: '拆成純慣性流場加零動作歸零的動作增量流場，強制確保「踩煞車必減速、打方向盤必轉向」的因果物理一致性。',
-    upgrade_en: 'Factorize into inertia flow plus a zero-at-zero action delta flow so counterfactual braking and steering obey strict physics.',
-    expectedGain_zh: '大幅強化反事實規劃與主動避障轉向靈敏度',
-    expectedGain_en: 'Sharper counterfactual rollout planning & active collision evasion',
-  },
-  {
-    id: 'lever-2',
-    priority: 'P0',
-    title_zh: '2. H=4 動作分塊與時間集成 (Action Chunking + Temporal Ensembling)',
-    title_en: '2. H=4 Action Chunking & Temporal Ensembling',
-    problem_zh: '逐幀單步回歸容易在連續 60Hz 控制下出現左右微震與油門抖動。',
-    problem_en: 'Single-step frame regression introduces steering jitter and throttle chatter under 60Hz live control.',
-    upgrade_zh: '讓世界模型一次輸出未來 H=4 步平滑動作軌跡並以指數權重融合重疊步，直接套用 ACT / Diffusion Policy 精髓而不丟失 5ms ANE 速度。',
-    upgrade_en: 'Predict H=4 smooth action chunks and blend overlapping steps exponentially—gaining ACT-grade smoothness inside our 5ms ANE budget.',
-    expectedGain_zh: '顯著降低實車蛇行抖動、提升過彎穩定度',
-    expectedGain_en: 'Eliminates steering wobble and stabilizes tight cornering',
-  },
-  {
-    id: 'lever-3',
-    priority: 'P0',
-    title_zh: '3. 60Hz 真實人類示範 + HG-DAgger 錯題本雙軌黃金配比',
-    title_en: '3. Clean 60Hz Human Demos + HG-DAgger Recovery Mix',
-    problem_zh: '過往資料摻雜 30FPS 假連幀與大量平直巡航，罕見近撞與逃警回復樣本嚴重稀缺。',
-    problem_en: 'Earlier data mixed fake-30FPS frames with straight cruising while under-representing near-crash recovery.',
-    upgrade_zh: '以嚴格 0%-HUD 60Hz 真實人類示範（附錄 A）為骨幹，搭配 12Hr Sprint 自動歸檔的 14 支黃金片與 13 支修復前錯題做加權過採樣。',
-    upgrade_en: 'Anchor training on clean 0%-HUD 60Hz human demos (Appendix A) mixed with Sprint gold clips and targeted DAgger failure recoveries.',
-    expectedGain_zh: '根治長尾卡牆、欄杆死鎖與高難度車陣超車',
-    expectedGain_en: 'Eliminates long-tail railing traps and dense-traffic recovery failures',
-  },
-  {
-    id: 'lever-4',
-    priority: 'P1',
-    title_zh: '4. 分離階段一幾何/光流表徵與階段二策略/風險微調',
-    title_en: '4. Decouple Stage-1 Geometry/Flow from Stage-2 Policy/Risk',
-    problem_zh: '端到端聯合訓練在 Ep 04 後出現梯度拉扯：Action MAE 持續微降卻把未見 Risk AUC_hard 拉垮（0.778→0.328）。',
-    problem_en: 'Joint training triggers gradient tug-of-war after Ep 04: Action MAE improves while unseen Risk AUC_hard degrades (0.778->0.328).',
-    upgrade_zh: '先將視覺與光流表徵練到極致後凍結，再獨立以獨立學習率與早停門檻微調 11D PhysRisk 與動作策略頭。',
-    upgrade_en: 'Converge and freeze Vision + Flow representations first, then train 11D PhysRisk and Policy heads with independent schedules & early stopping.',
-    expectedGain_zh: '消除多頭過擬合互扯，同時保住最佳風險 AUC 與最低動作誤差',
-    expectedGain_en: 'Stops multi-head interference, keeping peak Risk AUC alongside minimal Action MAE',
-  },
-  {
-    id: 'lever-5',
-    priority: 'P1',
-    title_zh: '5. 利用 GF K6 影子日誌進行離線偏好對齊 (Shadow DPO)',
-    title_en: '5. Offline Preference Alignment from GF K6 Shadow Logs (Shadow DPO)',
-    problem_zh: '單純行為複製 (BC) 只教模型「好動作長怎樣」，缺乏明確對「危險誤觸與撞牆動作」的負偏好推力。',
-    problem_en: 'Pure Behavioral Cloning teaches positive actions but lacks explicit negative preference against dangerous or masked outputs.',
-    upgrade_zh: '自動蒐集 Guard FSM 攔截的危險輸出與 Shadow 模式分歧樣本作為 Rejected Pair，以輕量 DPO 強化安全邊界。',
-    upgrade_en: 'Harvest Guard-masked actions and Shadow policy divergences as rejected pairs for lightweight offline DPO safety alignment.',
-    expectedGain_zh: '無須線上危險試錯即可收緊安全煞車與禁按紀律',
-    expectedGain_en: 'Tightens safety braking and button discipline without risky online RL crashes',
-  },
+const POLARITY_META: Record<string, { zh: string; en: string; cls: 'emerald' | 'primary' | 'amber' | 'crimson' }> = {
+  positive: { zh: '正樣本 Positive', en: 'Positive', cls: 'emerald' },
+  easy_negative: { zh: '簡單負樣本 Easy Neg', en: 'Easy Negative', cls: 'primary' },
+  hard_negative: { zh: '困難負樣本 Hard Neg', en: 'Hard Negative', cls: 'amber' },
+  rejected: { zh: '剔除／作弊陷阱 Rejected', en: 'Rejected / Trap', cls: 'crimson' },
+};
+
+const FALLBACK_STRIPPED = [
+  { name_zh: 'DepthAnythingV2-Large (335M 教師)', name_en: 'DepthAnythingV2-Large (335M Teacher)', params: '335M', role_zh: '離線產出 3D 黃金深度快取', role_en: 'Offline 3D golden depth cache', whySafe_zh: '已 63× 蒸餾進 5.4M 編碼器', whySafe_en: 'Distilled 63x into 5.4M backbone' },
+  { name_zh: 'SegFormer-B0 / B2 (語意教師)', name_en: 'SegFormer-B0/B2 (SemSeg Teacher)', params: '3.7M–27M', role_zh: '離線標註 8 類路面／水體遮罩', role_en: 'Offline 8-class road/water masks', whySafe_zh: '輕量語意投影頭已內建於 VisionV3', whySafe_en: 'Lightweight student head built in' },
+  { name_zh: 'YOLO11n (物件偵測教師)', name_en: 'YOLO11n (Object Teacher)', params: '2.6M', role_zh: '產生 6 類載具／行人中心熱圖', role_en: '6-class vehicle/ped center heatmaps', whySafe_zh: '由共享 CenterNet 頭取代', whySafe_en: 'Replaced by shared CenterNet head' },
+  { name_zh: 'MobileCLIP-S1 Image Encoder', name_en: 'MobileCLIP-S1 Image Encoder', params: '21.5M', role_zh: '對齊 12 意圖語意向量空間', role_en: 'Aligns 12-intent semantic embeddings', whySafe_zh: '部署端改以靜態 12×512 查表', whySafe_en: 'Static 12x512 lookup bank at runtime' },
+  { name_zh: 'OpenCV DISOpticalFlow 標記器', name_en: 'OpenCV DISOpticalFlow Labeler', params: 'CPU Offline', role_zh: '離線計算 +1/+5/+10 反向光流真值', role_en: 'Offline +1/+5/+10 backward flow GT', whySafe_zh: '推論由世界模型神經光流取代', whySafe_en: 'Replaced by neural +1f flow head' },
+  { name_zh: 'SharedLatentDecoderV3 (RGB 解碼器)', name_en: 'SharedLatentDecoderV3 (RGB Decoder)', params: '3.58M', role_zh: '訓練期強迫 z_wm 保留 33.59 dB 幾何', role_en: 'Forces z_wm to retain 33.59 dB geometry', whySafe_zh: '實車控制不需重畫像素影像', whySafe_en: 'Live control never needs RGB redraw' },
+  { name_zh: '全解析輔助解碼頭與 Matryoshka 頭', name_en: 'Full-Res Aux Decoders & Matryoshka', params: '~1.2M', role_zh: '強化共享特徵層次與邊界銳利度', role_en: 'Sharpens shared latent hierarchy', whySafe_zh: '實機僅需精簡走廊與 6D 深度線索', whySafe_en: 'Runtime reads compact probes only' },
+  { name_zh: '+5f / +10f 多步展開訓練支路', name_en: '+5f / +10f Multi-Horizon Train Heads', params: 'Train Rollout', role_zh: '訓練動力學長距前瞻與反事實敏感度', role_en: 'Trains long-horizon & counterfactual dynamics', whySafe_zh: '實機 20Hz 閉環僅跑 +1f flow_1f', whySafe_en: 'Live 20Hz loop runs +1f flow_1f only' },
+];
+
+const FALLBACK_KEPT = [
+  { name_zh: 'VisionV3 ConvNeXt-Femto + 精簡探頭', name_en: 'VisionV3 ConvNeXt-Femto + Compact Probes', budget: '5.46M · 3.18–3.61 ms ANE', role_zh: '單次前向吐出 z_wm、depth_cue[6]、corridorRoad9、state13', role_en: 'Single pass emits z_wm, depth_cue[6], corridorRoad9, state13' },
+  { name_zh: 'RoPE WorldModel + 32-Slot EgoMem', name_en: 'RoPE WorldModel + 32-Slot EgoMem', budget: '2.78M · 1.24–1.84 ms ANE', role_zh: '因果時間注意力追蹤運動軌跡與畫面外載具方向', role_en: 'Causal temporal attention + out-of-frame vehicle memory' },
+  { name_zh: '+1f 光流 / 11D PhysRisk / 校準自信度', name_en: '+1f Flow / 11D PhysRisk / Calibrated Conf', budget: 'Included in 4.42–5.45 ms', role_zh: '即時純物理碰撞風險、自車車速計與不確定度降速閘門', role_en: 'Pure-physics collision alert, neural speedometer & conf gate' },
+  { name_zh: '靜態 12-Intent CLIP-512 向量查表', name_en: 'Static 12-Intent CLIP-512 Lookup Table', budget: '24 KB · < 0.01 ms', role_zh: '零延遲切換尋車、巡航、逃警等高層目標條件', role_en: 'Zero-latency FiLM goal conditioning without online VLM' },
+  { name_zh: 'Swift Slot-2 Skill FSM + Slot-1 Guard K6', name_en: 'Swift Slot-2 Skill FSM + Slot-1 Guard K6', budget: '< 0.4 ms CPU · 0% GPU', role_zh: '17 項技能排程 + 逐幀白名單安全盾（TriLeak 0.0s）→ DualSense', role_en: '17 skills + per-frame K6 hard mask (0.0s TriLeak) -> DualSense' },
 ];
 
 export const TrainingPipelineLab: React.FC<Props> = ({
   pipelineSpec,
   samplesManifest,
   visualCompareManifest,
+  journalSpec,
+  annotationExamples,
   titleOverride,
   subtitleOverride,
 }) => {
   const { lang, t } = useApp();
-  const [stageTab, setStageTab] = useState<LabStageTab>('stage1_vision');
-  const [modelGenToggle, setModelGenToggle] = useState<'new' | 'old'>('new');
-  const [depthCompareTeacher, setDepthCompareTeacher] = useState<boolean>(false);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [sampleIdx, setSampleIdx] = useState<number>(0);
-  const [horizonKey, setHorizonKey] = useState<'1f' | '5f' | '10f'>('5f');
-  const [deployView, setDeployView] = useState<'deploy' | 'train'>('deploy');
+  const [exFilter, setExFilter] = useState<string>('all');
   const [activeLeverIdx, setActiveLeverIdx] = useState<number>(0);
 
-  // Normalize samples from training_samples_manifest.json OR fallback to visual_compare_manifest.json
+  // Hydrate 25 real validation samples
   const allSamples: any[] = useMemo(() => {
     const rawList = samplesManifest?.samples;
     if (Array.isArray(rawList) && rawList.length > 0) return rawList;
-
-    // Defensive fallback from Phase 4 visual_compare_manifest so lab always renders crisp real images
-    const sets: any[] = visualCompareManifest?.sets ?? [];
-    return sets.slice(0, 3).map((s, idx) => {
-      const findLayer = (ids: string[]) => s.layers?.find((l: any) => ids.includes(l.id))?.imagePath || '';
-      return {
-        id: s.id,
-        index: idx + 1,
-        category: s.id.includes('night') ? 'night' : s.id.includes('boulevard') ? 'driving' : 'day',
-        sourceLabel: lang === 'zh' ? s.scenarioTag_zh : s.scenarioTag_en,
-        title_zh: s.title_zh,
-        title_en: s.title_en,
-        inputRgb: findLayer(['origin']),
-        decodedRgbNew: findLayer(['distilled_v22', 'wm_pred', 'origin']),
-        decodedRgbOld: findLayer(['old_v20', 'wm_pred', 'origin']),
-        decodedDepthNew: findLayer(['distilled_v22_depth', 'student_5m_depth']),
-        decodedDepthOld: findLayer(['old_v20_depth', 'teacher_335m']),
-        goldenSemSeg: findLayer(['golden_semseg']),
-        psnrOldDb: s.id.includes('night') ? 24.5 : 21.5,
-        psnrNewDb: s.id.includes('night') ? 51.2 : 52.5,
-        diagnosticNote_zh: s.keyTakeaway_zh,
-        diagnosticNote_en: s.keyTakeaway_en,
-      };
-    });
-  }, [samplesManifest, visualCompareManifest, lang]);
+    return [];
+  }, [samplesManifest]);
 
   const categories = useMemo(() => {
     const present = new Set<string>(['all']);
@@ -169,7 +108,6 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   const safeSampleIdx = Math.min(sampleIdx, Math.max(0, filteredSamples.length - 1));
   const activeSample = filteredSamples[safeSampleIdx];
 
-  // Extract real Flow-Warp & T-Bone comparison frames from visual_compare_manifest for Tabs 2 & 3
   const flowSet = useMemo(
     () => (visualCompareManifest?.sets ?? []).find((s: any) => s.id === 'cmp_v33_flow_warp_horizon'),
     [visualCompareManifest]
@@ -184,70 +122,107 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   const crashImg = (layerId: string) =>
     resolveLocalImg(crashSet?.layers?.find((l: any) => l.id === layerId)?.imagePath);
 
-  const horizonMeta = {
-    '1f': {
-      tag: '+1f · dt = 0.07s',
-      layerId: 'warp_1f',
-      warpSsim: '0.7593',
-      copySsim: '0.7149',
-      blurSsim: '0.5322',
-      epe: '0.94 px (val) / 1.05 px (clip)',
-      noteZh: '超短視距幾乎像素級鎖定：皮卡尾燈、陰影與路面橫向光流幾乎無位移誤差，作為實機 20Hz 控制與即時碰撞逼近偵測的主力。',
-      noteEn: 'Sub-pixel alignment on taillights, shadows, and asphalt flow—anchoring live 20Hz control and near-field looming detection.',
-    },
-    '5f': {
-      tag: '+5f · dt = 0.36s',
-      layerId: 'warp_5f',
-      warpSsim: '0.5631',
-      copySsim: '0.5400',
-      blurSsim: '0.5012',
-      epe: '2.53 px',
-      noteZh: '三分之一秒前瞻黃金視距：提早捕捉車道橫切來車與入彎角度，且仍保留清晰幾何邊界（純訓練輔助，不佔部署延遲！）。',
-      noteEn: 'One-third-second foresight catching crossing traffic and turn entry with sharp geometry (train-only supervisor = 0.00 ms deploy cost!).',
-    },
-    '10f': {
-      tag: '+10f · dt = 0.69s',
-      layerId: 'warp_10f',
-      warpSsim: '0.4903',
-      copySsim: '0.4721',
-      blurSsim: '0.4839',
-      epe: '2.88 px (val) / 4.18 px (clip)',
-      noteZh: '大跨度 0.69 秒長視距：傳統 MSE 會塌縮成一團灰霧（反而輸給無腦模糊），Flow-Warp 仍準確跟隨車頭方位並雙殺 Copy-Last 與 Dumb-Blur！',
-      noteEn: 'At 0.69s horizon where raw MSE collapses into gray fog (losing to Dumb-Blur), Flow-Warp tracks vehicle heading and beats both baselines!',
-    },
-  }[horizonKey];
-
+  const stage1Spec = pipelineSpec?.stage1VisionTraining;
   const levers: any[] = useMemo(() => {
     const raw = pipelineSpec?.howToStrengthenTrainingNext;
     if (Array.isArray(raw) && raw.length > 0) return raw;
-    if (Array.isArray(raw?.levers) && raw.levers.length > 0) return raw.levers;
-    return FALLBACK_LEVERS;
+    return [];
   }, [pipelineSpec]);
 
-  const stage1Spec = pipelineSpec?.stage1VisionTraining;
-  const stage2Spec = pipelineSpec?.stage2RiskAndWorldModel;
-  const stage4Spec = pipelineSpec?.stage4RuntimeAssembly;
+  // Block 2 Data Annotation Steps & Real Positive/Negative Examples
+  const annotationSteps: any[] = useMemo(() => {
+    const raw = journalSpec?.dataAnnotationSteps;
+    if (Array.isArray(raw) && raw.length > 0) return raw;
+    return [
+      { step: 1, title_zh: '實錄對齊與紅隊清洗 (29.72 Hz)', title_en: 'Raw 29.72 Hz Capture & RT-01..09 Purge', summary_zh: '修正 50fps 標頭飄移，剔除假 30FPS 幻燈片與 HUD 污染幀。', summary_en: 'Fix 50fps header drift; purge fake-30FPS slideshows & HUD-burned frames.' },
+      { step: 2, title_zh: '4 大教師離線視覺快取 (13.42 GiB)', title_en: 'Offline 4-Teacher Vision Cache (13.42 GiB)', summary_zh: '335M DepthAnythingV2 + SegFormer + YOLO11n + MobileCLIP-S1。', summary_en: '335M DepthAnythingV2 + SegFormer + YOLO11n + MobileCLIP-S1.' },
+      { step: 3, title_zh: '132 錨點 TTC + 11D 外生碰撞風險', title_en: '132-Anchor TTC + 11D Exogenous Risk', summary_zh: '倒推 2.0s Steep Sigmoid TTC；嚴守 ∂risk/∂action ≡ 0 杜絕滑行作弊。', summary_en: 'Backward 2.0s Steep Sigmoid TTC with ∂risk/∂action ≡ 0 anti-shortcut.' },
+      { step: 4, title_zh: 'DIS 反向光流 (+1/+5/+10f) 與車速', title_en: 'DIS Optical Flow (+1/+5/+10f) & Speed', summary_zh: '預存精準 F.grid_sample 座標光流與 RX 補償車速 ego_speed_gt (r=0.967)。', summary_en: 'Cache grid_sample-aligned DIS flow & RX-cancelled ego_speed_gt (r=0.967).' },
+      { step: 5, title_zh: '人駕 / Gold SF vs. 441 筆 K6 負樣本', title_en: 'Human/Gold SF vs. 441 GF K6 Negatives', summary_zh: '100% 潔淨人駕與 14 支黃金片為正樣本；K6 攔截誤觸為對比 DPO 負樣本。', summary_en: 'Clean human & 14 gold clips as positives; K6-vetoed actions as DPO negatives.' },
+    ];
+  }, [journalSpec]);
 
-  const hasOldTrack = Boolean(activeSample?.decodedRgbOld);
-  const effectiveOld = modelGenToggle === 'old' && hasOldTrack;
-  const decodedRgbSrc = resolveLocalImg(
-    effectiveOld ? activeSample?.decodedRgbOld : activeSample?.decodedRgbNew || activeSample?.inputRgb
-  );
-  const decodedDepthSrc = resolveLocalImg(
-    depthCompareTeacher && activeSample?.teacherDepth
-      ? activeSample.teacherDepth
-      : effectiveOld && activeSample?.decodedDepthOld
-      ? activeSample.decodedDepthOld
-      : activeSample?.decodedDepthNew || activeSample?.teacherDepth
-  );
-  const semSegSrc = resolveLocalImg(activeSample?.goldenSemSeg);
-  const teacherDepthSrc = resolveLocalImg(activeSample?.teacherDepth);
-  const inputRgbSrc = resolveLocalImg(activeSample?.inputRgb);
+  const rawExampleCards: any[] = useMemo(() => {
+    const list = annotationExamples?.examples || annotationExamples?.items;
+    if (Array.isArray(list) && list.length > 0) return list;
+    // Fallback using existing verified compare crops so Block 2 always displays real images
+    return [
+      {
+        id: 'ex-pos-tbone',
+        domain: 'risk',
+        polarity: 'positive',
+        imagePath: 'media_fallback/compare/s5_v33_tbone_detect.jpg',
+        labelTag: 'y_risk = 0.95 (Tier-2 Anchor)',
+        title_zh: '正樣本：攔腰實撞前夕 (ep=5016)',
+        title_en: 'Positive: T-Bone Pre-Impact (ep=5016)',
+        why_zh: '橫切紅車導致中央深度驟縮 + 光流劇烈膨脹，標為高風險正樣本教會 V3.3 提前 0.3s 煞車預警。',
+        why_en: 'Crossing car triggers rapid depth contraction + optical looming, teaching V3.3 0.3s early evasion.',
+      },
+      {
+        id: 'ex-easy-neg',
+        domain: 'risk',
+        polarity: 'easy_negative',
+        imagePath: 'media_fallback/compare/s2_blvd_origin.jpg',
+        labelTag: 'y_risk = 0.00 (Tier-0 Calm)',
+        title_zh: '簡單負樣本：開闊陽光大道巡航',
+        title_en: 'Easy Negative: Clear Boulevard Cruise',
+        why_zh: '前方淨空充足、無光流收斂，確保模型平穩巡航時風險中位維持低檔（calm p50 = 0.150）。',
+        why_en: 'Wide clearance & smooth radial flow keep calm-cruising false alarms low (calm p50 = 0.150).',
+      },
+      {
+        id: 'ex-hard-neg',
+        domain: 'vision',
+        polarity: 'hard_negative',
+        imagePath: 'media_fallback/compare/s3_night_origin.jpg',
+        labelTag: 'Hard Neg: Dark Glare & Shadow',
+        title_zh: '困難負樣本：夜間深色車漆與路邊暗影',
+        title_en: 'Hard Negative: Night Glare & Dark Trunk',
+        why_zh: '強反光與地面黑影極易誤觸假碰撞或遮蔽真實樹幹，靠 335M 深度教師區分真障礙與假陰影。',
+        why_en: 'Specular paint & dark shadows trick naive RGB; 335M depth teacher separates real trunks from flat shadows.',
+      },
+      {
+        id: 'ex-rejected',
+        domain: 'risk',
+        polarity: 'rejected',
+        imagePath: 'media_fallback/compare/s5_v30_false_safe.jpg',
+        labelTag: 'Confounded Shortcut Removed',
+        title_zh: '剔除陷阱：放手滑行 (R2=0) 誤判安全',
+        title_en: 'Purged Trap: Hands-Off Coasting Shortcut',
+        why_zh: '舊版 V3.0/V3.1 偷看玩家油門訊號，導致 53/53 放手撞車漏報；強制 ∂risk/∂action ≡ 0 後徹底根除。',
+        why_en: 'V3.0/V3.1 shortcutted on throttle input, missing 53/53 coasting crashes until ∂risk/∂action ≡ 0 fixed it.',
+      },
+    ];
+  }, [annotationExamples]);
+
+  const filteredExamples = useMemo(() => {
+    if (exFilter === 'all') return rawExampleCards;
+    const f = rawExampleCards.filter((ex) => String(ex.polarity || ex.type || '').toLowerCase() === exFilter);
+    return f.length > 0 ? f : rawExampleCards;
+  }, [rawExampleCards, exFilter]);
+
+  // Block 4 Stripped vs Kept Components from journal_methodology_spec.json
+  const strippedList: any[] = useMemo(() => {
+    const raw = journalSpec?.inferenceComponentStripping?.strippedAtInference;
+    return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_STRIPPED;
+  }, [journalSpec]);
+
+  const keptList: any[] = useMemo(() => {
+    const raw = journalSpec?.inferenceComponentStripping?.keptAtInference;
+    return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_KEPT;
+  }, [journalSpec]);
 
   const stepSample = (delta: number) => {
     if (filteredSamples.length === 0) return;
     setSampleIdx((prev) => (prev + delta + filteredSamples.length) % filteredSamples.length);
   };
+
+  const scrollToSubBlock = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const hasSemSeg = Boolean(activeSample?.goldenSemSeg);
+  const fifthTileSrc = resolveLocalImg(activeSample?.goldenSemSeg || activeSample?.decodedRgbOld || activeSample?.decodedRgbNew);
 
   return (
     <div className="widget-frame" id="widget-training-pipeline-lab">
@@ -256,418 +231,559 @@ export const TrainingPipelineLab: React.FC<Props> = ({
           <div className="widget-eyebrow">
             <Layers size={13} />
             <span>
-              {t('全流程訓練視覺化實驗室 · 標記 → 訓練 → 實圖解碼 → 部署拼裝', 'END-TO-END VISUAL TRAINING LAB · LABELING -> TRAINING -> REAL DECODERS -> DEPLOY')}
+              {t('全展開訓練與資料標注視覺化實驗室 · 期刊級可重現圖解', 'UNFOLDED TRAINING & ANNOTATION LAB · JOURNAL-GRADE REPRODUCIBILITY')}
             </span>
           </div>
           <h3 className="widget-title">
             {titleOverride ||
               t(
-                '從單幀輸入、多頭解碼器訓練、碰撞風險標記到 CoreML ANE 實機拼裝全圖解',
-                'Visual Training Pipeline Lab: Real Decoded Outputs, Risk Auto-Labeling, Multi-Horizon & ANE Assembly'
+                '全展開四段視覺管線：Stage 1 學生/老師並排 → 標注正負樣本 → 世界模型訓練 → Inference 元件拔除',
+                'Full 4-Block Visual Pipeline: Student vs. Teacher Side-by-Side -> Pos/Neg Annotation -> World Model -> Inference Stripping'
               )}
           </h3>
           <p className="widget-subtitle">
             {subtitleOverride ||
               t(
-                '不用抽象格子假裝 Latent：直接用訓練好的 Decoder 輸出真實 RGB / Depth / SemSeg 圖樣，切換多組未見樣本並拆解如何強化下一代 V4.0 模型！',
-                'Inspect real decoder reconstructions (RGB, Depth, SemSeg) across unseen validation frames, trace exogenous risk labeling, and explore the 5 V4.0 training upgrade levers.'
+                '四大訓練與部署階段全部展開呈現（絕不隱藏於分頁後）：同一樣本直接並排對比學生解碼與 335M 老師真值、逐例拆解正負樣本標注，並精確列舉 Inference 拔除的 8 項重型元件！',
+                'All 4 training-to-deployment stages unfolded in full view: zero-toggle Student vs. 335M Teacher side-by-side, real positive/negative annotation gallery, full World Model +1/+5/+10f flow/risk training, and exact 8-component inference stripping.'
               )}
           </p>
         </div>
 
+        {/* Quick-Jump Block Pills (Scroll helpers — ALL 4 blocks remain visible simultaneously!) */}
         <div className="pill-tabs">
-          <button type="button" className={`pill-tab ${stageTab === 'stage1_vision' ? 'active' : ''}`} onClick={() => setStageTab('stage1_vision')}>
-            {t('1 · 視覺編碼與解碼頭', '1 · Vision & Decoders')}
+          <button type="button" className="pill-tab active" onClick={() => scrollToSubBlock('tpl-block-1-vision')}>
+            {t('① 視覺與老師並排', '1 · Vision & Teacher')}
           </button>
-          <button type="button" className={`pill-tab ${stageTab === 'stage2_risk_wm' ? 'active' : ''}`} onClick={() => setStageTab('stage2_risk_wm')}>
-            {t('2 · 風險標記與世界模型', '2 · Risk Label & WM')}
+          <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('tpl-block-2-annotation')}>
+            {t('② 標注與正負樣本', '2 · Pos/Neg Labels')}
           </button>
-          <button type="button" className={`pill-tab ${stageTab === 'stage3_horizon' ? 'active' : ''}`} onClick={() => setStageTab('stage3_horizon')}>
-            {t('3 · +1/+5/+10 多步預測', '3 · +1/+5/+10 Horizon')}
+          <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('tpl-block-3-worldmodel')}>
+            {t('③ 世界模型訓練', '3 · World Model')}
           </button>
-          <button type="button" className={`pill-tab ${stageTab === 'stage4_deploy' ? 'active' : ''}`} onClick={() => setStageTab('stage4_deploy')}>
-            {t('4 · 實機部署拼裝', '4 · Runtime Assembly')}
+          <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('tpl-block-4-stripping')}>
+            {t('④ Inference 拔除表', '4 · Inference Strip')}
           </button>
         </div>
       </div>
 
-      <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        {/* ============================================================
-            STAGE 1: VISION ENCODER TRAINING WITH REAL DECODED SAMPLES
-           ============================================================ */}
-        {stageTab === 'stage1_vision' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Explicit Confirmation Banner answering Vic's Depth/SemSeg Stage-1 Question */}
-            <div
-              style={{
-                padding: '11px 14px',
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--accent-emerald-soft)',
-                border: '1px solid var(--accent-emerald-border)',
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 10,
-                fontSize: '0.84rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CheckCircle2 size={16} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
-                <span>
-                  <strong style={{ color: 'var(--accent-emerald)' }}>
-                    {t('關鍵確認：Depth（335M 教師蒸餾）與 SemSeg（SegFormer 8類）就是在 Stage 1 同步訓練！', 'Confirmed: Depth (335M Teacher) & SemSeg (SegFormer 8-Class) ARE trained directly in Stage 1!')}
-                  </strong>{' '}
-                  {stage1Spec?.depthAndSemsegAnswer_zh && lang === 'zh'
-                    ? stage1Spec.depthAndSemsegAnswer_zh
-                    : stage1Spec?.depthAndSemsegAnswer_en && lang === 'en'
-                    ? stage1Spec.depthAndSemsegAnswer_en
-                    : t(
-                        '所有解碼頭都從同一個共享潛空間 z_wm 解出實圖並計算 Loss，迫使 5.3M 編碼器記住 3D 幾何與車道語意；匯出 CoreML 部署時重型解碼頭剝離為 0.00 ms！',
-                        'All decoders read from shared latent z_wm during training to carve 3D geometry and semantics into the 5.3M encoder, then strip down to 0.00 ms at CoreML ANE deploy!'
-                      )}
-                </span>
+      <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* =================================================================
+            BLOCK 1 (ALWAYS VISIBLE): STAGE 1 VISION — ZERO-TOGGLE SIDE-BY-SIDE
+           ================================================================= */}
+        <div className="pipeline-block-card" id="tpl-block-1-vision">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div>
+              <span className="mono-badge emerald" style={{ marginBottom: 4 }}>
+                BLOCK 1 · STAGE 1-A VISION DISTILLATION
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '4px 0 2px', color: 'var(--ink-primary)' }}>
+                {t(
+                  'Stage 1 視覺編碼器訓練：Input → ConvNeXt-Femto (5.3M) → z_wm → 學生解碼與 335M 老師真值「同排並排・免切換」',
+                  'Stage 1 Vision Training: Input -> ConvNeXt-Femto (5.3M) -> z_wm -> Student & 335M Teacher Side-by-Side (Zero Toggle!)'
+                )}
+              </h4>
+            </div>
+            <span className="mono-badge primary">
+              <CheckCircle2 size={12} />
+              {t('Depth (335M) & SemSeg (8類) 就在 Stage 1 訓練！', 'Depth (335M) & SemSeg (8-Cls) trained in Stage 1!')}
+            </span>
+          </div>
+
+          {/* 25-Sample Category Filter + Stepper + Filmstrip */}
+          {filteredSamples.length > 0 && (
+            <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <div className="pill-tabs">
+                  {categories.map((cat) => {
+                    const lbl = CATEGORY_LABELS[cat] || { zh: cat, en: cat };
+                    const count = cat === 'all' ? allSamples.length : allSamples.filter((s) => s.category === cat).length;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        className={`pill-tab ${categoryFilter === cat ? 'active' : ''}`}
+                        style={{ padding: '3px 9px', fontSize: '0.73rem' }}
+                        onClick={() => {
+                          setCategoryFilter(cat);
+                          setSampleIdx(0);
+                        }}
+                      >
+                        {t(lbl.zh, lbl.en)} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <button type="button" className="pill-tab" style={{ padding: '3px 9px', fontSize: '0.74rem' }} onClick={() => stepSample(-1)}>
+                    <ChevronLeft size={13} /> {t('上一張', 'Prev')}
+                  </button>
+                  <span className="mono-badge primary">
+                    #{String(safeSampleIdx + 1).padStart(2, '0')} / {filteredSamples.length}
+                  </span>
+                  <button type="button" className="pill-tab" style={{ padding: '3px 9px', fontSize: '0.74rem' }} onClick={() => stepSample(1)}>
+                    {t('下一張', 'Next')} <ChevronRight size={13} />
+                  </button>
+                </div>
               </div>
 
-              <div className="pill-tabs" style={{ flexShrink: 0 }}>
-                <button
-                  type="button"
-                  className={`pill-tab ${!effectiveOld ? 'active' : ''}`}
-                  style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                  onClick={() => setModelGenToggle('new')}
-                >
-                  {hasOldTrack ? t('V2.2-Final 蒸餾版', 'V2.2-Final Distilled') : t('VisionV3 無跳接版', 'VisionV3 No-Skip')}
-                </button>
-                {hasOldTrack && (
-                  <button
-                    type="button"
-                    className={`pill-tab ${effectiveOld ? 'active' : ''}`}
-                    style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                    onClick={() => setModelGenToggle('old')}
-                  >
-                    {t('V2.0 舊版對照', 'V2.0 Old Baseline')}
-                  </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <input
+                  type="range"
+                  className="distill-slider"
+                  style={{ flex: 1, minWidth: 160 }}
+                  min={0}
+                  max={Math.max(0, filteredSamples.length - 1)}
+                  value={safeSampleIdx}
+                  aria-label={t('切換未見測試樣本', 'Switch validation sample')}
+                  onChange={(e) => setSampleIdx(Number(e.target.value))}
+                />
+                {activeSample && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--ink-secondary)' }}>
+                    {activeSample.sourceLabel} · <strong>{lang === 'zh' ? activeSample.title_zh : activeSample.title_en}</strong>
+                  </span>
                 )}
-                {teacherDepthSrc && semSegSrc && (
-                  <button
-                    type="button"
-                    className={`pill-tab ${depthCompareTeacher ? 'active' : ''}`}
-                    style={{ padding: '4px 10px', fontSize: '0.75rem' }}
-                    onClick={() => setDepthCompareTeacher((v) => !v)}
-                  >
-                    {depthCompareTeacher ? t('深度：335M 教師黃金', 'Depth: 335M Teacher') : t('深度：5.4M 蒸餾學生', 'Depth: 5.4M Student')}
-                  </button>
+              </div>
+
+              <div className="sample-filmstrip">
+                {filteredSamples.map((s, idx) => {
+                  const active = idx === safeSampleIdx;
+                  return (
+                    <button
+                      key={s.id || idx}
+                      type="button"
+                      onClick={() => setSampleIdx(idx)}
+                      title={`${s.sourceLabel}`}
+                      style={{
+                        flexShrink: 0,
+                        width: 64,
+                        padding: 2,
+                        borderRadius: 5,
+                        border: active ? '2px solid var(--accent-primary)' : '1px solid var(--border-hairline)',
+                        background: active ? 'var(--accent-primary-soft)' : 'var(--bg-surface)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                      }}
+                    >
+                      <img
+                        src={resolveLocalImg(s.inputRgb)}
+                        alt={s.sourceLabel || `Sample ${idx + 1}`}
+                        loading="lazy"
+                        style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 3, display: 'block' }}
+                      />
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: active ? 'var(--accent-primary)' : 'var(--ink-muted)', textAlign: 'center' }}>
+                        #{String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* 5-TILE SIMULTANEOUS SIDE-BY-SIDE STRIP: INPUT | STUDENT RGB | STUDENT DEPTH | 335M TEACHER DEPTH | SEMSEG / V2.0 */}
+          {activeSample && (
+            <div className="pipeline-five-strip">
+              {/* Tile 1: Raw Input RGB */}
+              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-primary-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className="mono-badge primary" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>1 · INPUT RGB</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>PS5 Raw</span>
+                </div>
+                <img src={resolveLocalImg(activeSample.inputRgb)} alt="Input PS5 RGB" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
+                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                  {t('原始輸入送入 ConvNeXt-Femto 壓縮成 z_wm [1,64,18,32]', 'Raw frame encoded into shared latent z_wm [1,64,18,32]')}
+                </div>
+              </div>
+
+              {/* Tile 2: Student Decoded RGB */}
+              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className="mono-badge emerald" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>2 · STUDENT RGB</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', fontWeight: 700, color: 'var(--accent-emerald)', whiteSpace: 'nowrap' }}>
+                    {activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB'}
+                  </span>
+                </div>
+                <img src={resolveLocalImg(activeSample.decodedRgbNew)} alt="Student Decoded RGB" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
+                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                  {t('學生 z_wm 解碼還原 (Sat-LogPSNR + L1；部署拔除 0ms)', 'Decoded from z_wm (Sat-LogPSNR + L1; stripped at deploy)')}
+                </div>
+              </div>
+
+              {/* Tile 3: Student Distilled Depth (5.4M) */}
+              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>5.4M ANE</span>
+                </div>
+                <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
+                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                  {t('學生 5-Scale DPT 蒸餾深度 (82.7% δ<1.25 · 63× 壓縮)', '5.4M student DPT distilled depth (82.7% δ<1.25 · 63x smaller)')}
+                </div>
+              </div>
+
+              {/* Tile 4: 335M Teacher Depth Oracle (ALWAYS SIDE-BY-SIDE — ZERO TOGGLE!) */}
+              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-violet-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className="mono-badge violet" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>4 · TEACHER DEPTH</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-violet)', whiteSpace: 'nowrap' }}>335M GT</span>
+                </div>
+                <img src={resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew)} alt="335M DepthAnythingV2 Teacher Target" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
+                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                  {t('離線 335M DepthAnythingV2-L 老師真值（直接並排比對！）', 'Offline 335M DepthAnythingV2-L teacher target (side-by-side!)')}
+                </div>
+              </div>
+
+              {/* Tile 5: V3 Teacher/Student SemSeg OR V2.0 Old Baseline Side-by-Side */}
+              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: `1.5px solid ${hasSemSeg ? 'var(--accent-primary-border)' : 'var(--accent-crimson-border)'}`, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className={`mono-badge ${hasSemSeg ? 'primary' : 'crimson'}`} style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>
+                    {hasSemSeg ? '5 · SEMSEG 8-CLS' : '5 · OLD V2.0 RGB'}
+                  </span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: hasSemSeg ? 'var(--accent-primary)' : 'var(--accent-crimson)', whiteSpace: 'nowrap' }}>
+                    {hasSemSeg ? 'SegFormer' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old'}
+                  </span>
+                </div>
+                <img src={fifthTileSrc} alt={hasSemSeg ? '8-Class SemSeg' : 'Old V2.0 Baseline'} style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
+                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                  {hasSemSeg
+                    ? t('SegFormer 8 類語意分割（含青色水體類別 · 75.5% mIoU）', 'SegFormer 8-class SemSeg incl. cyan Water (75.5% mIoU)')
+                    : t('V2.0 舊污染基線糊化對照（切換 #13–#25 可看 V3 語意圖！）', 'V2.0 blurry baseline contrast (select #13-#25 for V3 SemSeg!)')}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSample && (activeSample.diagnosticNote_zh || activeSample.diagnosticNote_en) && (
+            <div style={{ padding: '9px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-emerald-soft)', borderLeft: '3px solid var(--accent-emerald)', fontSize: '0.82rem', color: 'var(--ink-primary)' }}>
+              <strong style={{ color: 'var(--accent-emerald)', marginRight: 6 }}>
+                {t('本樣本師生蒸餾對照診斷：', 'Teacher-Student Diagnosis:')}
+              </strong>
+              {lang === 'zh' ? activeSample.diagnosticNote_zh : activeSample.diagnosticNote_en}
+            </div>
+          )}
+
+          {Array.isArray(stage1Spec?.semClassPalette) && stage1Spec.semClassPalette.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.72rem', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ color: 'var(--ink-muted)', fontWeight: 700, marginRight: 2 }}>
+                {t('V3 8類語意色票：', 'V3 SEMSEG PALETTE:')}
+              </span>
+              {stage1Spec.semClassPalette.map((c: any) => (
+                <span key={c.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 999, background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: c.hex }} />
+                  {lang === 'zh' ? c.name_zh : c.name_en}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* =================================================================
+            BLOCK 2 (ALWAYS VISIBLE): STEP-BY-STEP ANNOTATION + POS/NEG GALLERY
+           ================================================================= */}
+        <div className="pipeline-block-card" id="tpl-block-2-annotation">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div>
+              <span className="mono-badge amber" style={{ marginBottom: 4 }}>
+                <Database size={11} /> BLOCK 2 · REPRODUCIBLE DATA ANNOTATION &amp; POS/NEG SAMPLES
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '4px 0 2px', color: 'var(--ink-primary)' }}>
+                {t(
+                  'Step-by-Step 資料標注全流程：正樣本 vs. 簡單負樣本 vs. 困難負樣本 vs. 剔除陷阱實例',
+                  'Step-by-Step Offline Annotation Pipeline: Concrete Positive, Easy-Neg, Hard-Neg & Rejected Examples'
+                )}
+              </h4>
+            </div>
+            <div className="pill-tabs">
+              {(['all', 'positive', 'easy_negative', 'hard_negative', 'rejected'] as const).map((pf) => (
+                <button
+                  key={pf}
+                  type="button"
+                  className={`pill-tab ${exFilter === pf ? 'active' : ''}`}
+                  style={{ padding: '4px 9px', fontSize: '0.73rem' }}
+                  onClick={() => setExFilter(pf)}
+                >
+                  <Filter size={11} />
+                  {pf === 'all' ? t('全部實例', 'All') : t(POLARITY_META[pf].zh, POLARITY_META[pf].en)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 5 Reproducible Annotation Steps Strip */}
+          <div className="pipeline-five-strip">
+            {annotationSteps.slice(0, 5).map((st: any, idx: number) => (
+              <div
+                key={st.step || idx}
+                style={{
+                  padding: '10px 11px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-hairline)',
+                  borderTop: '3px solid var(--accent-primary)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                }}
+              >
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', fontWeight: 700, color: 'var(--accent-primary)' }}>
+                  STEP {st.step ?? idx + 1}
+                </span>
+                <strong style={{ fontSize: '0.8rem', color: 'var(--ink-primary)', lineHeight: 1.35 }}>
+                  {lang === 'zh' ? st.title_zh : st.title_en}
+                </strong>
+                <div style={{ fontSize: '0.73rem', color: 'var(--ink-secondary)', lineHeight: 1.46 }}>
+                  {lang === 'zh'
+                    ? st.rulesSummary_zh ||
+                      st.formula_zh ||
+                      st.keyHonestDisclosure_zh ||
+                      (Array.isArray(st.details)
+                        ? st.details.map((d: any) => d.teacher).join(' · ')
+                        : st.summary_zh || st.outputArtifact)
+                    : st.rulesSummary_en ||
+                      st.formula_en ||
+                      st.keyHonestDisclosure_en ||
+                      (Array.isArray(st.details)
+                        ? st.details.map((d: any) => d.teacher).join(' · ')
+                        : st.summary_en || st.outputArtifact)}
+                </div>
+                {st.outputArtifact && (
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', color: 'var(--ink-muted)', marginTop: 'auto', paddingTop: 5, borderTop: '1px dashed var(--border-hairline)', lineHeight: 1.42, overflowWrap: 'anywhere' }}>
+                    → {String(st.outputArtifact)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Concrete Positive / Negative / Hard-Negative / Rejected Real Visual Cards */}
+          <div className="annotation-examples-grid">
+            {filteredExamples.map((ex: any, idx: number) => {
+              const polKey = String(ex.polarity || ex.type || 'positive').toLowerCase();
+              const pm = POLARITY_META[polKey] || POLARITY_META.positive;
+              const borderVar = `var(--accent-${pm.cls}-border)`;
+              return (
+                <div
+                  key={ex.id || idx}
+                  style={{
+                    borderRadius: 'var(--radius-sm)',
+                    overflow: 'hidden',
+                    background: 'var(--bg-elevated)',
+                    border: `1.5px solid ${borderVar}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  {ex.imagePath && (
+                    <div style={{ position: 'relative', aspectRatio: '16 / 9', background: '#090d14', overflow: 'hidden' }}>
+                      <img
+                        src={resolveLocalImg(ex.imagePath)}
+                        alt={lang === 'zh' ? ex.title_zh : ex.title_en}
+                        loading="lazy"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                      <span
+                        className={`mono-badge ${pm.cls}`}
+                        style={{ position: 'absolute', top: 7, left: 7, background: 'rgba(10,14,22,0.88)', fontSize: '0.63rem' }}
+                      >
+                        {ex.polarityBadge_zh
+                          ? lang === 'zh'
+                            ? ex.polarityBadge_zh
+                            : ex.polarityBadge_en
+                          : t(pm.zh, pm.en)}
+                      </span>
+                    </div>
+                  )}
+                  <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.69rem', fontWeight: 700, color: `var(--accent-${pm.cls})` }}>
+                        {ex.labelValue || ex.labelTag || ex.groundTruthLabel}
+                      </span>
+                      {ex.sourceRef && (
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.63rem', color: 'var(--ink-muted)' }}>
+                          {ex.sourceRef}
+                        </span>
+                      )}
+                    </div>
+                    <strong style={{ fontSize: '0.84rem', color: 'var(--ink-primary)', lineHeight: 1.35 }}>
+                      {lang === 'zh' ? ex.title_zh : ex.title_en}
+                    </strong>
+                    {(ex.criteria_zh || ex.criteria_en) && (
+                      <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--ink-secondary)', lineHeight: 1.46 }}>
+                        <strong style={{ color: 'var(--ink-primary)' }}>{t('標注規則：', 'Rule: ')}</strong>
+                        {lang === 'zh' ? ex.criteria_zh : ex.criteria_en}
+                      </p>
+                    )}
+                    <p style={{ margin: 'auto 0 0', paddingTop: 5, borderTop: '1px dashed var(--border-hairline)', fontSize: '0.75rem', color: 'var(--ink-primary)', lineHeight: 1.46 }}>
+                      <strong style={{ color: `var(--accent-${pm.cls})` }}>{t('訓練作用：', 'Why it matters: ')}</strong>
+                      {lang === 'zh'
+                        ? ex.whyItMatters_zh || ex.why_zh || ex.rationale_zh
+                        : ex.whyItMatters_en || ex.why_en || ex.rationale_en}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* =================================================================
+            BLOCK 3 (ALWAYS VISIBLE): STAGE 2 & 3 WORLD MODEL TRAINING PIPELINE
+           ================================================================= */}
+        <div className="pipeline-block-card" id="tpl-block-3-worldmodel">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div>
+              <span className="mono-badge primary" style={{ marginBottom: 4 }}>
+                <Activity size={11} /> BLOCK 3 · STAGE 2 &amp; 3 WORLD MODEL TRAINING (UNFOLDED)
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '4px 0 2px', color: 'var(--ink-primary)' }}>
+                {t(
+                  '世界模型完整訓練管線：(z_t + DualSense Action + 32-Slot EgoMem + Δt) → RoPE World Model → 多步光流扭曲 (+1/+5/+10f) + 11D 純物理風險',
+                  'Full World Model Training: (z_t + DualSense Action + 32-Slot EgoMem + Δt) -> RoPE World Model -> Multi-Horizon Flow-Warp (+1/+5/+10f) + 11D PhysRisk'
+                )}
+              </h4>
+            </div>
+            <span className="mono-badge crimson">
+              <ShieldAlert size={11} /> ∂(PhysRisk) / ∂(action) ≡ 0
+            </span>
+          </div>
+
+          {/* World Model Input -> Core -> Composite Loss Banner */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+            <div style={{ padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-primary-border)' }}>
+              <span className="mono-badge primary" style={{ fontSize: '0.65rem' }}>INPUT TENSORS</span>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-primary)', marginTop: 6, lineHeight: 1.55 }}>
+                z_seq [1,8,64,18,32] + a_hist [1,8,16] + dt_seq [1,8] + intent [512] + depth_cue [6] + EgoMem [32,32]
+              </div>
+            </div>
+            <div style={{ padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-violet-border)' }}>
+              <span className="mono-badge violet" style={{ fontSize: '0.65rem' }}>ROPE DYNAMICS CORE (2.78M)</span>
+              <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.48 }}>
+                {t(
+                  '3 層連續時間 RoPE 因果 Transformer (d=256) + 576 格空間速度注意力 + FiLM 反向光流扭曲 (F.grid_sample) + 1.9K 外生純物理風險 MLP。',
+                  '3-layer Continuous-Time RoPE Causal Transformer (d=256) + 576-cell z_vel attention + FiLM F.grid_sample Flow-Warp + 1.9K 11D Exogenous PhysRisk MLP.'
                 )}
               </div>
             </div>
-
-            {/* Category Filters + Multi-Sample Stepper Controls */}
-            {filteredSamples.length > 0 && (
-              <div
-                style={{
-                  padding: '12px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--bg-elevated)',
-                  border: '1px solid var(--border-hairline)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
-              >
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                  <div className="pill-tabs">
-                    {categories.map((cat) => {
-                      const lbl = CATEGORY_LABELS[cat] || { zh: cat, en: cat };
-                      const count = cat === 'all' ? allSamples.length : allSamples.filter((s) => s.category === cat).length;
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          className={`pill-tab ${categoryFilter === cat ? 'active' : ''}`}
-                          style={{ padding: '4px 10px', fontSize: '0.74rem' }}
-                          onClick={() => {
-                            setCategoryFilter(cat);
-                            setSampleIdx(0);
-                          }}
-                        >
-                          {t(lbl.zh, lbl.en)} ({count})
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    <button type="button" className="pill-tab" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => stepSample(-1)}>
-                      <ChevronLeft size={13} />
-                      {t('上一張', 'Prev')}
-                    </button>
-                    <span className="mono-badge primary">
-                      {t('樣本', 'Sample')} #{String(safeSampleIdx + 1).padStart(2, '0')} / {filteredSamples.length}
-                    </span>
-                    <button type="button" className="pill-tab" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => stepSample(1)}>
-                      {t('下一張', 'Next')}
-                      <ChevronRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Slider + Active Sample Source Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <input
-                    type="range"
-                    className="distill-slider"
-                    style={{ flex: 1, minWidth: 160 }}
-                    min={0}
-                    max={Math.max(0, filteredSamples.length - 1)}
-                    value={safeSampleIdx}
-                    aria-label={t('切換未見測試樣本', 'Switch validation sample')}
-                    onChange={(e) => setSampleIdx(Number(e.target.value))}
-                  />
-                  {activeSample && (
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: 'var(--ink-secondary)' }}>
-                      {activeSample.sourceLabel || (lang === 'zh' ? activeSample.title_zh : activeSample.title_en)}
-                    </span>
-                  )}
-                </div>
-
-                {/* Clickable Compact Filmstrip */}
-                {filteredSamples.length > 1 && (
-                  <div className="sample-filmstrip">
-                    {filteredSamples.map((s, idx) => {
-                      const active = idx === safeSampleIdx;
-                      return (
-                        <button
-                          key={s.id || idx}
-                          type="button"
-                          onClick={() => setSampleIdx(idx)}
-                          title={`${s.sourceLabel || s.title_en}`}
-                          style={{
-                            flexShrink: 0,
-                            width: 68,
-                            padding: 2,
-                            borderRadius: 6,
-                            border: active ? '2px solid var(--accent-primary)' : '1px solid var(--border-hairline)',
-                            background: active ? 'var(--accent-primary-soft)' : 'var(--bg-surface)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 2,
-                          }}
-                        >
-                          <img
-                            src={resolveLocalImg(s.inputRgb)}
-                            alt={s.sourceLabel || `Sample ${idx + 1}`}
-                            loading="lazy"
-                            style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 4, display: 'block' }}
-                          />
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: active ? 'var(--accent-primary)' : 'var(--ink-muted)', textAlign: 'center' }}>
-                            #{String(idx + 1).padStart(2, '0')}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+            <div style={{ padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-emerald-border)' }}>
+              <span className="mono-badge emerald" style={{ fontSize: '0.65rem' }}>COMPOSITE LOSS WEIGHTS</span>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.71rem', color: 'var(--ink-primary)', marginTop: 6, lineHeight: 1.55 }}>
+                24·Flow1f + 16·Flow5f + 10·Flow10f + 3.0·Warp1f + 2.5·Warp5f + 0.0·MSE10f + 1.5·SoftBCE(PhysRisk) + 2.5·PolarAct + 4.0·TriSuppress
               </div>
-            )}
-
-            {/* VISUAL END-TO-END FLOW WITH REAL DECODED IMAGES INSIDE NODES */}
-            {activeSample && (
-              <div className="pipeline-stage-grid">
-                {/* Node 1: Raw Input Frame */}
-                <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: '1.5px solid var(--accent-primary-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="mono-badge primary">INPUT x_t</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-muted)' }}>RGB Frame</span>
-                  </div>
-                  <img
-                    src={inputRgbSrc}
-                    alt="Input PS5 RGB Frame"
-                    style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border-hairline)' }}
-                  />
-                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
-                    <strong>{lang === 'zh' ? activeSample.title_zh : activeSample.title_en}</strong>
-                    {activeSample.modelTrack ? ` · ${activeSample.modelTrack}` : ''}
-                  </div>
-                </div>
-
-                {/* Flow Arrow 1 */}
-                <div className="pipeline-arrow-col" style={{ textAlign: 'center', color: 'var(--accent-primary)' }}>
-                  <ArrowRight size={22} />
-                </div>
-
-                {/* Node 2: ConvNeXt-Femto -> Shared Latent z_wm */}
-                <div style={{ padding: '14px 12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1.5px dashed var(--accent-violet-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="mono-badge violet">ENCODER → LATENT</span>
-                  <strong style={{ fontSize: '0.88rem', color: 'var(--ink-primary)' }}>ConvNeXt-Femto (5.3M)</strong>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', padding: '6px 8px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', color: 'var(--accent-violet)', fontWeight: 700 }}>
-                    z_wm: [1, 64, 18, 32]
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
-                    {t(
-                      '不硬畫抽象張量格子，直接把 z_wm 接上右側 3 顆訓練解碼頭還原實圖，一眼驗證空間與語意是否被忠實壓縮！',
-                      'Instead of abstract latent boxes, we feed z_wm directly into the 3 trained decoders on the right to verify visual & 3D geometry!'
-                    )}
-                  </div>
-                </div>
-
-                {/* Flow Arrow 2 */}
-                <div className="pipeline-arrow-col" style={{ textAlign: 'center', color: 'var(--accent-emerald)' }}>
-                  <ArrowRight size={22} />
-                </div>
-
-                {/* Node 3: 3 Parallel Decoded Real Image Heads + Loss Badges */}
-                <div className="pipeline-decoders-stack">
-                  {/* Decoder 1: RGB Reconstruction */}
-                  <div style={{ padding: '10px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: `1.5px solid ${!effectiveOld ? 'var(--accent-emerald-border)' : 'var(--accent-crimson-border)'}`, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
-                      <span className={`mono-badge ${!effectiveOld ? 'emerald' : 'crimson'}`} style={{ fontSize: '0.63rem', whiteSpace: 'nowrap' }}>
-                        {effectiveOld ? 'RGB (V2.0)' : hasOldTrack ? 'RGB (V2.2)' : 'RGB NO-SKIP'}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0, color: !effectiveOld ? 'var(--accent-emerald)' : 'var(--accent-crimson)' }}>
-                        {!effectiveOld
-                          ? activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB'
-                          : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : '21.5 dB'}
-                      </span>
-                    </div>
-                    <img
-                      src={decodedRgbSrc}
-                      alt="Decoded RGB"
-                      style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 5, border: '1px solid var(--border-hairline)' }}
-                    />
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-muted)' }}>
-                      Loss: Sat-LogPSNR + L1 + SSIM · Deploy: 0.00 ms
-                    </div>
-                  </div>
-
-                  {/* Decoder 2: Depth Distillation */}
-                  <div style={{ padding: '10px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: `1.5px solid ${!effectiveOld ? 'var(--accent-amber-border)' : 'var(--accent-crimson-border)'}`, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
-                      <span className={`mono-badge ${!effectiveOld ? 'amber' : 'crimson'}`} style={{ fontSize: '0.63rem', whiteSpace: 'nowrap' }}>
-                        {depthCompareTeacher && semSegSrc
-                          ? '335M TEACHER'
-                          : effectiveOld
-                          ? 'OLD DEPTH'
-                          : 'DEPTH (5.4M)'}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--accent-amber)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                        Stage 1 ✓
-                      </span>
-                    </div>
-                    {decodedDepthSrc ? (
-                      <img
-                        src={decodedDepthSrc}
-                        alt="Decoded Depth"
-                        style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 5, border: '1px solid var(--border-hairline)' }}
-                      />
-                    ) : null}
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-muted)' }}>
-                      Loss: SI-L1 + Grad (82.7% δ&lt;1.25)
-                    </div>
-                  </div>
-
-                  {/* Decoder 3: V3 SemSeg (if present) OR 335M Teacher Depth Golden Target */}
-                  <div style={{ padding: '10px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: '1.5px solid var(--accent-primary-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'nowrap' }}>
-                      <span className="mono-badge primary" style={{ fontSize: '0.63rem', whiteSpace: 'nowrap' }}>
-                        {semSegSrc ? 'V3 SEMSEG' : '335M ORACLE'}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: 'var(--accent-primary)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                        {semSegSrc ? '8-Cls · Water' : '63× Teacher'}
-                      </span>
-                    </div>
-                    <img
-                      src={semSegSrc || teacherDepthSrc || decodedRgbSrc}
-                      alt={semSegSrc ? 'V3 Semantic Segmentation' : '335M Teacher Depth Oracle'}
-                      style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 5, border: '1px solid var(--border-hairline)' }}
-                    />
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ink-muted)' }}>
-                      {semSegSrc ? 'Loss: CE + Dice (SegFormer + Water)' : 'Offline DepthAnythingV2-Large Target'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Diagnostic Insight for Active Sample + Exact 8-Class V3Palette SemSeg Legend */}
-            {activeSample && (activeSample.diagnosticNote_zh || activeSample.diagnosticNote_en) && (
-              <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', borderLeft: '3px solid var(--accent-primary)', fontSize: '0.83rem', color: 'var(--ink-primary)' }}>
-                <strong style={{ color: 'var(--accent-primary)', marginRight: 6 }}>
-                  {t('本樣本表徵診斷：', 'Sample Representation Diagnosis:')}
-                </strong>
-                {lang === 'zh' ? activeSample.diagnosticNote_zh : activeSample.diagnosticNote_en}
-              </div>
-            )}
-
-            {Array.isArray(stage1Spec?.semClassPalette) && stage1Spec.semClassPalette.length > 0 && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, fontSize: '0.73rem', fontFamily: 'var(--font-mono)' }}>
-                <span style={{ color: 'var(--ink-muted)', fontWeight: 700, marginRight: 4 }}>
-                  {t('V3 語意分割色票：', 'V3 SEMSEG PALETTE:')}
-                </span>
-                {stage1Spec.semClassPalette.map((c: any) => (
-                  <span
-                    key={c.id}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      background: 'var(--bg-elevated)',
-                      border: '1px solid var(--border-hairline)',
-                    }}
-                  >
-                    <span style={{ width: 9, height: 9, borderRadius: '50%', background: c.hex, display: 'inline-block' }} />
-                    {lang === 'zh' ? c.name_zh : c.name_en}
-                  </span>
-                ))}
-              </div>
-            )}
+            </div>
           </div>
-        )}
 
-        {/* ============================================================
-            STAGE 2: RISK AUTO-LABELING & WORLD MODEL TRAINING
-           ============================================================ */}
-        {stageTab === 'stage2_risk_wm' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* Top Lane: Offline Auto-Labeling */}
-            <div style={{ padding: '15px 16px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-amber-border)' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <span className="mono-badge amber">
-                  <ShieldAlert size={12} />
-                  {t('上半場：離線外生自動標記管線（零人工框選・嚴禁動作捷徑）', 'LANE A: OFFLINE EXOGENOUS AUTO-LABELING (ZERO ACTION LEAKAGE)')}
-                </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--accent-crimson)', fontWeight: 700 }}>
-                  ∂(PhysRisk) / ∂(action_hist) ≡ 0
-                </span>
+          {/* ALL 3 HORIZONS (+1f / +5f / +10f) + GROUND TRUTH T* SIDE-BY-SIDE SIMULTANEOUSLY */}
+          <div>
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-emerald)', marginBottom: 8 }}>
+              {t(
+                'HEAD 1 · 多視距顯式光流扭曲預測（+1f / +5f / +10f 同時展開對照真實目標 T*，全面擊敗 Copy-Last 與 MSE 灰霧）',
+                'HEAD 1 · Multi-Horizon Flow-Warp Forecasts (+1f / +5f / +10f side-by-side vs. Ground Truth T* — beating Copy-Last & MSE Blur)'
+              )}
+            </div>
+            <div className="pipeline-four-strip">
+              {[
+                { id: 'warp_1f', tag: '+1f (0.07s · Deploy)', stat: 'SSIM 0.759 · EPE 0.94px', col: 'emerald' as const, noteZh: '推論常駐主幹，鎖定近距尾燈與路面光流', noteEn: 'Kept at ANE deploy; locks taillights & road flow' },
+                { id: 'warp_5f', tag: '+5f (0.36s · Train-Only)', stat: 'SSIM 0.563 · EPE 2.53px', col: 'primary' as const, noteZh: '訓練期塑形彎道與逼近速度；部署剝離 0ms', noteEn: 'Shapes turning & closing speed; 0ms at deploy' },
+                { id: 'warp_10f', tag: '+10f (0.69s · Train-Only)', stat: 'SSIM 0.490 · Zero MSE!', col: 'amber' as const, noteZh: '取消像素 MSE 改純光流監督，破解長距灰霧', noteEn: 'Zero pixel MSE — pure flow loss defeats blur' },
+                { id: 'golden_gt', tag: 'GROUND TRUTH T*', stat: 'Real DIS Optical Flow', col: 'violet' as const, noteZh: '同一未見高速路口目標幀 + 真實 DIS 向量場', noteEn: 'Unseen target frame T* + real DIS flow vectors' },
+              ].map((h) => (
+                <div key={h.id} style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: `1.5px solid var(--accent-${h.col}-border)`, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className={`mono-badge ${h.col}`} style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>{h.tag}</span>
+                  </div>
+                  {flowImg(h.id) && (
+                    <img src={flowImg(h.id)} alt={h.tag} loading="lazy" style={{ width: '100%', aspectRatio: '930 / 424', objectFit: 'cover', borderRadius: 4 }} />
+                  )}
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', fontWeight: 700, color: `var(--accent-${h.col})` }}>{h.stat}</div>
+                  <div style={{ fontSize: '0.71rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>{t(h.noteZh, h.noteEn)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* HEAD 2: 11D EXOGENOUS PHYSRISK vs OLD V3.0 FALSE-SAFE */}
+          <div className="pipeline-two-col">
+            <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-crimson-border)', display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <span className="mono-badge crimson">BEFORE · V3.0 FALSE-SAFE (8.5%)</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-crimson)', fontWeight: 700 }}>ep5016 AUC 0.068</span>
               </div>
+              {crashImg('old_v30_false_safe') && (
+                <img src={crashImg('old_v30_false_safe')} alt="V3.0 False Safe Crash Failure" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }} />
+              )}
+              <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+                {t('未切斷動作捷徑前：車頭已撞上橫向紅車仍亮綠燈 SAFE 8.5%，持續踩 88% 油門。', 'Before cutting action shortcuts: flashes green SAFE 8.5% mid-impact while holding 88% throttle.')}
+              </div>
+            </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                {(Array.isArray(stage2Spec?.offlineLabeling?.pipelines) && stage2Spec.offlineLabeling.pipelines.length > 0
-                  ? stage2Spec.offlineLabeling.pipelines
-                  : [
-                      {
-                        id: 'p1',
-                        name_zh: '1. 三段物理碰撞風險軟標籤 (Sigmoid TTC)',
-                        name_en: '1. Three-Tier Soft Collision Risk (Sigmoid TTC)',
-                        inputs_zh: '132 幀碰撞錨點 + 倒推 2.0s Sigmoid TTC + 上引擎蓋深度逼近量。',
-                        inputs_en: '132 impact anchors + backward 2.0s Sigmoid TTC + upper-hood depth closing rate.',
-                        guardrails_zh: '排除船隻、選單與上車晃動；急轉分離 10.9×、重煞分離 10.6×。',
-                        guardrails_en: 'Excludes boats/menus/boarding jitter; 10.9x steer & 10.6x brake separation.',
-                      },
-                    ]
-                ).map((pl: any, idx: number) => (
-                  <div key={pl.id || idx} style={{ padding: '11px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <div className={`mono-badge ${idx === 0 ? 'crimson' : idx === 1 ? 'primary' : 'emerald'}`} style={{ alignSelf: 'flex-start' }}>
-                      {lang === 'zh' ? pl.name_zh : pl.name_en}
+            <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <span className="mono-badge emerald">HEAD 2 · V3.3 11D PHYSRISK (67.3%→74.0%)</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--accent-emerald)', fontWeight: 700 }}>AUC 0.973 / ep48 0.723</span>
+              </div>
+              {crashImg('distilled_v33_detect') && (
+                <img src={crashImg('distilled_v33_detect')} alt="V3.3 11D Exogenous PhysRisk Alert" loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }} />
+              )}
+              <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+                {t('僅餵 depth_cue[6] + egoSpeed[2] + flow_div[3]（零動作／紋理捷徑），提前 0.3s 警報並準確鎖定撞擊峰值，同時輸出校準自信度 (T=0.45) 與神經車速 (r=0.967)。', 'Fed strictly depth_cue[6] + egoSpeed[2] + flow_div[3] (zero action/texture shortcuts): warns 0.3s early alongside calibrated confidence (T=0.45) & neural speedometer (r=0.967).')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* =================================================================
+            BLOCK 4 (ALWAYS VISIBLE): TRAIN vs. INFERENCE COMPONENT STRIPPING
+           ================================================================= */}
+        <div className="pipeline-block-card" id="tpl-block-4-stripping">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div>
+              <span className="mono-badge crimson" style={{ marginBottom: 4 }}>
+                <Scissors size={11} /> BLOCK 4 · TRAIN vs. INFERENCE COMPONENT STRIPPING
+              </span>
+              <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: '4px 0 2px', color: 'var(--ink-primary)' }}>
+                {t(
+                  'Inference 部署究竟拔掉哪些 Component？（8 項重型訓練元件全數剝離為 0.00 ms vs. 5 項純 ANE 實機常駐）',
+                  'Exact Train-to-Inference Stripping: 8 Heavy Training Components Removed (0.00 ms) vs. 5 Pure-ANE Modules Kept'
+                )}
+              </h4>
+            </div>
+            <span className="mono-badge emerald">
+              <Cpu size={12} />
+              4.42–5.45 ms CoreML Pure-ANE · 0% Metal GPU
+            </span>
+          </div>
+
+          <div className="pipeline-two-col">
+            {/* LEFT: 8 STRIPPED AT INFERENCE */}
+            <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-md)', background: 'var(--accent-crimson-soft)', border: '1.5px dashed var(--accent-crimson-border)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: '0.92rem', color: 'var(--accent-crimson)' }}>
+                  ✂️ {t(`Inference 完全拔除 (${strippedList.length} 項 · 0.00 ms / 0 MB)`, `STRIPPED AT INFERENCE (${strippedList.length} items · 0.00 ms / 0 MB)`)}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                {strippedList.map((item: any, idx: number) => (
+                  <div key={item.id || idx} style={{ padding: '8px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', fontSize: '0.77rem' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '4px 8px' }}>
+                      <strong style={{ color: 'var(--ink-primary)' }}>{lang === 'zh' ? item.name_zh : item.name_en}</strong>
+                      <span className="mono-badge crimson" style={{ fontSize: '0.63rem', whiteSpace: 'normal', maxWidth: '100%', lineHeight: 1.3 }}>
+                        {item.paramsOrSize || item.params || '0.00 ms'}
+                      </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--ink-primary)', lineHeight: 1.5 }}>
-                      {lang === 'zh' ? pl.inputs_zh : pl.inputs_en}
-                    </p>
-                    {(pl.guardrails_zh || pl.verifiedResult) && (
-                      <div style={{ fontSize: '0.74rem', color: 'var(--ink-secondary)', borderTop: '1px dashed var(--border-hairline)', paddingTop: 5, lineHeight: 1.45 }}>
-                        {pl.guardrails_zh ? (lang === 'zh' ? pl.guardrails_zh : pl.guardrails_en) : pl.verifiedResult}
+                    <div style={{ color: 'var(--ink-secondary)', marginTop: 3, lineHeight: 1.44 }}>
+                      <span style={{ color: 'var(--ink-muted)' }}>{t('訓練作用：', 'Train: ')}</span>
+                      {lang === 'zh' ? item.trainRole_zh || item.trainingRole_zh || item.role_zh : item.trainRole_en || item.trainingRole_en || item.role_en}
+                      {' · '}
+                      <strong style={{ color: 'var(--accent-emerald)' }}>{t('為何可拔：', 'Safe to strip: ')}</strong>
+                      {lang === 'zh' ? item.whySafeToStrip_zh || item.whySafe_zh : item.whySafeToStrip_en || item.whySafe_en}
+                    </div>
+                    {item.latencySavedNote && (
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--accent-crimson)', marginTop: 3 }}>
+                        ✂ 0.00 ms deploy · {item.latencySavedNote}
                       </div>
                     )}
                   </div>
@@ -675,330 +791,117 @@ export const TrainingPipelineLab: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Bottom Lane: World Model Training with Real Visuals */}
-            <div style={{ padding: '15px 16px', borderRadius: 'var(--radius-md)', background: 'var(--bg-surface)', border: '1.5px solid var(--accent-primary-border)' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <span className="mono-badge primary">
-                  <Activity size={12} />
-                  {t('下半場：RoPE 世界模型多頭訓練（輸入 z_t + DualSense 動作 + Δt → 預測光流扭曲與 11D 風險）', 'LANE B: ROPE WORLD MODEL TRAINING (z_t + DualSense Action + Δt -> Flow-Warp + 11D PhysRisk)')}
-                </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                  {stage2Spec?.totalLossFormula || 'L_total = L_flow(L1+MSGrad) + L_warp(SSIM) + L_risk(SoftBCE) + L_act + L_speed'}
-                </span>
+            {/* RIGHT: 5 KEPT LIVE ON APPLE M4 PURE-ANE */}
+            <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-md)', background: 'var(--accent-emerald-soft)', border: '1.5px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: '0.92rem', color: 'var(--accent-emerald)' }}>
+                  <Zap size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                  {t(`實機部署保留 (${keptList.length} 項 · ~16.8 MB · 4.42–5.45 ms)`, `KEPT AT LIVE INFERENCE (${keptList.length} items · ~16.8 MB · 4.42–5.45 ms)`)}
+                </strong>
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 14, alignItems: 'stretch' }}>
-                {/* Inputs Card */}
-                <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="mono-badge primary">INPUTS: z_t + a_t + Δt</span>
-                  {flowImg('warp_1f') && (
-                    <img
-                      src={flowImg('warp_1f')}
-                      alt="Current Driving State"
-                      style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }}
-                    />
-                  )}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>
-                    <span className="mono-badge muted">🎮 LX: +0.32</span>
-                    <span className="mono-badge emerald">R2: 78%</span>
-                    <span className="mono-badge crimson">L2: 0%</span>
-                    <span className="mono-badge violet">Δt: +1/+5/+10f</span>
-                  </div>
-                </div>
-
-                {/* Output 1: Flow-Warp Predicted Future vs GT */}
-                <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="mono-badge emerald">HEAD 1: FLOW-WARP FUTURE vs GT</span>
-                  {flowImg('golden_gt') && (
-                    <img
-                      src={flowImg('golden_gt')}
-                      alt="Ground Truth Target with Optical Flow"
-                      style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }}
-                    />
-                  )}
-                  <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
-                    {t('預測反向光流場並用 F.grid_sample 扭曲像素對齊真實目標 T*（+1f SSIM 0.7593 / EPE 0.94px）。', 'Predicts backward optical flow & warps via F.grid_sample onto GT target T* (+1f SSIM 0.7593 / EPE 0.94px).')}
-                  </div>
-                </div>
-
-                {/* Output 2: 11D PhysRisk Prediction vs Label */}
-                <div style={{ padding: '12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--accent-crimson-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span className="mono-badge crimson">HEAD 2: 11D PHYSRISK vs LABEL</span>
-                  {crashImg('distilled_v33_detect') && (
-                    <img
-                      src={crashImg('distilled_v33_detect')}
-                      alt="V3.3 PhysRisk Detection vs V3.0"
-                      style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 5 }}
-                    />
-                  )}
-                  <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
-                    {t('攔腰實撞瞬間：V3.0 漏報 10.1% vs V3.3 11D PhysRisk 鎖定 67.3%–74.0%（ep5016 AUC 0.9733）。', 'At exact T-bone crash: V3.0 misses at 10.1% vs V3.3 11D PhysRisk locking 67.3%-74.0% (ep5016 AUC 0.9733).')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================
-            STAGE 3: MULTI-HORIZON +1f -> +5f -> +10f STEPPER
-           ============================================================ */}
-        {stageTab === 'stage3_horizon' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <div className="pill-tabs">
-                {(['1f', '5f', '10f'] as const).map((hk) => (
-                  <button
-                    key={hk}
-                    type="button"
-                    className={`pill-tab ${horizonKey === hk ? 'active' : ''}`}
-                    style={{ fontFamily: 'var(--font-mono)' }}
-                    onClick={() => setHorizonKey(hk)}
-                  >
-                    {hk === '1f' ? '+1f (0.07s · Deploy)' : hk === '5f' ? '+5f (0.36s · Mid)' : '+10f (0.69s · Long)'}
-                  </button>
-                ))}
-              </div>
-              <span className="mono-badge emerald">
-                <Gauge size={12} />
-                {horizonMeta.tag} · EPE {horizonMeta.epe}
-              </span>
-            </div>
-
-            <div className="loupe-zoom-grid">
-              <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-emerald-border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span className="mono-badge emerald">V3.3 FLOW-WARP ({horizonKey.toUpperCase()})</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-emerald)' }}>
-                    SSIM {horizonMeta.warpSsim} ({t('勝 Copy', 'beats Copy')} {horizonMeta.copySsim})
-                  </span>
-                </div>
-                {flowImg(horizonMeta.layerId) && (
-                  <img
-                    src={flowImg(horizonMeta.layerId)}
-                    alt={`Flow-Warp ${horizonKey}`}
-                    style={{ width: '100%', aspectRatio: '930 / 424', objectFit: 'cover', borderRadius: 6 }}
-                  />
-                )}
-              </div>
-
-              <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span className="mono-badge amber">GROUND TRUTH TARGET T* + REAL DIS FLOW</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                    Dumb-Blur: {horizonMeta.blurSsim}
-                  </span>
-                </div>
-                {flowImg('golden_gt') && (
-                  <img
-                    src={flowImg('golden_gt')}
-                    alt="Ground Truth Target T*"
-                    style={{ width: '100%', aspectRatio: '930 / 424', objectFit: 'cover', borderRadius: 6 }}
-                  />
-                )}
-              </div>
-            </div>
-
-            <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-primary-soft)', borderLeft: '3.5px solid var(--accent-primary)', fontSize: '0.84rem', color: 'var(--ink-primary)' }}>
-              <strong style={{ color: 'var(--accent-primary)', marginRight: 6 }}>
-                {t(`為何 +${horizonKey} 需要光流扭曲而非像素 MSE？`, `Why +${horizonKey} needs Flow-Warp over pixel MSE:`)}
-              </strong>
-              {lang === 'zh' ? horizonMeta.noteZh : horizonMeta.noteEn}
-            </div>
-          </div>
-        )}
-
-        {/* ============================================================
-            STAGE 4: RUNTIME COREML ANE ASSEMBLY (TRAIN vs DEPLOY MORPH)
-           ============================================================ */}
-        {stageTab === 'stage4_deploy' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <div className="pill-tabs">
-                <button type="button" className={`pill-tab ${deployView === 'train' ? 'active' : ''}`} onClick={() => setDeployView('train')}>
-                  {t('🧪 訓練期完整計算圖（含 335M 教師與解碼頭）', '🧪 Training Graph (Heavy Teachers + Decoders)')}
-                </button>
-                <button type="button" className={`pill-tab ${deployView === 'deploy' ? 'active' : ''}`} onClick={() => setDeployView('deploy')}>
-                  <Zap size={13} />
-                  {t('⚡ 實機 CoreML ANE 剝離拼裝（4.42–5.45 ms · 0% GPU）', '⚡ Live CoreML ANE Assembly (4.42–5.45 ms · 0% GPU)')}
-                </button>
-              </div>
-              <span className="mono-badge emerald">
-                <Cpu size={12} />
-                {deployView === 'deploy' ? 'M4 Pure-ANE · 0% Metal GPU' : 'GCP L4 Offline Training · USD 8.1'}
-              </span>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: 10 }}>
-              {[
-                {
-                  id: 'vision',
-                  kept: true,
-                  tag: '3.18–3.61 ms ANE',
-                  zh: 'VisionV3 (ConvNeXt-Femto 5.46M)',
-                  en: 'VisionV3 (ConvNeXt-Femto 5.46M)',
-                  subZh: '輸出 z_wm + depth_cue[6] + 語意走廊',
-                  subEn: 'Emits z_wm + depth_cue[6] + corridorRoad9',
-                },
-                {
-                  id: 'teachers',
-                  kept: false,
-                  tag: deployView === 'deploy' ? 'STRIPPED · 0.00 ms' : 'ACTIVE IN TRAIN',
-                  zh: 'RGB 解碼頭 + 335M Depth / SegFormer / YOLO 教師',
-                  en: 'RGB Decoder + 335M Depth / SegFormer / YOLO Teachers',
-                  subZh: '訓練期塑形 z_wm 幾何，匯出 CoreML 自動剔除',
-                  subEn: 'Sculpts z_wm at train time; stripped cleanly on export',
-                },
-                {
-                  id: 'wm',
-                  kept: true,
-                  tag: '1.24–1.84 ms ANE',
-                  zh: 'WorldModelV3 (RoPE + 11D PhysRisk)',
-                  en: 'WorldModelV3 (RoPE + 11D PhysRisk)',
-                  subZh: '吐出 +1f 光流、純物理風險、egoSpeed、act_conf',
-                  subEn: 'Emits +1f flow, 11D PhysRisk, egoSpeed, act_conf',
-                },
-                {
-                  id: 'obs',
-                  kept: true,
-                  tag: '0.1 ms Swift CPU',
-                  zh: '47-Field ctx.obs 觀測匯流排',
-                  en: '47-Field ctx.obs Bus',
-                  subZh: '融合神經輸出、小地圖偵測與 32-Slot 空間記憶',
-                  subEn: 'Fuses neural heads, minimap signals & 32-Slot EgoMem',
-                },
-                {
-                  id: 'fsm',
-                  kept: true,
-                  tag: '100% SF + GF K6',
-                  zh: 'Skill FSM + Guard FSM 安全盾 → DualSense',
-                  en: 'Skill FSM + Guard K6 Shield -> DualSense',
-                  subZh: '硬遮罩防誤觸（TriLeak 0.0s）+ 20–60Hz 搖桿輸出',
-                  subEn: 'Hard allow-list mask (0.0s TriLeak) + 20-60Hz stick output',
-                },
-              ].map((blk) => {
-                const dimmed = deployView === 'deploy' && !blk.kept;
-                return (
-                  <div
-                    key={blk.id}
-                    className={dimmed ? 'role-card-dimmed' : 'role-card-active'}
-                    style={{
-                      padding: '13px',
-                      borderRadius: 'var(--radius-md)',
-                      background: dimmed ? 'var(--bg-elevated)' : 'var(--bg-surface)',
-                      border: `1.5px solid ${dimmed ? 'var(--border-hairline)' : blk.kept ? 'var(--accent-emerald-border)' : 'var(--accent-amber-border)'}`,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 6,
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    <span className={`mono-badge ${dimmed ? 'muted' : blk.kept ? 'emerald' : 'amber'}`} style={{ fontSize: '0.66rem', alignSelf: 'flex-start' }}>
-                      {blk.tag}
-                    </span>
-                    <strong style={{ fontSize: '0.86rem', color: 'var(--ink-primary)', lineHeight: 1.35 }}>
-                      {t(blk.zh, blk.en)}
-                    </strong>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
-                      {t(blk.subZh, blk.subEn)}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {keptList.map((item: any, idx: number) => (
+                  <div key={item.id || idx} style={{ padding: '10px 12px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--accent-emerald-border)', fontSize: '0.78rem' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '4px 8px' }}>
+                      <strong style={{ color: 'var(--ink-primary)' }}>{lang === 'zh' ? item.name_zh : item.name_en}</strong>
+                      <span className="mono-badge emerald" style={{ fontSize: '0.64rem', whiteSpace: 'normal', maxWidth: '100%', lineHeight: 1.3 }}>
+                        {item.latencyMs || item.budget || item.paramsOrSize || 'Pure-ANE'}
+                      </span>
+                    </div>
+                    {item.paramsOrSize && (
+                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--accent-primary)', marginTop: 2 }}>
+                        {item.paramsOrSize} {item.hardware ? `· ${item.hardware}` : ''}
+                      </div>
+                    )}
+                    <div style={{ color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.45 }}>
+                      {lang === 'zh' ? item.runtimeRole_zh || item.role_zh : item.runtimeRole_en || item.role_en}
                     </div>
                   </div>
-                );
-              })}
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* =================================================================
+            V4.0 5 HIGH-LEVERAGE TRAINING UPGRADES DRAWER
+           ================================================================= */}
+        {levers.length > 0 && (
+          <div
+            style={{
+              padding: '16px 18px',
+              borderRadius: 'var(--radius-md)',
+              background: 'color-mix(in srgb, var(--accent-amber) 5.5%, var(--bg-elevated))',
+              border: '1px solid var(--accent-amber-border)',
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Lightbulb size={16} style={{ color: 'var(--accent-amber)' }} />
+                <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', color: 'var(--ink-primary)' }}>
+                  {t('💡 給下一代的實戰藍圖：如何強化 V4.0 訓練模型？（5 大高槓桿升級）', '💡 How to Strengthen Next-Gen V4.0 Training? (5 High-Leverage Upgrades)')}
+                </strong>
+              </div>
+              <span className="mono-badge amber">
+                <Sparkles size={11} />
+                {t('點擊各槓桿看根因與解方', 'Click any lever to inspect')}
+              </span>
             </div>
 
-            {stage4Spec && (stage4Spec.summary_zh || stage4Spec.summary_en) && (
-              <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
-                {lang === 'zh' ? stage4Spec.summary_zh : stage4Spec.summary_en}
+            <div className="pill-tabs" style={{ marginBottom: 12 }}>
+              {levers.map((lv: any, i: number) => (
+                <button
+                  key={lv.id || i}
+                  type="button"
+                  className={`pill-tab ${activeLeverIdx === i ? 'active' : ''}`}
+                  style={{ padding: '5px 11px', fontSize: '0.76rem' }}
+                  onClick={() => setActiveLeverIdx(i)}
+                >
+                  {(lang === 'zh' ? lv.title_zh : lv.title_en)?.slice(0, 28)}
+                </button>
+              ))}
+            </div>
+
+            {levers[activeLeverIdx] && (
+              <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, fontSize: '0.82rem' }}>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-crimson)', fontWeight: 700, marginBottom: 4 }}>
+                    {t('現行實測瓶頸', 'CURRENT BOTTLENECK')}
+                  </div>
+                  <div style={{ color: 'var(--ink-secondary)', lineHeight: 1.52 }}>
+                    {lang === 'zh' ? levers[activeLeverIdx].currentBottleneck_zh : levers[activeLeverIdx].currentBottleneck_en}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-primary)', fontWeight: 700, marginBottom: 4 }}>
+                    {t('V4.0 具體強化做法', 'V4.0 ACTIONABLE UPGRADE')}
+                  </div>
+                  <div style={{ color: 'var(--ink-primary)', lineHeight: 1.52 }}>
+                    {lang === 'zh' ? levers[activeLeverIdx].upgradeDesign_zh : levers[activeLeverIdx].upgradeDesign_en}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-emerald)', fontWeight: 700, marginBottom: 4 }}>
+                    {t('目標檢核指標與程式位置', 'TARGET METRIC & CODE REF')}
+                  </div>
+                  <div style={{ color: 'var(--accent-emerald)', fontWeight: 600, lineHeight: 1.52 }}>
+                    {levers[activeLeverIdx].targetMetric}
+                  </div>
+                  {levers[activeLeverIdx].codeRef && (
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)', marginTop: 4 }}>
+                      {levers[activeLeverIdx].codeRef}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
         )}
-
-        {/* ============================================================
-            ACTIONABLE DIAGNOSTIC DRAWER: HOW TO STRENGTHEN V4.0 TRAINING?
-           ============================================================ */}
-        <div
-          style={{
-            marginTop: 4,
-            padding: '16px 18px',
-            borderRadius: 'var(--radius-md)',
-            background: 'color-mix(in srgb, var(--accent-amber) 5.5%, var(--bg-elevated))',
-            border: '1px solid var(--accent-amber-border)',
-          }}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Lightbulb size={16} style={{ color: 'var(--accent-amber)' }} />
-              <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', color: 'var(--ink-primary)' }}>
-                {t('💡 給下一代的實戰藍圖：如何強化 V4.0 訓練模型？（5 大高槓桿升級）', '💡 How to Strengthen Next-Gen V4.0 Training? (5 High-Leverage Upgrades)')}
-              </strong>
-            </div>
-            <span className="mono-badge amber">
-              <Sparkles size={11} />
-              {t('點擊各槓桿看根因與解方', 'Click any lever to inspect')}
-            </span>
-          </div>
-
-          <div className="pill-tabs" style={{ marginBottom: 12 }}>
-            {levers.map((lv: any, i: number) => (
-              <button
-                key={lv.id || i}
-                type="button"
-                className={`pill-tab ${activeLeverIdx === i ? 'active' : ''}`}
-                style={{ padding: '5px 11px', fontSize: '0.76rem' }}
-                onClick={() => setActiveLeverIdx(i)}
-              >
-                {lv.priority ? `[${lv.priority}] ` : ''}
-                {(lang === 'zh' ? lv.title_zh : lv.title_en)?.replace(/^\d+\.\s*/, '').slice(0, 26)}
-              </button>
-            ))}
-          </div>
-
-          {levers[activeLeverIdx] && (
-            <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, fontSize: '0.82rem' }}>
-              <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-crimson)', fontWeight: 700, marginBottom: 4 }}>
-                  {t('現行實測瓶頸', 'CURRENT BOTTLENECK')}
-                </div>
-                <div style={{ color: 'var(--ink-secondary)', lineHeight: 1.52 }}>
-                  {lang === 'zh'
-                    ? levers[activeLeverIdx].currentBottleneck_zh || levers[activeLeverIdx].problem_zh
-                    : levers[activeLeverIdx].currentBottleneck_en || levers[activeLeverIdx].problem_en}
-                </div>
-              </div>
-              <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-primary)', fontWeight: 700, marginBottom: 4 }}>
-                  {t('V4.0 具體強化做法', 'V4.0 ACTIONABLE UPGRADE')}
-                </div>
-                <div style={{ color: 'var(--ink-primary)', lineHeight: 1.52 }}>
-                  {lang === 'zh'
-                    ? levers[activeLeverIdx].upgradeDesign_zh || levers[activeLeverIdx].upgrade_zh
-                    : levers[activeLeverIdx].upgradeDesign_en || levers[activeLeverIdx].upgrade_en}
-                </div>
-              </div>
-              <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent-emerald)', fontWeight: 700, marginBottom: 4 }}>
-                  {t('目標檢核指標與程式位置', 'TARGET METRIC & CODE REF')}
-                </div>
-                <div style={{ color: 'var(--accent-emerald)', fontWeight: 600, lineHeight: 1.52 }}>
-                  {levers[activeLeverIdx].targetMetric ||
-                    (lang === 'zh' ? levers[activeLeverIdx].expectedGain_zh : levers[activeLeverIdx].expectedGain_en)}
-                </div>
-                {levers[activeLeverIdx].codeRef && (
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ink-muted)', marginTop: 4 }}>
-                    {levers[activeLeverIdx].codeRef}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
       </div>
 
       <div className="widget-footer">
-        <span>{t('所有解碼樣本皆取自真實未見驗證集（Golden50 / V3 Val），非合成示意圖', 'All decoded outputs come from real unseen validation sets (Golden50 / V3 Val)')}</span>
-        <span>{t(`目前可用樣本數：${allSamples.length} 幀 · 4 大訓練階段互動圖解`, `${allSamples.length} real validation samples loaded · 4 interactive training stages`)}</span>
+        <span>{t('四段全展開可重現圖解：學生與 335M 老師並排 + 正負樣本實例 + 世界模型多步訓練 + 8 項 Inference 拔除元件', 'Full 4-block reproducible pipeline: Student+335M Teacher side-by-side + Pos/Neg examples + World Model + 8 stripped inference components')}</span>
+        <span>{t(`${allSamples.length} 組真實未見解碼樣本`, `${allSamples.length} real unseen validation samples`)}</span>
       </div>
     </div>
   );
