@@ -581,6 +581,10 @@ export function loadAnnotationExamplesManifest(): any | null {
   return getResearchJson('annotation_examples_manifest.json');
 }
 
+export function loadEpochEvolutionManifest(): any | null {
+  return getResearchJson('epoch_evolution_manifest.json');
+}
+
 export function loadVisualStoryboardsManifest(): {
   items: any[];
   map: Map<string, any>;

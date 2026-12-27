@@ -706,18 +706,44 @@ export const ControlHierarchyAndCallGraph: React.FC<Props> = ({
                 </button>
 
                 {!traceActive ? (
-                  <button type="button" className="pill-tab active" onClick={startTrace}>
-                    <Play size={13} />
-                    {t('逐步演練實機偷車＋護盾軌跡 (10 步)', 'Step Real Carjack Mission Trace (10 Steps)')}
-                  </button>
+                  <div style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                    <button type="button" className="pill-tab" onClick={startTrace}>
+                      <Play size={13} />
+                      {t('逐步演練 (10 步)', 'Step Trace (10 Steps)')}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="callgraph-autoplay-btn"
+                      className="pill-tab active"
+                      onClick={() => {
+                        setTraceActive(true);
+                        setTraceIdx(0);
+                        setClusterFilter('all');
+                        setRoleId('all');
+                        if (trace[0]) setSelectedNodeId(trace[0].nodeId);
+                        setTraceAutoPlay(true);
+                      }}
+                    >
+                      <Play size={13} />
+                      {t('▶ 自動逐步演練 (Auto-Play Trace)', '▶ Auto-Play Trace (10 Steps)')}
+                    </button>
+                  </div>
                 ) : (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                     <button type="button" className="pill-tab" style={{ padding: '5px 8px' }} onClick={() => stepTrace(-1)} aria-label="Previous step">
                       <ChevronLeft size={14} />
                     </button>
-                    <button type="button" className="pill-tab active" style={{ padding: '5px 10px' }} onClick={() => setTraceAutoPlay((p) => !p)}>
+                    <button
+                      type="button"
+                      data-testid="callgraph-autoplay-btn"
+                      className="pill-tab active"
+                      style={{ padding: '5px 10px' }}
+                      onClick={() => setTraceAutoPlay((p) => !p)}
+                    >
                       {traceAutoPlay ? <Pause size={13} /> : <Play size={13} />}
-                      {t(`步驟 ${traceIdx + 1}/${trace.length}`, `Step ${traceIdx + 1}/${trace.length}`)}
+                      {traceAutoPlay
+                        ? t(`自動演練中 ${traceIdx + 1}/${trace.length}`, `Auto-Playing ${traceIdx + 1}/${trace.length}`)
+                        : t(`步驟 ${traceIdx + 1}/${trace.length}`, `Step ${traceIdx + 1}/${trace.length}`)}
                     </button>
                     <button type="button" className="pill-tab" style={{ padding: '5px 8px' }} onClick={() => stepTrace(1)} aria-label="Next step">
                       <ChevronRight size={14} />

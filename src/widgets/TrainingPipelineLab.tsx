@@ -14,9 +14,12 @@ import {
   Database,
   Filter,
   Maximize2,
+  Crosshair,
 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 import type { MediaItem } from '../types/paper';
+import { EpochEvolutionCinema } from './EpochEvolutionCinema';
+import { LabelerChallengePlayground } from './LabelerChallengePlayground';
 
 function resolveLocalImg(path?: string | null): string {
   if (!path) return '';
@@ -30,6 +33,7 @@ interface Props {
   pipelineSpec: any | null;
   samplesManifest: any | null;
   visualCompareManifest: any | null;
+  epochEvolutionManifest?: any | null;
   journalSpec?: any | null;
   annotationExamples?: any | null;
   titleOverride?: string;
@@ -76,6 +80,7 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   pipelineSpec,
   samplesManifest,
   visualCompareManifest,
+  epochEvolutionManifest,
   journalSpec,
   annotationExamples,
   titleOverride,
@@ -87,6 +92,10 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   const [sampleIdx, setSampleIdx] = useState<number>(0);
   const [exFilter, setExFilter] = useState<string>('all');
   const [activeLeverIdx, setActiveLeverIdx] = useState<number>(0);
+  // Phase 8 Block 1: Synchronized 5-tile crosshair + RGB contour overlay on Depth/SemSeg
+  const [tileCrosshair, setTileCrosshair] = useState<{ x: number; y: number } | null>(null);
+  const [block1RgbOverlay, setBlock1RgbOverlay] = useState<boolean>(false);
+  const [block1OverlayPct, setBlock1OverlayPct] = useState<number>(40);
 
   // Hydrate 25 real validation samples
   const allSamples: any[] = useMemo(() => {
@@ -254,13 +263,16 @@ export const TrainingPipelineLab: React.FC<Props> = ({
           </p>
         </div>
 
-        {/* Quick-Jump Block Pills (Scroll helpers — ALL 4 blocks remain visible simultaneously!) */}
+        {/* Quick-Jump Block Pills (Scroll helpers — ALL blocks remain visible simultaneously!) */}
         <div className="pill-tabs">
           <button type="button" className="pill-tab active" onClick={() => scrollToSubBlock('tpl-block-1-vision')}>
             {t('① 視覺與老師並排', '1 · Vision & Teacher')}
           </button>
+          <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('widget-epoch-evolution-cinema')}>
+            {t('📈 Epoch 學習動畫', '📈 Epoch Cinema')}
+          </button>
           <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('tpl-block-2-annotation')}>
-            {t('② 標注與正負樣本', '2 · Pos/Neg Labels')}
+            {t('② 標注測驗與樣本', '2 · Quiz & Labels')}
           </button>
           <button type="button" className="pill-tab" onClick={() => scrollToSubBlock('tpl-block-3-worldmodel')}>
             {t('③ 世界模型訓練', '3 · World Model')}
@@ -388,78 +400,181 @@ export const TrainingPipelineLab: React.FC<Props> = ({
             </div>
           )}
 
-          {/* 5-TILE SIMULTANEOUS SIDE-BY-SIDE STRIP: INPUT | STUDENT RGB | STUDENT DEPTH | 335M TEACHER DEPTH | SEMSEG / V2.0 */}
+          {/* Phase 8 Teacher Bar: RGB Overlay Peek on Depth + Sync 5-Tile Crosshair Tip */}
           {activeSample && (
-            <div className="pipeline-five-strip">
-              {/* Tile 1: Raw Input RGB */}
-              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-primary-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className="mono-badge primary" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>1 · INPUT RGB</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>PS5 Raw</span>
-                </div>
-                <img src={resolveLocalImg(activeSample.inputRgb)} alt="Input PS5 RGB" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
-                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                  {t('原始輸入送入 ConvNeXt-Femto 壓縮成 z_wm [1,64,18,32]', 'Raw frame encoded into shared latent z_wm [1,64,18,32]')}
-                </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 14px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'color-mix(in srgb, var(--accent-primary) 5%, var(--bg-elevated))', border: '1px solid var(--accent-primary-border)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="block1-rgb-overlay-toggle"
+                  className={`toggle-chip ${block1RgbOverlay ? 'on-primary' : ''}`}
+                  onClick={() => setBlock1RgbOverlay((v) => !v)}
+                >
+                  <Layers size={12} />
+                  {block1RgbOverlay
+                    ? t(`疊合原圖輪廓對照深度：開 (${block1OverlayPct}%)`, `RGB Contour Overlay on Depth: ON (${block1OverlayPct}%)`)
+                    : t('疊合原圖輪廓對照深度 (RGB Peek)', 'Overlay RGB Contours on Depth (Peek)')}
+                </button>
+                {block1RgbOverlay && (
+                  <input
+                    type="range"
+                    className="distill-slider"
+                    style={{ width: 110 }}
+                    min={15}
+                    max={75}
+                    step={5}
+                    value={block1OverlayPct}
+                    aria-label={t('Block 1 原圖疊合透明度', 'Block 1 RGB overlay opacity')}
+                    onChange={(e) => setBlock1OverlayPct(Number(e.target.value))}
+                  />
+                )}
               </div>
-
-              {/* Tile 2: Student Decoded RGB */}
-              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className="mono-badge emerald" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>2 · STUDENT RGB</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', fontWeight: 700, color: 'var(--accent-emerald)', whiteSpace: 'nowrap' }}>
-                    {activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB'}
-                  </span>
-                </div>
-                <img src={resolveLocalImg(activeSample.decodedRgbNew)} alt="Student Decoded RGB" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
-                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                  {t('學生 z_wm 解碼還原 (Sat-LogPSNR + L1；部署拔除 0ms)', 'Decoded from z_wm (Sat-LogPSNR + L1; stripped at deploy)')}
-                </div>
-              </div>
-
-              {/* Tile 3: Student Distilled Depth (5.4M) */}
-              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>5.4M ANE</span>
-                </div>
-                <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
-                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                  {t('學生 5-Scale DPT 蒸餾深度 (82.7% δ<1.25 · 63× 壓縮)', '5.4M student DPT distilled depth (82.7% δ<1.25 · 63x smaller)')}
-                </div>
-              </div>
-
-              {/* Tile 4: 335M Teacher Depth Oracle (ALWAYS SIDE-BY-SIDE — ZERO TOGGLE!) */}
-              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-violet-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className="mono-badge violet" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>4 · TEACHER DEPTH</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-violet)', whiteSpace: 'nowrap' }}>335M GT</span>
-                </div>
-                <img src={resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew)} alt="335M DepthAnythingV2 Teacher Target" style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
-                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                  {t('離線 335M DepthAnythingV2-L 老師真值（直接並排比對！）', 'Offline 335M DepthAnythingV2-L teacher target (side-by-side!)')}
-                </div>
-              </div>
-
-              {/* Tile 5: V3 Teacher/Student SemSeg OR V2.0 Old Baseline Side-by-Side */}
-              <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: `1.5px solid ${hasSemSeg ? 'var(--accent-primary-border)' : 'var(--accent-crimson-border)'}`, display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className={`mono-badge ${hasSemSeg ? 'primary' : 'crimson'}`} style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>
-                    {hasSemSeg ? '5 · SEMSEG 8-CLS' : '5 · OLD V2.0 RGB'}
-                  </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: hasSemSeg ? 'var(--accent-primary)' : 'var(--accent-crimson)', whiteSpace: 'nowrap' }}>
-                    {hasSemSeg ? 'SegFormer' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old'}
-                  </span>
-                </div>
-                <img src={fifthTileSrc} alt={hasSemSeg ? '8-Class SemSeg' : 'Old V2.0 Baseline'} style={{ width: '100%', aspectRatio: '2 / 1', objectFit: 'cover', borderRadius: 4 }} />
-                <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
-                  {hasSemSeg
-                    ? t('SegFormer 8 類語意分割（含青色水體類別 · 75.5% mIoU）', 'SegFormer 8-class SemSeg incl. cyan Water (75.5% mIoU)')
-                    : t('V2.0 舊污染基線糊化對照（切換 #13–#25 可看 V3 語意圖！）', 'V2.0 blurry baseline contrast (select #13-#25 for V3 SemSeg!)')}
-                </div>
-              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: 'var(--ink-secondary)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Crosshair size={12} style={{ color: 'var(--accent-primary)' }} />
+                {tileCrosshair
+                  ? t(`五格同步準心 ⊕ (${tileCrosshair.x.toFixed(0)}%, ${tileCrosshair.y.toFixed(0)}%)`, `5-Tile Sync Crosshair ⊕ (${tileCrosshair.x.toFixed(0)}%, ${tileCrosshair.y.toFixed(0)}%)`)
+                  : t('滑鼠移過任一畫面，五格同步顯示 ⊕ 準心精準對位原圖與 335M 深度！', 'Hover any tile to sync ⊕ pixel crosshair across RGB, Student Depth & 335M Teacher!')}
+              </span>
             </div>
           )}
+
+          {/* 5-TILE SIMULTANEOUS SIDE-BY-SIDE STRIP: INPUT | STUDENT RGB | STUDENT DEPTH | 335M TEACHER DEPTH | SEMSEG / V2.0 */}
+          {activeSample && (() => {
+            const onTilePointer = (e: React.PointerEvent<HTMLDivElement>) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setTileCrosshair({
+                x: Math.max(0, Math.min(100, ((e.clientX - r.left) / Math.max(1, r.width)) * 100)),
+                y: Math.max(0, Math.min(100, ((e.clientY - r.top) / Math.max(1, r.height)) * 100)),
+              });
+            };
+            const renderTileCrosshair = () =>
+              tileCrosshair ? (
+                <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 5 }}>
+                  <div style={{ position: 'absolute', left: `${tileCrosshair.x}%`, top: 0, bottom: 0, width: 1, background: 'rgba(56,189,248,0.88)' }} />
+                  <div style={{ position: 'absolute', top: `${tileCrosshair.y}%`, left: 0, right: 0, height: 1, background: 'rgba(56,189,248,0.88)' }} />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${tileCrosshair.x}%`,
+                      top: `${tileCrosshair.y}%`,
+                      width: 14,
+                      height: 14,
+                      borderRadius: '50%',
+                      border: '2px solid #38bdf8',
+                      boxShadow: '0 0 0 1.5px rgba(0,0,0,0.72)',
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                  />
+                </div>
+              ) : null;
+            const rawInputSrc = resolveLocalImg(activeSample.inputRgb);
+            return (
+              <div className="pipeline-five-strip">
+                {/* Tile 1: Raw Input RGB */}
+                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-primary-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className="mono-badge primary" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>1 · INPUT RGB</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>PS5 Raw</span>
+                  </div>
+                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                    <img src={rawInputSrc} alt="Input PS5 RGB" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {renderTileCrosshair()}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                    {t('原始輸入送入 ConvNeXt-Femto 壓縮成 z_wm [1,64,18,32]', 'Raw frame encoded into shared latent z_wm [1,64,18,32]')}
+                  </div>
+                </div>
+
+                {/* Tile 2: Student Decoded RGB */}
+                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-emerald-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className="mono-badge emerald" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>2 · STUDENT RGB</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', fontWeight: 700, color: 'var(--accent-emerald)', whiteSpace: 'nowrap' }}>
+                      {activeSample.psnrNewDb ? `${Number(activeSample.psnrNewDb).toFixed(1)} dB` : '51.6 dB'}
+                    </span>
+                  </div>
+                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                    <img src={resolveLocalImg(activeSample.decodedRgbNew)} alt="Student Decoded RGB" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {renderTileCrosshair()}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                    {t('學生 z_wm 解碼還原 (Sat-LogPSNR + L1；部署拔除 0ms)', 'Decoded from z_wm (Sat-LogPSNR + L1; stripped at deploy)')}
+                  </div>
+                </div>
+
+                {/* Tile 3: Student Distilled Depth (5.4M) */}
+                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-amber-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className="mono-badge amber" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>3 · STUDENT DEPTH</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>5.4M ANE</span>
+                  </div>
+                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                    <img src={resolveLocalImg(activeSample.decodedDepthNew)} alt="Student Distilled Depth" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {block1RgbOverlay && (
+                      <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
+                    )}
+                    {renderTileCrosshair()}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                    {t('學生 5-Scale DPT 蒸餾深度 (82.7% δ<1.25 · 63× 壓縮)', '5.4M student DPT distilled depth (82.7% δ<1.25 · 63x smaller)')}
+                  </div>
+                </div>
+
+                {/* Tile 4: 335M Teacher Depth Oracle (ALWAYS SIDE-BY-SIDE — ZERO TOGGLE!) */}
+                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1.5px solid var(--accent-violet-border)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className="mono-badge violet" style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>4 · TEACHER DEPTH</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: 'var(--accent-violet)', whiteSpace: 'nowrap' }}>335M GT</span>
+                  </div>
+                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                    <img src={resolveLocalImg(activeSample.teacherDepth || activeSample.decodedDepthNew)} alt="335M DepthAnythingV2 Teacher Target" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {block1RgbOverlay && (
+                      <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, filter: 'contrast(1.12)', pointerEvents: 'none' }} />
+                    )}
+                    {renderTileCrosshair()}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                    {t('離線 335M DepthAnythingV2-L 老師真值（直接並排比對！）', 'Offline 335M DepthAnythingV2-L teacher target (side-by-side!)')}
+                  </div>
+                </div>
+
+                {/* Tile 5: V3 Teacher/Student SemSeg OR V2.0 Old Baseline Side-by-Side */}
+                <div style={{ padding: 9, borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: `1.5px solid ${hasSemSeg ? 'var(--accent-primary-border)' : 'var(--accent-crimson-border)'}`, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                    <span className={`mono-badge ${hasSemSeg ? 'primary' : 'crimson'}`} style={{ fontSize: '0.62rem', whiteSpace: 'nowrap' }}>
+                      {hasSemSeg ? '5 · SEMSEG 8-CLS' : '5 · OLD V2.0 RGB'}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, color: hasSemSeg ? 'var(--accent-primary)' : 'var(--accent-crimson)', whiteSpace: 'nowrap' }}>
+                      {hasSemSeg ? 'SegFormer' : activeSample.psnrOldDb ? `${Number(activeSample.psnrOldDb).toFixed(1)} dB` : 'Old'}
+                    </span>
+                  </div>
+                  <div onPointerMove={onTilePointer} onPointerLeave={() => setTileCrosshair(null)} style={{ position: 'relative', width: '100%', aspectRatio: '2 / 1', borderRadius: 4, overflow: 'hidden', cursor: 'crosshair', background: '#090d14' }}>
+                    <img src={fifthTileSrc} alt={hasSemSeg ? '8-Class SemSeg' : 'Old V2.0 Baseline'} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {block1RgbOverlay && hasSemSeg && (
+                      <img src={rawInputSrc} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: block1OverlayPct / 100, pointerEvents: 'none' }} />
+                    )}
+                    {renderTileCrosshair()}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)', lineHeight: 1.38 }}>
+                    {hasSemSeg
+                      ? t('SegFormer 8 類語意分割（含青色水體類別 · 75.5% mIoU）', 'SegFormer 8-class SemSeg incl. cyan Water (75.5% mIoU)')
+                      : t('V2.0 舊污染基線糊化對照（切換 #13–#25 可看 V3 語意圖！）', 'V2.0 blurry baseline contrast (select #13-#25 for V3 SemSeg!)')}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Near/Far Depth Colorbar Legend right under Tiles 3 & 4 */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', padding: '7px 11px', borderRadius: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border-hairline)', fontFamily: 'var(--font-mono)', fontSize: '0.69rem' }}>
+            <span style={{ color: '#818cf8', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              🌌 {t('遠景安全 · 深紫/黑藍', 'Far Safe · Deep Purple')}
+            </span>
+            <div style={{ flex: '1 1 180px', height: 8, borderRadius: 999, background: 'linear-gradient(90deg, #1b0c41 0%, #56106e 25%, #a52c60 52%, #ed6925 78%, #fcffa4 100%)' }} />
+            <span style={{ color: '#d97706', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              ⚠️ {t('近處障礙警告 · 亮橘/亮黃', 'Near Obstacle · Bright Yellow')}
+            </span>
+          </div>
 
           {activeSample && (activeSample.diagnosticNote_zh || activeSample.diagnosticNote_en) && (
             <div style={{ padding: '9px 13px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-emerald-soft)', borderLeft: '3px solid var(--accent-emerald)', fontSize: '0.82rem', color: 'var(--ink-primary)' }}>
@@ -486,7 +601,12 @@ export const TrainingPipelineLab: React.FC<Props> = ({
         </div>
 
         {/* =================================================================
-            BLOCK 2 (ALWAYS VISIBLE): STEP-BY-STEP ANNOTATION + POS/NEG GALLERY
+            PHASE 8 EPOCH-BY-EPOCH LEARNING CINEMA (BETWEEN BLOCK 1 AND BLOCK 2!)
+           ================================================================= */}
+        <EpochEvolutionCinema manifest={epochEvolutionManifest} />
+
+        {/* =================================================================
+            BLOCK 2 (ALWAYS VISIBLE): STEP-BY-STEP ANNOTATION + QUIZ + POS/NEG GALLERY
            ================================================================= */}
         <div className="pipeline-block-card" id="tpl-block-2-annotation">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -562,6 +682,9 @@ export const TrainingPipelineLab: React.FC<Props> = ({
               </div>
             ))}
           </div>
+
+          {/* Phase 8 Interactive Teacher Tools: Live Steep Sigmoid TTC Slider + 3-Frame Labeler Quiz */}
+          <LabelerChallengePlayground />
 
           {/* Concrete Positive / Negative / Hard-Negative / Rejected Real Visual Cards */}
           <div className="annotation-examples-grid">

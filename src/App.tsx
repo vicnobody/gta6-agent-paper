@@ -27,6 +27,7 @@ import { useApp } from './utils/i18n';
 import {
   loadAnnotationExamplesManifest,
   loadAppendixDatasetSpec,
+  loadEpochEvolutionManifest,
   loadExplorableChartsData,
   loadFsmHierarchyData,
   loadJournalMethodologySpec,
@@ -62,6 +63,7 @@ export const App: React.FC = () => {
   const visualStoryboardsData = useMemo(() => loadVisualStoryboardsManifest(), []);
   const trainingPipelineSpec = useMemo(() => loadTrainingPipelineSpec(), []);
   const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
+  const epochEvolutionManifest = useMemo(() => loadEpochEvolutionManifest(), []);
   const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
   const annotationExamplesManifest = useMemo(() => loadAnnotationExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
@@ -394,6 +396,25 @@ export const App: React.FC = () => {
             </div>
           )}
 
+          {/* Phase 8: Playable Highlights Quick-Jump Bar */}
+          <div className="hero-playable-bar" data-testid="hero-playable-bar" aria-label={t('互動體驗快速入口', 'Playable Highlights')}>
+            <span className="hero-playable-label">
+              🎮 {t('互動體驗快速入口：', 'PLAYABLE HIGHLIGHTS:')}
+            </span>
+            {[
+              { href: '#widget-model-paradigm-race', zh: '⚡ 667× 延遲賽車', en: '⚡ 667x Latency Race' },
+              { href: '#widget-visual-ab-loupe', zh: '🔬 原圖+深度透視放大鏡', en: '🔬 RGB + Depth Loupe' },
+              { href: '#widget-epoch-evolution-cinema', zh: '📈 看模型逐 Epoch 變清晰', en: '📈 Epoch Learning Cinema' },
+              { href: '#widget-labeler-challenge', zh: '🎯 換你當標注員測驗', en: '🎯 Labeler Quiz & TTC' },
+              { href: '#widget-hierarchy-fsm-callgraph', zh: '🗺️ 24 節點 Call Graph 演練', en: '🗺️ 24-Node Call Graph' },
+              { href: '#appendix-dataset-player', zh: '🎮 逐幀 PS5 手把播放器', en: '🎮 Frame DualSense Player' },
+            ].map((item) => (
+              <a key={item.href} href={item.href} className="hero-playable-pill">
+                {t(item.zh, item.en)}
+              </a>
+            ))}
+          </div>
+
           {/* Abstract & 5-Stage Executive Summary */}
           <div className="abstract-card">
             <div className="abstract-label">
@@ -654,6 +675,7 @@ export const App: React.FC = () => {
                   visualStoryboardsMap={visualStoryboardsData.map}
                   trainingPipelineSpec={trainingPipelineSpec}
                   trainingSamplesManifest={trainingSamplesManifest}
+                  epochEvolutionManifest={epochEvolutionManifest}
                   journalMethodologySpec={journalMethodologySpec}
                   annotationExamplesManifest={annotationExamplesManifest}
                   appendixDatasetSpec={appendixDatasetSpec}

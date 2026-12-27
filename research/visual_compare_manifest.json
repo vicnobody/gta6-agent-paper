@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "generatedAt": "2026-12-26",
+  "version": "1.1",
+  "generatedAt": "2026-12-27",
   "totalSets": 5,
   "totalLayers": 24,
   "totalSizeMB": 1.29,
@@ -124,7 +124,11 @@
         }
       ],
       "keyTakeaway_zh": "換上 ImageNet 預訓練 ConvNeXt-Femto 並改以 335M 大模型離線蒸餾後，同一顆 5.315M 視覺編碼器在未見日間場景同時達成 +31.0 dB 重建躍升、75.5% 語意分割與 82.68% 深度精度，全部壓在 4.87 ms 純 ANE 內完成。",
-      "keyTakeaway_en": "Combining pretrained ConvNeXt-Femto with offline 335M teacher distillation lifted unseen daytime reconstruction by +31.0 dB alongside 75.5% SemSeg mIoU and 82.68% depth accuracy inside a single 4.87 ms Pure-ANE pass."
+      "keyTakeaway_en": "Combining pretrained ConvNeXt-Femto with offline 335M teacher distillation lifted unseen daytime reconstruction by +31.0 dB alongside 75.5% SemSeg mIoU and 82.68% depth accuracy inside a single 4.87 ms Pure-ANE pass.",
+      "originRgbPath": "media_fallback/compare/s1_day_origin.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "Inferno 深度色階：亮黃＝極近障礙（人物／近車） · 橘紅＝中距離 · 深紫黑＝遠景安全",
+      "depthLegend_en": "Inferno Depth Scale: Bright Yellow = Very Close Obstacle · Orange = Mid-Range · Deep Purple/Black = Far Background"
     },
     {
       "id": "cmp_v2_teacher_vs_distill_boulevard",
@@ -232,7 +236,11 @@
         }
       ],
       "keyTakeaway_zh": "不必把 335M 大模型硬塞進即時迴圈：離線用多教師產出黃金幾何與語意標註，蒸餾進 5.3M ConvNeXt-Femto 單一骨幹，即可用 1/63 體積同時換得幾乎同等級的 3D 空間理解與毫秒級純 ANE 速度。",
-      "keyTakeaway_en": "Never force a 335M model into a live loop: offline multi-teacher distillation compresses teacher-grade 3D depth and semantics into one 5.3M Pure-ANE backbone at 1/63 the size."
+      "keyTakeaway_en": "Never force a 335M model into a live loop: offline multi-teacher distillation compresses teacher-grade 3D depth and semantics into one 5.3M Pure-ANE backbone at 1/63 the size.",
+      "originRgbPath": "media_fallback/compare/s2_blvd_origin.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "Turbo 深度色階：亮紅橘＝近距車體與路面 · 黃綠＝中距橫切車輛 · 深藍＝遠方高樓與天空",
+      "depthLegend_en": "Turbo Depth Scale: Bright Red/Orange = Near Ego Car · Yellow/Green = Mid Crossing Traffic · Deep Blue = Far Sky/Buildings"
     },
     {
       "id": "cmp_v2_night_hard_case",
@@ -340,7 +348,11 @@
         }
       ],
       "keyTakeaway_zh": "夜間低光是純 RGB 模型最致命的阿基里斯腱；透過 335M 深度蒸餾與高保真編碼訓練，V2.2 讓暗處幾乎隱形的樹幹與敞開車門在 4.87 ms 內立體浮現。",
-      "keyTakeaway_en": "Night low-light scenes expose hidden perception blind spots; 335M teacher distillation lets V2.2 surface near-invisible dark tree trunks and open doors within 4.87 ms."
+      "keyTakeaway_en": "Night low-light scenes expose hidden perception blind spots; 335M teacher distillation lets V2.2 surface near-invisible dark tree trunks and open doors within 4.87 ms.",
+      "originRgbPath": "media_fallback/compare/s3_night_origin.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "Inferno 夜間深度：亮黃橘＝近距車門與隱形暗夜樹幹 · 深紫黑＝遠景低光區",
+      "depthLegend_en": "Inferno Night Depth: Bright Yellow/Orange = Open Door & Dark Palm Trunk · Deep Purple/Black = Distant Night Lot"
     },
     {
       "id": "cmp_v33_flow_warp_horizon",
@@ -435,7 +447,11 @@
         }
       ],
       "keyTakeaway_zh": "將未來幀預測從「憑空重畫所有像素」改為「預測光流場再做 F.grid_sample 幾何扭曲」，徹底解決 V3.2 的 MSE 模糊悖論，讓微型 8.2M 世界模型在 +1f、+5f、+10f 三個視距全面勝過複製基線與盲糊基線。",
-      "keyTakeaway_en": "Shifting from raw pixel redrawing to optical flow warping (F.grid_sample) defeated the V3.2 MSE Blur Paradox, beating Copy-Last and Dumb-Blur across +1f, +5f, and +10f inside an 8.2M footprint."
+      "keyTakeaway_en": "Shifting from raw pixel redrawing to optical flow warping (F.grid_sample) defeated the V3.2 MSE Blur Paradox, beating Copy-Last and Dumb-Blur across +1f, +5f, and +10f inside an 8.2M footprint.",
+      "originRgbPath": "media_fallback/compare/s4_fw_gt_target.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "光流向量圖例：長黃箭頭＝高速路面橫向流動 · 綠短點＝遠景與靜態小地圖（零位移）",
+      "depthLegend_en": "Optical Flow Legend: Long Yellow Arrows = Fast Asphalt Motion · Short Green Dots = Static Minimap & Far Horizon"
     },
     {
       "id": "cmp_v3_false_safe_vs_physrisk",
@@ -530,7 +546,11 @@
         }
       ],
       "keyTakeaway_zh": "切斷風險頭對玩家油門訊號的偷懶依賴、改以純外生 11 維物理特徵（接近率、光流膨脹、深度淨空、神經車速）預測碰撞風險後，曾讓 V3.0 致命漏報的攔腰撞擊被提前 0.3 秒預警並精準鎖定。",
-      "keyTakeaway_en": "Removing throttle shortcuts and grounding risk strictly in 11 exogenous physics cues (closing rate, optical looming, depth clearance, neural ego-speed) turned V3.0's fatal T-bone blind spot into a 0.3s early warning and 67%–74% impact lock."
+      "keyTakeaway_en": "Removing throttle shortcuts and grounding risk strictly in 11 exogenous physics cues (closing rate, optical looming, depth clearance, neural ego-speed) turned V3.0's fatal T-bone blind spot into a 0.3s early warning and 67%–74% impact lock.",
+      "originRgbPath": "media_fallback/compare/s5_v33_pre_impact.jpg",
+      "hasDepthOrHeatmap": true,
+      "depthLegend_zh": "風險儀表對照：綠條 SAFE＝低風險 · 橘條 EVASION＝碰撞警報 · 底部紅／綠波＝V3.0 vs. V3.3 即時風險",
+      "depthLegend_en": "Risk HUD Legend: Green SAFE = Low Hazard · Amber EVASION = Impact Alert · Bottom Red vs Green Wave = V3.0 vs V3.3"
     }
   ]
 }

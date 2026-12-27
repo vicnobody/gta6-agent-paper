@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Zap, Play, RotateCcw, Layers, Cpu, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
+import { Zap, Play, Pause, RotateCcw, Layers, Cpu, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
 import { useApp } from '../utils/i18n';
 
 interface StitchedStageItem {
@@ -76,6 +76,19 @@ const DEFAULT_TRAINING_HEADS: TrainingHeadSpec[] = [
   },
 ];
 
+const MULTI_HEAD_SIGNALS = [
+  'z_wm',
+  'Depth/Seg',
+  '+1f Flow',
+  '11D PhysRisk',
+  'egoSpeed',
+  'act_conf',
+  '32-Slot Mem',
+  'Action',
+];
+
+const ROAD_CONE_X = [250, 420, 590, 750];
+
 interface Props {
   data: any | null;
   titleOverride?: string;
@@ -86,13 +99,14 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
   const { lang, t } = useApp();
   const [mode, setMode] = useState<'deploy' | 'train'>('deploy');
   const [stitchedVariant, setStitchedVariant] = useState<'cloud' | 'mlx'>('cloud');
-  const [selectedGenVersion, setSelectedGenVersion] = useState<string>('V3.1');
+  const [selectedGenVersion, setSelectedGenVersion] = useState<string>('V3.3');
   const [scaleMode, setScaleMode] = useState<'linear' | 'log'>('linear');
   const [selectedHeadId, setSelectedHeadId] = useState<string>('depth_v2');
 
-  // Animated proportional-time race state
+  // Animated proportional-time race state + smooth continuous Track 2 sweep
   const [racing, setRacing] = useState<boolean>(true);
   const [simElapsedMs, setSimElapsedMs] = useState<number>(0);
+  const [sweepClockMs, setSweepClockMs] = useState<number>(0);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
 
@@ -150,7 +164,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
     return DEFAULT_GENERATIONS;
   }, [rawComp]);
 
-  const activeGen = generations.find((g) => g.version === selectedGenVersion) ?? generations[0];
+  const activeGen = generations.find((g) => g.version === selectedGenVersion) ?? generations[generations.length - 1] ?? generations[0];
   const stitchedTotalMs = stitchedStages.reduce((acc, s) => acc + s.ms, 0);
   const unifiedVisionMs = activeGen.visionMs;
   const unifiedWmMs = activeGen.wmMs;
@@ -187,12 +201,13 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
     }
     const step = (ts: number) => {
       if (lastTsRef.current === null) lastTsRef.current = ts;
-      const dtReal = ts - lastTsRef.current;
+      const dtReal = Math.min(80, Math.max(0, ts - lastTsRef.current));
       lastTsRef.current = ts;
       setSimElapsedMs((prev) => {
-        const next = prev + dtReal * 0.65;
+        const next = prev + dtReal * 0.58;
         return next > stitchedTotalMs + 650 ? 0 : next;
       });
+      setSweepClockMs((prev) => prev + dtReal);
       rafRef.current = requestAnimationFrame(step);
     };
     rafRef.current = requestAnimationFrame(step);
@@ -202,15 +217,51 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
   }, [racing, mode, stitchedTotalMs]);
 
   const clampedMs = Math.min(simElapsedMs, stitchedTotalMs);
-  const unifiedFramesDone = Math.floor(clampedMs / Math.max(0.1, unifiedTotalMs));
+  const unifiedFramesDone = Math.max(1, Math.floor(clampedMs / Math.max(0.1, unifiedTotalMs)));
   const stitchedProgressPct = (clampedMs / Math.max(1, stitchedTotalMs)) * 100;
 
-  const msToWidthPct = (ms: number) => {
-    if (scaleMode === 'linear') {
-      return Math.max(0.75, (ms / Math.max(1, stitchedTotalMs)) * 100);
+  // Smooth, readable 60fps continuous sweep bar for Track 2:
+  // Linear mode: brisk 730ms emerald sweep 4% -> 100% (non-harmonic with 500ms/1000ms sampling!)
+  // Log Zoom mode: 1,370ms sweep cleanly traversing Vision (0 -> visionShare%) then WorldModel (visionShare% -> 100%)
+  const linearSweepPeriodMs = 730;
+  const sweepPeriodMs = scaleMode === 'log' ? 1370 : linearSweepPeriodMs;
+  const cycleProgress = (sweepClockMs % sweepPeriodMs) / sweepPeriodMs;
+  const sweepWidthPct = Math.max(4, Math.min(100, cycleProgress * 100));
+  const sweepPulseIndex = Math.floor(sweepClockMs / sweepPeriodMs);
+  const burstFlash = cycleProgress > 0.82 || cycleProgress < 0.14;
+
+  const visionRatioPct = (unifiedVisionMs / Math.max(0.1, unifiedTotalMs)) * 100;
+  const activeUnifiedStage = cycleProgress * 100 <= visionRatioPct ? 'vision' : 'wm';
+
+  // Rolling live strip of latest 10 completed cycles
+  const recentCycles = useMemo(() => {
+    const count = 10;
+    const end = unifiedFramesDone;
+    const start = Math.max(1, end - count + 1);
+    const out: number[] = [];
+    for (let i = start; i <= end; i += 1) out.push(i);
+    return out;
+  }, [unifiedFramesDone]);
+
+  // Synchronized Mini 2-Lane Car Road kinematics (80 km/h = 22.22 m/s)
+  const raceFrac = clampedMs / Math.max(1, stitchedTotalMs); // 0..1
+  const blindDistanceMeters = (clampedMs / 1000) * 22.22;
+  const carX = 76 + raceFrac * 724; // 76..800 across 880px SVG road
+
+  // Lane 1 (Old Stitched): drives straight & hits first road cone at x=250 (and subsequent cones!) while blind
+  const hitConeCount = ROAD_CONE_X.filter((cx) => carX + 26 >= cx).length;
+  const car1ImpactFlash = ROAD_CONE_X.some((cx) => Math.abs(carX + 18 - cx) < 28);
+
+  // Lane 2 (Unified ANE): smoothly weaves around every single cone in real time!
+  let car2DodgeOffsetY = 0;
+  for (const cx of ROAD_CONE_X) {
+    const dist = Math.abs(carX - cx);
+    if (dist < 62) {
+      const weave = Math.cos((dist / 62) * (Math.PI / 2));
+      car2DodgeOffsetY = Math.max(car2DodgeOffsetY, weave * 20);
     }
-    return (Math.log10(1 + ms) / Math.log10(1 + stitchedTotalMs)) * 100;
-  };
+  }
+  const dodgedCones = ROAD_CONE_X.filter((cx) => carX - 24 > cx).length;
 
   let cum = 0;
   let activeStitchedStage = stitchedStages[stitchedStages.length - 1];
@@ -229,14 +280,14 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
           <div className="widget-eyebrow">
             <Zap size={13} />
             <span>
-              {t('核心典範對比 · 同比例速度對決 × 多頭表徵蒸餾', 'PARADIGM RACE · TIME-PROPORTIONAL PIPELINE & MULTI-HEAD REPRESENTATION')}
+              {t('核心典範對比 · 同比例速度對決 × 雙車道即時閃避實演 × 多頭表徵蒸餾', 'PARADIGM RACE · LIVE SPEED RACE, 2-LANE ROAD SIMULATION & MULTI-HEAD REPRESENTATION')}
             </span>
           </div>
           <h3 className="widget-title">
             {titleOverride ||
               t(
-                '為什麼「統一視覺編碼器 + 多頭世界模型」咻一下只要 4.42 ms，表現反而全面碾壓拼裝模型？',
-                'Old Stitched Pipeline (~2,951 ms) vs. Unified Vision + Multi-Head World Model (4.42 ms)'
+                '為什麼「統一視覺編碼器 + 多頭世界模型」咻一下只要 4.42–5.45 ms，表現反而全面碾壓拼裝模型？',
+                'Old Stitched Pipeline (~2,951 ms) vs. Unified Vision + Multi-Head World Model (4.42–5.45 ms)'
               )}
           </h3>
           <p className="widget-subtitle">
@@ -246,8 +297,8 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   ? rawComp.description_zh
                   : rawComp.description_en
                 : t(
-                    '切換「部署期同比例速度對決」親眼感受 667× 延遲差距，或切換「訓練期多頭蒸餾」點擊每顆輔助頭看它如何把共享表徵 z_wm 煉得更強！',
-                    'Watch the live proportional-time race (667x faster!) or switch to Training Mode to inspect why auxiliary decoders forge a stronger shared latent z_wm at 0.00 ms deploy cost.'
+                    '親眼觀看軌道 1 舊模型還在等第 1 幀時，軌道 2 純 ANE 已連續掃描數百輪並即時閃過一個又一個路障！切換「訓練期」可細看多頭蒸餾原理。',
+                    'Watch Track 2 Pure-ANE zip through hundreds of complete loops and dodge every cone live while Track 1 is still stuck on Frame 1!'
                   ))}
           </p>
         </div>
@@ -271,7 +322,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div className="pill-tabs">
                 <button type="button" className={`pill-tab ${racing ? 'active' : ''}`} onClick={() => setRacing((r) => !r)}>
-                  <Play size={13} />
+                  {racing ? <Pause size={13} /> : <Play size={13} />}
                   {racing ? t('暫停對決', 'Pause Race') : t('繼續對決', 'Resume Race')}
                 </button>
                 <button
@@ -279,6 +330,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   className="pill-tab"
                   onClick={() => {
                     setSimElapsedMs(0);
+                    setSweepClockMs(0);
                     setRacing(true);
                   }}
                 >
@@ -309,10 +361,10 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
 
               <div className="pill-tabs">
                 <button type="button" className={`pill-tab ${scaleMode === 'linear' ? 'active' : ''}`} onClick={() => setScaleMode('linear')}>
-                  {t('真實線性時間比例', 'True Linear Time')}
+                  {t('連續循環掃描模式', 'Continuous Cycle Race')}
                 </button>
                 <button type="button" className={`pill-tab ${scaleMode === 'log' ? 'active' : ''}`} onClick={() => setScaleMode('log')}>
-                  {t('對數放大毫秒細節', 'Log Zoom (ms)')}
+                  {t('慢動作放大毫秒細節 (Log Zoom)', 'Log Zoom (Vision -> WM)')}
                 </button>
               </div>
             </div>
@@ -333,7 +385,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
               ))}
             </div>
 
-            {/* Live Dual-Track Proportional Race Arena */}
+            {/* Live Dual-Track Proportional Race Arena + Synchronized 2-Lane Car Road */}
             <div
               style={{
                 padding: '18px 20px',
@@ -343,20 +395,24 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                 color: '#eef2f8',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '22px',
+                gap: '20px',
               }}
             >
               {/* Clock Header */}
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#94a3b8' }}>
                   {t('經過真實時間', 'ELAPSED WALL CLOCK')}:{' '}
-                  <strong style={{ color: '#f8fafc', fontSize: '1.05rem' }}>{clampedMs.toFixed(0)} ms</strong> / {stitchedTotalMs.toFixed(0)} ms
+                  <strong style={{ color: '#f8fafc', fontSize: '1.08rem' }}>{clampedMs.toFixed(0)} ms</strong> / {stitchedTotalMs.toFixed(0)} ms
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(225,29,72,0.2)', border: '1px solid rgba(251,113,133,0.45)', color: '#fda4af' }}>
                     {t(`舊拼裝模型：${clampedMs >= stitchedTotalMs ? '剛完成 1 幀' : '仍在等待第 1 幀...'}`, `Old Stitched: ${clampedMs >= stitchedTotalMs ? '1 frame finished' : 'STILL WAITING (0 frames)'}`)}
                   </span>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(52,211,153,0.55)', color: '#34d399', fontWeight: 700 }}>
+                  <span
+                    data-testid="track2-completed-frames"
+                    data-completed-frames={unifiedFramesDone}
+                    style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', padding: '3px 10px', borderRadius: 999, background: 'rgba(16,185,129,0.22)', border: '1px solid rgba(52,211,153,0.65)', color: '#34d399', fontWeight: 700 }}
+                  >
                     {t(`${activeGen.version} 純 ANE：已完成 ${unifiedFramesDone} 幀閉環！(${speedupX}× 快)`, `${activeGen.version} Pure-ANE: ${unifiedFramesDone} FULL LOOPS DONE! (${speedupX}x faster)`)}
                   </span>
                 </div>
@@ -376,7 +432,6 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   </span>
                 </div>
 
-                {/* Proportional Segmented Track */}
                 <div style={{ position: 'relative', height: 42, borderRadius: 8, background: '#1a2233', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', display: 'flex' }}>
                   {stitchedStages.map((st) => {
                     const segW =
@@ -424,7 +479,6 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   />
                 </div>
 
-                {/* Isolated Stage Detail Line */}
                 <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#94a3b8', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 }}>
                   <span>
                     {t('本關孤立輸出：', 'Isolated output: ')}
@@ -438,7 +492,7 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                 </div>
               </div>
 
-              {/* TRACK 2: NEW UNIFIED VISION + WORLD MODEL MULTI-HEAD */}
+              {/* TRACK 2: LIVE CONTINUOUSLY SWEEPING UNIFIED VISION + WORLD MODEL */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 7, flexWrap: 'wrap', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -453,49 +507,269 @@ export const ModelParadigmRace: React.FC<Props> = ({ data, titleOverride, subtit
                   </span>
                 </div>
 
-                <div style={{ position: 'relative', height: 42, borderRadius: 8, background: '#1a2233', border: '1px solid rgba(52,211,153,0.35)', overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
+                {/* CONTINUOUSLY ZIPPING 0% -> 100% SWEEP BAR */}
+                <div
+                  style={{
+                    position: 'relative',
+                    height: 46,
+                    borderRadius: 8,
+                    background: '#111b2a',
+                    border: '1.5px solid rgba(52,211,153,0.48)',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {/* Internal 2-Stage Background Zones (clean geometry only — labels sit cleanly in dedicated sub-bar below!) */}
                   <div
                     style={{
-                      width: `${msToWidthPct(unifiedTotalMs)}%`,
-                      minWidth: scaleMode === 'linear' ? 10 : 92,
-                      height: '100%',
-                      background: 'linear-gradient(90deg, #059669, #34d399)',
-                      boxShadow: '0 0 18px rgba(52,211,153,0.75)',
+                      position: 'absolute',
+                      inset: 0,
                       display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.72rem',
-                      fontWeight: 800,
-                      color: '#06281e',
-                      flexShrink: 0,
+                      pointerEvents: 'none',
                     }}
                   >
-                    {scaleMode === 'log' ? `${unifiedTotalMs.toFixed(2)} ms` : ''}
+                    <div
+                      style={{
+                        width: `${visionRatioPct}%`,
+                        height: '100%',
+                        background: scaleMode === 'log' ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.06)',
+                        borderRight: '1.5px dashed rgba(167,243,208,0.45)',
+                      }}
+                    />
+                    <div
+                      style={{
+                        flex: 1,
+                        height: '100%',
+                        background: scaleMode === 'log' ? 'rgba(14,165,233,0.14)' : 'rgba(14,165,233,0.05)',
+                      }}
+                    />
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 12, overflowX: 'auto', whiteSpace: 'nowrap' }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', fontWeight: 700, color: '#34d399' }}>
-                      ⚡ {t('咻一下完成！一次吐出 12 類訊號 →', 'WHOOSH! Single-Pass Multi-Head Burst ->')}
+                  {/* LIVE ANIMATING EMERALD SWEEP FILL (0% -> 100% EVERY SINGLE CYCLE!) */}
+                  <div
+                    data-testid="track2-sweep-bar"
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      bottom: 0,
+                      left: 0,
+                      width: `${sweepWidthPct.toFixed(1)}%`,
+                      background:
+                        activeUnifiedStage === 'vision'
+                          ? 'linear-gradient(90deg, rgba(5,150,105,0.28) 0%, rgba(16,185,129,0.68) 72%, rgba(110,231,183,0.95) 100%)'
+                          : 'linear-gradient(90deg, rgba(5,150,105,0.34) 0%, rgba(14,165,233,0.72) 72%, rgba(125,211,252,0.98) 100%)',
+                      borderRight: '3px solid #a7f3d0',
+                      boxShadow: '0 0 22px rgba(52,211,153,0.78)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+
+                  {/* Live Sweep Status Text & Multi-Head Output Burst Badges */}
+                  <div style={{ position: 'relative', zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', gap: 10 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 800, color: '#ffffff', textShadow: '0 1px 4px rgba(0,0,0,0.9)', whiteSpace: 'nowrap' }}>
+                      ⚡ {t(`第 #${unifiedFramesDone} 輪極速掃描中`, `LIVE LOOP #${unifiedFramesDone}`)} ({Math.round(sweepWidthPct)}%)
                     </span>
-                    {['z_wm', 'Depth/Seg', '+1f Flow', '11D PhysRisk', 'egoSpeed', 'act_conf', '32-Slot Mem', 'Action'].map((sig) => (
-                      <span
-                        key={sig}
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: '0.68rem',
-                          padding: '2px 7px',
-                          borderRadius: 4,
-                          background: 'rgba(52,211,153,0.16)',
-                          border: '1px solid rgba(52,211,153,0.4)',
-                          color: '#d1fae5',
-                        }}
-                      >
-                        {sig}
-                      </span>
-                    ))}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, overflowX: 'auto', whiteSpace: 'nowrap' }}>
+                      {MULTI_HEAD_SIGNALS.map((sig, idx) => {
+                        const lit = burstFlash || (sweepPulseIndex + idx) % 3 === 0;
+                        return (
+                          <span
+                            key={sig}
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: '0.66rem',
+                              padding: '2px 7px',
+                              borderRadius: 4,
+                              background: lit ? 'rgba(52,211,153,0.34)' : 'rgba(15,23,42,0.72)',
+                              border: `1px solid ${lit ? '#6ee7b7' : 'rgba(52,211,153,0.38)'}`,
+                              color: lit ? '#ffffff' : '#a7f3d0',
+                              fontWeight: lit ? 700 : 500,
+                              transition: 'all 120ms ease',
+                            }}
+                          >
+                            {sig}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
+
+                {/* Dedicated Zero-Overlap Vision vs WorldModel Stage Breakdown Sub-Bar */}
+                <div
+                  style={{
+                    marginTop: 5,
+                    display: 'flex',
+                    borderRadius: 6,
+                    overflow: 'hidden',
+                    border: '1px solid rgba(148,163,184,0.22)',
+                    background: '#131d2e',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.66rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${visionRatioPct}%`,
+                      padding: '3px 9px',
+                      background: activeUnifiedStage === 'vision' ? 'rgba(16,185,129,0.2)' : 'transparent',
+                      borderRight: '1px dashed rgba(167,243,208,0.4)',
+                      color: activeUnifiedStage === 'vision' ? '#6ee7b7' : '#94a3b8',
+                      fontWeight: activeUnifiedStage === 'vision' ? 700 : 500,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {t(`階段 A · Vision ConvNeXt (${unifiedVisionMs.toFixed(2)} ms)`, `Stage A · Vision ConvNeXt (${unifiedVisionMs.toFixed(2)} ms)`)}
+                  </div>
+                  <div
+                    style={{
+                      flex: 1,
+                      padding: '3px 9px',
+                      textAlign: 'right',
+                      background: activeUnifiedStage === 'wm' ? 'rgba(14,165,233,0.22)' : 'transparent',
+                      color: activeUnifiedStage === 'wm' ? '#7dd3fc' : '#94a3b8',
+                      fontWeight: activeUnifiedStage === 'wm' ? 700 : 500,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {t(`階段 B · RoPE WorldModel (${unifiedWmMs.toFixed(2)} ms)`, `Stage B · RoPE WorldModel (${unifiedWmMs.toFixed(2)} ms)`)}
+                  </div>
+                </div>
+
+                {/* LIVE COMPLETED-CYCLE PULSE STRIP */}
+                <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: '#94a3b8', fontWeight: 700 }}>
+                    {t('已完成閉環脈衝：', 'COMPLETED LOOPS:')}
+                  </span>
+                  {recentCycles.map((num, i) => {
+                    const isLatest = i === recentCycles.length - 1;
+                    return (
+                      <span
+                        key={num}
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.66rem',
+                          padding: '1px 7px',
+                          borderRadius: 4,
+                          background: isLatest ? 'rgba(52,211,153,0.28)' : 'rgba(30,41,59,0.8)',
+                          border: `1px solid ${isLatest ? '#34d399' : 'rgba(52,211,153,0.26)'}`,
+                          color: isLatest ? '#ffffff' : '#86efac',
+                          fontWeight: isLatest ? 800 : 500,
+                        }}
+                      >
+                        ✓ #{num}{isLatest ? ' ⚡' : ''}
+                      </span>
+                    );
+                  })}
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.67rem', color: '#6ee7b7', marginLeft: 'auto' }}>
+                    {t(`每 ${(unifiedTotalMs).toFixed(2)} ms 吐出整套 12 訊號`, `Full 12-signal burst every ${unifiedTotalMs.toFixed(2)} ms`)}
+                  </span>
+                </div>
+              </div>
+
+              {/* LIVE SYNCHRONIZED MINI 2-LANE CAR ROAD (80 km/h REAL-TIME IMPACT vs DODGE!) */}
+              <div
+                data-testid="race-mini-road"
+                style={{
+                  borderRadius: 10,
+                  background: '#0a0f18',
+                  border: '1px solid rgba(148,163,184,0.22)',
+                  padding: '12px 14px 10px',
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: '#cbd5e1' }}>
+                    🛣️ {t('實戰體感同步：時速 80 km/h 遇到前方錐桶障礙的真實後果', 'REAL-WORLD ROAD CONSEQUENCE AT 80 km/h (22.2 m/s)')}
+                  </span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#fda4af', fontWeight: 700 }}>
+                      {t(`舊模型盲開 ${blindDistanceMeters.toFixed(1)} 公尺${hitConeCount > 0 ? ` · 已撞飛 ${hitConeCount} 個錐桶 💥` : ''}`, `Old Model Blind: ${blindDistanceMeters.toFixed(1)} m${hitConeCount > 0 ? ` · Hit ${hitConeCount} cone(s) 💥` : ''}`)}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem', color: '#34d399', fontWeight: 700 }}>
+                      {t(`純 ANE 已完成 ${dodgedCones} 次即時閃避 ✅`, `Pure-ANE: ${dodgedCones} Real-Time Dodges ✅`)}
+                    </span>
+                  </div>
+                </div>
+
+                <svg viewBox="0 0 880 144" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 7 }}>
+                  {/* Asphalt Surface */}
+                  <rect x="0" y="0" width="880" height="144" rx="7" fill="#131b29" />
+                  {/* Lane Divider */}
+                  <line x1="0" y1="72" x2="880" y2="72" stroke="#475569" strokeWidth="2" strokeDasharray="14 10" />
+                  {/* Subtle Lane Center Guides */}
+                  <line x1="0" y1="36" x2="880" y2="36" stroke="rgba(251,113,133,0.14)" strokeWidth="1" />
+                  <line x1="0" y1="108" x2="880" y2="108" stroke="rgba(52,211,153,0.14)" strokeWidth="1" />
+
+                  {/* Lane Labels */}
+                  <text x="12" y="18" fill="#fda4af" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    {t('LANE 1 · 舊拼裝模型 (卡在等待第 1 幀)', 'LANE 1 · OLD STITCHED (WAITING FOR FRAME 1)')}
+                  </text>
+                  <text x="12" y="90" fill="#6ee7b7" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    {t(`LANE 2 · 統一 ${activeGen.version} 純 ANE (${activeGen.totalMs.toFixed(2)}ms 即時蛇行閃避)`, `LANE 2 · UNIFIED ${activeGen.version} ANE (${activeGen.totalMs.toFixed(2)}ms LIVE SLALOM)`)}
+                  </text>
+
+                  {/* Blind travel trail behind Car 1 */}
+                  <rect x="76" y="32" width={Math.max(0, carX - 76)} height="18" rx="4" fill="rgba(225,29,72,0.24)" />
+
+                  {/* Road Cones in Lane 1 (knocked over once Car 1 hits them!) */}
+                  {ROAD_CONE_X.map((cx, i) => {
+                    const hit = carX + 18 >= cx;
+                    return (
+                      <g key={`c1-${i}`} transform={hit ? `translate(${cx + 12}, 42) rotate(72)` : `translate(${cx}, 41)`}>
+                        <polygon points="0,-10 8,8 -8,8" fill={hit ? '#9f1239' : '#f97316'} stroke="#fff" strokeWidth="1.2" />
+                        <line x1="-4" y1="1" x2="4" y2="1" stroke="#fff" strokeWidth="2" />
+                      </g>
+                    );
+                  })}
+
+                  {/* Road Cones in Lane 2 (safely bypassed by Car 2!) */}
+                  {ROAD_CONE_X.map((cx, i) => {
+                    const cleared = carX - 24 > cx;
+                    return (
+                      <g key={`c2-${i}`} transform={`translate(${cx}, 114)`}>
+                        <polygon points="0,-10 8,8 -8,8" fill={cleared ? '#10b981' : '#f59e0b'} stroke="#fff" strokeWidth="1.2" />
+                        <line x1="-4" y1="1" x2="4" y2="1" stroke="#fff" strokeWidth="2" />
+                        {cleared && (
+                          <text x="0" y="-14" textAnchor="middle" fill="#34d399" fontSize="10" fontWeight="800" fontFamily="JetBrains Mono, monospace">
+                            ✓
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* CAR 1: Old Stitched Crimson Sedan (blind straight line) */}
+                  <g transform={`translate(${carX}, 41)`}>
+                    <rect x="-24" y="-11" width="48" height="22" rx="6" fill="#e11d48" stroke="#fecdd3" strokeWidth="1.6" />
+                    <rect x="-6" y="-8" width="16" height="16" rx="3" fill="#4c0519" />
+                    <circle cx="22" cy="-6" r="2.2" fill="#fef08a" />
+                    <circle cx="22" cy="6" r="2.2" fill="#fef08a" />
+                    {car1ImpactFlash && (
+                      <g transform="translate(28, 0)">
+                        <circle r="13" fill="rgba(251,113,133,0.45)" />
+                        <text x="0" y="4" textAnchor="middle" fontSize="13">💥</text>
+                      </g>
+                    )}
+                  </g>
+
+                  {/* CAR 2: Unified ANE Emerald Coupe (smoothly dodging UP around every cone!) */}
+                  <g transform={`translate(${carX}, ${114 - car2DodgeOffsetY})`}>
+                    {/* Live ANE optical-flow & depth scan cone */}
+                    <polygon
+                      points="24,-4 76,-22 76,22 24,4"
+                      fill={burstFlash ? 'rgba(52,211,153,0.34)' : 'rgba(52,211,153,0.16)'}
+                    />
+                    <rect x="-24" y="-11" width="48" height="22" rx="6" fill="#10b981" stroke="#d1fae5" strokeWidth="1.6" />
+                    <rect x="-6" y="-8" width="16" height="16" rx="3" fill="#064e3b" />
+                    <circle cx="22" cy="-6" r="2.2" fill="#a7f3d0" />
+                    <circle cx="22" cy="6" r="2.2" fill="#a7f3d0" />
+                  </g>
+                </svg>
               </div>
             </div>
 

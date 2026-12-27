@@ -1731,6 +1731,91 @@ code {
   gap: 14px;
 }
 
+.loupe-zoom-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.loupe-split-with-origin {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.32fr);
+  gap: 14px;
+  align-items: center;
+}
+
+/* Phase 8: Epoch Evolution Cinema, Labeler Challenge & Hero Playable Bar */
+.epoch-cinema-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.94fr) minmax(0, 1.34fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.epoch-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.labeler-playground-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.hero-playable-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-playable-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+  margin-right: 4px;
+}
+
+.hero-playable-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-medium);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.hero-playable-pill:hover {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+#widget-model-paradigm-race,
+#widget-visual-ab-loupe,
+#widget-epoch-evolution-cinema,
+#widget-labeler-challenge,
+#widget-hierarchy-fsm-callgraph {
+  scroll-margin-top: 86px;
+}
+
 /* Phase 5 & 6: Unfolded Training Pipeline Lab & Appendix Frame+DualSense Player */
 .pipeline-five-strip {
   display: grid;
@@ -1991,6 +2076,14 @@ code {
 }
 
 @media (max-width: 1180px) {
+  .loupe-split-with-origin,
+  .epoch-cinema-grid,
+  .labeler-playground-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .loupe-zoom-grid.cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .pipeline-five-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2016,6 +2109,8 @@ code {
 @media (max-width: 720px) {
   .loupe-layer-picker,
   .loupe-zoom-grid,
+  .loupe-zoom-grid.cols-3,
+  .epoch-tiles-grid,
   .pipeline-decoders-stack,
   .pipeline-five-strip,
   .pipeline-four-strip,

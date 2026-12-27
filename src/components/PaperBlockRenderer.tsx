@@ -61,6 +61,7 @@ interface BlockRendererProps {
   visualStoryboardsMap: Map<string, any>;
   trainingPipelineSpec: any | null;
   trainingSamplesManifest: any | null;
+  epochEvolutionManifest: any | null;
   journalMethodologySpec: any | null;
   annotationExamplesManifest: any | null;
   appendixDatasetSpec: any | null;
@@ -94,6 +95,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   visualStoryboardsMap,
   trainingPipelineSpec,
   trainingSamplesManifest,
+  epochEvolutionManifest,
   journalMethodologySpec,
   annotationExamplesManifest,
   appendixDatasetSpec,
@@ -283,6 +285,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
               pipelineSpec={trainingPipelineSpec}
               samplesManifest={trainingSamplesManifest}
               visualCompareManifest={visualCompareManifest}
+              epochEvolutionManifest={epochEvolutionManifest}
               journalSpec={journalMethodologySpec}
               annotationExamples={annotationExamplesManifest}
               titleOverride={block.title}
