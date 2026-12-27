@@ -557,3 +557,18 @@ export function loadExplorableChartsData(): any | null {
 export function loadVisualCompareManifest(): any | null {
   return getResearchJson('visual_compare_manifest.json');
 }
+
+// ======================================================
+// 6. Phase 5 Training Pipeline Lab & Appendix Dataset Loaders
+// ======================================================
+export function loadTrainingPipelineSpec(): any | null {
+  return getResearchJson('training_pipeline_spec.json');
+}
+
+export function loadTrainingSamplesManifest(): any | null {
+  return getResearchJson('training_samples_manifest.json');
+}
+
+export function loadAppendixDatasetSpec(): any | null {
+  return getResearchJson('appendix_dataset_spec.json');
+}

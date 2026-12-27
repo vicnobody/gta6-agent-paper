@@ -33,6 +33,8 @@ import { ModelParadigmRace } from '../widgets/ModelParadigmRace';
 import { ConvergenceComparator } from '../widgets/ConvergenceComparator';
 import { VisualComparisonLoupe } from '../widgets/VisualComparisonLoupe';
 import { SprintScoreboardTable } from '../widgets/SprintScoreboardTable';
+import { TrainingPipelineLab } from '../widgets/TrainingPipelineLab';
+import { AppendixDatasetPlayer } from '../widgets/AppendixDatasetPlayer';
 import {
   BenchmarksSprintDashboard,
   type NormalizedMetricsData,
@@ -55,11 +57,16 @@ interface BlockRendererProps {
   fsmHierarchyData: any | null;
   explorableChartsData: any | null;
   visualCompareManifest: any | null;
+  trainingPipelineSpec: any | null;
+  trainingSamplesManifest: any | null;
+  appendixDatasetSpec: any | null;
   literatureEntries: LiteratureEntry[];
   literatureDecisionTree: DecisionTreeNode[];
   literatureHydrated: boolean;
   roadmapData: RoadmapV4Data;
   onExpandImage: (item: MediaItem) => void;
+  onCopyBookmark: (anchorId: string) => void;
+  copiedAnchorId: string | null;
 }
 
 const CALLOUT_STYLE: Record<CalloutVariant, { cssClass: string; icon: React.ReactNode }> = {
@@ -80,24 +87,42 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   fsmHierarchyData,
   explorableChartsData,
   visualCompareManifest,
+  trainingPipelineSpec,
+  trainingSamplesManifest,
+  appendixDatasetSpec,
   literatureEntries,
   literatureDecisionTree,
   literatureHydrated,
   roadmapData,
   onExpandImage,
+  onCopyBookmark,
+  copiedAnchorId,
 }) => {
   const { t } = useApp();
 
   switch (block.type) {
     case 'heading': {
       const Tag = block.level === 2 ? 'h3' : 'h4';
+      const anchorId = block.id;
+      const isCopied = Boolean(anchorId && copiedAnchorId === anchorId);
       return (
         <Tag
-          id={block.id}
-          className="subsection-title rail-prose"
+          id={anchorId}
+          className="subsection-title rail-prose heading-anchor-row"
           style={block.level === 3 ? { fontSize: '1.12rem', marginTop: 24 } : undefined}
         >
-          {block.text}
+          <span>{block.text}</span>
+          {anchorId && (
+            <button
+              type="button"
+              className={`bookmark-btn ${isCopied ? 'copied' : ''}`}
+              onClick={() => onCopyBookmark(anchorId)}
+              title={t(`複製本小節書籤連結 (#${anchorId})`, `Copy permalink to this subsection (#${anchorId})`)}
+              aria-label={t(`複製書籤 #${anchorId}`, `Copy bookmark #${anchorId}`)}
+            >
+              {isCopied ? '✓' : '#'}
+            </button>
+          )}
         </Tag>
       );
     }
@@ -245,6 +270,17 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             />
           );
           break;
+        case 'training_pipeline_lab':
+          node = (
+            <TrainingPipelineLab
+              pipelineSpec={trainingPipelineSpec}
+              samplesManifest={trainingSamplesManifest}
+              visualCompareManifest={visualCompareManifest}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
         case 'world_model_explorer':
           node = <ArchitectureExplorer />;
           break;
@@ -330,6 +366,16 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
           node = (
             <RoadmapV4Board
               data={roadmapData}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'appendix_dataset_player':
+          node = (
+            <AppendixDatasetPlayer
+              datasetSpec={appendixDatasetSpec}
+              mediaMap={mediaMap}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

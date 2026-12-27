@@ -154,6 +154,12 @@
       "leadSummary": "許多人容易用 Atari DQN、AlphaStar 或 Minecraft Voyager 的經驗來估計 AAA 主機遊戲代理的難度。事實上，透過 Remote Play 控制 PS5 上的 GTA VI，正好踩在「真實自駕車」、「桌面 GUI 操作」與「邊緣即時機器人」三個高難度領域的交集上，而且拿掉了每個領域原本賴以存活的捷徑。",
       "blocks": [
         {
+          "type": "heading",
+          "id": "sec-1-problem-pomdp-physics",
+          "level": 2,
+          "text": "黑箱即時 POMDP 與兩條硬物理不等式"
+        },
+        {
           "type": "paragraph",
           "text": "從形式化定義來看，我們的代理面對的是一個嚴格的**黑箱即時部分可觀測馬可夫決策過程（Black-Box Real-Time POMDP）**。在時間 $t$，系統唯一能從零售版 PlayStation 5 取得的觀測，是經由區域網路 `libchiaki` 串流、H.264 有損壓縮後解碼的 RGB 畫面 $\\mathbf{o}_t \\in \\mathbb{R}^{H \\times W \\times 3}$；系統唯一能影響世界的方式，是送出 19 自由度 DualSense 手把控制向量 $\\mathbf{a}_t$（包含左右類比搖桿 LX, LY, RX, RY、類比油門／煞車 R2, L2 與離散按鍵）。環境內部沒有任何記憶體讀取介面、沒有座標或車速 API、沒有程式化 `env.reset()`，更無法在模型思考時將遊戲物理時間暫停 [@sima2024; @cradle2024]。",
           "sidenote": {
@@ -253,6 +259,12 @@
           ]
         },
         {
+          "type": "heading",
+          "id": "sec-1-problem-six-walls",
+          "level": 2,
+          "text": "主導十天架構演化的六道結構性高牆"
+        },
+        {
           "type": "list",
           "style": "numbered",
           "title": "主導全專案十天演化的六道結構性高牆",
@@ -302,7 +314,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s1-chiaki",
+          "id": "sec-2-stage1-libchiaki",
           "level": 2,
           "text": "從外掛截圖到原生 libchiaki：第一天的關鍵底層轉向"
         },
@@ -329,7 +341,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s1-telemetry",
+          "id": "sec-2-stage1-cloud-wall",
           "level": 2,
           "text": "34,712 筆遙測數據揭露的雙重效能牆"
         },
@@ -499,7 +511,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s2-intuition",
+          "id": "sec-3-stage2-vision-training",
           "level": 2,
           "text": "直覺圖解：Vision Encoder ↔ World Model 到底怎麼分工合作？"
         },
@@ -522,6 +534,24 @@
           "id": "w-model-paradigm-race",
           "title": "互動同比例速度與架構對決：舊版串聯拼裝（2,951 ms）vs. 新版多頭世界模型（4.42 ms）",
           "subtitle": "點擊「開始同比例速度對決」親眼感受 667 倍延遲差距，並切換「訓練期（8 頭蒸餾與 Pixel Decode）」與「部署期（剝離重型頭 0.00 ms）」點選每個輔助頭看它如何鍛造更強表徵。",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-3-stage2-training-lab",
+          "level": 2,
+          "text": "端到端四階段視覺訓練實驗室：深度與語意確實在 Stage 1 同步訓練（25 組實測解碼樣本）"
+        },
+        {
+          "type": "paragraph",
+          "text": "針對「Depth 與 SemSeg 是在哪個階段訓練、又怎麼確認壓縮後的潛空間 `z_wm` 沒流失幾何細節？」這個最關鍵的實作提問，答案非常明確：**單目深度（由離線 335M DepthAnythingV2-Large 蒸餾、5-Scale DPT、嚴格遮蔽非 3D 選單畫面）與 8 類語意分割（SegFormer-B0/B2）正是在 Stage 1-A 與 No-Skip RGB 像素重建（`SharedLatentDecoderV3` 3.58M）、YOLO11n 偵測及 MobileCLIP-S1 同步聯合訓練！** 我們不需畫難以判讀的抽象張量熱圖——只要把訓練好的 RGB 與 Depth 解碼器直接接在 `z_wm` 上出圖，就能用肉眼對照 25 組橫跨白晝、夜間、水域、障礙與駕駛的真實樣本；隨後 Stage 1-B 嚴格鎖死主幹（0.0 位元漂移）僅訓 6 個 Epoch 精調 13 類遊戲狀態與 QTE 頭（`on_foot` F1 由 0.4895 躍升至 0.7711），最後在 CoreML 匯出時將重型教師與 3.58M 像素解碼器全數剝離（0.00 ms 額外延遲）。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "training_pipeline_lab",
+          "id": "w-training-pipeline-lab",
+          "title": "互動視覺訓練管線實驗室：標記 → 訓練 → 多步前瞻 → 實機拼裝（25 組真實解碼樣本切換）",
+          "subtitle": "在圖內直接檢視真實解碼 RGB／深度／語意影像並自由切換 25 組未見樣本（日間、夜間、水域、障礙、駕駛）與 V2.0/V2.2 版本，一步步看懂 Stage 1 視覺訓練、Stage 2 碰撞風險標記與世界模型、Stage 3 +1/+5/+10 擴展、Stage 4 實機拼裝與 V4.0 五大強化槓桿。",
           "layout": "wide"
         },
         {
@@ -588,7 +618,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s2-contamination",
+          "id": "sec-3-stage2-label-contamination",
           "level": 2,
           "text": "「污染標籤」剖析：為什麼資料有雜訊，整體表現卻依然大幅飛躍？"
         },
@@ -677,7 +707,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s3-v30-v31",
+          "id": "sec-4-stage3-v30-v31-cleaning",
           "level": 2,
           "text": "V3.0 無跳接潛空間與 V3.1 零雲端費用 125K 資料法證清洗"
         },
@@ -696,9 +726,13 @@
         },
         {
           "type": "heading",
-          "id": "h-s3-flow-physrisk",
+          "id": "sec-4-stage3-risk-labeling-multihorizon",
           "level": 2,
           "text": "四大核心創新：+1/+5/+10 多步預測、顯式光流扭曲、11D 純物理風險校準"
+        },
+        {
+          "type": "paragraph",
+          "text": "把整條 **離線自動標記 → RoPE 世界模型訓練 → 多視距擴展 → CoreML 實機拼裝** 串起來看，V3.3 的資料與損失設計環環相扣：(1) **離線物理標記零人工逐幀手標**——以真實 `monotonicNs` 牆鐘鎖定 132 幀實體碰撞錨點（`impact_anchor = 1.000`），往回展開 2.0 秒陡峭 Sigmoid TTC 曲線（$k=5.5, \\text{mid}=0.90\\text{ s}$，結合上限 0.78 的速度×深度風險，急轉與重煞分離度分別達 10.9× 與 10.6×），同步以 OpenCV `DISOpticalFlow` 建立 `+1f / +5f / +10f` 反向光流真值快取，並直接由凍結學生 `VisionV31` 抽取 6D 上引擎蓋深度線索（零師生域差！）與扣除右搖桿旋轉的自監督車速 `ego_speed_gt`（與實速相關 $r = 0.967$）；(2) **多視距損失權重**採用 `24 / 16 / 10` 光流權重加上 `3.0 / 2.5 / 0.0` 銳利 `L1+MSGrad` 扭曲損失（刻意拿掉 `+10f` 像素 MSE 以杜絕模糊作弊），並於無偏驗證集進行溫度校準（`T_risk = 0.45`，NLL 由 0.5247 降至 0.4653）；(3) **零額外延遲部署**——`+5f` 與 `+10f` 分支僅在訓練期雕琢動力學核心，匯出 CoreML 後只執行 `+1f`（0.00 ms 額外開銷）。"
         },
         {
           "type": "paragraph",
@@ -758,7 +792,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s3-fsm",
+          "id": "sec-4-stage3-control-hierarchy",
           "level": 2,
           "text": "五層閉環控制階層（目標 → S2/S1 → Vision/WM → SF & GF → DualSense）、SF vs. GF 與 24 節點 Call Graph"
         },
@@ -886,7 +920,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s4-tugofwar",
+          "id": "sec-5-stage4-hybrid-tugofwar",
           "level": 2,
           "text": "17:26 高架橋柱卡死事件：為什麼我們終結「神經與規則混合互搶」？"
         },
@@ -908,7 +942,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-objective",
+          "id": "sec-5-stage4-s15-objective",
           "level": 2,
           "text": "反作弊目標函數 S15 與 1 Hz 即時活力曲線 V(t)"
         },
@@ -955,7 +989,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-sprint",
+          "id": "sec-5-stage4-12hr-sprint",
           "level": 2,
           "text": "12 小時衝刺（Epochs 01–12）實戰成績與誠實瓶頸拆解"
         },
@@ -980,7 +1014,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-data-engine",
+          "id": "sec-5-stage4-v4-data-engine",
           "level": 2,
           "text": "資料鑑識與 V4.0 訓練資料引擎：抓出 34 支假 30FPS 幻燈片並建立六大黃金分片"
         },
@@ -1081,7 +1115,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s5-arch",
+          "id": "sec-6-stage5-v4-architecture",
           "level": 2,
           "text": "V4.0 四大架構升級：從根本解開 Gate A 慣性捷徑與單步抖動"
         },
@@ -1150,6 +1184,44 @@
           "takeaway": "真實遊戲世界的經濟與規則細節，永遠需要熟悉遊戲的人類設計者把關，才不會讓代理在錯誤假設上過度優化。"
         },
         {
+          "type": "heading",
+          "id": "sec-6-stage5-strengthening-levers",
+          "level": 2,
+          "text": "如何強化下一代訓練模型？V4.0 五大高槓桿升級方案"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "title": "直接對應 V3.3 實測瓶頸與 models_v40.py 實作的五大強化槓桿",
+          "items": [
+            {
+              "lead": "齊次零點因果光流分解（打破 95% 視覺慣性捷徑）",
+              "detail": "針對 V3.3 Gate A 左右反打在 `+5f` 僅差 0.236 px（真值 2.435 px）的瓶頸，在 `models_v40.py` 以 `HomogeneousActionDeltaFlowHead` 強制零動作輸入歸零（FP16 精確 0.0）並搭配水平鏡像對稱損失 `L_cf_sym`，目標推升反事實分歧 > 1.50 px。",
+              "badge": "Lever 1"
+            },
+            {
+              "lead": "H = 4 連續動作區塊（Action Chunking）＋ 時間集成平滑",
+              "detail": "一次預測未來 4 步極座標搖桿與油門／煞車 `act_chunk [B, 4, 6]` 並於推論端重疊加權平滑，徹底消除單步回歸抖動，同時透過 `act_cont = act_chunk[:, 0, :]` 100% 相容既有 CoreML 合約。",
+              "badge": "Lever 2"
+            },
+            {
+              "lead": "PS5 60 Hz 效能模式 ＋ 潔淨人駕 / Auto-SysID / 零速錨點配比",
+              "detail": "切換 60 Hz 效能模式解鎖真 60 FPS 光流並擴增至 182K 幀，混入 `policy_weight = 0` 的開迴路 S 彎識別包（專訓世界模型而不教壞策略）與靜止零速錨點 `L_zero_spd`，將 V3.3 的靜止車速偏移從 +0.173 壓低至 < 0.030。",
+              "badge": "Lever 3"
+            },
+            {
+              "lead": "兩階段解耦訓練（Phase A 純物理 → Phase B 鎖死物理專訓策略）",
+              "detail": "V3.3 聯合訓練在 Ep 04 後發生嚴重梯度拉扯（動作 MAE 續降至 0.0445，未見實撞 `AUC_hard` 卻由 0.778 跌至 0.328）。V4.0 在 `gcp_v40_step2_world_model.py` 將 Phase A（Ep 1–5 純物理）峰值以 `.eval()` 嚴格凍結（0.000000 漂移），再於 Phase B（Ep 6–14）獨立收斂策略與 12-SF 技能路由。",
+              "badge": "Lever 4"
+            },
+            {
+              "lead": "主動難例挖掘：將 Guard FSM K6 攔截日誌轉為對比 DPO 偏好對",
+              "detail": "純行為複製（BC）學不到安全負邊界；V4.0 以 `L_k6_dpo` 邊際損失直接對比「被 K6 剝離的危險神經提案」與「SF+K6 核准的安全動作」（已累積 1,691 樣本、目標 12K 幀），把護盾紀律蒸餾回神經權重。",
+              "badge": "Lever 5"
+            }
+          ]
+        },
+        {
           "type": "widget",
           "widgetId": "roadmap_v4_board",
           "title": "Stage 5（V4.0）活路線圖與互動任務看板",
@@ -1169,7 +1241,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s7-verdict-a",
+          "id": "sec-7-related-work-verdict-a",
           "level": 2,
           "text": "裁決 A（平反）：截至 2026 年底，確實沒有任何「即插即用」開源模型能直跑黑箱 PS5"
         },
@@ -1179,7 +1251,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s7-verdict-b",
+          "id": "sec-7-related-work-verdict-b",
           "level": 2,
           "text": "裁決 B（自省）：但我們確實白花了 3–4 天，重造了 8 個學界早已解掉的輪子"
         },
@@ -1270,7 +1342,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s8-human-ai",
+          "id": "sec-8-reflections-human-ai",
           "level": 2,
           "text": "人機分工的真正槓桿：Vic 做了什麼？AI Swarm 又發現了什麼？"
         },
@@ -1322,7 +1394,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s8-playbook",
+          "id": "sec-8-reflections-playbook",
           "level": 2,
           "text": "下次打造黑箱 AAA 遊戲代理：Day 0 → Day 7 黃金實戰劇本"
         },
@@ -1437,6 +1509,74 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "appendix-dataset-player",
+      "number": "A",
+      "stageTag": "附錄 A · 人類示範資料集",
+      "dateRange": "2026-12-25 實機錄製",
+      "title": "附錄 A｜人類示範錄影資料集與逐幀手把動作檢視器",
+      "subtitle": "原汁原味呈現 PS5AIStudio 串流介面的 DualSense 控制器與 L2/R2 類比壓力條，逐幀檢驗人類怎麼轉彎、控油門與重煞",
+      "leadSummary": "為了讓讀者與開發者直觀看見「我們到底餵了什麼樣的原始資料給世界模型訓練」，本附錄公開真實人類透過 USB-C DualSense 接管錄製的示範資料集結構，並提供支援鍵盤單幀步進（← / →）與即時按鍵／類比壓力條同步的互動檢視器。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "appendix-dataset-schema",
+          "level": 2,
+          "text": "資料集檔案結構（frames.mp4 ＋ actions.jsonl ＋ meta.json）與時間軸鑑識"
+        },
+        {
+          "type": "paragraph",
+          "text": "本附錄範例取自 2026 年 12 月 25 日錄製的實機人類駕駛示範包 `20261225_170626_GTA6示範_1706_開車`（共 2,262 幀、100% 實體手把輸入）。每個示範包由三個核心檔案組成：`frames.mp4`（零 HUD 原始畫面）、`actions.jsonl`（逐幀寫入 19 維 DualSense 動作向量 `left_x, left_y, right_x, right_y, r2_throttle, l2_brake` 與 13 顆按鍵狀態、`monotonicNs` 系統單調時戳及 `humanTakeover` 旗標）與 `meta.json`（錄影中繼資料）。我們在法證核對時也特別處理了一個重要細節：`frames.mp4` 封裝標頭以 50.0 fps 寫入，而真實 `monotonicNs` 牆鐘跨度為 76.085 秒（實質約 29.73 fps，與 76.24 秒音軌一致）；因此我們嚴格依影格索引 `frameIndex` 切出純人類駕駛精華（剔除末端 1850..2261 的賣車選單幀），重標為真實 1× 速度的 30.0 fps 短 GOP（`-g 2`）串流影片，確保每個播放畫面 `k` 與 `actions.jsonl[startFrame + k]` 達到 **100% 逐幀零誤差對齊**。"
+        },
+        {
+          "type": "table",
+          "id": "tbl-appendix-clips",
+          "caption": "表 7：附錄 A 兩段精選 100% 人類實駕精華片段統計（1:1 逐幀同步，短 GOP 支援瞬間單幀步進）",
+          "layout": "wide",
+          "headers": [
+            "精華片段",
+            "影格區間與長度",
+            "大幅轉向佔比",
+            "L2 重煞幀數",
+            "代表性操控看點"
+          ],
+          "rows": [
+            [
+              "人類示範 A｜市中心陽光大道",
+              "Frames 50–699（650 幀 · 21.67 秒 @ 30fps）",
+              "35.5%（231 幀）",
+              "13 幀（峰值 100%）",
+              "右閃銀色跑車、橋下 R2 100% 全油門衝刺、路口重煞、交通錐連續 S 彎"
+            ],
+            [
+              "人類示範 B｜高架重煞與後巷貨車",
+              "Frames 1000–1649（650 幀 · 21.67 秒 @ 30fps）",
+              "45.4%（295 幀）",
+              "92 幀（4 段獨立煞車）",
+              "高架跟車重煞、帶煞右轉閃白車、58 幀滿舵急切進巷、狹巷繞閃紅白貨車"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "appendix-frame-player",
+          "level": 2,
+          "text": "逐幀影片播放與 PS5AIStudio DualSense 同步控制器檢視器"
+        },
+        {
+          "type": "paragraph",
+          "text": "下方播放器完整還原 `PS5AIStudio` 串流介面的 DualSense 控制器視覺規格（含類比搖桿即時座標軌跡、按鍵發光狀態，以及獨立的 `R2` 油門綠條與 `L2` 煞車紅條）。點擊播放器後可使用鍵盤 `←` / `→` 逐幀前後檢查（搭配 `Shift` 跳 10 幀、`Space` 播放／暫停），或直接點擊下方時間軸上的橘色高亮事件點瞬間跳轉至關鍵過彎與重煞幀！"
+        },
+        {
+          "type": "widget",
+          "widgetId": "appendix_dataset_player",
+          "id": "w-appendix-dataset-player",
+          "title": "附錄 A 互動檢視器：人類駕駛示範逐幀播放 × PS5AIStudio DualSense 同步動作面板",
+          "subtitle": "支援 0.1×–1× 慢動作、單幀前後步進（-10f / -1f / +1f / +10f）、完整 DualSense 按鍵與 L2/R2 壓力條同步，以及 10 個關鍵操控時間軸書籤。",
+          "layout": "wide"
         }
       ]
     }
@@ -1742,7 +1882,7 @@
   ],
   "acknowledgments": {
     "heading": "致謝與引用方式",
-    "text": "本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 36 項精選 Google Drive 實機影音證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。",
+    "text": "本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 40 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。",
     "citationHeading": "引用本互動研究報告（BibTeX）",
     "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
   },

@@ -232,6 +232,7 @@ export type InteractiveWidgetId =
   | 'latency_simulator'
   | 'stage1_stitched_arch'
   | 'model_paradigm_race'
+  | 'training_pipeline_lab'
   | 'world_model_explorer'
   | 'stage2_dual_lane_arch'
   | 'convergence_comparator'
@@ -242,7 +243,8 @@ export type InteractiveWidgetId =
   | 'stage4_objective_flywheel'
   | 'sprint_scoreboard_table'
   | 'literature_audit_matrix'
-  | 'roadmap_v4_board';
+  | 'roadmap_v4_board'
+  | 'appendix_dataset_player';
 
 export interface WidgetBlock {
   type: 'widget';

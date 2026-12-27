@@ -154,6 +154,12 @@
       "leadSummary": "Most intuition about game AI is anchored on Atari DQN, AlphaStar, or Minecraft Voyager. Controlling GTA VI over PS5 Remote Play sits at the punishing intersection of real-world autonomous driving, desktop GUI automation, and embedded real-time robotics—stripped of every shortcut each individual field relies on.",
       "blocks": [
         {
+          "type": "heading",
+          "id": "sec-1-problem-pomdp-physics",
+          "level": 2,
+          "text": "Black-Box Real-Time POMDP & Two Hard Physical Laws"
+        },
+        {
           "type": "paragraph",
           "text": "Formally, our agent operates in a **Black-Box Real-Time Partially Observable Markov Decision Process (POMDP)**. At time $t$, the sole observation available from a retail PlayStation 5 is a lossy H.264-compressed RGB stream $\\mathbf{o}_t \\in \\mathbb{R}^{H \\times W \\times 3}$ decoded via local LAN `libchiaki`, and the sole actuation channel is a 19-DoF DualSense controller vector $\\mathbf{a}_t$ (analog sticks LX, LY, RX, RY, analog triggers R2, L2, and discrete buttons). There is zero RAM inspection, zero engine coordinate or velocity API, zero programmatic `env.reset()`, and zero ability to pause game physics during inference [@sima2024; @cradle2024].",
           "sidenote": {
@@ -253,6 +259,12 @@
           ]
         },
         {
+          "type": "heading",
+          "id": "sec-1-problem-six-walls",
+          "level": 2,
+          "text": "The Six Structural Walls Governing Black-Box Console AI"
+        },
+        {
           "type": "list",
           "style": "numbered",
           "title": "The Six Structural Walls Governing Our 10-Day Engineering Arc",
@@ -302,7 +314,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s1-chiaki",
+          "id": "sec-2-stage1-libchiaki",
           "level": 2,
           "text": "From Window Scraping to Native libchiaki on Day 1"
         },
@@ -329,7 +341,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s1-telemetry",
+          "id": "sec-2-stage1-cloud-wall",
           "level": 2,
           "text": "Empirical Latency & Contention Breakdown Across 34,712 Telemetry Events"
         },
@@ -499,7 +511,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s2-intuition",
+          "id": "sec-3-stage2-vision-training",
           "level": 2,
           "text": "Intuitive Architecture: How Vision Encoder and World Model Actually Cooperate"
         },
@@ -522,6 +534,24 @@
           "id": "w-model-paradigm-race",
           "title": "Proportional-Time Paradigm Race: Old Stitched Pipeline (2,951 ms) vs. Unified Vision + World Model (4.42 ms)",
           "subtitle": "Hit Replay Race to feel the 667× latency gap on a proportional timeline, and toggle Training (8-head distillation + pixel decode) vs. Deploy (stripped 0.00 ms ANE) to inspect why each head strengthens z_wm.",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-3-stage2-training-lab",
+          "level": 2,
+          "text": "End-to-End 4-Stage Visual Training Lab: Depth & SemSeg Are Trained in Stage 1 (25 Real Samples)"
+        },
+        {
+          "type": "paragraph",
+          "text": "To answer a foundational design question explicitly: **YES — monocular depth (distilled from offline 335M DepthAnythingV2-Large via a 3D-masked 5-scale DPT neck) and 8-class semantic segmentation (SegFormer-B0/B2) are trained directly inside Stage 1-A alongside No-Skip RGB pixel reconstruction (`SharedLatentDecoderV3`, 3.58M), YOLO11n detection, and MobileCLIP-S1.** Rather than rendering opaque latent heatmaps, attaching the trained RGB and Depth decoders to `z_wm` lets us visually audit representation sharpness across 25 real validation samples (day, night, water, obstacles, driving). Stage 1-B then freezes the Stage 1-A backbone bit-exact for 6 epochs to tune state/QTE heads (`on_foot` F1 jumps 0.4895 → 0.7711), before stripping teachers and the 3.58M RGB decoder to 0.00 ms at CoreML export."
+        },
+        {
+          "type": "widget",
+          "widgetId": "training_pipeline_lab",
+          "id": "w-training-pipeline-lab",
+          "title": "Interactive Visual Training Pipeline Lab: Labeling → Training → Multi-Horizon → Runtime Assembly (25 Real Samples)",
+          "subtitle": "Step through real decoded RGB, Depth, and SemSeg outputs across 25 unseen samples (day/night/water/obstacles/driving) and toggle V2.0 vs. V2.2 across all 4 training-to-runtime stages plus 5 V4.0 strengthening levers.",
           "layout": "wide"
         },
         {
@@ -588,7 +618,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s2-contamination",
+          "id": "sec-3-stage2-label-contamination",
           "level": 2,
           "text": "Label Contamination Forensics: Why Did Overall Performance Still Surge?"
         },
@@ -677,7 +707,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s3-v30-v31",
+          "id": "sec-4-stage3-v30-v31-cleaning",
           "level": 2,
           "text": "V3.0 No-Skip Pixel Manifold & V3.1 USD 0 125K Forensic Cleaning"
         },
@@ -696,9 +726,13 @@
         },
         {
           "type": "heading",
-          "id": "h-s3-flow-physrisk",
+          "id": "sec-4-stage3-risk-labeling-multihorizon",
           "level": 2,
           "text": "Key Innovations: +1/+5/+10 Multi-Horizon, Explicit Optical Flow-Warp & 11D Exogenous PhysRisk"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tracing the full **Offline Auto-Labeling → RoPE World Model Training → Multi-Horizon Scaling → CoreML Assembly** pipeline clarifies why V3.3 generalized: (1) **Zero-hand-label offline physics tags** anchor 132 verified physical impact frames (`impact_anchor = 1.000`) on real `monotonicNs` timestamps with a 2.0 s backward steep Sigmoid TTC ramp ($k=5.5, \\text{mid}=0.90\\text{ s}$, plus speed×depth maneuver risk capped at 0.78, yielding 10.9× steer and 10.6× brake separation), paired with OpenCV `DISOpticalFlow` `+1f/+5f/+10f` backward displacement caches, 6D upper-hood `depth_cue` extracted directly from frozen student `VisionV31` (zero teacher-student shift), and RX-yaw-cancelled `ego_speed_gt` ($r = 0.967$); (2) **Multi-horizon loss weights** combine `24 / 16 / 10` flow losses with `3.0 / 2.5 / 0.0` sharp `L1+MSGrad` warp losses (dropping `+10f` pixel MSE completely to prevent gray blur) plus unbiased temperature calibration (`T_risk = 0.45`, NLL 0.5247 → 0.4653); and (3) **Zero-cost deploy** strips `+5f/+10f` branches at CoreML export for 0.00 ms runtime overhead."
         },
         {
           "type": "paragraph",
@@ -758,7 +792,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s3-fsm",
+          "id": "sec-4-stage3-control-hierarchy",
           "level": 2,
           "text": "Full 5-Tier Control Hierarchy (Goal → S2/S1 → Vision/WM → SF & GF → DualSense), SF vs. GF & 24-Node Call Graph"
         },
@@ -886,7 +920,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s4-tugofwar",
+          "id": "sec-5-stage4-hybrid-tugofwar",
           "level": 2,
           "text": "The 17:26 Overpass Pillar Incident: Ending Hybrid Policy Tug-of-War"
         },
@@ -908,7 +942,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-objective",
+          "id": "sec-5-stage4-s15-objective",
           "level": 2,
           "text": "The Anti-Hacking Objective Function S15 & 1 Hz Vitality Sparkline V(t)"
         },
@@ -955,7 +989,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-sprint",
+          "id": "sec-5-stage4-12hr-sprint",
           "level": 2,
           "text": "12-Hour Sprint (Epochs 01–12): Catching Reward Hacking & Climbing Out of the Trough"
         },
@@ -980,7 +1014,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s4-data-engine",
+          "id": "sec-5-stage4-v4-data-engine",
           "level": 2,
           "text": "Video Forensics & the V4.0 DAgger Data Engine: Catching 34 Fake-30FPS Slideshows"
         },
@@ -1081,7 +1115,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s5-arch",
+          "id": "sec-6-stage5-v4-architecture",
           "level": 2,
           "text": "V4.0 Architecture Upgrades: Solving Gate A Causality & Action Jitter by Construction"
         },
@@ -1150,6 +1184,44 @@
           "takeaway": "Real open-world game mechanics always demand a human designer who actually understands the game so agents never over-optimize wrong assumptions."
         },
         {
+          "type": "heading",
+          "id": "sec-6-stage5-strengthening-levers",
+          "level": 2,
+          "text": "How to Strengthen Next-Generation Training: 5 High-Leverage V4.0 Upgrades"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "title": "Five Code-Grounded Training Levers Addressing Every V3.3 Bottleneck",
+          "items": [
+            {
+              "lead": "Homogeneous Zero-at-Zero Causal Flow Decomposition (Breaking 95% Visual Inertia)",
+              "detail": "Directly solves V3.3 Gate A's 0.236 px lateral shift (vs. 2.435 px GT) using `HomogeneousActionDeltaFlowHead` in `models_v40.py` (exact 0.0 at zero action in FP16) plus horizontal-flip symmetry `L_cf_sym`, targeting > 1.50 px steering divergence.",
+              "badge": "Lever 1"
+            },
+            {
+              "lead": "H = 4 Continuous Action Chunking + Temporal Ensembling",
+              "detail": "Predicts `act_chunk [B, 4, 6]` across 4 future steps with runtime overlap blending to eliminate step-to-step steering jitter while keeping `act_cont = act_chunk[:, 0, :]` drop-in compatible with Swift/CoreML.",
+              "badge": "Lever 2"
+            },
+            {
+              "lead": "PS5 60 Hz Performance Mode + Balanced Gold / Auto-SysID / Zero-Speed Anchors",
+              "detail": "Unlocks true 60 FPS optical flow toward 182K frames, pairing `policy_weight = 0` S-curve SysID packs (training dynamics without teaching weaving) with stationary `L_zero_spd` anchors to cut idle `egoSpeed` bias from +0.173 to < 0.030.",
+              "badge": "Lever 3"
+            },
+            {
+              "lead": "Two-Phase Decoupled Training (Phase A Pure Physics → Phase B Frozen-Physics Policy)",
+              "detail": "Eliminates V3.3's post-Ep-04 gradient tug-of-war (where Action MAE improved to 0.0445 while unseen `AUC_hard` dropped 0.778 → 0.328) by freezing peak Phase A physics strictly in `.eval()` (0.000000 drift) during Phase B policy/router convergence.",
+              "badge": "Lever 4"
+            },
+            {
+              "lead": "Active Hard-Example Mining: Guard FSM K6 Veto Logs as Contrastive DPO Pairs",
+              "detail": "Pure BC lacks negative preference boundaries; `L_k6_dpo` contrasts K6-vetoed unsafe neural proposals against K6-approved safe actions (1,691 preview samples harvested toward a 12K target) to distill shield safety back into neural weights.",
+              "badge": "Lever 5"
+            }
+          ]
+        },
+        {
           "type": "widget",
           "widgetId": "roadmap_v4_board",
           "title": "Stage 5 (V4.0) Living Roadmap & Interactive Task Board",
@@ -1169,7 +1241,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s7-verdict-a",
+          "id": "sec-7-related-work-verdict-a",
           "level": 2,
           "text": "Verdict A (Validation): Through Late 2026, No Off-the-Shelf Drop-In Model Works on Black-Box PS5"
         },
@@ -1179,7 +1251,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s7-verdict-b",
+          "id": "sec-7-related-work-verdict-b",
           "level": 2,
           "text": "Verdict B (Candid Self-Critique): 8 Mature Off-the-Shelf Methods That Would Have Saved 3–4 Days"
         },
@@ -1270,7 +1342,7 @@
       "blocks": [
         {
           "type": "heading",
-          "id": "h-s8-human-ai",
+          "id": "sec-8-reflections-human-ai",
           "level": 2,
           "text": "Complementary Human–AI Leverage Across 10 Days"
         },
@@ -1322,7 +1394,7 @@
         },
         {
           "type": "heading",
-          "id": "h-s8-playbook",
+          "id": "sec-8-reflections-playbook",
           "level": 2,
           "text": "Next-Time Black-Box Game Agent Playbook (Day 0 → Day 7)"
         },
@@ -1437,6 +1509,74 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "appendix-dataset-player",
+      "number": "A",
+      "stageTag": "Appendix A · Human Dataset",
+      "dateRange": "Captured Dec 25, 2026",
+      "title": "Appendix A: Human Demonstration Dataset & Frame-by-Frame Action Player",
+      "subtitle": "Inspect raw human driving demonstrations frame-by-frame alongside an authentic PS5AIStudio DualSense overlay and L2/R2 analog pressure bars",
+      "leadSummary": "To make the raw training signal transparent, this standalone appendix documents our USB-C DualSense human demonstration schema and embeds a short-GOP frame-accurate video player synchronized 1:1 with PS5AIStudio's DualSense controller overlay.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "appendix-dataset-schema",
+          "level": 2,
+          "text": "Dataset Anatomy (frames.mp4 + actions.jsonl + meta.json) & Timing Forensics"
+        },
+        {
+          "type": "paragraph",
+          "text": "This appendix showcases our live Dec 25, 2026 human demonstration capture `20261225_170626_GTA6示範_1706_開車` (2,262 frames of physical USB-C DualSense driving). Each capture packs three synchronized files: `frames.mp4` (clean 0%-HUD gameplay), `actions.jsonl` (19-DoF per-frame DualSense vectors `left_x, left_y, right_x, right_y, r2_throttle, l2_brake`, 13 button flags, `monotonicNs` timestamps, and `humanTakeover`), and `meta.json`. Forensic auditing uncovered that while `actions.jsonl` aligns 1:1 by frame index with all 2,262 frames, the raw MP4 header stamped 50.0 fps whereas true `monotonicNs` wall-clock spanned 76.085 s (~29.73 fps, matching the 76.24 s audio track). We therefore sliced strictly by frame index (excluding the menu tail 1850..2261) and re-stamped true 1× 30.0 fps short-GOP (`-g 2`) clips so every video frame `k` matches `actions.jsonl[startFrame + k]` with zero drift."
+        },
+        {
+          "type": "table",
+          "id": "tbl-appendix-clips",
+          "caption": "Table 7: Summary of the Two 100% Human Driving Segments in Appendix A (1:1 Frame-Exact Short-GOP)",
+          "layout": "wide",
+          "headers": [
+            "Segment",
+            "Frames & Duration",
+            "Heavy Steer %",
+            "L2 Brake Frames",
+            "Signature Control Highlights"
+          ],
+          "rows": [
+            [
+              "Human Demo A — Sunlit Boulevard",
+              "Frames 50–699 (650f · 21.67 s @ 30fps)",
+              "35.5% (231f)",
+              "13f (100% peak)",
+              "Coupe overtake, R2=100% underpass sprint, full intersection brake, traffic-cone S-bend"
+            ],
+            [
+              "Human Demo B — Overpass & Alley Chicane",
+              "Frames 1000–1649 (650f · 21.67 s @ 30fps)",
+              "45.4% (295f)",
+              "92f (4 distinct events)",
+              "Overpass traffic braking, trail-brake cross-traffic turn, 58f alley dive, delivery-truck chicane"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "id": "appendix-frame-player",
+          "level": 2,
+          "text": "Frame-by-Frame Video & Authentic PS5AIStudio DualSense Action Inspector"
+        },
+        {
+          "type": "paragraph",
+          "text": "The interactive player below faithfully reproduces `PS5AIStudio`'s live DualSense controller overlay—complete with analog stick dot trails, active face/shoulder button highlights, and dedicated `R2` throttle (green) and `L2` brake (red) analog pressure bars. Focus the player to step single frames via `←` / `→` (`Shift` for ±10 frames, `Space` to play/pause), or click any event marker on the synchronized steering/throttle/brake timeline."
+        },
+        {
+          "type": "widget",
+          "widgetId": "appendix_dataset_player",
+          "id": "w-appendix-dataset-player",
+          "title": "Appendix A Inspector: Frame-by-Frame Human Driving × Authentic PS5AIStudio DualSense Overlay",
+          "subtitle": "0.1×–1× slow motion, instant single-frame stepping (-10f / -1f / +1f / +10f), synchronized DualSense sticks + L2/R2 analog pressure bars, and 10 clickable driving telemetry bookmarks.",
+          "layout": "wide"
         }
       ]
     }
@@ -1742,7 +1882,7 @@
   ],
   "acknowledgments": {
     "heading": "Acknowledgments & Citation",
-    "text": "Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 36 curated Google Drive video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.",
+    "text": "Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 40 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.",
     "citationHeading": "Cite This Report (BibTeX)",
     "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
   },

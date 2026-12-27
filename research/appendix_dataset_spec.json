@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-27T09:30:00+08:00",
+  "provenance": "UI spec extracted directly from PS5AIStudio/Sources/PS5GeminiAgent/Native/NativeStudioView.swift (DualSenseControllerView, AnalogStickPad), WorldModelV3DashboardView.swift (V3Palette, V3S0ControlAndFSMCard, V3SingleTriggerBar), and WebControllerAPI.swift. Dataset audited directly from PS5AIStudio_Datasets/20261225_170626_GTA6示範_1706_開車/.",
+  "dualsenseUiSpec": {
+    "sourceFiles": [
+      "PS5AIStudio/Sources/PS5GeminiAgent/Native/NativeStudioView.swift (L1016-1239)",
+      "PS5AIStudio/Sources/PS5GeminiAgent/Native/WorldModelV3DashboardView.swift (L308-325, L1936-2165)",
+      "PS5AIStudio/Sources/PS5GeminiAgent/Native/WebControllerAPI.swift (L10-50)"
+    ],
+    "palette": {
+      "rootBackground": "#0B0F17",
+      "cardSurface": "#111724",
+      "controllerBodyBg": "#182133",
+      "controllerBodyBorder": "rgba(255, 255, 255, 0.12)",
+      "canvasWell": "#090C13",
+      "idleButtonBg": "rgba(255, 255, 255, 0.10)",
+      "idleFaceBg": "rgba(0, 0, 0, 0.45)",
+      "idleTouchpadBg": "rgba(0, 0, 0, 0.55)",
+      "dpadActiveBg": "#32D7EE",
+      "dpadActiveText": "#000000",
+      "l1r1ActiveBg": "#0A84FF",
+      "l2r2BumperActiveBg": "#AF52DE",
+      "r2ThrottleBarColor": "#30D158",
+      "l2BrakeBarColor": "#FF453A",
+      "rawS0TickColor": "#AF52DE",
+      "stickRingMovedColor": "#32D7EE",
+      "stickVectorLineColor": "#32D7EE",
+      "stickKnobIdleBg": "rgba(142, 142, 147, 0.50)",
+      "stickKnobMovedBg": "#0A84FF",
+      "stickPressedBg": "#FF3B30",
+      "faceColors": {
+        "triangle": "#30D158",
+        "square": "#FF375F",
+        "circle": "#FF453A",
+        "cross": "#0A84FF"
+      }
+    },
+    "layoutGeometry": {
+      "shellPaddingPx": {
+        "x": 14,
+        "y": 9
+      },
+      "shellCornerRadiusPx": 16,
+      "shoulderRowGapPx": 112,
+      "shoulderButtonSizePx": {
+        "w": 34,
+        "h": 18,
+        "radius": 5,
+        "glowRadius": 6
+      },
+      "mainRowGapPx": 14,
+      "dpadButtonSizePx": {
+        "w": 24,
+        "h": 21,
+        "radius": 5,
+        "glowRadius": 6
+      },
+      "analogStickPad": {
+        "outerSizePx": 52,
+        "knobSizePx": 24,
+        "maxOffsetRadiusPx": 15,
+        "movedThresholdMag": 0.05,
+        "vectorLineWidthPx": 2.2,
+        "knobGlowRadiusPx": 6,
+        "angleReadoutFormat": "L:<deg360> deg or L neutral / L3 pressed"
+      },
+      "touchpad": {
+        "w": 72,
+        "h": 32,
+        "radius": 6,
+        "borderColor": "rgba(10, 132, 255, 0.50)"
+      },
+      "miniButtons": [
+        "PS",
+        "FOCUS",
+        "OPT"
+      ],
+      "faceButton": {
+        "diameterPx": 26,
+        "strokeWidthPx": 1.5,
+        "glowRadiusPx": 8,
+        "diamondColGapPx": 18
+      },
+      "analogTriggerBars": {
+        "placement": "Directly beneath DualSenseControllerView (HStack spacing 10px)",
+        "barHeightPx": 10,
+        "cornerRadiusPx": 4,
+        "fillOpacity": 0.85,
+        "bars": [
+          {
+            "id": "r2",
+            "label_zh": "R2 油門",
+            "label_en": "R2 Throttle",
+            "colorHex": "#30D158",
+            "range": [
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "l2",
+            "label_zh": "L2 煞車",
+            "label_en": "L2 Brake",
+            "colorHex": "#FF453A",
+            "range": [
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "activeBumperThreshold": 0.08
+      }
+    },
+    "axisAndButtonConventions": {
+      "lx": "-1.0 (full left) to +1.0 (full right)",
+      "ly": "-1.0 (up/forward) to +1.0 (down/back)",
+      "rx": "-1.0 (camera left) to +1.0 (camera right)",
+      "ry": "-1.0 (camera up) to +1.0 (camera down)",
+      "r2": "0.0 (released) to 1.0 (full throttle)",
+      "l2": "0.0 (released) to 1.0 (full brake/reverse)",
+      "actionVector19Order": [
+        "left_x",
+        "left_y",
+        "right_x",
+        "right_y",
+        "r2_throttle",
+        "l2_brake",
+        "cross",
+        "circle",
+        "square",
+        "triangle",
+        "l1",
+        "r1",
+        "l3",
+        "r3",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right",
+        "options"
+      ]
+    }
+  },
+  "humanDatasetAudit": {
+    "inventoryCheck_zh": "清點本地 PS5AIStudio_Datasets/ 與 PS5AIStudio/datasets/：目前本地留存之最新完整人類駕駛示範資料集為 20261225_170626_GTA6示範_1706_開車（先前 Dec 17-23 示範包已完成 V3.1/V4.0 分片打包並歸檔至雲端）。",
+    "inventoryCheck_en": "Audited local PS5AIStudio_Datasets/ and PS5AIStudio/datasets/: 20261225_170626_GTA6示範_1706_開車 is the active local human demonstration dataset (earlier Dec 17-23 human packs were packed into V3.1/V4.0 shards and archived to Drive).",
+    "datasetFolderName": "20261225_170626_GTA6示範_1706_開車",
+    "datasetId": "e2880d94",
+    "title": "GTA6示範_1706_開車",
+    "category": "in_vehicle",
+    "createdAtISO": "2026-12-25T09:06:26Z",
+    "files": {
+      "metaJson": {
+        "sizeBytes": 669,
+        "declaredFps": 30,
+        "declaredFrameCount": 2262,
+        "declaredDurationSec": 45.24,
+        "declaredInterventionFrames": 1933
+      },
+      "actionsJsonl": {
+        "sizeBytes": 611931,
+        "rowCount": 2262,
+        "fields": [
+          "action",
+          "buttonsBitmask",
+          "frameIndex",
+          "humanKeys",
+          "humanTakeover",
+          "jevActivity",
+          "jevRoute",
+          "monotonicNs",
+          "scene",
+          "speedProxy",
+          "timestampSec"
+        ],
+        "actionDim": 19
+      },
+      "framesMp4": {
+        "sizeBytes": 26677468,
+        "codec": "h264",
+        "width": 640,
+        "height": 360,
+        "videoFrames": 2262,
+        "headerFps": 50.0,
+        "videoStreamDurationSec": 45.24,
+        "audioStreamDurationSec": 76.24
+      }
+    },
+    "criticalTimingAudit": {
+      "finding_zh": "關鍵時間軸核驗發現：actions.jsonl 共 2,262 列（frameIndex 0..2261）與 frames.mp4 全部 2,262 幀嚴格 1:1 對應。但 frames.mp4 封裝標頭以 50.0 fps 寫入（顯示 45.24 秒），而實際錄製的真實牆鐘 monotonicNs 跨度為 76.085 秒（實際約 29.73 fps，與 meta.json 的 fps=30 及 76.24 秒音軌一致）。",
+      "finding_en": "Critical timing audit: actions.jsonl (2,262 rows, frameIndex 0..2261) aligns strictly 1:1 with frames.mp4's 2,262 video frames. However, the MP4 video header stamps 50.0 fps (45.24s nominal) whereas real wall-clock monotonicNs spans 76.085s (~29.73 fps, matching meta.json fps=30 and the 76.24s audio track).",
+      "extractionGuidanceForMediaCurator": "Extract strictly by frame index range [startFrame..endFrame] and re-stamp at 30.0 fps real-time with short GOP (-g 2, h264, yuv420p, -movflags +faststart, 1280x720) so playback runs at true 1x human driving speed (~21.67s for 650 frames) and output video frame k maps 100% 1:1 to actions.jsonl[startFrame + k]!",
+      "activeDrivingFrameSpan": [
+        0,
+        1849
+      ],
+      "excludedMenuTailSpan": [
+        1850,
+        2261
+      ],
+      "excludedReason_zh": "frameIndex 1850..2261 為進入 Pay 'n' Spray 賣車選單（dpad_down / cross）與離場步行段，嚴格排除以確保附錄影片 100% 為純人類駕駛。",
+      "excludedReason_en": "frameIndex 1850..2261 covers the Pay 'n' Spray sell menu (dpad_down / cross) and post-sale walkout; strictly excluded so appendix clips showcase 100% continuous human driving."
+    },
+    "selectedClips": [
+      {
+        "id": "vid_appendix_human_drive_a",
+        "label_zh": "人類示範 A｜市中心陽光大道高速過彎與交通錐 S 彎",
+        "label_en": "Human Demo A | Sunlit Downtown Boulevard Curves & Traffic-Cone S-Bend",
+        "summary_zh": "650 幀（30fps 實時 21.67 秒）完整 100% 人類接管駕駛：展現右轉超車閃避銀色跑車、全油門 R2=1.00 衝刺高架橋下、路口 L2 滿煞車進彎，以及連續大幅度左右擺舵切過橘色交通錐 S 彎。",
+        "summary_en": "650 frames (21.67s at 30fps real-time) of 100% continuous human driving: right-turn overtake around a silver coupe, sustained R2=1.00 underpass sprint, full L2 intersection brake entry, and sweeping S-curves past orange traffic cones.",
+        "frameCount": 650,
+        "startFrame": 50,
+        "endFrame": 699,
+        "sourceStartSec50fps": 1.0,
+        "sourceEndSec50fps": 13.98,
+        "realWallDurationSec": 22.43,
+        "recommendedPlaybackFps": 30,
+        "playbackDurationAt30fpsSec": 21.67,
+        "humanTakeoverPct": 100.0,
+        "strongSteerFrames": 231,
+        "strongSteerPct": 35.5,
+        "brakeFramesL2Gt01": 13,
+        "maxBrakeL2": 1.0,
+        "throttleFramesR2Gt05": 425,
+        "meanAbsLx": 0.353,
+        "meanR2": 0.644,
+        "meanL2": 0.018,
+        "notableEvents": [
+          {
+            "relFrame": 62,
+            "srcFrame": 112,
+            "tAt30fpsSec": 2.07,
+            "label_zh": "急右轉閃避銀色跑車 (LX +1.00)",
+            "label_en": "Sharp Right Turn Past Silver Coupe (LX +1.00)",
+            "cue": "lx=+1.00, r2=0.25"
+          },
+          {
+            "relFrame": 220,
+            "srcFrame": 270,
+            "tAt30fpsSec": 7.33,
+            "label_zh": "高架橋下全油門直道衝刺 (R2 100%)",
+            "label_en": "Full-Throttle Underpass Straight Sprint (R2 100%)",
+            "cue": "r2=1.00 sustained"
+          },
+          {
+            "relFrame": 376,
+            "srcFrame": 426,
+            "tAt30fpsSec": 12.53,
+            "label_zh": "路口重踩 L2 煞車減速 (L2 100%)",
+            "label_en": "Intersection Full L2 Brake Entry (L2 100%)",
+            "cue": "l2=1.00 peak"
+          },
+          {
+            "relFrame": 470,
+            "srcFrame": 520,
+            "tAt30fpsSec": 15.67,
+            "label_zh": "橘色交通錐急左彎微調油門 (LX -1.00)",
+            "label_en": "Traffic-Cone Left Hairpin w/ Throttle Feathering (LX -1.00)",
+            "cue": "lx=-1.00, r2=0.28"
+          },
+          {
+            "relFrame": 605,
+            "srcFrame": 655,
+            "tAt30fpsSec": 20.17,
+            "label_zh": "林蔭大道高速右彎拉滿出彎 (LX +1.00 / R2 78%)",
+            "label_en": "High-Speed Palm Boulevard Right Sweep (LX +1.00 / R2 78%)",
+            "cue": "lx=+1.00, r2=0.78"
+          }
+        ]
+      },
+      {
+        "id": "vid_appendix_human_drive_b",
+        "label_zh": "人類示範 B｜高架下重煞閃車、狹窄後巷貨車 S 繞行",
+        "label_en": "Human Demo B | Overpass Hard Braking, Cross-Traffic & Tight Alley Truck Chicane",
+        "summary_zh": "650 幀（30fps 實時 21.67 秒）高強度都市操控：包含 4 段鮮明的 L2 滿載煞車（92 幀煞車，讓 L2 壓力條四度完整亮起）與 45.4% 大幅度轉向——從高架橋下重煞跟車、閃避橫向白車與冰淇淋車，一路急切進入狹窄後巷精準繞過停放貨車。",
+        "summary_en": "650 frames (21.67s at 30fps real-time) of technical urban driving featuring 4 distinct full L2 braking events (92 brake frames lighting up the L2 bar) and 45.4% heavy steering: overpass traffic braking, cross-traffic & ice-cream truck avoidance, and a precision narrow-alley delivery-truck chicane.",
+        "frameCount": 650,
+        "startFrame": 1000,
+        "endFrame": 1649,
+        "sourceStartSec50fps": 20.0,
+        "sourceEndSec50fps": 32.98,
+        "realWallDurationSec": 20.11,
+        "recommendedPlaybackFps": 30,
+        "playbackDurationAt30fpsSec": 21.67,
+        "humanTakeoverPct": 100.0,
+        "strongSteerFrames": 295,
+        "strongSteerPct": 45.4,
+        "brakeFramesL2Gt01": 92,
+        "maxBrakeL2": 1.0,
+        "throttleFramesR2Gt05": 257,
+        "meanAbsLx": 0.445,
+        "meanR2": 0.389,
+        "meanL2": 0.135,
+        "notableEvents": [
+          {
+            "relFrame": 21,
+            "srcFrame": 1021,
+            "tAt30fpsSec": 0.7,
+            "label_zh": "高架橋下重踩 L2 跟車急煞 (L2 100%)",
+            "label_en": "Overpass Heavy L2 Traffic Braking (L2 100%)",
+            "cue": "l2=1.00 (39f span)"
+          },
+          {
+            "relFrame": 105,
+            "srcFrame": 1105,
+            "tAt30fpsSec": 3.5,
+            "label_zh": "帶煞右轉閃避橫向白車 (L2 100% + LX +1.00)",
+            "label_en": "Trail-Brake Right Turn Past White Cross-Traffic (L2 100% + LX +1.00)",
+            "cue": "l2=1.00, lx=+1.00"
+          },
+          {
+            "relFrame": 292,
+            "srcFrame": 1292,
+            "tAt30fpsSec": 9.73,
+            "label_zh": "入巷前點煞急左切 (L2 100% -> LX -1.00 持續 58 幀)",
+            "label_en": "Alley-Entry Brake & 58-Frame Full Left Dive (L2 100% -> LX -1.00)",
+            "cue": "l2=1.00 -> lx=-1.00"
+          },
+          {
+            "relFrame": 378,
+            "srcFrame": 1378,
+            "tAt30fpsSec": 12.6,
+            "label_zh": "反打右滿舵回正進狹巷 (LX +1.00)",
+            "label_en": "Full Right Counter-Steer Into Narrow Alley (LX +1.00)",
+            "cue": "lx=+1.00, r2=0.37"
+          },
+          {
+            "relFrame": 484,
+            "srcFrame": 1484,
+            "tAt30fpsSec": 16.13,
+            "label_zh": "狹巷重煞左閃紅白貨車 (L2 100% + LX -1.00)",
+            "label_en": "Tight Alley Brake + Left Squeeze Past Delivery Truck (L2 100% + LX -1.00)",
+            "cue": "l2=1.00, lx=-1.00"
+          }
+        ]
+      }
+    ]
+  }
+}

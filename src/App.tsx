@@ -25,12 +25,15 @@ import roadmapRaw from '@data/roadmap_v4.json';
 import type { MediaItem, PaperDocument, RoadmapV4Data } from './types/paper';
 import { useApp } from './utils/i18n';
 import {
+  loadAppendixDatasetSpec,
   loadExplorableChartsData,
   loadFsmHierarchyData,
   loadLiteratureData,
   loadMediaManifest,
   loadMetricsData,
   loadMetricsRaw,
+  loadTrainingPipelineSpec,
+  loadTrainingSamplesManifest,
   loadVisualCompareManifest,
 } from './utils/researchData';
 import { LatexEquation, RichText } from './components/MathText';
@@ -53,6 +56,9 @@ export const App: React.FC = () => {
   const fsmHierarchyData = useMemo(() => loadFsmHierarchyData(), []);
   const explorableChartsData = useMemo(() => loadExplorableChartsData(), []);
   const visualCompareManifest = useMemo(() => loadVisualCompareManifest(), []);
+  const trainingPipelineSpec = useMemo(() => loadTrainingPipelineSpec(), []);
+  const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
+  const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
   const literatureData = useMemo(() => loadLiteratureData(), []);
   const mediaData = useMemo(() => loadMediaManifest(), []);
 
@@ -63,6 +69,83 @@ export const App: React.FC = () => {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
   const [copiedBib, setCopiedBib] = useState<boolean>(false);
+  const [copiedAnchorId, setCopiedAnchorId] = useState<string | null>(null);
+  const [bookmarkToast, setBookmarkToast] = useState<string | null>(null);
+
+  const handleCopyBookmark = async (anchorId: string) => {
+    if (!anchorId) return;
+    try {
+      const url = new URL(window.location.href);
+      url.hash = anchorId;
+      window.history.replaceState({}, '', url.toString());
+      await navigator.clipboard.writeText(url.toString());
+    } catch {
+      window.location.hash = anchorId;
+    }
+    setCopiedAnchorId(anchorId);
+    setBookmarkToast(
+      lang === 'zh' ? `已複製書籤連結 #${anchorId}` : `Bookmark copied #${anchorId}`
+    );
+    window.setTimeout(() => {
+      setCopiedAnchorId((cur) => (cur === anchorId ? null : cur));
+      setBookmarkToast(null);
+    }, 2200);
+  };
+
+  // Deterministic instant scroll to #hash deep link on initial load & hashchange
+  // (re-aligns once fonts & lazy media settle unless user interacts manually)
+  useEffect(() => {
+    let userScrolled = false;
+    const markUserScroll = () => {
+      userScrolled = true;
+    };
+
+    const alignHashNow = () => {
+      const rawHash = window.location.hash?.replace(/^#/, '');
+      if (!rawHash) return;
+      const el = document.getElementById(decodeURIComponent(rawHash));
+      if (!el) return;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 86);
+      window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+    };
+
+    const onHashChange = () => {
+      userScrolled = false;
+      alignHashNow();
+      window.setTimeout(() => {
+        if (!userScrolled) alignHashNow();
+      }, 220);
+    };
+
+    window.addEventListener('wheel', markUserScroll, { passive: true });
+    window.addEventListener('touchstart', markUserScroll, { passive: true });
+    window.addEventListener('hashchange', onHashChange);
+
+    const timers: number[] = [];
+    if (window.location.hash) {
+      requestAnimationFrame(() => alignHashNow());
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!userScrolled) alignHashNow();
+        });
+      }
+      timers.push(
+        window.setTimeout(() => {
+          if (!userScrolled) alignHashNow();
+        }, 250),
+        window.setTimeout(() => {
+          if (!userScrolled) alignHashNow();
+        }, 650)
+      );
+    }
+
+    return () => {
+      window.removeEventListener('wheel', markUserScroll);
+      window.removeEventListener('touchstart', markUserScroll);
+      window.removeEventListener('hashchange', onHashChange);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   // Highlight Vic's Human Decisions mode + quick-jump stepper
   const [highlightVic, setHighlightVic] = useState<boolean>(false);
@@ -93,10 +176,18 @@ export const App: React.FC = () => {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0);
 
+      const subIds: string[] = [];
+      doc.sections.forEach((s) => {
+        subIds.push(s.id);
+        s.blocks.forEach((b) => {
+          if (b.type === 'heading' && b.id) subIds.push(b.id);
+        });
+      });
+
       const ids = [
         ...(doc.videoExplainer ? [doc.videoExplainer.id || 'sec-video-explainer'] : []),
         ...(doc.humanVsAiLedger ? [doc.humanVsAiLedger.id || 'sec-human-vs-ai'] : []),
-        ...doc.sections.map((s) => s.id),
+        ...subIds,
         ...(mediaData.items.length > 0 ? ['sec-media-cinema'] : []),
         'sec-glossary',
         'sec-references',
@@ -165,6 +256,9 @@ export const App: React.FC = () => {
             <a href="#sec-5-stage4">S4</a>
             <a href="#sec-6-stage5">V4.0</a>
             <a href="#sec-7-related-work">{t('文獻審計', 'Audit')}</a>
+            {doc.sections.some((s) => s.id === 'appendix-dataset-player') && (
+              <a href="#appendix-dataset-player">{t('附錄 A', 'App. A')}</a>
+            )}
             {mediaData.items.length > 0 && (
               <a href="#sec-media-cinema">{t('影片庫', 'Cinema')}</a>
             )}
@@ -402,20 +496,44 @@ export const App: React.FC = () => {
           {(doc.videoExplainer || doc.humanVsAiLedger) && <div className="toc-divider" />}
 
           <ul className="toc-list">
-            {doc.sections.map((sec) => (
-              <li key={sec.id}>
-                <a
-                  href={`#${sec.id}`}
-                  className={`toc-link ${activeSectionId === sec.id ? 'active' : ''}`}
-                  onClick={() => {
-                    if (window.innerWidth <= 1180) setTocOpen(false);
-                  }}
-                >
-                  <span className="toc-num">{sec.number}</span>
-                  <span>{sec.title}</span>
-                </a>
-              </li>
-            ))}
+            {doc.sections.map((sec) => {
+              const subHeadings = sec.blocks.filter(
+                (b): b is Extract<typeof b, { type: 'heading' }> => b.type === 'heading' && Boolean(b.id)
+              );
+              const isSecActive =
+                activeSectionId === sec.id || subHeadings.some((h) => h.id === activeSectionId);
+              return (
+                <li key={sec.id}>
+                  <a
+                    href={`#${sec.id}`}
+                    className={`toc-link ${isSecActive ? 'active' : ''}`}
+                    onClick={() => {
+                      if (window.innerWidth <= 1180) setTocOpen(false);
+                    }}
+                  >
+                    <span className="toc-num">{sec.number}</span>
+                    <span>{sec.title}</span>
+                  </a>
+                  {subHeadings.length > 0 && (
+                    <ul className="toc-sublist">
+                      {subHeadings.map((sub) => (
+                        <li key={sub.id}>
+                          <a
+                            href={`#${sub.id}`}
+                            className={`toc-sublink ${activeSectionId === sub.id ? 'active' : ''}`}
+                            onClick={() => {
+                              if (window.innerWidth <= 1180) setTocOpen(false);
+                            }}
+                          >
+                            {sub.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="toc-divider" />
@@ -487,13 +605,24 @@ export const App: React.FC = () => {
             >
               <div className="section-header">
                 <div className="section-kicker">
-                  <span>SECTION {section.number}</span>
+                  <span>{section.id.startsWith('appendix') ? `APPENDIX ${section.number}` : `SECTION ${section.number}`}</span>
                   {section.stageTag && <span className="section-stage-pill">{section.stageTag}</span>}
                   {section.dateRange && (
                     <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>{section.dateRange}</span>
                   )}
                 </div>
-                <h2 className="section-title">{section.title}</h2>
+                <h2 className="section-title heading-anchor-row">
+                  <span>{section.title}</span>
+                  <button
+                    type="button"
+                    className={`bookmark-btn ${copiedAnchorId === section.id ? 'copied' : ''}`}
+                    onClick={() => handleCopyBookmark(section.id)}
+                    title={t(`複製本章節書籤連結 (#${section.id})`, `Copy section permalink (#${section.id})`)}
+                    aria-label={t(`複製書籤 #${section.id}`, `Copy bookmark #${section.id}`)}
+                  >
+                    {copiedAnchorId === section.id ? '✓' : '#'}
+                  </button>
+                </h2>
                 {section.subtitle && (
                   <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.08rem', color: 'var(--accent-primary)', margin: '0 0 10px', fontWeight: 500 }}>
                     {section.subtitle}
@@ -516,11 +645,16 @@ export const App: React.FC = () => {
                   fsmHierarchyData={fsmHierarchyData}
                   explorableChartsData={explorableChartsData}
                   visualCompareManifest={visualCompareManifest}
+                  trainingPipelineSpec={trainingPipelineSpec}
+                  trainingSamplesManifest={trainingSamplesManifest}
+                  appendixDatasetSpec={appendixDatasetSpec}
                   literatureEntries={literatureData.entries}
                   literatureDecisionTree={literatureData.decisionTree}
                   literatureHydrated={literatureData.hydrated}
                   roadmapData={roadmapV4}
                   onExpandImage={setLightboxItem}
+                  onCopyBookmark={handleCopyBookmark}
+                  copiedAnchorId={copiedAnchorId}
                 />
               ))}
 
@@ -554,9 +688,20 @@ export const App: React.FC = () => {
               <div className="section-header">
                 <div className="section-kicker">
                   <FileText size={14} />
-                  <span>APPENDIX A · GLOSSARY</span>
+                  <span>APPENDIX B · GLOSSARY</span>
                 </div>
-                <h2 className="section-title">{doc.ui.glossaryHeading}</h2>
+                <h2 className="section-title heading-anchor-row">
+                  <span>{doc.ui.glossaryHeading}</span>
+                  <button
+                    type="button"
+                    className={`bookmark-btn ${copiedAnchorId === 'sec-glossary' ? 'copied' : ''}`}
+                    onClick={() => handleCopyBookmark('sec-glossary')}
+                    title={t('複製術語表書籤連結 (#sec-glossary)', 'Copy glossary permalink (#sec-glossary)')}
+                    aria-label={t('複製書籤 #sec-glossary', 'Copy bookmark #sec-glossary')}
+                  >
+                    {copiedAnchorId === 'sec-glossary' ? '✓' : '#'}
+                  </button>
+                </h2>
               </div>
 
               <div className="rail-wide media-grid cols-2" style={{ marginTop: 8 }}>
@@ -594,7 +739,18 @@ export const App: React.FC = () => {
                 <BookOpen size={14} />
                 <span>BIBLIOGRAPHY &amp; CITATION</span>
               </div>
-              <h2 className="section-title">{doc.ui.referencesHeading}</h2>
+              <h2 className="section-title heading-anchor-row">
+                <span>{doc.ui.referencesHeading}</span>
+                <button
+                  type="button"
+                  className={`bookmark-btn ${copiedAnchorId === 'sec-references' ? 'copied' : ''}`}
+                  onClick={() => handleCopyBookmark('sec-references')}
+                  title={t('複製參考文獻書籤連結 (#sec-references)', 'Copy references permalink (#sec-references)')}
+                  aria-label={t('複製書籤 #sec-references', 'Copy bookmark #sec-references')}
+                >
+                  {copiedAnchorId === 'sec-references' ? '✓' : '#'}
+                </button>
+              </h2>
             </div>
 
             <ol className="references-list">
@@ -704,6 +860,14 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Bookmark Copy Toast */}
+      {bookmarkToast && (
+        <div className="bookmark-toast" role="status" aria-live="polite">
+          <Check size={14} />
+          <span>{bookmarkToast}</span>
+        </div>
+      )}
 
       {/* Global Figure Lightbox */}
       <FigureLightbox item={lightboxItem} onClose={() => setLightboxItem(null)} />

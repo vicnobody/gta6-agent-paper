@@ -1,6 +1,6 @@
 {
-  "version": "1.2",
-  "generatedAt": "2026-12-26",
+  "version": "1.3",
+  "generatedAt": "2026-12-27",
   "releaseTag": "media-v1",
   "showcaseFolder": {
     "name": "GTA6_Agent_Paper_Public_Showcase",
@@ -12,27 +12,27 @@
     "archiveRootPrivate": true,
     "sprintRootPrivate": true,
     "onlyCuratedFilesShared": true,
-    "totalPublicFiles": 38
+    "totalPublicFiles": 40
   },
   "summary": {
-    "totalItems": 38,
-    "videoCount": 20,
+    "totalItems": 40,
+    "videoCount": 22,
     "imageCount": 18,
     "essentialVideoCount": 12,
     "byStage": {
       "1": 6,
       "2": 9,
       "3": 15,
-      "4": 8
+      "4": 10
     },
     "byCategory": {
-      "failure": 9,
       "breakthrough": 12,
-      "architecture": 7,
+      "failure": 9,
       "benchmark": 5,
-      "sprint": 5
+      "sprint": 7,
+      "architecture": 7
     },
-    "fallbackTotalSizeMB": 4.17
+    "fallbackTotalSizeMB": 4.24
   },
   "items": [
     {
@@ -1010,6 +1010,64 @@
       "duration_or_dims": "1400×1000 PNG",
       "shared_public": true,
       "featuredEssential": false
+    },
+    {
+      "id": "vid_appendix_human_drive_a",
+      "mediaType": "video",
+      "stage": 4,
+      "recommendedSection": "appendix-dataset-player",
+      "category": "sprint",
+      "fileName": "vid_appendix_human_drive_a.mp4",
+      "driveFileId": "1fCP7v7BUzB78m-knBIHHChuxC5k_5525",
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_a.mp4",
+      "embedUrl": "https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/preview",
+      "viewUrl": "https://drive.google.com/file/d/1fCP7v7BUzB78m-knBIHHChuxC5k_5525/view",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1fCP7v7BUzB78m-knBIHHChuxC5k_5525&sz=w1600",
+      "fallbackLocalPath": "media_fallback/appendix/vid_appendix_human_drive_a.jpg",
+      "title_zh": "附錄人類示範 A：市中心陽光大道高速過彎與交通錐 S 彎（逐幀同步）",
+      "title_en": "Appendix Human Demo A: Sunlit Downtown Curves & Traffic-Cone S-Bend (Frame-Synced)",
+      "caption_zh": "取自 GTA6示範_1706_開車（frame 50–699，650 幀 @ 30fps，短 GOP 逐幀步進編碼）：100% 人類接管駕駛，含右切超車、全油門高架直道、路口滿煞進彎與交通錐連續擺舵。",
+      "caption_en": "Extracted from human driving session GTA6示範_1706_開車 (frames 50–699, 650 frames @ 30fps, short-GOP frame-step encoded): 100% human takeover with coupe overtake, full-throttle sprint, hard intersection brake, and traffic-cone S-curves.",
+      "decision_note_zh": "附錄教材透明化：以 1:1 幀級同步呈現原始 PS5 畫面與 19 維手把向量，幫助讀者理解行為複製與 DAgger 訓練資料的真實訊號品質。",
+      "decision_note_en": "Dataset transparency: pairs exact video frames 1:1 with 19D DualSense action logs so readers can inspect raw behavior-cloning and DAgger supervision directly.",
+      "keyProblem_zh": "行為複製與世界模型訓練時，模型實際看到的「原始影像 + 每一幀手把類比輸入」究竟長什麼樣子？",
+      "keyProblem_en": "What do the exact frame-aligned video observations and continuous analog DualSense vectors actually look like inside a PS5 driving dataset?",
+      "highlightMoment_zh": "逐幀步進檢視 0:02 急右超車（LX +1.00）、0:07 高架下滿油門衝刺（R2 100%）、0:12 路口滿煞減速（L2 100%）與 0:15 交通錐急左彎微調油門。",
+      "highlightMoment_en": "Step frame-by-frame across 0:02 coupe overtake (LX +1.00), 0:07 full-throttle sprint (R2 100%), 0:12 full L2 intersection brake, and 0:15 cone hairpin feathering.",
+      "takeaway_zh": "驗證短 GOP（g=2）30fps 同步管線能將原檔 50fps 標頭誤差歸零，達成 1:1 幀索引無飄移對齊。",
+      "takeaway_en": "Confirms frame-index extraction at 30fps short-GOP eliminates nominal 50fps header drift for exact 1:1 frame-to-action alignment.",
+      "duration_or_dims": "00:22 · 1280×720 (650f)",
+      "featuredEssential": false,
+      "shared_public": true
+    },
+    {
+      "id": "vid_appendix_human_drive_b",
+      "mediaType": "video",
+      "stage": 4,
+      "recommendedSection": "appendix-dataset-player",
+      "category": "sprint",
+      "fileName": "vid_appendix_human_drive_b.mp4",
+      "driveFileId": "1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9",
+      "streamUrl": "https://github.com/vicnobody/gta6-agent-paper/releases/download/media-v1/vid_appendix_human_drive_b.mp4",
+      "embedUrl": "https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/preview",
+      "viewUrl": "https://drive.google.com/file/d/1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9/view",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1KjFUePVDH8CBllDw1iOmOtQVIBLl_yU9&sz=w1600",
+      "fallbackLocalPath": "media_fallback/appendix/vid_appendix_human_drive_b.jpg",
+      "title_zh": "附錄人類示範 B：高架下重煞閃車與狹窄後巷貨車 S 繞行（逐幀同步）",
+      "title_en": "Appendix Human Demo B: Overpass Hard Braking & Tight Alley Truck Chicane (Frame-Synced)",
+      "caption_zh": "取自 GTA6示範_1706_開車（frame 1000–1649，650 幀 @ 30fps，短 GOP 逐幀步進編碼）：包含 4 次完整 L2 滿煞（92 幀煞車）與 45.4% 大幅轉向，展示都市重煞減速、閃避橫向車流與後巷貨車極限繞行。",
+      "caption_en": "Extracted from GTA6示範_1706_開車 (frames 1000–1649, 650 frames @ 30fps, short-GOP): features 4 distinct full L2 braking events (92 brake frames) and 45.4% heavy steering across cross-traffic avoidance and a tight alley truck chicane.",
+      "decision_note_zh": "高價值煞車與窄巷樣本：此類包含密集 L2 煞車與精細油門收放的人類示範，是補足 AI 偏愛全油門滑行偏差的核心教材。",
+      "decision_note_en": "High-value braking and tight-clearance demo: dense L2 braking paired with modulated steering counters the throttle-heavy bias of autonomous rollouts.",
+      "keyProblem_zh": "面對高架下突然急停的前車、橫向切入白車與狹窄後巷貨車，人類駕駛如何精細交錯 L2 煞車、R2 油門與大舵角反打？",
+      "keyProblem_en": "How does a human driver coordinate L2 trail-braking, R2 throttle feathering, and full counter-steering through cross-traffic and a tight alley?",
+      "highlightMoment_zh": "觀察 0:01 高架下 39 幀重煞跟車、0:03 帶煞右切閃白車、0:10 持續 58 幀滿左切進巷，以及 0:16 狹巷重煞左閃紅白貨車（L2 紅色壓力條四度滿格亮起）。",
+      "highlightMoment_en": "Inspect 0:01 39-frame heavy overpass braking, 0:03 trail-brake cross-traffic weave, 0:10 58-frame full-left alley dive, and 0:16 tight delivery-truck squeeze (L2 bar peaks four times).",
+      "takeaway_zh": "直觀對照人類駕駛的提前減速與預判擺舵，說明為何 V4.0 需要平衡 60Hz 人類示範與 HG-DAgger 接管軌跡。",
+      "takeaway_en": "Illustrates proactive human braking and anticipatory steering, motivating V4.0's balanced mix of clean human demos and HG-DAgger interventions.",
+      "duration_or_dims": "00:22 · 1280×720 (650f)",
+      "featuredEssential": false,
+      "shared_public": true
     }
   ]
 }

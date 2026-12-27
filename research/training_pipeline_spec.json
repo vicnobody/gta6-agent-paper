@@ -1,0 +1,493 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-27T09:30:00+08:00",
+  "provenance": "100% code-verified from PS5AIStudio/world_model/v3_pipeline/ (gcp_v3_step0_incremental_teachers.py, gcp_v3_step1_vision.py, gcp_v31_clean_125k_labels.py, gcp_v32_step2_world_model.py, gcp_v33_step2_world_model.py, models_v33.py, models_v40.py, gcp_v40_step2_world_model.py) and Sources/PS5GeminiAgent/Native/V3MinimalFSMHost.swift.",
+  "stage1VisionTraining": {
+    "title_zh": "階段 1｜視覺編碼器聯合訓練（RGB 重建 + 深度蒸餾 + 語意分割 + 偵測 / CLIP）",
+    "title_en": "Stage 1 | Joint Vision Encoder Training (RGB Reconstruction + Depth + SemSeg + Det / CLIP)",
+    "depthAndSemsegConfirmed": true,
+    "depthAndSemsegAnswer_zh": "是的！深度（DepthAnythingV2-Large 335M 蒸餾）與 8 類語意分割（SegFormer-B0/B2 蒸餾）正是在 Stage 1-A 與 RGB 像素重建同步訓練。這兩組幾何與語意教師在訓練期共同雕塑 ConvNeXt-Femto 的共享潛空間 z_wm，使編碼器學會真正的 3D 距離與路面邊界，並在 CoreML 部署時將重型教師與 3.58M 像素解碼器完整剝離（0.00 ms 額外延遲）！",
+    "depthAndSemsegAnswer_en": "Yes! Monocular depth (distilled from 335M DepthAnythingV2-Large) and 8-class semantic segmentation (SegFormer-B0/B2) are trained right inside Stage 1-A alongside RGB pixel reconstruction. They sculpt true 3D clearance and road-boundary geometry directly into the shared latent z_wm, after which heavy teachers and the 3.58M RGB decoder are stripped for 0.00 ms CoreML deploy overhead.",
+    "whyDecodeFromLatent_zh": "不需強行把 64x18x32 抽象張量畫成難以判讀的熱圖——直接接上訓練好的 RGB 與 Depth 解碼器出圖，就能肉眼檢驗壓縮後的潛碼 z_wm 是否仍保有銳利車道線、路緣、夜間棕櫚樹幹與前後車距離；V3 移除 Decoder Skip-Connection 後，所有 33.59 dB 畫面細節都必須真材實料塞進 z_wm 瓶頸，徹底杜絕編碼器靠捷徑偷懶。",
+    "whyDecodeFromLatent_en": "Instead of visualizing opaque 64x18x32 tensors, attaching the trained RGB and Depth decoders reveals directly whether latent z_wm retains crisp lanes, curbs, night obstacles, and vehicle clearances. Removing decoder skip-connections in V3 forced all 33.59 dB scene detail through z_wm, preventing shortcut collapse.",
+    "backbone": {
+      "name": "VisionV3_ConvNeXtFemto",
+      "deployParamsM": 5.461,
+      "trainOnlyRgbDecoderParamsM": 3.576,
+      "inputTensor": "image [1, 3, 288, 512] FP16",
+      "dualLatents": {
+        "f8Perception": "[1, 64, 36, 64] -> SemSeg + CenterNet Det + 5-Scale DPT Depth",
+        "zWmBottleneck": "[1, 64, 18, 32] bounded 4*tanh(0.25*x) in (-4, 4) -> 576 spatial cells"
+      },
+      "augmentations_zh": "訓練切分啟用 50% 同步水平翻轉（影像、語意、深度、偵測框齊翻）與亮度/對比微幅抖動（scale 0.88-1.12, shift -0.04..+0.04）",
+      "augmentations_en": "Train split applies synchronized 50% horizontal flip across image/sem/depth/boxes plus mild brightness/contrast jitter (scale 0.88-1.12, shift -0.04..+0.04)"
+    },
+    "teachersAndDecoders": [
+      {
+        "id": "rgb_decoder",
+        "name_zh": "No-Skip RGB 像素重建解碼器 (SharedLatentDecoderV3)",
+        "name_en": "No-Skip RGB Pixel Decoder (SharedLatentDecoderV3)",
+        "teacherOrTarget": "Ground-Truth Input Frame x144 [1, 3, 144, 256]",
+        "inputLatent": "z_wm [1, 64, 18, 32]",
+        "lossFormula": "25*MSE + 30*TopK25%_HardMSE + 5*L1 + 2.5*MSGrad(3) + 0.5*(log10(MSE + 2.5e-4) + 3.6)",
+        "lossRole_zh": "飽和對數 PSNR + 最難 25% 樣本加權，強迫 z_wm 記住車道線、夜燈與車身輪廓而非糊成灰塊",
+        "lossRole_en": "Saturated log-PSNR + top-25% hard MSE forces z_wm to preserve crisp lanes, night lights, and vehicle contours",
+        "verifiedResult": "V2.2 w/ skip 51.60 dB · V3.0 No-Skip pure latent 33.59 dB",
+        "keptAtDeploy": false,
+        "deployLatencyMs": 0.0
+      },
+      {
+        "id": "depth_dpt",
+        "name_zh": "5-Scale DPT 單目深度頭（Stage 1 同步訓練）",
+        "name_en": "5-Scale DPT Monocular Depth Head (Trained in Stage 1)",
+        "teacherOrTarget": "Offline DepthAnythingV2-Large (335M ViT-L, 336x588, per-frame p2..p98)",
+        "inputLatent": "ConvNeXt Pyramid + f8 -> depth [1, 1, 144, 256]",
+        "lossFormula": "3D-Masked: 70*MSE + 85*TopK25%_HardMSE + 14*L1 + 7*MSGrad(4) + 1.0*LogPSNR",
+        "lossRole_zh": "嚴格遮蔽選單/地圖/載入畫面，只於真實 3D 場景將 335M 深度教師 63 倍壓縮至 5.46M 骨幹，即時供給 corridorDepth9 與 6D depth_cue",
+        "lossRole_en": "Strictly masked to 3D gameplay (excluding menus/maps/loading), compressing 335M ViT-L 63x into our 5.46M backbone for corridorDepth9 and 6D depth_cue",
+        "verifiedResult": "V2.2 82.68% delta<1.25 (27.97 dB) · V3.0/V3.1 25.84 dB 3D",
+        "keptAtDeploy": true,
+        "teacherStrippedAtDeploy": true,
+        "deployLatencyMs": 0.0
+      },
+      {
+        "id": "semseg_8cls",
+        "name_zh": "8 類語意分割頭（Stage 1 同步訓練）",
+        "name_en": "8-Class Semantic Segmentation Head (Trained in Stage 1)",
+        "teacherOrTarget": "SegFormer-B0 (97K) + ADE20K SegFormer-B2 (28K, sidewalk excluded from Road, Water Class 6 added)",
+        "inputLatent": "f8 [1, 64, 36, 64] -> sem_logits [1, 8, 144, 256]",
+        "lossFormula": "2.2 * WeightedCrossEntropy(8 classes)",
+        "lossRole_zh": "切分柏油路面、車輛、建築、水域與行人 8 類邊界，讓共享骨幹懂何處可開、何處是水體與障礙",
+        "lossRole_en": "Separates asphalt road, vehicles, buildings, water, and pedestrians so the shared backbone distinguishes drivable space from hazards",
+        "verifiedResult": "V2.2 75.50% mIoU (Road 82.72%)",
+        "keptAtDeploy": true,
+        "teacherStrippedAtDeploy": true,
+        "deployLatencyMs": 0.0
+      },
+      {
+        "id": "det_clip_campose",
+        "name_zh": "物件偵測 + CLIP-512 + Matryoshka + CamPose 輔助頭",
+        "name_en": "CenterNet Det + CLIP-512 + Matryoshka + CamPose Heads",
+        "teacherOrTarget": "YOLO11n (6-class Gaussian hm/wh) + MobileCLIP-S1 (512D) + Geometric CamPose (pitch/horizon/topdown)",
+        "inputLatent": "f8 + z_wm[:, 0:16] -> det_hm/wh, clip [512], cam_pose [3]",
+        "lossFormula": "1.2*FocalDet + 2.0*MaskedWH + 2.0*(1-cosCLIP) + 0.05*Matryoshka + 1.5*CamPose",
+        "lossRole_zh": "把前方載具位置、12 意圖語意空間與俯視/仰視鏡頭幾何同時對齊到同一個 5.46M 視覺模型",
+        "lossRole_en": "Aligns vehicle centers, 12-intent CLIP semantics, and camera pitch/top-down geometry inside the same 5.46M vision model",
+        "verifiedResult": "80.93% Det F1 · 0.8949 CLIP Cosine",
+        "keptAtDeploy": true,
+        "teacherStrippedAtDeploy": true,
+        "deployLatencyMs": 0.0
+      }
+    ],
+    "stage1BFrozenHeads": {
+      "title_zh": "Stage 1-B：凍結主幹精調下游語意與狀態頭（零視覺飄移）",
+      "title_en": "Stage 1-B: Frozen-Backbone State/QTE/Nav Head Tuning (Zero Visual Drift)",
+      "lossFormula": "1.5*State13_BCE + 1.2*QTE4_CE + 1.0*Nav + 0.8*GPS + 1.0*RoadCX + 1.0*Stuck + 0.6*Route + 1.0*PolarAct + 0.8*BtnBCE",
+      "result_zh": "鎖死主幹參數（0.0 位元誤差）僅訓 6 Epoch：val on_foot F1 由 0.4895 躍升至 0.7711 (+28.16%)、state13 F1 0.8054、GPS MAE 降至 0.3395",
+      "result_en": "With Stage 1-A frozen bit-exact for 6 epochs: val on_foot F1 jumped 0.4895 -> 0.7711 (+28.16%), state13 F1 reached 0.8054, GPS MAE dropped to 0.3395"
+    },
+    "semClassPalette": [
+      {
+        "id": 0,
+        "name_zh": "其他",
+        "name_en": "Other",
+        "hex": "#484C58"
+      },
+      {
+        "id": 1,
+        "name_zh": "天空",
+        "name_en": "Sky",
+        "hex": "#69BCF0"
+      },
+      {
+        "id": 2,
+        "name_zh": "道路",
+        "name_en": "Road",
+        "hex": "#9252B8"
+      },
+      {
+        "id": 3,
+        "name_zh": "車輛",
+        "name_en": "Vehicle",
+        "hex": "#20A8F5"
+      },
+      {
+        "id": 4,
+        "name_zh": "建築",
+        "name_en": "Wall/Bldg",
+        "hex": "#86766C"
+      },
+      {
+        "id": 5,
+        "name_zh": "植栽",
+        "name_en": "Vegetation",
+        "hex": "#4AB256"
+      },
+      {
+        "id": 6,
+        "name_zh": "水域",
+        "name_en": "Water",
+        "hex": "#24BAE0"
+      },
+      {
+        "id": 7,
+        "name_zh": "行人",
+        "name_en": "Person",
+        "hex": "#EE4252"
+      }
+    ],
+    "source": "PS5AIStudio/world_model/v3_pipeline/gcp_v3_step0_incremental_teachers.py & gcp_v3_step1_vision.py"
+  },
+  "stage2RiskAndWorldModel": {
+    "title_zh": "階段 2｜離線物理標記（風險 / 光流 / 車速）→ RoPE 世界模型訓練",
+    "title_en": "Stage 2 | Offline Physical Labeling (Risk / Flow / Speed) -> RoPE World Model Training",
+    "offlineLabeling": {
+      "summary_zh": "所有訓練目標都在離線透過未來幀與確定性物理演算法自動建立，零人工逐幀標註，且嚴格切斷動作捷徑防止空檔滑行作弊。",
+      "summary_en": "All supervision targets are computed offline from future frames and deterministic physics signals with zero frame-by-frame hand labeling and strict anti-shortcut boundaries.",
+      "pipelines": [
+        {
+          "id": "collision_risk_sigmoid_ttc",
+          "name_zh": "1. 三段物理碰撞風險軟標籤 (Sigmoid TTC + Speed x Depth)",
+          "name_en": "1. Three-Tier Soft Collision Risk Labels (Sigmoid TTC + Speed x Depth)",
+          "inputs_zh": "真實 monotonicNs 時間軸、132 幀實體碰撞錨點（impact_anchor=1.000）、上引擎蓋 [30%..55%] 深度逼近量與逼近率、光流速度代理",
+          "inputs_en": "Real monotonicNs wall-clock, 132 verified hard impact anchors (impact_anchor=1.000), upper-hood [30%..55%] depth proximity/closing rate, flow speed proxy",
+          "formula": "risk_score_clean = clip(max(SteepSigmoidTTC(dt; k=5.5, mid=0.90s), ManeuverRisk(<=0.78)), 0, 1)",
+          "ttcCurvePoints": [
+            {
+              "dtToImpactSec": 2.0,
+              "riskTarget": 0.0
+            },
+            {
+              "dtToImpactSec": 1.0,
+              "riskTarget": 0.36
+            },
+            {
+              "dtToImpactSec": 0.5,
+              "riskTarget": 0.9
+            },
+            {
+              "dtToImpactSec": 0.25,
+              "riskTarget": 0.97
+            },
+            {
+              "dtToImpactSec": 0.0,
+              "riskTarget": 1.0
+            }
+          ],
+          "guardrails_zh": "嚴格限定有效陸地駕駛（排除船隻、選單、地圖、車庫與上車前 2 秒關門晃動）；125,603 幀分佈 T0=107,164 / T1=17,972 / T2=467 (1.49%)，急轉分離 10.9x、重煞分離 10.6x。",
+          "guardrails_en": "Strictly gated to active land driving (excluding boats, menus, maps, garages, and first 2.0s post-boarding); 125,603 frames split T0=107,164 / T1=17,972 / T2=467 (1.49%), achieving 10.9x steer and 10.6x brake separation.",
+          "source": "PS5AIStudio/docs/GTA6_V31_DataCentric_Downstream_Paper_and_Log.md (§3)"
+        },
+        {
+          "id": "dis_optical_flow_gt",
+          "name_zh": "2. DIS 反向光流真值快取 (+1f / +5f / +10f)",
+          "name_en": "2. DIS Backward Optical Flow Ground Truth (+1f / +5f / +10f)",
+          "inputs_zh": "連續 RGB 幀對 (I_t, I_{t+k})，以 OpenCV DISOpticalFlow 計算反向位移場並正規化至 [-1.5, 1.5] 網格座標",
+          "inputs_en": "Consecutive RGB pairs (I_t, I_{t+k}) processed by OpenCV DISOpticalFlow into normalized backward grid displacements [-1.5, 1.5]",
+          "tensorShape": "dis_flow_gt_v33.f16 [total_n, 3, 2, 18, 32] FP16",
+          "guardrails_zh": "與 F.grid_sample(align_corners=False) 座標系 100% 精準對齊，扭曲原圖可直接銳利還原未來幀 I_{t+k}。",
+          "guardrails_en": "Exact coordinate parity with F.grid_sample(align_corners=False) so warping I_t sharply reconstructs future frame I_{t+k}.",
+          "source": "PS5AIStudio/world_model/v3_pipeline/gcp_v33_step2_world_model.py (extract_dis_flow_cache)"
+        },
+        {
+          "id": "student_depth_and_egospeed",
+          "name_zh": "3. 學生上引擎蓋 6D 深度線索與自監督車速 (ego_speed_gt)",
+          "name_en": "3. Student 6D Upper-Hood Depth Cue & Self-Supervised Speed (ego_speed_gt)",
+          "inputs_zh": "直接由凍結 VisionV31 學生深度抽 [uL, uC, uR, duL/dt, duC/dt, duR/dt]（零師生域差！）＋ 下方左右路面帶法向光流扣除右搖桿旋轉補償：ego_speed_gt = tanh(v_eff / 18)",
+          "inputs_en": "Extracted directly from frozen student VisionV31.depth ([uL, uC, uR, duL/dt, duC/dt, duR/dt] for zero teacher-student shift) plus RX-yaw-cancelled peripheral road normal flow: ego_speed_gt = tanh(v_eff / 18)",
+          "verifiedResult": "Corr r = 0.967 vs live vehicle speed (idle p50=0.007 vs urban 0.511 vs highway 0.69-0.75)",
+          "source": "PS5AIStudio/world_model/v3_pipeline/gcp_v32_step2_world_model.py (extract_zwm_student_depth_and_decoder)"
+        }
+      ]
+    },
+    "physRisk11D": {
+      "title_zh": "11D 外生純物理風險頭（零視覺記憶、零動作捷徑）",
+      "title_en": "11D Exogenous Pure-Physics Risk Head (Zero Texture Memory, Zero Action Shortcut)",
+      "inputs": [
+        {
+          "name": "depth_cue[6]",
+          "desc_zh": "上引擎蓋左/中/右 85th 深度 + 因果逼近速率",
+          "desc_en": "Upper-hood L/C/R 85th depth + causal closing rates"
+        },
+        {
+          "name": "ego_speed[2]",
+          "desc_zh": "自車速度 + 中央逼近率（自 h_now detach）",
+          "desc_en": "Ego speed + center closing rate (detached from h_now)"
+        },
+        {
+          "name": "flow_div_3band[3]",
+          "desc_zh": "flow_1f 上引擎蓋三帶徑向光流膨脹 -(du/dx+dv/dy)（detach）",
+          "desc_en": "3-band radial optical-flow looming -(du/dx+dv/dy) from flow_1f (detached)"
+        }
+      ],
+      "architecture": "Linear(11, 48) -> LN -> SiLU -> Drop(0.20) -> Linear(48, 24) -> LN -> SiLU -> Drop(0.15) -> Linear(24, 1) (~1.9K params)",
+      "whyZeroActionLeakage_zh": "紅隊發現訓練集 90.1% 撞車伴隨打方向盤，但未見 ep=48 全部 53/53 撞車皆為放手空檔滑行（LX=LY=R2=L2=0）！移掉 a_last[6] 與 512D 視覺分支後，數學保證 d(risk)/d(z_seq)==None 且 d(risk)/d(a_hist)==None，未見撞車 AUC_hard 由 0.3611 翻倍至 0.7226。",
+      "whyZeroActionLeakage_en": "Red-Team proved 90.1% of train crashes had active steering whereas 53/53 unseen ep=48 crashes were hands-off coasting (LX=LY=R2=L2=0). Removing a_last[6] and visual texture pathways guarantees d(risk)/d(z_seq)==None and d(risk)/d(a_hist)==None, doubling unseen ep=48 AUC_hard from 0.3611 to 0.7226.",
+      "source": "PS5AIStudio/world_model/v3_pipeline/models_v33.py (PHYS_RISK_DIM = 11)"
+    },
+    "worldModelTraining": {
+      "modelName": "WorldModelV33_FlowWarp_PhysRisk",
+      "deployParamsM": 2.781,
+      "inputs": [
+        "z_seq [1, 8, 64, 18, 32] (8-frame latent history)",
+        "a_hist [1, 8, 16] (strictly causal DualSense a[t-1])",
+        "dt_seq [1, 8] & valid_mask [1, 8] (real monotonicNs gaps)",
+        "intent_vec [1, 512] (CLIP-512) + nav_hint [1, 4]",
+        "dt_next [1, 1] + depth_cue [1, 6] + obj_mem_slots [1, 32, 32]"
+      ],
+      "coreBlocks_zh": "3 層連續時間 RoPE 因果 Transformer (d=256, 4 heads) + 576 格空間速度交叉注意力 (z_vel) + 32-Slot 自我中心記憶 + FiLM 顯式光流扭曲動力學 (F.grid_sample + 0.35*tanh 遮擋殘差)",
+      "coreBlocks_en": "3-layer Continuous-Time RoPE Causal Transformer (d=256, 4 heads) + 576-cell spatial/velocity cross-attn (z_vel) + 32-slot EgoMemory + FiLM Flow-Warp dynamics (F.grid_sample + 0.35*tanh disocclusion residual)",
+      "lossGroups": [
+        {
+          "group": "Optical Flow-Warp Dynamics",
+          "weights": "24*Flow1f + 16*Flow5f + 10*Flow10f + 0.2*TV + 3.0*WarpRGB1f(L1+MSGrad) + 2.5*WarpRGB5f + 1.5*Lat1f + 1.0*DecRGB1f + 0.35*Lat5f + 0.2*Lat10f + 0.7*Roll2Lat + 0.5*Roll2Px",
+          "role_zh": "驅動銳利多步光流預演並嚴禁 MSE 糊化",
+          "role_en": "Drives crisp multi-horizon optical flow forecasting with zero MSE blur"
+        },
+        {
+          "group": "Counterfactual Action Sensitivity",
+          "weights": "0.40*CF_Margin1f + 0.15*CF_Sep1f + 1.00*CF_Margin5f + 0.35*CF_Sep5f",
+          "role_zh": "注入反向假設動作，強迫世界模型於 +5f 展現動作因果差異",
+          "role_en": "Injects counterfactual actions so +5f rollouts respond causally to steering/braking"
+        },
+        {
+          "group": "Exogenous Physics Risk & Speed",
+          "weights": "1.5*SoftBCE_Risk(Tier2 w=4.0) + 0.65*EgoSpeed_SmoothL1 + 0.45*Stuck_Focal",
+          "role_zh": "在零視覺捷徑下訓練 11D 碰撞預警與自車車速計",
+          "role_en": "Trains 11D collision warning and neural speedometer free of visual/action shortcuts"
+        },
+        {
+          "group": "Policy, Anti-Bailout & Confidence",
+          "weights": "2.5*PolarAct + 0.18*HeteroscedasticConf + 0.9*BtnFocal + 4.0*TriSuppress + 3.0*AntiClimb + 0.7*Traj5 + 0.75*RoadCenter",
+          "role_zh": "極座標搖桿控制、異質變異數自信度與 4 倍高速防跳車抑制",
+          "role_en": "Polar stick policy, heteroscedastic confidence, and 4x high-speed triangle anti-bailout"
+        },
+        {
+          "group": "32-Slot EgoMemory & Subgoal",
+          "weights": "1.2*MemAngleCos + 0.8*MemHitBCE + 0.25*StageDoneBCE",
+          "role_zh": "在無遊戲 RAM 下追蹤畫面外載具方向（OOF 誤差 4.4-5.3 度）",
+          "role_en": "Tracks out-of-frame target bearings without game RAM (4.4-5.3 deg OOF error)"
+        }
+      ],
+      "calibration": {
+        "tempRisk": 0.45,
+        "tempBtn": 0.75,
+        "tempMem": 0.35,
+        "riskNllBeforeAfter": [
+          0.5247,
+          0.4653
+        ],
+        "method_zh": "獨立均勻無偏驗證集 dl_va_cal 執行 1D 溫度縮放（消除 3.4x 難例過採樣偏差）",
+        "method_en": "1D temperature scaling fitted on separate uniform unbiased val loader dl_va_cal (preventing 3.4x hard-example bias)"
+      },
+      "source": "PS5AIStudio/world_model/v3_pipeline/gcp_v33_step2_world_model.py (L735-910) & v33_qa_ab_report.json"
+    }
+  },
+  "stage3MultiHorizon": {
+    "title_zh": "階段 3｜多視距前瞻擴展（+1f / +5f / +10f 光流扭曲 vs MSE 模糊悖論）",
+    "title_en": "Stage 3 | Multi-Horizon Scaling (+1f / +5f / +10f Flow-Warp vs. MSE Blur Paradox)",
+    "whyMultiHorizon_zh": "單步 +1f（~49ms）變化極微，模型容易靠複製上一幀偷懶；將訓練視距推展至 +5f（~0.24-0.36s）與 +10f（~0.48-0.69s），才能迫使世界模型真正理解彎道曲率、油門加速與前車逼近速率。",
+    "whyMultiHorizon_en": "Single-step +1f (~49 ms) invites copy-last shortcuts; supervising +5f (~0.24-0.36s) and +10f (~0.48-0.69s) forces the dynamics core to learn road curvature, acceleration, and closing velocity.",
+    "mseBlurParadox_zh": "V3.2-MH 直接對 +10f 像素做 MSE 損失時，揭露了經典「MSE 模糊悖論」：無腦高斯模糊 (12.63-13.46 dB) 與純灰均值 (13.97-14.78 dB) 分數竟全部高過銳利 Copy-Last (11.37-12.10 dB)！V3.3 改由 F.grid_sample 顯式光流扭曲原圖並刪除 +10f MSE 像素損失，讓模糊作弊從數學上失效。",
+    "mseBlurParadox_en": "Direct +10f pixel MSE in V3.2-MH exposed the MSE Blur Paradox: Dumb-Blur (12.63-13.46 dB) and Flat-Mean gray (13.97-14.78 dB) beat sharp Copy-Last (11.37-12.10 dB). V3.3 replaced pixel redrawing with F.grid_sample optical flow-warping and dropped +10f pixel MSE, making blur-cheating mathematically impossible.",
+    "deployCostNote_zh": "+5f 與 +10f 僅在訓練期呼叫 predict_future_flow_and_z() 雕琢動力學核心；匯出 CoreML 後只執行 +1f flow_1f，額外推論開銷嚴格為 0.00 ms！",
+    "deployCostNote_en": "+5f and +10f rollouts run strictly during PyTorch training via predict_future_flow_and_z(); CoreML export executes only +1f flow_1f for 0.00 ms extra runtime latency.",
+    "horizons": [
+      {
+        "id": "h1f",
+        "step": "+1f",
+        "dtValSec": 0.049,
+        "dtStride2Sec": 0.07,
+        "flowLossWeight": 24.0,
+        "warpRgbLossWeight": 3.0,
+        "latentLossWeight": 1.5,
+        "warpSsim": 0.7593,
+        "copySsim": 0.7149,
+        "dumbBlurSsim": 0.5322,
+        "warpPsnrDb": 24.91,
+        "epePx": 0.938,
+        "flowCos": 0.7857,
+        "deployedOnAne": true
+      },
+      {
+        "id": "h5f",
+        "step": "+5f",
+        "dtValSec": 0.242,
+        "dtStride2Sec": 0.36,
+        "flowLossWeight": 16.0,
+        "warpRgbLossWeight": 2.5,
+        "latentLossWeight": 0.35,
+        "warpSsim": 0.5631,
+        "copySsim": 0.54,
+        "dumbBlurSsim": 0.5012,
+        "warpPsnrDb": 20.14,
+        "epePx": 2.533,
+        "flowCos": 0.5966,
+        "deployedOnAne": false
+      },
+      {
+        "id": "h10f",
+        "step": "+10f",
+        "dtValSec": 0.484,
+        "dtStride2Sec": 0.69,
+        "flowLossWeight": 10.0,
+        "warpRgbLossWeight": 0.0,
+        "latentLossWeight": 0.2,
+        "warpSsim": 0.4903,
+        "copySsim": 0.4721,
+        "dumbBlurSsim": 0.4839,
+        "warpPsnrDb": 18.66,
+        "epePx": 2.877,
+        "flowCos": 0.3798,
+        "deployedOnAne": false
+      }
+    ],
+    "gateBMonotonicPct": 100.0,
+    "gateCR2VsL2Pass5fPct": 100.0,
+    "source": "PS5AIStudio/docs/GTA6_V33_FlowWarp_PhysRisk_Paper_and_Log.md (§4.3) & gcp_v33_step2_world_model.py"
+  },
+  "stage4RuntimeAssembly": {
+    "title_zh": "階段 4｜訓練期瘦身剝離 → Apple M4 純 ANE 實機拼裝 (4.42–5.45 ms · 0% GPU)",
+    "title_en": "Stage 4 | Train-to-Deploy Stripping -> Apple M4 Pure-ANE Runtime Assembly (4.42-5.45 ms · 0% GPU)",
+    "strippedTrainOnlyModules": [
+      {
+        "name_zh": "No-Skip RGB 像素解碼器 (3.58M)",
+        "name_en": "No-Skip RGB Pixel Decoder (3.58M)",
+        "deployCostMs": 0.0
+      },
+      {
+        "name_zh": "4 大離線教師網路 (Depth-L 335M / SegFormer / YOLO11n / MobileCLIP)",
+        "name_en": "4 Offline Teachers (Depth-L 335M / SegFormer / YOLO11n / MobileCLIP)",
+        "deployCostMs": 0.0
+      },
+      {
+        "name_zh": "+5f / +10f 訓練期多步展開與反事實雙支路",
+        "name_en": "+5f / +10f Training Rollouts & Counterfactual Branches",
+        "deployCostMs": 0.0
+      },
+      {
+        "name_zh": "DIS 光流真值快取與離線 TTC 標記管線",
+        "name_en": "DIS Optical Flow Cache & Offline TTC Labelers",
+        "deployCostMs": 0.0
+      }
+    ],
+    "runtimeChain": [
+      {
+        "step": 1,
+        "id": "ane_vision",
+        "name_zh": "CoreML FP16 視覺編碼器 (VisionV31)",
+        "name_en": "CoreML FP16 Vision Encoder (VisionV31)",
+        "paramsM": 5.461,
+        "latencyMs": "3.18–3.61 ms (live 3.41 ms)",
+        "hardware": "Apple M4 ANE (CPU_AND_NE, 0% GPU)",
+        "outputs": "z_wm [1,64,18,32], depth [144x256], sem_logits [8x144x256], det, state13, qte4, nav_aux"
+      },
+      {
+        "step": 2,
+        "id": "ane_wm",
+        "name_zh": "CoreML FP16 世界模型 (WorldModelV33)",
+        "name_en": "CoreML FP16 World Model (WorldModelV33)",
+        "paramsM": 2.781,
+        "latencyMs": "1.24–1.84 ms (live 1.29 ms)",
+        "hardware": "Apple M4 ANE (CPU_AND_NE, 0% GPU)",
+        "outputs": "flow_1f, z_next_pred, phys_risk_cal, ego_speed [2], act_conf, act_cont [6], btn_prob_cal [10], 32-Slot EgoMem"
+      },
+      {
+        "step": 3,
+        "id": "ctx_obs",
+        "name_zh": "47 欄位即時結構化觀測匯流排 (MinimalObs / ctx.obs)",
+        "name_en": "47-Field Live Observation Bus (MinimalObs / ctx.obs)",
+        "latencyMs": "< 0.4 ms CPU",
+        "hardware": "Swift Host (0% GPU)",
+        "outputs": "s1, egoSpeed, closingRateC, depthCue6, flowMagMean/Yaw/FoeX/Div, corridorDepth9, corridorRoad9, poleProx9, minimapNear/FarSteer, nearestVeh, liveScore, mlAct (Shadow)"
+      },
+      {
+        "step": 4,
+        "id": "skill_and_guard_fsm",
+        "name_zh": "Slot 2 熱載入 Skill FSM (17 SF) + Slot 1 不可變 Guard FSM (K2–K6)",
+        "name_en": "Slot 2 Hot-Reload Skill FSM (17 SF) + Slot 1 Immutable Guard FSM (K2-K6)",
+        "latencyMs": "< 0.3 ms JavaScriptCore",
+        "hardware": "Swift Dual-Slot JS Host (0s recompile)",
+        "outputs": "24-Node Call Graph skill action + 9-stage K6 per-frame hard whitelist (0.0s TriLeak)"
+      },
+      {
+        "step": 5,
+        "id": "dualsense_tx",
+        "name_zh": "60Hz libchiaki DualSense 封包發射（含 P0 實體手把最高權限搶佔）",
+        "name_en": "60Hz libchiaki DualSense Packet Dispatch (w/ P0 Physical Controller Abort)",
+        "latencyMs": "16.67 ms cadence",
+        "hardware": "LAN Direct UDP -> PS5",
+        "outputs": "lx, ly, rx, ry, r2, l2, buttons + 0%-HUD native training clip & 60Hz actions.jsonl"
+      }
+    ],
+    "totalDeployLatencyMs": {
+      "v31BenchP50": 4.423,
+      "v33BenchP50": 5.445,
+      "v33LiveSwiftP50": 4.745,
+      "metalGpuPct": 0.0
+    },
+    "source": "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3MinimalFSMHost.swift & v33_qa_ab_report.json"
+  },
+  "howToStrengthenTrainingNext": [
+    {
+      "rank": 1,
+      "id": "lever_causal_flow",
+      "title_zh": "1. 齊次零點因果光流分解（打破 95% 視覺慣性捷徑）",
+      "title_en": "1. Homogeneous Zero-at-Zero Causal Flow Decomposition (Break 95% Inertia Shortcut)",
+      "currentBottleneck_zh": "V3.3 Gate A 實測左右反打方向盤在 +5f 僅造成 0.236 px 光流差異（真實值 2.435 px），因 95% 光流由過去視覺慣性驅動。",
+      "currentBottleneck_en": "V3.3 Gate A showed full left-vs-right steering shifted +5f flow by only 0.236 px (vs 2.435 px GT) because 95% of flow came from visual inertia.",
+      "upgradeDesign_zh": "在 models_v40.py 將未來光流拆為 flow_inertia(h_now, z_now, z_vel) + delta_flow_action(z_now.detach(), a_exec, ego_speed.detach())：前者完全看不見動作，後者採嚴格無偏置齊次門控（a=0 時精確為 0.0）搭配 K=8 空間運動基底與水平翻轉對稱損失 L_cf_sym。",
+      "upgradeDesign_en": "Decompose flow into flow_inertia (blind to a_exec) + strictly bias-free HomogeneousActionDeltaFlowHead (exact 0.0 at a=0 in FP16/ANE) over K=8 kinematic basis fields with horizontal-flip symmetry loss L_cf_sym.",
+      "targetMetric": "Gate A +5f L-vs-R Flow Divergence: 0.236 px -> > 1.50 px (Sign-Flip Pass > 90%)",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/models_v40.py (HomogeneousActionDeltaFlowHead)"
+    },
+    {
+      "rank": 2,
+      "id": "lever_action_chunk",
+      "title_zh": "2. H=4 連續動作區塊（Action Chunking）+ 時間集成平滑",
+      "title_en": "2. H=4 Continuous Action Chunking + Temporal Ensembling",
+      "currentBottleneck_zh": "單步動作回歸易在連續幀間產生微小左右搖擺抖動，降低純神經駕駛的直線與彎道穩定度。",
+      "currentBottleneck_en": "Single-step action regression induces frame-to-frame micro-oscillation that degrades pure neural lane-keeping smoothness.",
+      "upgradeDesign_zh": "輸出 act_chunk [B, 4, 6] 一次預測未來 4 步極座標搖桿與油門/煞車，推論端重疊加權集成平滑；act_cont = act_chunk[:, 0, :] 維持 100% 相容既有 Swift/CoreML 合約。",
+      "upgradeDesign_en": "Predict act_chunk [B, 4, 6] across 4 future steps using polar unit-disk heads with runtime temporal ensembling, while act_cont = act_chunk[:, 0, :] preserves drop-in CoreML compatibility.",
+      "targetMetric": "Zero-cost step-to-step steering jitter reduction while keeping < 6.0 ms Pure-ANE",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/models_v40.py (ACTION_CHUNK_H = 4)"
+    },
+    {
+      "rank": 3,
+      "id": "lever_60hz_dagger_mix",
+      "title_zh": "3. 切換 60Hz 效能模式 + 潔淨人駕 / Auto-SysID / 零速錨點均衡配比",
+      "title_en": "3. 60Hz Performance Mode + Balanced Human Gold / Auto-SysID / Zero-Speed Anchors",
+      "currentBottleneck_zh": "影片法證掃描 459 支片發現 0 支真正 60Hz（受限 PS5 30Hz 畫質模式），且 V3.3 靜止車速偏高（idle bias p50 = +0.173）。",
+      "currentBottleneck_en": "Forensic audit of 459 clips found 0 true 60Hz clips (PS5 stuck in 30Hz Fidelity Mode) and V3.3 exhibited +0.173 idle egoSpeed bias.",
+      "upgradeDesign_zh": "將 PS5 GTA VI 切至 60Hz 效能模式收集真 60Hz 黃金人駕與 0%-HUD Sprint 分片（擴增至 182K 幀），並混入 Auto-SysID 開迴路擾動包（policy_weight=0 專訓因果動力學）與靜止零速錨點損失 L_zero_spd。",
+      "upgradeDesign_en": "Switch PS5 GTA VI to 60Hz Performance Mode to reach 182K clean frames, mixing 0%-HUD Gold runs, Auto-SysID open-loop weaves (policy_weight=0 for pure dynamics identification), and stationary zero-speed anchors (L_zero_spd).",
+      "targetMetric": "182K frames (60K new 0%-HUD) · Idle egoSpeed bias 0.173 -> < 0.030",
+      "codeRef": "PS5AIStudio/docs/V34_NEXT_GEN_TRAINING_DATA_BLUEPRINT.md & VIDEO_DATASET_VALUE_REPORT.md"
+    },
+    {
+      "rank": 4,
+      "id": "lever_twophase_decoupled",
+      "title_zh": "4. 兩階段解耦訓練（Phase A 純物理 → Phase B 鎖死物理專訓策略）",
+      "title_en": "4. Two-Phase Decoupled Training (Phase A Pure Physics -> Phase B Frozen-Physics Policy)",
+      "currentBottleneck_zh": "V3.3 聯合訓練在 Ep 04 之後出現嚴重梯度拉扯：動作誤差續降（0.0547 -> 0.0445），未見實撞 AUC_hard 卻從 0.778 崩跌至 0.328。",
+      "currentBottleneck_en": "Joint V3.3 training suffered gradient tug-of-war after Ep 04: Action MAE kept improving (0.0547 -> 0.0445) while unseen Risk AUC_hard degraded from 0.778 to 0.328.",
+      "upgradeDesign_zh": "在 gcp_v40_step2_world_model.py 切分兩階段：Phase A（Ep 1-5）無模仿策略干擾專訓物理流與 11D PhysRisk；Phase B（Ep 6-14）載回峰值物理權重並以 .eval() 嚴格凍結（0.000000 漂移），專心把 ActionChunk、BtnAP、32-Slot 記憶與 12-SF 技能路由練滿。",
+      "upgradeDesign_en": "Split into Phase A (Ep 1-5 pure physics/flow/PhysRisk11 with zero policy gradients) and Phase B (reload peak Phase A, freeze physics in .eval() for 0.000000 drift while converging ActionChunk, BtnAP, EgoMemory, and 12-SF router).",
+      "targetMetric": "Unseen ep=48 Risk AUC_hard > 0.85 with ZERO degradation at Ep 14",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/gcp_v40_step2_world_model.py (Two-Phase Schedule)"
+    },
+    {
+      "rank": 5,
+      "id": "lever_k6_dpo",
+      "title_zh": "5. 主動難例挖掘：將 Guard FSM K6 攔截紀錄轉化為對比 DPO 偏好對",
+      "title_en": "5. Active Hard-Example Mining: Guard FSM K6 Veto Logs as Contrastive DPO Pairs",
+      "currentBottleneck_zh": "純行為複製（BC）學不到「做錯會被攔截」的負邊界，只能依賴實機 K6 硬遮罩事後擦屁股。",
+      "currentBottleneck_en": "Pure behavior cloning lacks negative preference boundaries, forcing runtime K6 masks to repeatedly clip unsafe neural proposals.",
+      "upgradeDesign_zh": "利用自動收割的 K6 對比樣本（已累積 1,691 幀 / 187 區段，目標 12K 幀）施加 L_k6_dpo 邊際損失：把「被 K6 剝離的危險神經提案」當負樣本、「SF+K6 實際執行的安全動作」當正樣本，直接把安全紀律蒸餾回神經權重。",
+      "upgradeDesign_en": "Feed auto-harvested K6 veto logs (1,691 samples / 187 spans collected, 12K target) into L_k6_dpo margin loss contrasting unsafe neural proposals against K6-approved safe actions to distill safety back into the neural policy.",
+      "targetMetric": "12K K6-DPO frames · Neural Shadow K6 violation rate -> near 0% & stage_done F1 > 0.88",
+      "codeRef": "PS5AIStudio/world_model/v3_pipeline/gcp_v40_step2_world_model.py (L_k6_dpo)"
+    }
+  ]
+}
