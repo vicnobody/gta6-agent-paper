@@ -176,10 +176,19 @@ export type ContentBlock =
   | CalloutBlock
   | EquationBlock
   | WidgetBlock
+  | VisualStoryboardBlock
   | MediaGalleryBlock
   | TableBlock
   | ListBlock
   | PlaybookCardsBlock;
+
+export interface VisualStoryboardBlock {
+  type: 'visual_storyboard';
+  id: string;
+  storyboardId: string;
+  title: string;
+  subtitle?: string;
+}
 
 export interface HeadingBlock {
   type: 'heading';

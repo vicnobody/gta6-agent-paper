@@ -1,0 +1,453 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-27",
+  "totalStoryboards": 8,
+  "totalFrames": 32,
+  "totalSizeMB": 0.75,
+  "storyboards": [
+    {
+      "id": "sb_s1_cloud_blind_drive",
+      "stage": 1,
+      "mode": "sequence",
+      "badge_zh": "實拍案例 1.1 · 雲端 VLM 延遲鏈",
+      "badge_en": "LIVE CASE 1.1 · CLOUD VLM LAG CHAIN",
+      "title_zh": "雲端 2.7 秒延遲的真實代價：每一步都在「盲走過去式」",
+      "title_en": "Real Cost of 2.7s Cloud Latency: Controlling a 3D World Blindfolded",
+      "subtitle_zh": "擷取自 2026-12-16 實機錄影：右側決策日誌不斷跳出 414–1,661 ms 往返延遲與 15.7 萬 Token 消耗，導致角色只能像簡報翻頁般逐拍推進。",
+      "subtitle_en": "Live Dec 16 capture: right-hand decision logs spike to 414–1,661 ms while consuming 157K+ tokens, reducing real-time PS5 control to slideshow pulses.",
+      "takeaway_zh": "在時速 80 km/h 下，2.7 秒延遲等於閉眼盲開 60 公尺（半座足球場），從物理上宣判雲端直控死刑。",
+      "takeaway_en": "At 80 km/h, 2.7 seconds equals 60 meters of blind travel—physically ruling out direct cloud VLM actuation.",
+      "frames": [
+        {
+          "stepBadge": "STEP 01",
+          "timeLabel": "t = 0:02",
+          "telemetryBadge": "延遲 443 ms · 153K tok",
+          "telemetryTone": "info",
+          "imagePath": "media_fallback/storyboards/sb1_f1.jpg",
+          "caption_zh": "畫面抵達雲端：角色位處昏暗庭院，請求下一步動作。",
+          "caption_en": "Frame uploaded: avatar stands in courtyard awaiting cloud action."
+        },
+        {
+          "stepBadge": "STEP 02",
+          "timeLabel": "t = 0:09",
+          "telemetryBadge": "延遲 1,259 ms · 思考中",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb1_f2.jpg",
+          "caption_zh": "雲端推理卡頓逾 1.2 秒，角色維持舊指令直直往前硬推。",
+          "caption_en": "Cloud stalls >1.2s; stale move_forward keeps pushing blindly."
+        },
+        {
+          "stepBadge": "STEP 03",
+          "timeLabel": "t = 0:17",
+          "telemetryBadge": "延遲 1,661 ms · 行人擦肩",
+          "telemetryTone": "danger",
+          "imagePath": "media_fallback/storyboards/sb1_f3.jpg",
+          "caption_zh": "路人與玻璃門逼近時指令遲到 1.6 秒，幾乎擦撞才微調方向。",
+          "caption_en": "1.6s late response nearly clips a passerby beside the glass door."
+        },
+        {
+          "stepBadge": "STEP 04",
+          "timeLabel": "t = 0:24",
+          "telemetryBadge": "166K tok · 僅移動數步",
+          "telemetryTone": "danger",
+          "imagePath": "media_fallback/storyboards/sb1_f4.jpg",
+          "caption_zh": "耗盡 16.6 萬 Token 才勉強走進走廊——完全無法應付實時開車。",
+          "caption_en": "166K tokens burned just to walk indoors—unviable for live driving."
+        }
+      ]
+    },
+    {
+      "id": "sb_s1_stitched_crash_seq",
+      "stage": 1,
+      "mode": "sequence",
+      "badge_zh": "實拍案例 1.2 · 模型拼接撞燈實錄",
+      "badge_en": "LIVE CASE 1.2 · STITCHED PIPELINE CRASH",
+      "title_zh": "為什麼把 YOLO11n + DepthAnythingV2 硬拼在一起還是直撞路燈？",
+      "title_en": "Why Stitching YOLO11n + DepthAnythingV2 Still Slams Into a Lamppost",
+      "subtitle_zh": "2026-12-17 拼接巔峰實錄：左畫面跑 YOLO 物件框、右畫面跑 10.6 Hz 深度熱力圖，但多模組時序割裂加上 220 ms 離散脈衝直接釀成撞燈。",
+      "subtitle_en": "Dec 17 peak stitching capture: YOLO boxes (left) + 10.6 Hz DepthAnythingV2 (right) still drift off-lane due to fragmented timing and coarse 220 ms pulses.",
+      "takeaway_zh": "實機撞燈火花四濺的瞬間，成為 Vic 決定放棄拼湊現成模型、改從零自訓本地世界模型 V2 的轉折點。",
+      "takeaway_en": "This exact lamppost crash triggered Vic's pivot away from stitched detectors toward a custom unified World Model.",
+      "frames": [
+        {
+          "stepBadge": "STEP 01",
+          "timeLabel": "t = 0:06",
+          "telemetryBadge": "Depth 10.6 Hz · 下橋",
+          "telemetryTone": "info",
+          "imagePath": "media_fallback/storyboards/sb2_f1.jpg",
+          "caption_zh": "剛駛下高架橋：深度熱圖與偵測框各自獨立運作，尚未建立車道動力學。",
+          "caption_en": "Exiting ramp: disjoint detector and 10.6 Hz depth lack unified dynamics."
+        },
+        {
+          "stepBadge": "STEP 02",
+          "timeLabel": "t = 0:14",
+          "telemetryBadge": "YOLO 6 目標 · 220ms 脈衝",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb2_f2.jpg",
+          "caption_zh": "市區車陣出現：YOLO 標出周邊車輛，但手寫規則只給粗粒度油門脈衝。",
+          "caption_en": "City traffic: YOLO tags cars, yet heuristic rules fire coarse throttle pulses."
+        },
+        {
+          "stepBadge": "STEP 03",
+          "timeLabel": "t = 0:22",
+          "telemetryBadge": "右偏失控 · 淨空誤判",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb2_f3.jpg",
+          "caption_zh": "左中右三區平均深度忽略細長路燈柱，車頭悄然偏離車道衝向人行道。",
+          "caption_en": "Coarse L/C/R depth averages miss thin poles as the car drifts onto the curb."
+        },
+        {
+          "stepBadge": "STEP 04",
+          "timeLabel": "t = 0:26",
+          "telemetryBadge": "💥 直撞路燈 · 火花四濺",
+          "telemetryTone": "danger",
+          "imagePath": "media_fallback/storyboards/sb2_f4.jpg",
+          "caption_zh": "直接撞斷路邊燈柱火花四射——正式宣告「多模型硬拼接路線」破產。",
+          "caption_en": "Direct lamppost collision in sparks—decisive proof against stitched rules."
+        }
+      ]
+    },
+    {
+      "id": "sb_s2_contamination_vs_distill",
+      "stage": 2,
+      "mode": "before_after",
+      "badge_zh": "實拍對照 2.1 · 污染基線 vs. 四教師蒸餾",
+      "badge_en": "CASE STUDY 2.1 · NOISY BASELINE VS. 4-TEACHER DISTILLATION",
+      "title_zh": "同場景前後鐵證：從 V2.0 模糊失明到 V2.2 4.87 ms 純 ANE 銳利幾何",
+      "title_en": "Same-Frame Proof: From V2.0 Blurry Blindness to V2.2 4.87 ms Pure-ANE Geometry",
+      "subtitle_zh": "嚴格無洩漏未見測試畫面並排檢視：換用預訓練 ConvNeXt-Femto、335M 大教師蒸餾與飽和 Log-PSNR 修正後，日間與夜間障礙辨識產生質變。",
+      "subtitle_en": "Leak-free unseen test frames comparing early V2.0 blur against V2.2-Final distilled via 335M Depth-Large and pretrained ConvNeXt-Femto at 4.87 ms.",
+      "takeaway_zh": "把笨重的 335M 大模型留在離線當老師、讓 5.3M 小學生在 Apple M4 純 ANE 零 GPU 跑 205 FPS，畫質與距離感反而全面反超。",
+      "takeaway_en": "Keeping 335M teachers offline lets our 5.3M Pure-ANE student run at 205 FPS (0% GPU) while drastically improving day and night spatial clarity.",
+      "pairs": [
+        {
+          "pairTitle_zh": "案例 A｜日間未見停車場（ep47 #158）：車身與停車線還原",
+          "pairTitle_en": "Case A | Unseen Daytime Lot (ep47 #158): Vehicle & Lane Clarity",
+          "deltaBadge_zh": "PSNR +31.0 dB · 4.87 ms ANE",
+          "deltaBadge_en": "PSNR +31.0 dB · 4.87 ms ANE",
+          "before": {
+            "badge_zh": "BEFORE · V2.0 舊基線",
+            "badge_en": "BEFORE · V2.0 BASELINE",
+            "telemetryBadge": "21.5 dB · 嚴重糊化",
+            "imagePath": "media_fallback/storyboards/sb3_a_before.jpg",
+            "caption_zh": "早期小骨幹與梯度不穩導致三輛 SUV 與地面標線全糊成色塊。",
+            "caption_en": "Early backbone and gradient instability smear all three SUVs and stripes."
+          },
+          "after": {
+            "badge_zh": "AFTER · V2.2 四教師蒸餾",
+            "badge_en": "AFTER · V2.2 DISTILLED",
+            "telemetryBadge": "52.5 dB · 0% Metal GPU",
+            "imagePath": "media_fallback/storyboards/sb3_a_after.jpg",
+            "caption_zh": "車輪、車窗反光、主角連帽衣與停車白線銳利浮現，穩定支撐尋車靠門。",
+            "caption_en": "Sharp rims, glare, hoodie folds, and stripes restored cleanly at 4.87 ms."
+          },
+          "causeFixNote_zh": "修正飽和 Log-PSNR 梯度爆炸並導入 ConvNeXt-Femto 預訓練骨幹，使未見重建躍升 +31 dB、左搖桿角度誤差砍半。",
+          "causeFixNote_en": "Saturated log-PSNR plus pretrained ConvNeXt-Femto lifted unseen PSNR by +31 dB and halved steering angle error."
+        },
+        {
+          "pairTitle_zh": "案例 B｜夜間極端低光（ep29 #143）：隱形棕櫚樹幹障礙救回",
+          "pairTitle_en": "Case B | Hard Night Low-Light (ep29 #143): Hidden Palm Trunk Recovered",
+          "deltaBadge_zh": "16-Scene Depth +13.3 dB",
+          "deltaBadge_en": "16-Scene Depth +13.3 dB",
+          "before": {
+            "badge_zh": "BEFORE · V2.0 小教師深度",
+            "badge_en": "BEFORE · V2.0 SMALL TEACHER",
+            "telemetryBadge": "14.7 dB · 暗處失明",
+            "imagePath": "media_fallback/storyboards/sb3_b_before.jpg",
+            "caption_zh": "右側近在咫尺的深色棕櫚樹幹完全淹沒在紫色雜訊中，夜間極易撞樹。",
+            "caption_en": "Close dark palm trunk on the right vanishes completely into purple haze."
+          },
+          "after": {
+            "badge_zh": "AFTER · V2.2 335M 蒸餾深度",
+            "badge_en": "AFTER · V2.2 335M DISTILLED",
+            "telemetryBadge": "28.0 dB · δ<1.25 82.7%",
+            "imagePath": "media_fallback/storyboards/sb3_b_after.jpg",
+            "caption_zh": "右側暗夜樹幹（橘亮直柱）與敞開車門車體立體切出，暗部避障復活。",
+            "caption_en": "Dark right-side palm column and open sedan pop out in bright near-field depth."
+          },
+          "causeFixNote_zh": "將離線 335M DepthAnythingV2-Large 知識蒸餾進 5.3M 學生編碼器，63 倍壓縮卻救回致命夜間盲區。",
+          "causeFixNote_en": "Distilling 335M DepthAnythingV2-Large into 5.3M weights achieved 63x compression while curing night blindness."
+        }
+      ]
+    },
+    {
+      "id": "sb_s3_coasting_shortcut_vs_physrisk",
+      "stage": 3,
+      "mode": "sequence",
+      "badge_zh": "實拍案例 3.1 · 同場攔腰撞擊法醫對決",
+      "badge_en": "LIVE CASE 3.1 · SAME T-BONE CRASH FORENSICS",
+      "title_zh": "攔腰撞擊前 0.8 秒到撞擊瞬間：V3.0 假安全 8.5% vs. V3.3 提早預警並鎖定 67.3%",
+      "title_en": "0.8s Before Impact to T-Bone Contact: V3.0 False-Safe 8.5% vs. V3.3 Early Warning",
+      "subtitle_zh": "完全同一場真實事故（clip 204033）：展示 11D 外生純物理風險（切斷油門洩漏）如何破解 53/53 空檔滑行捷徑，提早 0.3 秒搶先拉響警報。",
+      "subtitle_en": "Identical collision clip (204033): watch 11D Exogenous PhysRisk break the 53/53 coasting-crash shortcut and warn 0.3s before impact.",
+      "takeaway_zh": "禁止風險頭偷看玩家動作（∂risk/∂action ≡ 0）後，ep=5016 AUC 從 0.068 狂飆至 0.973，未見 ep=48 翻倍至 0.723。",
+      "takeaway_en": "Enforcing zero action leakage jumped ep=5016 crash AUC from 0.068 to 0.973 and doubled unseen ep=48 AUC_hard to 0.723.",
+      "frames": [
+        {
+          "stepBadge": "t = -0.8s",
+          "timeLabel": "57.54s",
+          "telemetryBadge": "V3.3 24.7% SAFE",
+          "telemetryTone": "ok",
+          "imagePath": "media_fallback/storyboards/sb4_f1.jpg",
+          "caption_zh": "高架橋下 47 km/h 平穩接近路口，V3.3 保持低誤報綠燈巡航。",
+          "caption_en": "Approaching intersection at 47 km/h: V3.3 holds quiet green SAFE cruise."
+        },
+        {
+          "stepBadge": "t = -0.3s",
+          "timeLabel": "58.02s",
+          "telemetryBadge": "⚡ V3.3 提早警報 38.5%",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb4_f2.jpg",
+          "caption_zh": "橫向紅車闖入！撞前 0.3 秒 V3.3 光流膨脹 +0.11 立即翻轉橘燈閃避。",
+          "caption_en": "Cross-traffic cuts in: 0.3s early, optical looming (+0.11) flips V3.3 to EVASION 38.5%."
+        },
+        {
+          "stepBadge": "t = 0.0s (舊 V3.0)",
+          "timeLabel": "58.28s",
+          "telemetryBadge": "❌ 舊 V3.0 誤報 SAFE 8.5%",
+          "telemetryTone": "danger",
+          "imagePath": "media_fallback/storyboards/sb4_f3.jpg",
+          "caption_zh": "對照舊版 V3.0：車頭已撞進側面卻仍以 98% 信心亮綠燈並猛踩 88% 油門。",
+          "caption_en": "Old V3.0 failure: mid-impact, it flashes green SAFE 8.5% at 98% conf holding 88% gas."
+        },
+        {
+          "stepBadge": "t = 0.0s (新 V3.3)",
+          "timeLabel": "58.34s",
+          "telemetryBadge": "✅ V3.3 鎖定 67.3%→74.0%",
+          "telemetryTone": "ok",
+          "imagePath": "media_fallback/storyboards/sb4_f4.jpg",
+          "caption_zh": "同畫面 V3.3 飆上 67.3%（下幀 74.0%），右側對比條清楚揭露 V3.0 仍躺 10.1%。",
+          "caption_en": "Same frame under V3.3 spikes to 67.3% (74.0% next) while V3.0 bar stays flat at 10.1%."
+        }
+      ]
+    },
+    {
+      "id": "sb_s3_fsm_steal_car_comic",
+      "stage": 3,
+      "mode": "sequence",
+      "badge_zh": "實拍案例 3.2 · Skill FSM + Guard K6 實機連環圖",
+      "badge_en": "LIVE CASE 3.2 · SKILL FSM + GUARD K6 COMIC",
+      "title_zh": "純神經網路反覆卡死的「偷車四部曲」，Skill FSM + K6 遮罩如何一次跑通？",
+      "title_en": "Four-Step Live Carjack Comic: How Skill FSM + GF K6 Masks Beat End-to-End Stalls",
+      "subtitle_zh": "擷取自 2026-12-24 PS5 實機驗證：Slot 2 Skill FSM 負責步驟編排、Slot 1 Guard FSM K6 鎖死非法按鍵，一氣呵成完成尋車、撬鎖、拉人與發車。",
+      "subtitle_en": "Dec 24 live PS5 proofs: Slot 2 Skill FSM orchestrates discrete steps while Slot 1 GF K6 masks block illegal inputs from approach to getaway.",
+      "takeaway_zh": "同時砍掉 74.1% 冗餘 Swift 程式並改用免重編熱載入 JS，讓除錯修補週期從幾十分鐘縮到幾十秒。",
+      "takeaway_en": "Paired with -74.1% Swift slimming and zero-recompile hot-reload JS, cutting fix loops from 30 minutes to seconds.",
+      "frames": [
+        {
+          "stepBadge": "STEP 01",
+          "timeLabel": "尋車逼近",
+          "telemetryBadge": "SF: approach_target",
+          "telemetryTone": "info",
+          "imagePath": "media_fallback/storyboards/sb5_f1.jpg",
+          "caption_zh": "步行鎖定馬路大型貨車並沿門側精準貼近，Vision 持續回報車距。",
+          "caption_en": "On-foot lock tracks boulevard box truck while Vision feeds clearance."
+        },
+        {
+          "stepBadge": "STEP 02",
+          "timeLabel": "QTE 開鎖",
+          "telemetryBadge": "GF K6: qte_lockpick",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb5_f2.jpg",
+          "caption_zh": "車門跳出粉色 R-Ring 熱區：K6 動作遮罩僅放行右搖桿，毫秒命中開鎖。",
+          "caption_en": "Pink R-ring appears: K6 mask isolates right-stick to nail millisecond lockpick."
+        },
+        {
+          "stepBadge": "STEP 03",
+          "timeLabel": "搶奪駕駛座",
+          "telemetryBadge": "SF: carjack_entry",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb5_f3.jpg",
+          "caption_zh": "觸發門邊互動攀上駕駛室，直接將 NPC 司機拉下車奪取控制權。",
+          "caption_en": "Door prompt triggers cab climb, pulling NPC driver out of the seat."
+        },
+        {
+          "stepBadge": "STEP 04",
+          "timeLabel": "點火駛離",
+          "telemetryBadge": "SF: corridor_drive ✅",
+          "telemetryTone": "ok",
+          "imagePath": "media_fallback/storyboards/sb5_f4.jpg",
+          "caption_zh": "K3 確認引擎點火後切入駕駛遮罩（封鎖誤按 △ 跳車），平穩開上大道。",
+          "caption_en": "After K3 ignition verify, driving mask locks out Triangle leaks and pulls away."
+        }
+      ]
+    },
+    {
+      "id": "sb_s3_minimap_3d_lag_case",
+      "stage": 3,
+      "mode": "before_after",
+      "badge_zh": "實拍對照 3.3 · 小地圖滯後 155 ms 陷阱",
+      "badge_en": "CASE STUDY 3.3 · 155 MS MINIMAP LAG TRAP",
+      "title_zh": "為何不能盲信左下角小地圖？+88 ms 3D 畫面 vs. +243 ms 小地圖時差實證",
+      "title_en": "Why Pure Minimap Steering Clips Walls: +88 ms 3D Vision vs. +243 ms Minimap Lag",
+      "subtitle_zh": "右上角已將左下小地圖 2 倍放大：轉彎時 3D 路面早已先彎過，左下小地圖紫青色路線卻慢了 155 ms 才更新，直接造成 57.24% 提前撞牆風險。",
+      "subtitle_en": "Top-right inset magnifies the bottom-left minimap 2x: the 3D road turns 155 ms before the minimap updates, creating a 57.24% premature wall-steer trap.",
+      "takeaway_zh": "改採「3D 視覺深度防撞為主權、小地圖僅提供路口方向偏置」的融合走廊控制後，過彎穩健度大幅提升。",
+      "takeaway_en": "Fusing 3D visual clearance as primary steering authority with minimap heading bias cured premature corner impacts.",
+      "pairs": [
+        {
+          "pairTitle_zh": "彎道融合對照｜單信滯後小地圖提前猛打 vs. 3D 視覺＋小地圖走廊置中",
+          "pairTitle_en": "Cornering Comparison | Lagged Minimap Early Turn vs. Fused 3D + Minimap Centering",
+          "deltaBadge_zh": "消除 57.24% 提前撞牆風險",
+          "deltaBadge_en": "Eliminates 57.24% Early Wall-Steer Risk",
+          "before": {
+            "badge_zh": "TRAP · 小地圖 +243 ms 滯後",
+            "badge_en": "TRAP · +243 MS MINIMAP LAG",
+            "telemetryBadge": "時差 155 ms · 右彎擠壓風險",
+            "imagePath": "media_fallback/storyboards/sb6_before.jpg",
+            "caption_zh": "放大右上小地圖可見右轉箭頭已亮，但 3D 前方右側仍有並行 SUV——盲從小地圖猛切必撞。",
+            "caption_en": "Zoomed minimap demands a hard right while a gold SUV occupies the 3D right lane—blind minimap steering crashes."
+          },
+          "after": {
+            "badge_zh": "FIXED · 3D 走廊主導＋導航融合",
+            "badge_en": "FIXED · 3D + MINIMAP FUSION",
+            "telemetryBadge": "3-in-1 Corridor · 穩居車道中線",
+            "imagePath": "media_fallback/storyboards/sb6_after.jpg",
+            "caption_zh": "以 3D 深度淨空與光流為優先避讓車流、小地圖只負責遠端路口微調，夜間霓虹高速穩穩置中。",
+            "caption_en": "3D depth clearance and flow govern instant lane centering while minimap biases upcoming turns cleanly."
+          },
+          "causeFixNote_zh": "系統辨識實測 3D 響應 +88 ms、小地圖 +243 ms；將高頻修正權交給 3D 感知、低頻路標交給小地圖即根除過早切彎。",
+          "causeFixNote_en": "SysID measured +88 ms 3D response vs +243 ms minimap lag; delegating fast centering to 3D cured early turn-ins."
+        }
+      ]
+    },
+    {
+      "id": "sb_s4_before_after_failures",
+      "stage": 4,
+      "mode": "before_after",
+      "badge_zh": "實拍對照 4.1 · 12 小時衝刺三大修復前後實錄",
+      "badge_en": "CASE STUDY 4.1 · 12HR SPRINT BEFORE-VS-AFTER PROOFS",
+      "title_zh": "抓到病根才補丁：港灣落水、警車圍捕與卡死誤觸，如何靠誠實考卷逆轉成黃金夜跑？",
+      "title_en": "Diagnose First, Patch Fast: Turning Harbor Drops, Police Busts & Stalls Into Clean Gold Runs",
+      "subtitle_zh": "Stage 4 不再盲目重訓模型，而是每 15 分鐘由反作弊目標函數 S15 揪出頭號失血原因，即時熱修補並收割 0%-HUD 黃金教材。",
+      "subtitle_en": "In Stage 4, anti-cheat S15 pinpointed the top failure mode every 15 minutes—driving rapid hotfixes and 0%-HUD gold harvesting.",
+      "takeaway_zh": "12 輪衝刺累計 24 次偷車、19 次自主逃生、14 段（523.6 秒）0%-HUD 黃金素材與 0.0 秒誤按跳車，Epoch 12 衝上 4,904 新高。",
+      "takeaway_en": "12 epochs yielded 24 car steals, 19 autonomous escapes, 14 clean 0%-HUD gold clips (523.6s), 0.0s TriLeak, and an Ep 12 peak of 4,904.",
+      "pairs": [
+        {
+          "pairTitle_zh": "案例 A｜Epoch 08 混濁港灣落水崩盤 → 熱補丁 Patch-2 跨橋黃金片段",
+          "pairTitle_en": "Case A | Ep 08 Murky Harbor Water Collapse -> Post-Patch-2 Bridge Gold Run",
+          "deltaBadge_zh": "S15 -18.8 → 29s 0%-HUD 黃金分片",
+          "deltaBadge_en": "S15 -18.8 -> 29s Clean Gold Shard",
+          "before": {
+            "badge_zh": "BEFORE · Ep 08 落水死區",
+            "badge_en": "BEFORE · EP 08 WATER TRAP",
+            "telemetryBadge": "38s 溺水漏判 · A(t) = 0.00×",
+            "imagePath": "media_fallback/storyboards/sb7_a_before.jpg",
+            "caption_zh": "綠色混濁港灣騙過舊版藍海水域頭，角色原地划水 38 秒害生存倍數歸零。",
+            "caption_en": "Murky green harbor water fooled the blue-ocean classifier, racking up 38s dead-time."
+          },
+          "after": {
+            "badge_zh": "AFTER · Ep 08 Patch-2 黃金巡航",
+            "badge_en": "AFTER · EP 08 PATCH-2 GOLD",
+            "telemetryBadge": "29s 跨橋 0%-HUD · V4 教材",
+            "imagePath": "media_fallback/storyboards/sb7_a_after.jpg",
+            "caption_zh": "補上水域救援與暫停修復後，同輪立即跑出 29 秒陽光大道跨橋零 HUD 黃金片段。",
+            "caption_en": "Immediately post-patch, the sedan nailed a 29s zero-HUD GPS bridge corridor run."
+          },
+          "causeFixNote_zh": "新增游回岸邊技能 swim_to_shore_sf 並將該 10 秒港灣片段自動收進 DAgger 錯題本。",
+          "causeFixNote_en": "Added hot-loaded swim_to_shore_sf and archived the 10s harbor evidence into DAgger negatives."
+        },
+        {
+          "pairTitle_zh": "案例 B｜一星警車撞柱圍捕 → 0.08 ms 警星偵測與主動脫困技能",
+          "pairTitle_en": "Case B | 1-Star Police Pillar Pin Bust -> 0.08 ms Wanted-Star Evasion SF",
+          "deltaBadge_zh": "全衝刺達成 19 次自主逃生",
+          "deltaBadge_en": "19 Autonomous Escapes Achieved",
+          "before": {
+            "badge_zh": "BEFORE · 撞柱卡死遭逮捕",
+            "badge_en": "BEFORE · PILLAR PIN BUST",
+            "telemetryBadge": "T_dead 重罰 · 舉槍拉下車",
+            "imagePath": "media_fallback/storyboards/sb7_b_before.jpg",
+            "caption_zh": "一星追逐撞上餐廳廊柱動彈不得，警員衝上前舉槍拉開車門逮捕。",
+            "caption_en": "Pinned against Al Dente's column under 1-star pursuit, officer busts the player."
+          },
+          "after": {
+            "badge_zh": "AFTER · 自主尋車開鎖上路",
+            "badge_en": "AFTER · CLEAN AUTONOMOUS RUN",
+            "telemetryBadge": "Ep 11 零介入 34s · 0s 被捕",
+            "imagePath": "media_fallback/storyboards/sb7_b_after.jpg",
+            "caption_zh": "導入 0.08 ms CPU 警星偵測與主動求生 SF，Ep 11–12 寫下 0 秒被捕紀錄。",
+            "caption_en": "0.08 ms wanted-star CV + evade_police_sf enabled 0s busted across Ep 11–12."
+          },
+          "causeFixNote_zh": "以熱載入 evade_police_sf 搭配倒車脫困邏輯，讓系統被圍堵前即主動加速擺脫警車視線。",
+          "causeFixNote_en": "Hot-loaded evade_police_sf paired with reverse-escape logic broke police box-ins proactively."
+        },
+        {
+          "pairTitle_zh": "案例 C｜舊版混合搶權卡死 → Ep 12 100% SF 接管夜間霓虹新高",
+          "pairTitle_en": "Case C | Hybrid Tug-of-War Stall -> Ep 12 100% SF Neon Night Peak",
+          "deltaBadge_zh": "Ep 12 4,904 新高 · TriLeak 0.0s",
+          "deltaBadge_en": "Ep 12 Peak 4,904 · TriLeak 0.0s",
+          "before": {
+            "badge_zh": "BEFORE · 混合搶權受困",
+            "badge_en": "BEFORE · HYBRID TUG-OF-WAR",
+            "telemetryBadge": "V3.3 Test A5 門邊卡死",
+            "imagePath": "media_fallback/storyboards/sb7_c_before.jpg",
+            "caption_zh": "神經動作頭與規則搶奪手把控制權，導致車門前僵持遭警方包夾。",
+            "caption_en": "Neural policy and rules fought for stick authority, stalling beside the SUV door."
+          },
+          "after": {
+            "badge_zh": "AFTER · Ep 12 100% SF 黃金夜跑",
+            "badge_en": "AFTER · EP 12 100% SF GOLD",
+            "telemetryBadge": "45s 霓虹穿梭 · A(t) = 3.38×",
+            "imagePath": "media_fallback/storyboards/sb7_c_after.jpg",
+            "caption_zh": "100% SF 接管搭配 Vision/WM 純物理觀察匯流排，夜間霓虹車陣流暢穿梭創嚴格計分新高。",
+            "caption_en": "100% SF takeover over the pure physics bus cruised neon night traffic to a strict-era record."
+          },
+          "causeFixNote_zh": "Vic 拍板 takeoverActConf=1.01 結束搶權內耗，同時為 V4.0 補足最稀缺的夜間高光黃金分片。",
+          "causeFixNote_en": "Vic locked takeoverActConf=1.01 to end authority fighting while harvesting rare night gold shards."
+        }
+      ]
+    },
+    {
+      "id": "sb_s5_human_vs_ai_driving_cases",
+      "stage": 4,
+      "mode": "sequence",
+      "badge_zh": "實拍案例 5.1 · 人類真實高階駕駛教材（V4.0 基準）",
+      "badge_en": "LIVE CASE 5.1 · HUMAN CAUSAL DRIVING TARGET (V4.0)",
+      "title_zh": "AI 離人類老司機還差哪一哩路？從實測 29.72 Hz 人類示範看預判減速與帶煞過彎",
+      "title_en": "What V4.0 Must Learn Next: Proactive Braking & Trail-Steering From 29.72 Hz Human Demos",
+      "subtitle_zh": "直接擷取自附錄 A 人類示範錄影（GTA6示範_1706_開車）精準對應幀：看人類如何在入彎前主動收油（R2=0%）或提前重煞（L2=100%）、大舵角入彎並精細切過窄巷貨車。",
+      "subtitle_en": "Exact telemetry-synced frames from Appendix A human demos showing proactive throttle release (R2=0%), full L2=100% trail-braking, and tight-alley steering precision.",
+      "takeaway_zh": "對照人類精細的 L2/R2 交錯與提前反打，直接定義 V4.0 因果動作光流、H=4 動作塊與 HG-DAgger 訓練藍圖。",
+      "takeaway_en": "Human trail-braking and anticipatory counter-steering directly motivate V4.0's causal delta-flow, H=4 action chunking, and HG-DAgger.",
+      "frames": [
+        {
+          "stepBadge": "DEMO A · f62",
+          "timeLabel": "0:02.07",
+          "telemetryBadge": "LX +0.92 · R2 0% · L2 0%",
+          "telemetryTone": "info",
+          "imagePath": "media_fallback/storyboards/sb8_f1.jpg",
+          "caption_zh": "右切超車時主動鬆開 R2 油門（0%）並右打 +0.92，平穩滑過右側金色休旅車。",
+          "caption_en": "Releases R2 throttle to 0% while steering +0.92 right to clear the gold SUV smoothly."
+        },
+        {
+          "stepBadge": "DEMO A · f470",
+          "timeLabel": "0:15.67",
+          "telemetryBadge": "LX -1.00 · R2 100% · L2 0%",
+          "telemetryTone": "ok",
+          "imagePath": "media_fallback/storyboards/sb8_f2.jpg",
+          "caption_zh": "橘色交通錐左彎出彎瞬間左打滿舵同時全油門提速，精準走內線出彎。",
+          "caption_en": "Traffic-cone hairpin exit: full left steer (-1.00) with 100% R2 throttle cleanly hugs the apex."
+        },
+        {
+          "stepBadge": "DEMO B · f105",
+          "timeLabel": "0:03.50",
+          "telemetryBadge": "LX +1.00 · R2 0% · L2 100%",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb8_f3.jpg",
+          "caption_zh": "帶煞右閃橫向來車：L2 滿煞 100% 同步右滿舵，提前半秒化解碰撞危機。",
+          "caption_en": "Trail-braking cross-traffic weave: L2 100% + full right steer neutralizes hazard early."
+        },
+        {
+          "stepBadge": "DEMO B · f484",
+          "timeLabel": "0:16.13",
+          "telemetryBadge": "LX -0.48 · R2 0% · L2 100%",
+          "telemetryTone": "warn",
+          "imagePath": "media_fallback/storyboards/sb8_f4.jpg",
+          "caption_zh": "狹窄後巷滿煞 L2 100% 並精細微調左舵 -0.48 閃過貨車——正是 V4.0 要攻克的極限操作。",
+          "caption_en": "Tight alley full L2 braking with fine -0.48 left steer past the delivery truck—V4.0's exact target."
+        }
+      ]
+    }
+  ]
+}

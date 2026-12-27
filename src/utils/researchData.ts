@@ -580,3 +580,20 @@ export function loadJournalMethodologySpec(): any | null {
 export function loadAnnotationExamplesManifest(): any | null {
   return getResearchJson('annotation_examples_manifest.json');
 }
+
+export function loadVisualStoryboardsManifest(): {
+  items: any[];
+  map: Map<string, any>;
+} {
+  const raw = getResearchJson('visual_storyboards_manifest.json');
+  const items: any[] = Array.isArray(raw?.storyboards)
+    ? raw.storyboards
+    : Array.isArray(raw?.items)
+    ? raw.items
+    : [];
+  const map = new Map<string, any>();
+  items.forEach((sb) => {
+    if (sb?.id) map.set(String(sb.id), sb);
+  });
+  return { items, map };
+}

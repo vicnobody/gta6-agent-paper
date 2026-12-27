@@ -206,6 +206,7 @@ export type ContentBlock =
   | EquationBlock
   | WidgetBlock
   | MediaGalleryBlock
+  | VisualStoryboardBlock
   | TableBlock
   | ListBlock
   | PlaybookCardsBlock;
@@ -309,6 +310,20 @@ export interface MediaGalleryBlock {
    * and render video cards (poster thumbnail -> Drive iframe on click) or zoomable figure cards.
    */
   mediaIds: string[];
+}
+
+export interface VisualStoryboardBlock {
+  type: "visual_storyboard";
+  id: string;
+  /**
+   * Exact `id` from `research/visual_storyboards_manifest.json`:
+   * "sb_s1_cloud_blind_drive" | "sb_s1_stitched_crash_seq" | "sb_s2_contamination_vs_distill" |
+   * "sb_s3_coasting_shortcut_vs_physrisk" | "sb_s3_fsm_steal_car_comic" |
+   * "sb_s3_minimap_3d_lag_case" | "sb_s4_before_after_failures" | "sb_s5_human_vs_ai_driving_cases"
+   */
+  storyboardId: string;
+  title: string;
+  subtitle?: string;
 }
 
 export interface TableBlock {

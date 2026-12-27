@@ -13,8 +13,10 @@ import {
   Zap,
   Database,
   Filter,
+  Maximize2,
 } from 'lucide-react';
 import { useApp } from '../utils/i18n';
+import type { MediaItem } from '../types/paper';
 
 function resolveLocalImg(path?: string | null): string {
   if (!path) return '';
@@ -32,6 +34,7 @@ interface Props {
   annotationExamples?: any | null;
   titleOverride?: string;
   subtitleOverride?: string;
+  onExpandImage?: (item: MediaItem) => void;
 }
 
 const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
@@ -77,6 +80,7 @@ export const TrainingPipelineLab: React.FC<Props> = ({
   annotationExamples,
   titleOverride,
   subtitleOverride,
+  onExpandImage,
 }) => {
   const { lang, t } = useApp();
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -578,16 +582,33 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                   }}
                 >
                   {ex.imagePath && (
-                    <div style={{ position: 'relative', aspectRatio: '16 / 9', background: '#090d14', overflow: 'hidden' }}>
+                    <button
+                      type="button"
+                      className="storyboard-img-btn"
+                      onClick={() =>
+                        onExpandImage?.({
+                          id: ex.id || `ann-${idx}`,
+                          kind: 'image',
+                          stage: 2,
+                          category: 'annotation',
+                          fallbackLocalPath: ex.imagePath,
+                          title_zh: ex.title_zh || '',
+                          title_en: ex.title_en || '',
+                          caption_zh: `${ex.labelValue || ''} — ${ex.criteria_zh || ''} ${ex.whyItMatters_zh || ''}`.trim(),
+                          caption_en: `${ex.labelValue || ''} — ${ex.criteria_en || ''} ${ex.whyItMatters_en || ''}`.trim(),
+                        })
+                      }
+                      aria-label={`${t('放大檢視標注樣本', 'Zoom annotation example')}: ${lang === 'zh' ? ex.title_zh : ex.title_en}`}
+                    >
                       <img
                         src={resolveLocalImg(ex.imagePath)}
                         alt={lang === 'zh' ? ex.title_zh : ex.title_en}
                         loading="lazy"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        className="storyboard-img"
                       />
                       <span
                         className={`mono-badge ${pm.cls}`}
-                        style={{ position: 'absolute', top: 7, left: 7, background: 'rgba(10,14,22,0.88)', fontSize: '0.63rem' }}
+                        style={{ position: 'absolute', top: 7, left: 7, background: 'rgba(10,14,22,0.88)', fontSize: '0.62rem' }}
                       >
                         {ex.polarityBadge_zh
                           ? lang === 'zh'
@@ -595,7 +616,10 @@ export const TrainingPipelineLab: React.FC<Props> = ({
                             : ex.polarityBadge_en
                           : t(pm.zh, pm.en)}
                       </span>
-                    </div>
+                      <span className="storyboard-zoom-hint">
+                        <Maximize2 size={12} />
+                      </span>
+                    </button>
                   )}
                   <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

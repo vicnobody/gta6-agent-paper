@@ -1,8 +1,8 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "generatedAt": "2026-12-27",
-  "totalExamples": 8,
-  "totalSizeKB": 163.3,
+  "totalExamples": 12,
+  "totalSizeKB": 271.9,
   "examples": [
     {
       "id": "ann_risk_pos_tbone",
@@ -131,6 +131,70 @@
       "criteria_en": "Logs 441 illegal actions blocked by GF K6 allow-list masks (such as in-vehicle Triangle bailout) plus 13 pre-fix failure clips—strictly excluded from positive BC.",
       "whyItMatters_zh": "將每一次實機撞車與 K6 攔截自動轉化為 V4.0 Contrastive DPO 負樣本對與 DAgger 錯題本，形成越錯越強的資料飛輪。",
       "whyItMatters_en": "Converts every live failure and K6 interception into contrastive DPO negative pairs and DAgger hard examples for V4.0."
+    },
+    {
+      "id": "ann_policy_hard_neg_sunlit_roof",
+      "category": "policy_k6",
+      "polarity": "hard_negative",
+      "polarityBadge_zh": "困難負樣本 · 強光車頂誤觸",
+      "polarityBadge_en": "Hard Negative · Sunlit Glare",
+      "labelValue": "QTE = 0 (Sunlit White Roof Trap)",
+      "sourceRef": "V3.3 Test A5 / Ep 10 Roof Ring Stall",
+      "imagePath": "media_fallback/annotation_examples/ann_09_policy_hard_neg_sunlit_roof.jpg",
+      "title_zh": "烈日白車車頂反光誤判開鎖環（困難負樣本）",
+      "title_en": "Sunlit White Vehicle Roof Glare (QTE Hard Negative)",
+      "criteria_zh": "強日照下明亮白色或黃色車頂高光極易在 HSV 顏色空間被誤認成粉色／黃色 R-Ring 開鎖提示，明確標為 QTE = 0 並由 GF K6 雙重驗證門前互動提示。",
+      "criteria_en": "Bright sunlit white or yellow roofs mimic QTE lockpick ring colors; strictly labeled QTE = 0 and gated by GF K6 door-prompt verification.",
+      "whyItMatters_zh": "根治 Epoch 10 貨卡黃色車頂造成系統原地狂轉右搖桿卡死的經典實戰陷阱。",
+      "whyItMatters_en": "Cured Epoch 10's yellow pickup roof stall where false ring triggers spun the right stick endlessly."
+    },
+    {
+      "id": "ann_flow_pos_night_highway",
+      "category": "flow",
+      "polarity": "positive",
+      "polarityBadge_zh": "正樣本 · 夜間高速光流",
+      "polarityBadge_en": "Positive · Night High-Speed Flow",
+      "labelValue": "DIS Flow EPE = 0.65 px (spd=0.25)",
+      "sourceRef": "ep=48 #2418 Unseen Night Boulevard",
+      "imagePath": "media_fallback/annotation_examples/ann_10_flow_pos_night_highway.jpg",
+      "title_zh": "夜間大道高速行駛稠密光流（動態正樣本）",
+      "title_en": "High-Speed Night Boulevard DIS Flow (Active Positive)",
+      "criteria_zh": "低照度高速車流中透過亮度正規化與 DIS 光流提取清晰放射狀運動向量（EPE 僅 0.65 px），作為夜間 +1f/+5f/+10f 扭曲監督真值。",
+      "criteria_en": "Extracts clean radial DIS motion vectors (0.65 px EPE) under night streetlamps as multi-horizon warp ground truth.",
+      "whyItMatters_zh": "補足暗光車道動態標註，讓夜間高速預測畫面維持 SSIM 0.72–0.83 清晰結構不糊化。",
+      "whyItMatters_en": "Keeps night highway rollouts sharp (SSIM 0.72–0.83) instead of collapsing into dark blur."
+    },
+    {
+      "id": "ann_vision_rejected_hud_burned",
+      "category": "vision",
+      "polarity": "rejected",
+      "polarityBadge_zh": "剔除樣本 · HUD 燒錄汙染",
+      "polarityBadge_en": "Rejected · HUD-Burned Frame",
+      "labelValue": "PURGED (Overlay Text Burn-In)",
+      "sourceRef": "V2.2 Collision HUD Overlay / 2.5h Marathon",
+      "imagePath": "media_fallback/annotation_examples/ann_11_vision_rejected_hud_burned.jpg",
+      "title_zh": "燒入紅色警報框與偵測框的除錯影片（嚴格剔除樣本）",
+      "title_en": "HUD-Burned Debug Capture (Strictly Purged Artifact)",
+      "criteria_zh": "畫面含紅色 COLLISION ALERT 橫幅、綠框與黃點軌跡等後製除錯層：若混入訓練集會讓編碼器走捷徑偷看紅字而非真實路況，強制全數剔除。",
+      "criteria_en": "Frames with baked-in COLLISION ALERT banners or bounding boxes invite shortcut cheating and are strictly banned from training pools.",
+      "whyItMatters_zh": "確立 Stage 3–4「100% 原生 0%-HUD 錄影」鐵律，徹底杜絕 2.5 小時馬拉松覆蓋層洩漏重演。",
+      "whyItMatters_en": "Enforced the Stage 3–4 0%-HUD native recording invariant so debug text never leaks into training."
+    },
+    {
+      "id": "ann_policy_pos_human_trailbrake",
+      "category": "policy_k6",
+      "polarity": "positive",
+      "polarityBadge_zh": "正樣本 · 人類帶煞閃避",
+      "polarityBadge_en": "Positive · Human Trail-Brake",
+      "labelValue": "L2 = 1.00 · LX = +1.00 · R2 = 0.00",
+      "sourceRef": "Human Demo B · frame 105 (t=3.50s)",
+      "imagePath": "media_fallback/annotation_examples/ann_12_policy_pos_human_trailbrake.jpg",
+      "title_zh": "人類駕駛帶煞右切閃避橫向白車（高價值策略正樣本）",
+      "title_en": "Human Trail-Brake Cross-Traffic Evasion (Expert Policy Positive)",
+      "criteria_zh": "100% 人類實機接管且通過零飄移 1:1 幀對齊：橫向白車切入前同時滿踩 L2 煞車並右滿舵閃避，配重高於平直巡航幀納入訓練。",
+      "criteria_en": "100% human takeover with verified 1:1 frame alignment: simultaneous full L2 braking and right steering to clear cross-traffic, upweighted over trivial straights.",
+      "whyItMatters_zh": "直接糾正 AI 偏愛全油門滑行的行為偏差，成為 V4.0 H=4 動作塊與因果煞車學習的黃金標竿。",
+      "whyItMatters_en": "Directly counteracts AI throttle-heavy bias and anchors V4.0 H=4 action-chunk braking skills."
     }
   ]
 }

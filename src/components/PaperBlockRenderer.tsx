@@ -20,6 +20,7 @@ import type {
 } from '../types/paper';
 import { LatexEquation, RichText } from './MathText';
 import { InlineMediaGallery } from './MediaGallery';
+import { VisualCaseStoryboard } from './VisualCaseStoryboard';
 import { LatencyWallSimulator } from '../widgets/LatencyWallSimulator';
 import { ArchitectureExplorer } from '../widgets/ArchitectureExplorer';
 import { ControlSandbox } from '../widgets/ControlSandbox';
@@ -57,6 +58,7 @@ interface BlockRendererProps {
   fsmHierarchyData: any | null;
   explorableChartsData: any | null;
   visualCompareManifest: any | null;
+  visualStoryboardsMap: Map<string, any>;
   trainingPipelineSpec: any | null;
   trainingSamplesManifest: any | null;
   journalMethodologySpec: any | null;
@@ -89,6 +91,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   fsmHierarchyData,
   explorableChartsData,
   visualCompareManifest,
+  visualStoryboardsMap,
   trainingPipelineSpec,
   trainingSamplesManifest,
   journalMethodologySpec,
@@ -284,6 +287,7 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
               annotationExamples={annotationExamplesManifest}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
+              onExpandImage={onExpandImage}
             />
           );
           break;
@@ -403,6 +407,22 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
               <RichText text={block.caption} references={references} />
             </p>
           )}
+        </div>
+      );
+    }
+
+    case 'visual_storyboard': {
+      const sb = visualStoryboardsMap.get(block.storyboardId) ?? null;
+      if (!sb) return null;
+      return (
+        <div className="rail-wide" id={block.id}>
+          <VisualCaseStoryboard
+            storyboard={sb}
+            blockId={block.id}
+            titleOverride={block.title}
+            subtitleOverride={block.subtitle}
+            onExpandImage={onExpandImage}
+          />
         </div>
       );
     }

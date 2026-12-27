@@ -37,6 +37,7 @@ import {
   loadTrainingPipelineSpec,
   loadTrainingSamplesManifest,
   loadVisualCompareManifest,
+  loadVisualStoryboardsManifest,
 } from './utils/researchData';
 import { LatexEquation, RichText } from './components/MathText';
 import { PaperBlockRenderer } from './components/PaperBlockRenderer';
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const fsmHierarchyData = useMemo(() => loadFsmHierarchyData(), []);
   const explorableChartsData = useMemo(() => loadExplorableChartsData(), []);
   const visualCompareManifest = useMemo(() => loadVisualCompareManifest(), []);
+  const visualStoryboardsData = useMemo(() => loadVisualStoryboardsManifest(), []);
   const trainingPipelineSpec = useMemo(() => loadTrainingPipelineSpec(), []);
   const trainingSamplesManifest = useMemo(() => loadTrainingSamplesManifest(), []);
   const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
@@ -649,6 +651,7 @@ export const App: React.FC = () => {
                   fsmHierarchyData={fsmHierarchyData}
                   explorableChartsData={explorableChartsData}
                   visualCompareManifest={visualCompareManifest}
+                  visualStoryboardsMap={visualStoryboardsData.map}
                   trainingPipelineSpec={trainingPipelineSpec}
                   trainingSamplesManifest={trainingSamplesManifest}
                   journalMethodologySpec={journalMethodologySpec}
