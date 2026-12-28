@@ -2,12 +2,12 @@
   "lang": "zh",
   "meta": {
     "title": "在黑箱 PS5 上打造即時 GTA VI 自主代理：從模型拼裝、自訓潛在世界模型到目標函數優先的十天工程紀實與學術審計",
-    "subtitle": "由 Vic Hsu（@vicnobody）主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計",
+    "subtitle": "由 Vic Hsu 主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計",
     "shortTitle": "GTA VI PS5 Agent 研究論文",
     "authors": [
       {
         "name": "Vic Hsu",
-        "handle": "@vicnobody",
+        "handle": "",
         "role": "計畫發起人、系統架構決策與人機共同作者",
         "affiliation": "Independent AI Systems Research"
       },
@@ -38,7 +38,7 @@
       "3D Occupancy Voxel",
       "Single-Axis Pedal"
     ],
-    "tldr": "人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。",
+    "tldr": "人類作者 Vic Hsu 掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。",
     "heroStats": [
       {
         "label": "M4 純 ANE 實機延遲",
@@ -2335,7 +2335,7 @@
   ],
   "acknowledgments": {
     "heading": "致謝與引用方式",
-    "text": "本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 41 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。",
+    "text": "本互動研究論文由 Vic Hsu 與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 41 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。",
     "citationHeading": "引用本互動研究報告（BibTeX）",
     "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
   },

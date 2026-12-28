@@ -361,12 +361,15 @@ export const App: React.FC = () => {
               {doc.meta.authors.map((au, idx) => (
                 <div key={idx} style={{ marginBottom: idx < doc.meta.authors.length - 1 ? 6 : 0 }}>
                   <div className="byline-col-value">
-                    {au.name}{' '}
-                    {au.handle && (
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--accent-primary)' }}>
-                        {au.handle}
-                      </span>
-                    )}
+                    {au.name}
+                    {au.handle?.trim() ? (
+                      <>
+                        {' '}
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--accent-primary)' }}>
+                          {au.handle.trim()}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                   <div className="byline-col-sub">{au.role}</div>
                 </div>
@@ -911,7 +914,7 @@ export const App: React.FC = () => {
       <footer className="paper-footer">
         <div className="paper-footer-inner">
           <div>
-            <strong>{doc.meta.shortTitle}</strong> · Vic Hsu (@vicnobody) &amp; AI Research Swarm ({doc.meta.publishedDate})
+            <strong>{doc.meta.shortTitle}</strong> · Vic Hsu &amp; AI Research Swarm ({doc.meta.publishedDate})
           </div>
           <div>
             {t('以 Distill.pub 科學敘事風格打造 · 靜態部署於 GitHub Pages', 'Built in Distill.pub interactive editorial style · Deployed statically on GitHub Pages')}

@@ -8,7 +8,7 @@
 
 ## Executive Overview & Master 10-Day Chronology
 
-Between **December 16 and December 25, 2026**, Vic Hsu (`vicnobody`) and an iterative AI Research Swarm built a real-time, closed-loop PlayStation 5 autonomous agent for **GTA VI** operating strictly over **PlayStation Remote Play (`libchiaki`)** on a single **Apple Silicon Mac mini M4** (supplemented by short, low-cost GCP `NVIDIA L4 24GB` training bursts).
+Between **December 16 and December 25, 2026**, Vic Hsu and an iterative AI Research Swarm built a real-time, closed-loop PlayStation 5 autonomous agent for **GTA VI** operating strictly over **PlayStation Remote Play (`libchiaki`)** on a single **Apple Silicon Mac mini M4** (supplemented by short, low-cost GCP `NVIDIA L4 24GB` training bursts).
 
 Over ten days (`1` monolithic commit + `34,712` telemetry rows in `PS5GeminiAgent`; `158` commits up to `dd9ac30` + `46,228` Chiaki telemetry rows + 4 GCP L4 training runs + a 12-epoch live Sprint in `PS5AIStudio`), the system evolved across **five distinct engineering paradigms**:
 

@@ -11,13 +11,13 @@
 
 # 在黑箱 PS5 上打造即時 GTA VI 自主代理：從模型拼裝、自訓潛在世界模型到目標函數優先的十天工程紀實與學術審計
 
-*由 Vic Hsu（@vicnobody）主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計*
+*由 Vic Hsu 主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計*
 
 - **作者**: **Vic Hsu** (計畫發起人、系統架構決策與人機共同作者) · **AI Research Swarm** (世界模型實作、法證資料審計與閉環實驗協作者)
 - **發布日期**: 2026-12-28 | **專案區間**: 2026-12-16 — 2026-12-28（13 天、247 輪閉環實戰、6 個技術階段）
 - **關鍵字**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger, V-JEPA 2 Ablation, Depth Anything V2, 3D Occupancy Voxel, Single-Axis Pedal
 
-> **TL;DR**: 人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。
+> **TL;DR**: 人類作者 Vic Hsu 掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。
 
 ## 摘要
 
@@ -1031,7 +1031,7 @@ $$
 
 ## 致謝與引用方式
 
-本互動研究論文由 Vic Hsu（@vicnobody）與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 41 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。
+本互動研究論文由 Vic Hsu 與 AI Research Swarm 共同撰寫與交叉查核。全篇所有延遲、模型參數量、消融實驗、Epoch 01–12 衝刺計分與 41 項精選公開實機影音與圖像證據，皆取自 2026 年 12 月 16 日至 25 日之真實開發紀錄與公開文獻查證，不含任何虛構數值。
 
 ```bibtex
 @techreport{hsu2026gta6ps5agent,
@@ -1050,13 +1050,13 @@ $$
 
 # Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines
 
-*Directed by Vic Hsu's (@vicnobody) human intuition, physical debugging instincts, and strategic pivots with an AI Research Swarm on single-machine Apple M4 hardware—plus an honest 2011–2026 red-team literature audit*
+*Directed by Vic Hsu's human intuition, physical debugging instincts, and strategic pivots with an AI Research Swarm on single-machine Apple M4 hardware—plus an honest 2011–2026 red-team literature audit*
 
 - **Authors**: **Vic Hsu** (Project Lead, Systems Architect & Human Co-Author) · **AI Research Swarm** (World Model Implementation, Forensic Data Audits & Closed-Loop Experiments)
 - **Published**: 2026-12-28 | **Span**: Dec 16 – Dec 28, 2026 (13 Days · 247 Live Epochs · 6 Technical Phases)
 - **Keywords**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger, V-JEPA 2 Ablation, Depth Anything V2, 3D Occupancy Voxel, Single-Axis Pedal
 
-> **TL;DR**: Directed by Vic Hsu (@vicnobody)'s physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.
+> **TL;DR**: Directed by Vic Hsu's physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.
 
 ## Abstract
 
@@ -2070,7 +2070,7 @@ The player streams same-origin native `video/mp4` (zero Drive iframe freeze) wit
 
 ## Acknowledgments & Citation
 
-Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 41 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.
+Co-authored and empirically cross-audited by Vic Hsu and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 41 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.
 
 ```bibtex
 @techreport{hsu2026gta6ps5agent,

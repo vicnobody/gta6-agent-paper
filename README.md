@@ -57,4 +57,4 @@ To update the Stage 5 Living Roadmap, toggle task statuses directly in the inter
 
 ---
 
-**Authors**: Vic Hsu (`@vicnobody`) & AI Research Swarm (Antigravity Multi-Agent Team) · December 2026
+**Authors**: Vic Hsu & AI Research Swarm (Antigravity Multi-Agent Team) · December 2026

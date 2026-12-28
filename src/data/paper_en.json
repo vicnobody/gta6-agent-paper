@@ -2,12 +2,12 @@
   "lang": "en",
   "meta": {
     "title": "Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines",
-    "subtitle": "Directed by Vic Hsu's (@vicnobody) human intuition, physical debugging instincts, and strategic pivots with an AI Research Swarm on single-machine Apple M4 hardware—plus an honest 2011–2026 red-team literature audit",
+    "subtitle": "Directed by Vic Hsu's human intuition, physical debugging instincts, and strategic pivots with an AI Research Swarm on single-machine Apple M4 hardware—plus an honest 2011–2026 red-team literature audit",
     "shortTitle": "GTA VI PS5 Agent Paper",
     "authors": [
       {
         "name": "Vic Hsu",
-        "handle": "@vicnobody",
+        "handle": "",
         "role": "Project Lead, Systems Architect & Human Co-Author",
         "affiliation": "Independent AI Systems Research"
       },
@@ -38,7 +38,7 @@
       "3D Occupancy Voxel",
       "Single-Axis Pedal"
     ],
-    "tldr": "Directed by Vic Hsu (@vicnobody)'s physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.",
+    "tldr": "Directed by Vic Hsu's physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.",
     "heroStats": [
       {
         "label": "M4 Pure-ANE Edge Latency",
@@ -2335,7 +2335,7 @@
   ],
   "acknowledgments": {
     "heading": "Acknowledgments & Citation",
-    "text": "Co-authored and empirically cross-audited by Vic Hsu (@vicnobody) and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 41 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.",
+    "text": "Co-authored and empirically cross-audited by Vic Hsu and the AI Research Swarm. Every latency benchmark, parameter count, ablation, Epoch 01–12 sprint score, and all 41 curated public video/figure proofs trace directly to real Dec 16–25, 2026 development logs and verified public literature.",
     "citationHeading": "Cite This Report (BibTeX)",
     "citationBibtex": "@techreport{hsu2026gta6ps5agent,\n  title={Building a Real-Time Black-Box PS5 GTA VI Agent: From Model Stitching and Latent World Models to Objective-Function-First Data Engines},\n  author={Hsu, Vic and AI Research Swarm},\n  year={2026},\n  month={dec},\n  note={Interactive Bilingual Technical Report (Dec 16--25, 2026 Sprint Chronicle \\& SOTA Literature Audit)}\n}"
   },
