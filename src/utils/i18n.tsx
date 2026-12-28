@@ -33,20 +33,24 @@ function detectInitialLang(): Lang {
   return 'zh';
 }
 
-function detectInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+function detectInitialTheme(defaultTheme: Theme, storageKey: string): Theme {
+  if (typeof window === 'undefined') return defaultTheme;
   try {
-    const saved = localStorage.getItem('gta6-paper-theme');
+    const saved = localStorage.getItem(storageKey);
     if (saved === 'dark' || saved === 'light') return saved;
   } catch {
     // ignore storage errors
   }
-  return 'light';
+  return defaultTheme;
 }
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AppProvider: React.FC<{
+  children: React.ReactNode;
+  defaultTheme?: Theme;
+  themeStorageKey?: string;
+}> = ({ children, defaultTheme = 'light', themeStorageKey = 'gta6-paper-theme' }) => {
   const [lang, setLangState] = useState<Lang>(detectInitialLang);
-  const [theme, setTheme] = useState<Theme>(detectInitialTheme);
+  const [theme, setTheme] = useState<Theme>(() => detectInitialTheme(defaultTheme, themeStorageKey));
 
   const setLang = (next: Lang) => {
     setLangState(next);
@@ -68,11 +72,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem('gta6-paper-theme', theme);
+      localStorage.setItem(themeStorageKey, theme);
     } catch {
       // ignore
     }
-  }, [theme]);
+  }, [theme, themeStorageKey]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);

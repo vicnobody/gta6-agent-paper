@@ -234,8 +234,9 @@ code {
 .header-nav-links {
   display: flex;
   align-items: center;
-  gap: 15px;
-  font-size: 0.82rem;
+  flex-wrap: nowrap;
+  gap: clamp(8px, 0.85vw, 13px);
+  font-size: 0.78rem;
   color: var(--ink-secondary);
 }
 

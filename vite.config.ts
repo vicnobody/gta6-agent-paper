@@ -17,6 +17,10 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 900,
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        slides: path.resolve(__dirname, 'slides/index.html'),
+      },
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'lucide-react'],

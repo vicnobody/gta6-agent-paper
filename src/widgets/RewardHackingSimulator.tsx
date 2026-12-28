@@ -1,14 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ShieldCheck, Skull, Sparkles, SlidersHorizontal, TrendingUp, AlertTriangle } from 'lucide-react';
 import { useApp } from '../utils/i18n';
-
-function resolveImg(path?: string | null): string {
-  if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) return path;
-  const clean = path.replace(/^\/+/, '').replace(/^public\//, '');
-  const base = import.meta.env.BASE_URL || './';
-  return `${base.endsWith('/') ? base : `${base}/`}${clean}`;
-}
+import { resolvePublicAsset as resolveImg } from '../utils/assetUrl';
 
 interface ScenarioPreset {
   id: string;

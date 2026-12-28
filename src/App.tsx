@@ -285,6 +285,20 @@ export const App: React.FC = () => {
             {mediaData.items.length > 0 && (
               <a href="#sec-media-cinema">{t('影片庫', 'Cinema')}</a>
             )}
+            <a
+              href={`./slides/${lang === 'en' ? '?lang=en' : ''}`}
+              data-testid="nav-slides-deck-link"
+              style={{
+                whiteSpace: 'nowrap',
+                color: 'var(--accent-primary)',
+                fontWeight: 700,
+                background: 'var(--accent-primary-soft)',
+                borderRadius: '999px',
+                padding: '3px 9px',
+              }}
+            >
+              🎤 {t('30m 簡報', '30m Deck')}
+            </a>
           </nav>
 
           <div className="header-controls">
@@ -419,6 +433,19 @@ export const App: React.FC = () => {
             <span className="hero-playable-label">
               🎮 {t('全章節互動沙盒快速入口：', 'PLAYABLE LABS (ALL STAGES):')}
             </span>
+            <a
+              href={`./slides/${lang === 'en' ? '?lang=en' : ''}`}
+              data-testid="hero-slides-deck-link"
+              className="hero-playable-pill"
+              style={{
+                background: 'var(--accent-primary)',
+                color: '#ffffff',
+                borderColor: 'var(--accent-primary)',
+                fontWeight: 700,
+              }}
+            >
+              🎤 {t('30 分鐘互動簡報 (24 頁)', '30-Min Keynote Deck (24 Slides)')}
+            </a>
             {[
               { href: '#widget-six-walls-lab', zh: '🧱 6 大物理高牆實驗室', en: '🧱 6-Walls Stress Lab' },
               { href: '#widget-model-paradigm-race', zh: '⚡ 667× 全流程賽車 (2951÷4.42ms)', en: '⚡ 667x E2E Race (2951÷4.42ms)' },

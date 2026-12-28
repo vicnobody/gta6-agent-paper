@@ -1,0 +1,631 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-29",
+  "author": "Vic Hsu",
+  "totalSlides": 24,
+  "pathConvention": "Base-agnostic relative paths under public/ without leading slash (resolve cleanly via import.meta.env.BASE_URL)",
+  "newStage5Assets": {
+    "video": {
+      "id": "vid_s5_v41_live_highlight",
+      "videoPath": "videos/vid_s5_v41_live_highlight.mp4",
+      "posterPath": "images/slides/s5_v41_highlight_poster.jpg",
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": "16:9",
+      "durationSec": 18.0,
+      "sizeMB": 3.928,
+      "codec": "h264",
+      "pixFmt": "yuv420p",
+      "faststart": true,
+      "caption_zh": "Stage 5 實機精華（18s）：SELL #5 日間零誤報大道巡航無縫銜接 SELL #6 夜間頭燈眩光左轉，右側同步呈現 7-Layer 2D BEV V3（48×48 @ 25cm）即時軌跡弧與 L4 Kalman TTC 預警。",
+      "caption_en": "Stage 5 live highlight (18s): SELL #5 zero-false-wall daytime cruise flowing directly into SELL #6 night headlight-glare left turn, synchronized with live 7-Layer 2D BEV V3 (48x48 @ 25cm) trajectory arcs and L4 Kalman TTC."
+    }
+  },
+  "slides": [
+    {
+      "slideNo": 1,
+      "slug": "slide-01",
+      "layout": "cover-video",
+      "media": [
+        {
+          "slot": "background",
+          "type": "video",
+          "path": "videos/vid_s4_gold_epoch12_night_fastback.mp4",
+          "posterPath": "media_fallback/posters/vid_s4_gold_epoch12_night_fastback.jpg",
+          "durationSec": 44.73,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "Epoch 12 夜間霓虹車陣 100% 自主穿梭（Strict S15 新高 4,904 · 0 秒被捕）",
+          "caption_en": "Epoch 12 autonomous neon night traffic cruise (Strict S15 record 4,904 · 0s busted)"
+        }
+      ]
+    },
+    {
+      "slideNo": 2,
+      "slug": "slide-02",
+      "layout": "metrics-cards",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "media_fallback/interactive_cases/wall1_realtime_clock.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "無法快轉的實體 PS5 1× 實時路口串流，零 RAM API、零外掛存取",
+          "caption_en": "Un-acceleratable 1x real-time PS5 urban intersection stream with zero RAM APIs"
+        },
+        {
+          "slot": "secondary",
+          "type": "image",
+          "path": "media_fallback/compare/s2_blvd_origin.jpg",
+          "width": 768,
+          "height": 432,
+          "aspectRatio": "16:9",
+          "caption_zh": "純 720p 壓縮像素輸入：車速、車距、警星全部得從像素反推",
+          "caption_en": "Raw 720p pixels only: speed, obstacle distances, and stars must be inferred from vision"
+        }
+      ]
+    },
+    {
+      "slideNo": 3,
+      "slug": "slide-03",
+      "layout": "timeline",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "images/slides/s5_v41_highlight_poster.jpg",
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "13 天五階段演進終局：4.7 ms 純 ANE 世界模型＋即時 7 層空間安全護盾",
+          "caption_en": "13-day 5-stage evolution: 4.7 ms Pure-ANE World Model + live 7-layer spatial safety shield"
+        },
+        {
+          "slot": "secondary",
+          "type": "image",
+          "path": "media_fallback/storyboards/sb5_f4.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "從雲端 2.7 秒卡頓一路走到 60 Hz 實機偷車賣車閉環",
+          "caption_en": "From 2.7s cloud lag all the way to a 60 Hz live steal-and-sell closed loop"
+        }
+      ]
+    },
+    {
+      "slideNo": 4,
+      "slug": "slide-04",
+      "layout": "dual-video",
+      "media": [
+        {
+          "slot": "left",
+          "type": "video",
+          "path": "videos/vid_s1_stitched_yolo_depth_crash.mp4",
+          "posterPath": "media_fallback/posters/vid_s1_stitched_yolo_depth_crash.jpg",
+          "durationSec": 29.03,
+          "width": 1280,
+          "height": 684,
+          "aspectRatio": "1280:684",
+          "caption_zh": "Day 1 災難現場：YOLO11n＋Depth 硬拼接 220 ms 脈衝直撞路燈火花四濺",
+          "caption_en": "Day 1 disaster: stitched YOLO11n + Depth 220 ms pulses slam straight into a lamppost"
+        },
+        {
+          "slot": "right",
+          "type": "video",
+          "path": "videos/vid_s4_gold_epoch12_night_fastback.mp4",
+          "posterPath": "media_fallback/posters/vid_s4_gold_epoch12_night_fastback.jpg",
+          "durationSec": 44.73,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "夜間實戰飛躍：0%-HUD 45 秒霓虹車陣零被捕、零誤跳車流暢穿梭",
+          "caption_en": "Night heist payoff: 45s 0%-HUD neon traffic weaving with zero busts and zero bailouts"
+        }
+      ]
+    },
+    {
+      "slideNo": 5,
+      "slug": "slide-05",
+      "layout": "split-video",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_s1_cloud_vlm_latency.mp4",
+          "posterPath": "media_fallback/posters/vid_s1_cloud_vlm_latency.jpg",
+          "durationSec": 26.0,
+          "width": 972,
+          "height": 720,
+          "aspectRatio": "972:720",
+          "caption_zh": "Stage 1 雲端 VLM 延遲牆：2,693 ms P50 往返等於時速 80 km/h 閉眼盲開 60 公尺",
+          "caption_en": "Stage 1 Cloud VLM wall: 2,693 ms P50 roundtrip equals 60 meters blind travel at 80 km/h"
+        }
+      ]
+    },
+    {
+      "slideNo": 6,
+      "slug": "slide-06",
+      "layout": "live-widget",
+      "widgetId": "paradigm-race",
+      "media": [
+        {
+          "slot": "fallback",
+          "type": "image",
+          "path": "media_fallback/storyboards/sb2_f2.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "現場互動 667× 速度對決：舊版串聯拼裝 2,951 ms vs. 純 ANE 世界模型 4.42 ms",
+          "caption_en": "Live 667x paradigm race: 2,951 ms stitched pipeline vs. 4.42 ms Pure-ANE World Model"
+        }
+      ]
+    },
+    {
+      "slideNo": 7,
+      "slug": "slide-07",
+      "layout": "split-video",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_s2_v22_live_highlights.mp4",
+          "posterPath": "media_fallback/posters/vid_s2_v22_live_highlights.jpg",
+          "durationSec": 65.53,
+          "width": 640,
+          "height": 360,
+          "aspectRatio": "16:9",
+          "caption_zh": "Stage 2 V2.2-Final 首度上機：ConvNeXt-Femto 5.3M 跑出 4.87 ms 純 ANE（0% GPU）與 51.60 dB",
+          "caption_en": "Stage 2 V2.2-Final live PS5 debut: 5.3M ConvNeXt-Femto at 4.87 ms Pure-ANE (0% GPU) and 51.60 dB"
+        }
+      ]
+    },
+    {
+      "slideNo": 8,
+      "slug": "slide-08",
+      "layout": "split-video",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_s2_v22_collision_audit.mp4",
+          "posterPath": "media_fallback/posters/vid_s2_v22_collision_audit.jpg",
+          "durationSec": 38.67,
+          "width": 1280,
+          "height": 540,
+          "aspectRatio": "1280:540",
+          "caption_zh": "標籤污染偵探案：V2.0 防撞召回 0/271，清除意圖洩漏與假零風險後 AUROC 躍升 0.8364",
+          "caption_en": "Label contamination detective audit: curing V2.0's 0/271 recall lifted risk AUROC to 0.8364"
+        }
+      ]
+    },
+    {
+      "slideNo": 9,
+      "slug": "slide-09",
+      "layout": "live-widget",
+      "widgetId": "modular-assembly-anim",
+      "media": [
+        {
+          "slot": "ref-student",
+          "type": "image",
+          "path": "media_fallback/epoch_evo/day_final_depth.jpg",
+          "width": 512,
+          "height": 248,
+          "aspectRatio": "512:248",
+          "caption_zh": "我方 5.3M 學生純 ANE 自輸出深度，訓練完拔除重型解碼頭達成 0.00 ms 零負擔",
+          "caption_en": "Our 5.3M student Pure-ANE depth output after stripping train-only decoders for 0.00 ms overhead"
+        },
+        {
+          "slot": "ref-teacher",
+          "type": "image",
+          "path": "media_fallback/epoch_evo/day_teacher_depth.jpg",
+          "width": 512,
+          "height": 248,
+          "aspectRatio": "512:248",
+          "caption_zh": "335M DepthAnythingV2-Large 離線教師真值，僅於訓練期蒸餾、部署期完全剝離",
+          "caption_en": "335M DepthAnythingV2-Large offline teacher oracle stripped completely at deployment"
+        }
+      ]
+    },
+    {
+      "slideNo": 10,
+      "slug": "slide-10",
+      "layout": "visual-proof",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "media_fallback/annotation_examples/ann_02_risk_pos_coasting_trap.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "53/53 空檔滑行撞車陷阱（R2=0）：V3.1 (0.3611) 與 V3.3 Run 1 (0.292) 因偷看油門而失明",
+          "caption_en": "53/53 coasting-crash trap (R2=0): V3.1 (0.3611) and V3.3 Run 1 (0.292) failed via action shortcuts"
+        },
+        {
+          "slot": "secondary",
+          "type": "image",
+          "path": "media_fallback/compare/s5_v33_tbone_detect.jpg",
+          "width": 1024,
+          "height": 576,
+          "aspectRatio": "16:9",
+          "caption_zh": "拔除 a_last[6] 改用 11D 外生純物理風險：ep=48 翻倍至 0.7226、ep=5016 飆升至 0.9733！",
+          "caption_en": "Stripping a_last[6] for 11D exogenous PhysRisk lifted ep=48 to 0.7226 and ep=5016 to 0.9733!"
+        }
+      ]
+    },
+    {
+      "slideNo": 11,
+      "slug": "slide-11",
+      "layout": "split-video",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_s3_v33_flow_warp_demo.mp4",
+          "posterPath": "media_fallback/posters/vid_s3_v33_flow_warp_demo.jpg",
+          "durationSec": 8.33,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "allIntra": true,
+          "caption_zh": "V3.3 +1f/+5f/+10f 顯式光流扭曲（100 幀全關鍵幀）：三視距全勝 Copy-Last 與 Dumb-Blur",
+          "caption_en": "V3.3 +1f/+5f/+10f explicit Flow-Warp (100 All-Intra frames): beats Copy-Last and Dumb-Blur on all horizons"
+        },
+        {
+          "slot": "inset",
+          "type": "image",
+          "path": "media_fallback/storyboards/sb6_before.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "小地圖雙陷阱：35–60m 過早預視造成 57.24% 切牆風險，疊加 +243 ms 暫態雷達阻尼",
+          "caption_en": "Dual minimap trap: 35–60m early lookahead (57.24% wall-cut risk) plus +243 ms transient lag"
+        }
+      ]
+    },
+    {
+      "slideNo": 12,
+      "slug": "slide-12",
+      "layout": "dual-video",
+      "media": [
+        {
+          "slot": "left",
+          "type": "video",
+          "path": "videos/vid_s3_fsm_qte_lockpick.mp4",
+          "posterPath": "media_fallback/posters/vid_s3_fsm_qte_lockpick.jpg",
+          "durationSec": 3.5,
+          "width": 426,
+          "height": 240,
+          "aspectRatio": "16:9",
+          "allIntra": true,
+          "caption_zh": "Slot 2 Skill FSM + Slot 1 GF K6 實機首破：右搖桿毫秒命中粉色開鎖熱區",
+          "caption_en": "Slot 2 Skill FSM + Slot 1 GF K6 live breakthrough: millisecond right-stick lockpick hit"
+        },
+        {
+          "slot": "right",
+          "type": "video",
+          "path": "videos/vid_s3_fsm_steal_car_live.mp4",
+          "posterPath": "media_fallback/posters/vid_s3_fsm_steal_car_live.jpg",
+          "durationSec": 12.0,
+          "width": 426,
+          "height": 240,
+          "aspectRatio": "16:9",
+          "allIntra": true,
+          "caption_zh": "24 節點熱載入 Call Graph 一條龍：尋車、拉出司機到駛離，K6 封鎖跳車 0.00%",
+          "caption_en": "24-node hot-reload Call Graph end-to-end carjack with 0.00% K6 Triangle bailout"
+        }
+      ]
+    },
+    {
+      "slideNo": 13,
+      "slug": "slide-13",
+      "layout": "live-widget",
+      "widgetId": "appendix-dataset-player",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_appendix_human_drive_a.mp4",
+          "posterPath": "media_fallback/appendix/vid_appendix_human_drive_a.jpg",
+          "durationSec": 21.67,
+          "width": 640,
+          "height": 360,
+          "aspectRatio": "16:9",
+          "caption_zh": "人類大師級實駕同步 DualSense 遙測（實測 29.72 Hz 零飄移對齊）：預判收油與帶煞入彎",
+          "caption_en": "Human masterclass synced with DualSense telemetry (verified 29.72 Hz): proactive feathering & trail-braking"
+        }
+      ]
+    },
+    {
+      "slideNo": 14,
+      "slug": "slide-14",
+      "layout": "dual-video",
+      "media": [
+        {
+          "slot": "left",
+          "type": "video",
+          "path": "videos/vid_s4_before_fix_harbor_water.mp4",
+          "posterPath": "media_fallback/posters/vid_s4_before_fix_harbor_water.jpg",
+          "durationSec": 10.07,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "Ep 08 混濁港灣落水崩盤：38 秒溺水漏判拖垮整輪生存倍數歸零（S15 = -18.8）",
+          "caption_en": "Ep 08 murky harbor drop: 38s missed water trap collapsed survival multiplier to zero (S15 = -18.8)"
+        },
+        {
+          "slot": "right",
+          "type": "video",
+          "path": "videos/vid_s4_before_fix_police_busted.mp4",
+          "posterPath": "media_fallback/posters/vid_s4_before_fix_police_busted.jpg",
+          "durationSec": 10.07,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "一星警車撞柱逮捕（91 秒蒸發）：逼出嚴格反作弊 S15 與 0.08 ms 主動甩警技能",
+          "caption_en": "1-star police pillar-pin bust (91s lost): forced strict anti-cheat S15 and 0.08 ms evade_police_sf"
+        }
+      ]
+    },
+    {
+      "slideNo": 15,
+      "slug": "slide-15",
+      "layout": "live-widget",
+      "widgetId": "reward-hacking-sim",
+      "media": [
+        {
+          "slot": "fallback",
+          "type": "image",
+          "path": "media_fallback/interactive_cases/rh_pillar_pin_stall.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "現場挑戰反作弊計分板：T_dead 拉到 6.0 min，撞柱作弊從 +12,167 瞬間重罰至 -400.0！",
+          "caption_en": "Live anti-cheat sandbox: dragging T_dead to 6.0 min turns +12,167 pillar-pinning into -400.0!"
+        }
+      ]
+    },
+    {
+      "slideNo": 16,
+      "slug": "slide-16",
+      "layout": "metrics-cards",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "media_fallback/annotation_examples/ann_05_vision_pos_clean_0hud.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "0%-HUD 零汙染黃金收割與 5 大冷資料快取：撐起 357,452 幀無洩漏 V4.0 訓練飛輪",
+          "caption_en": "0%-HUD gold harvesting and 5 cold data caches powering the 357,452-frame V4.0 flywheel"
+        }
+      ]
+    },
+    {
+      "slideNo": 17,
+      "slug": "slide-17",
+      "layout": "split-video",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_v40_gate_e_dream_5col.mp4",
+          "posterPath": "images/v41_v50/v40_gate_e_dream_poster.jpg",
+          "durationSec": 15.0,
+          "width": 1920,
+          "height": 264,
+          "aspectRatio": "1920:264",
+          "allIntra": true,
+          "caption_zh": "V4.0 Gate E 五欄即時做夢（120 幀 All-Intra）：真實、1步 TF、純 AR、純漂移熱圖與 12× 反向指令分歧",
+          "caption_en": "V4.0 Gate E 5-column dream proof (120 All-Intra frames): Real, 1f-TF, Pure AR, Drift Heatmap, and 12x Opp-Act divergence"
+        },
+        {
+          "slot": "matrix",
+          "type": "image",
+          "path": "images/v41_v50/v40_stage4_cross_dream_matrix.jpg",
+          "width": 3072,
+          "height": 2992,
+          "aspectRatio": "3072:2992",
+          "caption_zh": "Vic 同目標幀 f_T 跨步做夢矩陣（N=128 未見序列 · DriftRatio_10 = 2.63×）",
+          "caption_en": "Vic's same-target f_T cross-dream matrix (N=128 unseen sequences · DriftRatio_10 = 2.63x)"
+        }
+      ]
+    },
+    {
+      "slideNo": 18,
+      "slug": "slide-18",
+      "layout": "visual-proof",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "video",
+          "path": "videos/vid_s5_v41_live_highlight.mp4",
+          "posterPath": "images/slides/s5_v41_highlight_poster.jpg",
+          "durationSec": 18.0,
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "V4.1 實戰飛躍（SELL #5 日間＋SELL #6 夜間左轉）：8D 導航條件＋單軸油門煞車達成 23 輪 0.0000% 衝突與 6/6 MEGA-SELL (+USD 11,885)！",
+          "caption_en": "V4.1 live breakthrough (SELL #5 day + SELL #6 night left turn): 8D nav_cond + single-axis pedal achieved 23 rounds of 0.0000% conflict and 6/6 MEGA-SELL (+USD 11,885)!"
+        },
+        {
+          "slot": "secondary",
+          "type": "image",
+          "path": "images/v41_v50/v40_val50_cat3_human_masterclass.jpg",
+          "width": 2560,
+          "height": 2976,
+          "aspectRatio": "2560:2976",
+          "caption_zh": "V4.0/V4.1 人類大師級 4.5× 加權完訓驗證（+5f 自夢餘弦 0.864 與反向因果分歧）",
+          "caption_en": "V4.0/V4.1 4.5x human-weighted validation (+5f dream cosine 0.864 & opposite-action causality)"
+        }
+      ]
+    },
+    {
+      "slideNo": 19,
+      "slug": "slide-19",
+      "layout": "metrics-cards",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_day_highway.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 (V-JEPA 2) 停損證據：光照不變性全勝 0.9877，但剛體糊化 -6.35 dB、深度 1.54× 惡化觸發 HALT_SAVE_COMPUTE",
+          "caption_en": "V5.0 (V-JEPA 2) HALT_SAVE_COMPUTE proof: sweeps lighting constancy (0.9877) yet blurs geometry (-6.35 dB, 1.54x Depth MAE)"
+        }
+      ]
+    },
+    {
+      "slideNo": 20,
+      "slug": "slide-20",
+      "layout": "live-widget",
+      "widgetId": "v50-jepa-ablation",
+      "media": [
+        {
+          "slot": "day_highway",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_day_highway.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 vs. V3.1 類別 1：日間公路（30.15 vs 23.03 dB）",
+          "caption_en": "V5.0 vs. V3.1 Cat 1: Daytime Highway (30.15 vs 23.03 dB)"
+        },
+        {
+          "slot": "night_driving",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_night_driving.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 vs. V3.1 類別 2：夜間眩光（29.00 vs 22.96 dB）",
+          "caption_en": "V5.0 vs. V3.1 Cat 2: Night Driving (29.00 vs 22.96 dB)"
+        },
+        {
+          "slot": "human_masterclass",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_human_masterclass.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 vs. V3.1 類別 3：人類示範（26.68 vs 20.92 dB）",
+          "caption_en": "V5.0 vs. V3.1 Cat 3: Human Masterclass (26.68 vs 20.92 dB)"
+        },
+        {
+          "slot": "turns_intersections",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_turns_intersections.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 vs. V3.1 類別 4：過彎路口（Depth MAE 0.0275 vs 0.0517）",
+          "caption_en": "V5.0 vs. V3.1 Cat 4: Turns & Intersections (Depth MAE 0.0275 vs 0.0517)"
+        },
+        {
+          "slot": "obstacles_water_surv",
+          "type": "image",
+          "path": "images/v41_v50/v50_sheet_obstacles_water_surv.jpg",
+          "width": 3072,
+          "height": 2944,
+          "aspectRatio": "3072:2944",
+          "caption_zh": "V5.0 vs. V3.1 類別 5：近距障礙與水域（29.69 vs 23.09 dB）",
+          "caption_en": "V5.0 vs. V3.1 Cat 5: Obstacles, Water & Survival (29.69 vs 23.09 dB)"
+        }
+      ]
+    },
+    {
+      "slideNo": 21,
+      "slug": "slide-21",
+      "layout": "visual-proof",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "images/v41_v50/bev_v3_p4_depth_proof.jpg",
+          "width": 1680,
+          "height": 1180,
+          "aspectRatio": "1680:1180",
+          "caption_zh": "USD 0 本地贏家 #1：凍結 VisionV31 疊加 151K DAV2 公尺深度頭（RMSE 20.89m→5.23m，2.83 ms ANE）",
+          "caption_en": "USD 0 Local Winner #1: 151K DAV2 Metric Depth Head on frozen VisionV31 (RMSE 20.89m->5.23m, 2.83 ms ANE)"
+        },
+        {
+          "slot": "secondary",
+          "type": "image",
+          "path": "images/v41_v50/bev_3dvoxel_proof_sheet.jpg",
+          "width": 1760,
+          "height": 2040,
+          "aspectRatio": "1760:2040",
+          "caption_zh": "USD 0 本地贏家 #2：72 KB 48×48×8 3D 佔據體素（靜態潔淨 99.81%、誤煞車 0.78%、秒抓 2D 漏判細桿）",
+          "caption_en": "USD 0 Local Winner #2: 72 KB 48x48x8 3D Occupancy Voxel (99.81% static clean, 0.78% false brake, catches thin poles)"
+        }
+      ]
+    },
+    {
+      "slideNo": 22,
+      "slug": "slide-22",
+      "layout": "quadrant",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "images/slides/s5_v41_highlight_poster.jpg",
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "35 篇 SOTA 誠實對照：雲端大模型與低頻 MPC vs. 單機 Mac mini M4 4.7 ms 即時閉環",
+          "caption_en": "Honest 35-paper SOTA map: Cloud World Models & slow MPC vs. single-machine M4 4.7 ms real-time loop"
+        }
+      ]
+    },
+    {
+      "slideNo": 23,
+      "slug": "slide-23",
+      "layout": "metrics-cards",
+      "media": [
+        {
+          "slot": "primary",
+          "type": "image",
+          "path": "media_fallback/storyboards/sb8_f3.jpg",
+          "width": 480,
+          "height": 270,
+          "aspectRatio": "16:9",
+          "caption_zh": "人機協作五條鐵律：讓資料法證、嚴格反作弊指標與人類直覺主導迭代節奏",
+          "caption_en": "Five golden rules from Vic Hsu x AI Research Swarm: forensic data, honest gates, and human intuition"
+        }
+      ]
+    },
+    {
+      "slideNo": 24,
+      "slug": "slide-24",
+      "layout": "closing",
+      "media": [
+        {
+          "slot": "background",
+          "type": "image",
+          "path": "media_fallback/posters/vid_s4_gold_epoch12_night_fastback.jpg",
+          "width": 960,
+          "height": 540,
+          "aspectRatio": "16:9",
+          "caption_zh": "終局成績單、雙語互動研究網站與現場 Q&A",
+          "caption_en": "Finale scoreboard, bilingual interactive research paper, and live Q&A"
+        },
+        {
+          "slot": "spotlight",
+          "type": "image",
+          "path": "images/slides/s5_v41_highlight_poster.jpg",
+          "width": 1280,
+          "height": 720,
+          "aspectRatio": "16:9",
+          "caption_zh": "Vic Hsu × AI Research Swarm · GTA VI PS5 自主代理完整實錄",
+          "caption_en": "Vic Hsu x AI Research Swarm · Complete GTA VI PS5 Autonomous Agent Chronicle"
+        }
+      ]
+    }
+  ]
+}
