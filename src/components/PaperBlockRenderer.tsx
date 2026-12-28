@@ -28,6 +28,9 @@ import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
 import { PosNegVisualMatrix } from '../widgets/PosNegVisualMatrix';
 import { TrainingRecipeAndInferenceAtlas } from '../widgets/TrainingRecipeAndInferenceAtlas';
 import { Stage3FramePlayers } from '../widgets/Stage3FramePlayers';
+import { ModularAssemblyAnimator } from '../widgets/ModularAssemblyAnimator';
+import { V41BreakthroughShowcase } from '../widgets/V41BreakthroughShowcase';
+import { V50JepaAblationLab } from '../widgets/V50JepaAblationLab';
 import { ArchitectureExplorer } from '../widgets/ArchitectureExplorer';
 import { ControlSandbox } from '../widgets/ControlSandbox';
 import {
@@ -72,6 +75,9 @@ interface BlockRendererProps {
   posNegMatrixManifest: any | null;
   trainingAtlasColdCacheSpec: any | null;
   stage3FrameClipsManifest: any | null;
+  v41V50ChapterSpec: any | null;
+  v41V50MediaManifest: any | null;
+  jepaLitAddendum: any | null;
   journalMethodologySpec: any | null;
   annotationExamplesManifest: any | null;
   appendixDatasetSpec: any | null;
@@ -110,6 +116,9 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
   posNegMatrixManifest,
   trainingAtlasColdCacheSpec,
   stage3FrameClipsManifest,
+  v41V50ChapterSpec,
+  v41V50MediaManifest,
+  jepaLitAddendum,
   journalMethodologySpec,
   annotationExamplesManifest,
   appendixDatasetSpec,
@@ -450,6 +459,35 @@ export const PaperBlockRenderer: React.FC<BlockRendererProps> = ({
             <AppendixDatasetPlayer
               datasetSpec={appendixDatasetSpec}
               mediaMap={mediaMap}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'modular-assembly-anim':
+          node = (
+            <ModularAssemblyAnimator
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'v41-breakthrough':
+          node = (
+            <V41BreakthroughShowcase
+              chapterSpec={v41V50ChapterSpec}
+              mediaManifest={v41V50MediaManifest}
+              titleOverride={block.title}
+              subtitleOverride={block.subtitle}
+            />
+          );
+          break;
+        case 'v50-jepa-ablation':
+          node = (
+            <V50JepaAblationLab
+              chapterSpec={v41V50ChapterSpec}
+              mediaManifest={v41V50MediaManifest}
+              jepaAddendum={jepaLitAddendum}
               titleOverride={block.title}
               subtitleOverride={block.subtitle}
             />

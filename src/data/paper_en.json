@@ -18,11 +18,11 @@
         "affiliation": "Human-AI Collaborative Research"
       }
     ],
-    "publishedDate": "2026-12-25",
-    "projectSpan": "Dec 16 – Dec 25, 2026 (10 Days · 159 Commits · 5 Stages)",
-    "version": "1.0-publication",
+    "publishedDate": "2026-12-28",
+    "projectSpan": "Dec 16 – Dec 28, 2026 (13 Days · 247 Live Epochs · 6 Technical Phases)",
+    "version": "1.3-v41-v50-voxel",
     "venueBadge": "Interactive Systems Research Paper · Distill Style",
-    "readingTimeMinutes": 28,
+    "readingTimeMinutes": 34,
     "keywords": [
       "Black-Box Game Agent",
       "Latent World Model",
@@ -32,39 +32,43 @@
       "Exogenous Physics Risk",
       "Skill FSM & K6 Action Masks",
       "Objective-Function-First",
-      "HG-DAgger"
+      "HG-DAgger",
+      "V-JEPA 2 Ablation",
+      "Depth Anything V2",
+      "3D Occupancy Voxel",
+      "Single-Axis Pedal"
     ],
-    "tldr": "Directed by Vic Hsu (@vicnobody)'s physical intuition and strategic pivots with an AI Research Swarm across 10 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 wrapped native `libchiaki` and falsified stitched VLMs (1,469–2,693 ms P50); Stage 2 trained a custom 7.752M Pure-ANE world model for USD 8.1 (4.867 ms, 0% GPU); Stage 3 paired USD 0 125K forensic cleaning (4.423 ms), explicit Flow-Warp, and 11D exogenous PhysRisk (unseen `AUC_hard` 0.3611 → 0.7226) with a -74.1% Swift refactor, Skill FSM, and GF K6 hard masks (0.00% bailout); Stage 4 froze model churn behind Vic's anti-cheat S15 objective and a 12-Epoch F1 pit-stop DAgger engine; Stage 5 delivers a living V4.0 roadmap and a 29-paper SOTA red-team audit.",
+    "tldr": "Directed by Vic Hsu (@vicnobody)'s physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.",
     "heroStats": [
       {
-        "label": "Inference Latency",
-        "value": "4.42–5.45 ms",
-        "delta": "270–609× faster vs. Cloud P50 (2,693 ms)",
-        "detail": "Apple M4 Pure-ANE (183.7–226.1 FPS · 0% Metal GPU)"
+        "label": "M4 Pure-ANE Edge Latency",
+        "value": "1.97–2.83 ms",
+        "delta": "55–56 FPS live · 0% GPU contention",
+        "detail": "V4.1 WM 1.97–2.66 ms + P4 DAV2 Vision 2.826 ms + BEV 0.20 ms GPU"
       },
       {
-        "label": "Unseen Crash Detection",
-        "value": "0.723 / 0.973",
-        "delta": "+0.362 AUC_hard (V3.1 → V3.3)",
-        "detail": "11D exogenous PhysRisk on unseen ep48 coasting & ep5016 T-bone"
+        "label": "V4.1 Live Neural Drive",
+        "value": "49.27%",
+        "delta": "23-ep 0.0000% dual-pedal · 6/6 sells",
+        "detail": "69.3–78.1% medium GPS turns native V4.1 · E222 MEGA-SELL +USD 11,885"
       },
       {
-        "label": "Codebase Slimming",
+        "label": "USD 0 DAV2 + 3D Voxel",
+        "value": "99.81% / 5.23m",
+        "delta": "Dark AbsRel -64.6% · 0.78% false brake",
+        "detail": "151K DAV2 (0.0 z_wm drift) + 48×48×8 Voxel 1,883 ms crash warning"
+      },
+      {
+        "label": "V5.0 (V-JEPA 2) Gate",
+        "value": "HALT · USD 0/hr",
+        "delta": "5/5 lighting win vs. Flow FAIL -6.35 dB",
+        "detail": "Disciplined stop on 1.94× heavier blurred backbone; matches V-JEPA 2.1"
+      },
+      {
+        "label": "Slimming & 35-Paper Audit",
         "value": "-74.1% Swift",
-        "delta": "95,368 → 24,711 lines",
-        "detail": "Hot-reload JS Skill FSM (17 SF + 5 GF K2–K6 + 9 hard masks)"
-      },
-      {
-        "label": "12Hr Sprint Safety",
-        "value": "0.0s TriLeak",
-        "delta": "14 Gold Clips · 100% 0%-HUD",
-        "detail": "12 Epochs · 24 steals · 17 GPS · 19 survivals · 0 sells (open)"
-      },
-      {
-        "label": "V2.2 Cloud Cost",
-        "value": "USD 8.1",
-        "delta": "7.35 hrs on 1× NVIDIA L4",
-        "detail": "Entire 10-day campaign ran on 4 short L4 bursts + USD 0 local cleaning"
+        "delta": "95,368 → 24,711 lines · 32 verified refs",
+        "detail": "Hot-reload Skill FSM + GF K6 masks (0.00% bailout) + 2011–2026 audit"
       }
     ]
   },
@@ -99,11 +103,11 @@
     "heading": "Abstract",
     "paragraphs": [
       "Controlling GTA VI autonomously on a retail PS5—locating cars on foot, nailing millisecond lockpick QTEs, setting GPS, and weaving through highway traffic—strips away every shortcut of Atari or RAM-backed Minecraft benchmarks [@voyager2023; @dreamerv32025]. Over Remote Play, the agent sees only compressed H.264 pixels and drives via 19-DoF gamepad packets against an unstoppable $1\\times$ clock on one Apple Mac mini M4.",
-      "This visual-first technical chronicle traces 10 days of human-directed iteration across five stages: falsifying stitched cloud/local VLMs (Stage 1); training a USD 8.1, 4.867 ms Pure-ANE world model and auditing its 2.5-hour marathon failure (Stage 2); shipping USD 0 125K cleaning, $+1/+5/+10$ explicit Flow-Warp, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and hot-reload Skill FSM + GF K6 masks (`TriLeak = 0.00%`) (Stage 3); pivoting to Vic's anti-cheat $S_{15}$ objective and 12-Epoch DAgger data engine (Stage 4); and concluding with full reproducible training/stripping specs, a V4.0 roadmap, and a 29-paper red-team audit (Stage 5)."
+      "Through real video proofs and interactive labs, we document 13 days and 247 epochs of human–AI engineering: Stage 1 falsified stitched VLMs; Stages 2–3 achieved a USD 8.1 4.42–4.87 ms Pure-ANE world model, $+1/+5/+10$ Flow-Warp, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (`TriLeak = 0.00%`); Stage 4 institutionalized anti-cheat $S_{15}$ scoring; Stage 5 live evolution deployed V4.0 (17.33M two-phase frozen) → V4.1 (`+138K` 8D `nav_cond` + single-axis pedal) to land `6/6` autonomous car sells (MEGA-SELL `+USD 11,885`) and **49.27%** native neural steering (23 consecutive epochs `0.0000%` dual-pedal), enforced `HALT_SAVE_COMPUTE` on V5.0 (V-JEPA 2) (independently echoing Meta's March 2026 `V-JEPA 2.1` [@vjepa212026] diagnosis), and stacked USD 0 local DAV2 metric depth [@depthanythingv22024] with a `48×48×8` 3D Occupancy Voxel grid [@occ3d2023; @surroundocc2023] alongside a 35-paper SOTA red-team audit."
     ]
   },
   "executiveSummary": {
-    "heading": "Ten Days, Five Architectural Stages at a Glance",
+    "heading": "13-Day Six-Phase Evolution Overview",
     "subtitle": "Every strategic pivot was forced by live telemetry, forensic video evidence, and hard physical constraints—never guesswork.",
     "takeaways": [
       {
@@ -135,11 +139,18 @@
         "metricHighlight": "12 Epochs · 14 Gold Clips · 24 Steals · 0 Sells"
       },
       {
-        "stage": "Stage 5 · Living Plan",
-        "badge": "V4.0 & SOTA Audit",
-        "headline": "CausalFlow Decomposition, ActionChunk & Exportable Living Roadmap",
-        "summary": "Isolated models_v40.py zero-at-zero action-flow decomposition and two-phase frozen training targeting +60,000 high-signal frames—paired with our 29-paper SOTA red-team audit and Day 0–7 Playbook.",
-        "metricHighlight": "Target <6.0 ms · Gate A >1.5 px · Exportable JSON"
+        "stage": "Stage 5 Live",
+        "badge": "V4.1 Leap · V5.0 HALT · 3D Voxel",
+        "headline": "V4.1 Hits 49.27% Neural Drive; V-JEPA 2 Halted as USD 0 DAV2 + 3D Voxel Wins",
+        "summary": "Adding just +138K policy params (8D nav_cond + single-axis pedal) yielded 23 epochs of 0.0000% dual-pedal and 6/6 MEGA-SELL (+USD 11,885); V5.0 (V-JEPA 2) triggered HALT_SAVE_COMPUTE (USD 0/hr) on Gate 1 Flow FAIL and -6.35 dB PSNR, while USD 0 local DAV2 (5.23m RMSE) + 48×48×8 3D Voxel (99.81% clean) won.",
+        "metricHighlight": "49.27% Neural · 6/6 Sell · 99.81% 3D Voxel"
+      },
+      {
+        "stage": "Roadmap & Audit",
+        "badge": "V4.2 Metal 3D + 35-Paper Audit",
+        "headline": "Post-V4.1 Next Frontier: Clearing 99% Per-Clip 3D Voxel & Testing V5.1 Dense-JEPA",
+        "summary": "Tracks graduated V4.0/V4.1 milestones alongside open V4.2 fused-Metal 3D Voxel hardening (closing E186 98.58% and SELL #4 box-van) and V5.1 Dense-JEPA—paired with our 35-paper red-team audit and Day 0–7 Playbook.",
+        "metricHighlight": "35 SOTA Papers · V4.2 / V5.1 Live Board"
       }
     ]
   },
@@ -1250,13 +1261,216 @@
       ]
     },
     {
-      "id": "sec-6-stage5",
+      "id": "sec-6-stage5-v41-v50",
       "number": "06",
-      "stageTag": "Stage 5 · V4.0 Blueprint",
-      "dateRange": "To-Do / Living Roadmap",
-      "title": "Stage 5: V4.0 Causal-Flow Blueprint & Living Roadmap",
-      "subtitle": "Code-ready V4.0 architecture upgrades, +60,000-frame data gates, and an interactive status tracker built to evolve",
-      "leadSummary": "Stage 5 is already materialized in isolated code (`models_v40.py`, `gcp_v40_step2_world_model.py`) with pre-registered exit gates—ready to fire once data gates turn green.",
+      "stageTag": "Stage 5 Live · V4.0 → V4.1 / V5.0",
+      "dateRange": "Dec 27–28, 2026",
+      "title": "Stage 5 Live Evolution: Modular Assembly, V4.0 → V4.1 Neural Driving Breakthrough, V5.0 (V-JEPA 2) HALT Decision & 3D Occupancy Voxel",
+      "subtitle": "From V4.0 17.33M two-phase decoupling and V4.1 +138K single-pedal 49.27% live neural driving to V-JEPA 2 four-axis HALT_SAVE_COMPUTE and the USD 0.00 local DAV2 + 48×48×8 3D Occupancy Voxel winning stack",
+      "leadSummary": "Live runs across Dec 27–28 proved the compounding power of bit-exact modular assembly: freezing `VisionV31` and `V4.0`'s physics trunk allowed a surgical `+138K` policy upgrade (**V4.1**) to vault native neural driving to **49.27%** with `23` consecutive epochs of `0.0000%` dual-pedal, while our pre-registered 4-axis gate triggered **`HALT_SAVE_COMPUTE`** on **V5.0 (V-JEPA 2)** and crowned a `USD 0.00` local **DAV2 metric depth + `48×48×8` 3D Occupancy Voxel** edge stack.",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "sec-6-modular-assembly",
+          "level": 2,
+          "text": "6.1 How Modular Models Are Trained, Teacher-Aligned, Frozen, and Assembled Live"
+        },
+        {
+          "type": "paragraph",
+          "text": "Conventional end-to-end intuition tempts teams to throw every objective into one giant network and retrain from scratch—a recipe for gradient tug-of-war on a single Apple M4 and modest cloud budget. Instead, we enforce a strict latent tensor contract (`z_wm ∈ (-4, 4)^{64×18×32}`): lightweight heads align to 335M-class teachers (depth, semantics, DIS optical flow) during training, after which proven trunks are locked bit-exact via `.eval()` and SHA-256 checksums (`0.000e+00` drift across `267` Phase A buffers in `V4.1` and all `8,954,881` backbone params in `P4 DAV2`), allowing downstream policy and 3D geometry modules to snap in like Lego without retraining the world model."
+        },
+        {
+          "type": "paragraph",
+          "text": "At CoreML FP16 export, every train-only supervision scaffold (No-Skip RGB decoder, auxiliary teacher heads) is stripped cleanly to **0.00 ms** (`VisionV31` shrinks from `9.106M` to `5.461M` deploy). Live on Apple M4, execution partitions cleanly across silicon engines with zero contention: `VisionV31 + P4 DAV2` (**2.826 ms** Pure-ANE) → `WorldModel V4.1` (**1.97–2.66 ms** Pure-ANE) → `Metal BEV V3.1` (**0.173–0.197 ms** Pure GPU), sustaining `55–56 FPS` closed-loop PS5 control."
+        },
+        {
+          "type": "widget",
+          "widgetId": "modular-assembly-anim",
+          "id": "w-modular-assembly-anim",
+          "title": "Interactive Lab | Six-Step Modular Assembly Animation & 14-Row Head-Teacher Alignment Matrix",
+          "subtitle": "Step through or click any node to inspect exact tensor contracts: VisionV31 + multi-head teacher alignment (filterable 14-row matrix), bit-exact 0.000e+00 freeze, CoreML stripping, and the live 55–56 FPS Apple M4 pipeline.",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-v41-why-better",
+          "level": 2,
+          "text": "6.2 Why V4.0 → V4.1 Vaulted Live Neural Steering From 6–12% to 49.27%"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 1: V4.0 Foundation (`17.33M` params, `357,452` zero-HUD cold-cached frames)**. Trained across `353` zero-leak shards (`42,692` human masterclass frames), V4.0 cleanly decoupled Phase A physics (`Ep 1–8`, peak `phys = 9.4099`, `0.000e+00` frozen drift) from Phase B `4.5×` human-weighted policy learning (`Ep 9–16`, cutting `ChunkMAE` `-71.2%` from `0.3987` to `0.1148`, lifting button PR-AUC `13.6×`, slashing heading error `128.4° → 3.35°`, `89.57%` DPO win rate). Under Vic's **same-target $f_T$ cross-dream matrix** (`128` unseen sequences), V4.0 isolated 1-step teacher-forced fidelity (`25.26 dB`, L1 `0.0990`) from 10-step pure autoregressive drift (`18.10 dB`, L1 `0.2606`, **`~12×`** opposite-command divergence) and drove `E222`'s all-time peak **`+44,195.2`** / final **`+13,745.9`** plus our `6/6` **MEGA-SELL** Pfister Growler (`+USD 11,885`, `0s` busted)."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 2: V4.1's `+138K` Surgical Policy Upgrade (`17.47M`, `404,364` frames, `46.3 min` training)**. Live telemetry revealed two V4.0 ceilings: lacking lookahead turn geometry kept pure neural passthrough at `6–12%` while SF took turns, and independent `R2`/`L2` outputs caused `10–13%` phantom simultaneous throttle-brake clamps. Keeping V4.0's `17.33M` physics trunk frozen bit-exact (`0.000e+00` across `267` buffers), V4.1 added just `+138K` policy-layer params for two structural fixes: (1) a canonical **8D `nav_cond`** vector (near/far tangent steering + signed `turnAheadDeg/90`) enforcing strict zero-at-zero invariance (`0.000e+00` bias when GPS is inactive), backed by read-only legacy backfill across the 357K pool to prevent domain shortcuts; and (2) a **single-axis `pedal`** $\\in [-1, +1]$ decomposed as $R2 = \\max(0, p)$ and $L2 = \\max(0, -p)$, guaranteeing $R2 \\cdot L2 \\equiv 0$ by construction (`0 / 133,120` swept steps)."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Step 3: Counterfactual Proof & 247-Epoch Live Breakthrough**. Offline counterfactual sweeps verified `97.27%` steering sign-flip responsiveness in PyTorch (`512` val scenes) and **`100%` sign flip** in M4 CoreML FP16 (`32` scenes) alongside proactive sharp-turn deceleration (`-0.1494` pedal delta). Live on PS5 (`1.97–2.66 ms` Pure-ANE @ `55–56 FPS`), phantom L2 clamps collapsed `14×+` (`10–13% → 0.00–0.72%`), native neural dual-pedal stayed **`0.0000%` across `10` consecutive epochs** (`23` strict epochs; `0 / 64,169` frames in `E245`), `E238` saw pure neural V4.1 overtake SF corridor driving for the first time (`2–3×`), `E243` reached **`78.1%`** native V4.1 on medium GPS turns, `E245` set the all-time **`49.27%`** total neural steering record, and `E247` opened with `10.1` flawless minutes (`S = +12,801.59`, `U_eff = 75.1%`, all `6` dead-time buckets `0.0s`, `0` crashes) on Vic's pristine Dec 28 inland Slot 6."
+        },
+        {
+          "type": "widget",
+          "widgetId": "v41-breakthrough",
+          "id": "w-v41-breakthrough",
+          "title": "Interactive Lab | V4.0 → V4.1 Breakthrough: 3-Tab Evolution, 5-Col Gate E Dream Player & Local 3D Voxel",
+          "subtitle": "Explore three rich tabs: (1) V3.3→V4.1 diff, counterfactual flip proof & 11 live milestones; (2) Stage 4 same-target f_T cross-dream & 120-frame All-Intra Gate E 5-column video player; (3) zero-drift DAV2 depth & Cand F 48×48×8 3D Voxel with honest misses and 82vh zoom.",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-v50-jepa-halt",
+          "level": 2,
+          "text": "6.3 V5.0 (V-JEPA 2) Four-Axis Ablation & The HALT_SAVE_COMPUTE Discipline"
+        },
+        {
+          "type": "paragraph",
+          "text": "A pivotal frontier question remained: **given Meta FAIR's four-generation Joint-Embedding Predictive Architecture lineage—`I-JEPA` [@ijepa2023] → `V-JEPA` [@vjepa2024] → `V-JEPA 2 & 2-AC` [@vjepa22025] (`>1M` hr video ViT-g + `<62h` action planning)—could a JEPA backbone replace `VisionV31`?** Structurally, native `V-JEPA 2-AC` runs `800`-trajectory CEM-MPC in latent space toward a single static goal image at `~16 s/step` on an RTX 4090 (built for `4 Hz` tabletop robot arms), making it fundamentally incompatible with `<10 ms`, `60 Hz` urban traffic without a static goal image (Eq. 6)."
+        },
+        {
+          "type": "equation",
+          "id": "eq-vjepa-halt",
+          "label": "Eq. (6)",
+          "latex": "\\begin{aligned}\n\\mathcal{L}_{\\text{V-JEPA}} &= \\frac{1}{|M|} \\sum_{k \\in M} \\left\\| P_{\\phi}\\!\\left(E_{\\theta}(x_c),\\, m_k\\right) - \\operatorname{sg}\\!\\left(E_{\\bar{\\theta}}(x)\\right)_k \\right\\|_1, \\\\\na^{*}_{1:H} &= \\arg\\min_{a_{1:H}} \\left\\| \\hat{z}_{t+H}\\!\\left(z_t,\\, a_{1:H}\\right) - E(x_{\\text{goal}}) \\right\\|_1\n\\end{aligned}",
+          "caption": "V-JEPA masked latent L1 objective (top) and V-JEPA 2-AC goal-image CEM-MPC planner (bottom): discarding pixel decoding buys illumination-invariant semantics at the cost of rigid high-frequency geometry, while 800-rollout CEM cannot meet 60 Hz edge budgets.",
+          "variables": [
+            {
+              "symbol": "M,\\; m_k",
+              "meaning": "Masked spatiotemporal blocks and positional queries; V-JEPA 2 applies L1 loss exclusively to masked tokens, omitting dense visible boundary supervision."
+            },
+            {
+              "symbol": "P_\\phi,\\; \\operatorname{sg}(E_{\\bar{\\theta}})",
+              "meaning": "Latent predictor and stop-gradient EMA target encoder trained with strictly zero pixel or depth reconstruction gradients."
+            },
+            {
+              "symbol": "E(x_{\\text{goal}})",
+              "meaning": "Single static goal-image embedding minimized via 800-rollout CEM planning (~16 s/step on RTX 4090)."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "To test whether distilled JEPA representations could still upgrade our fast edge encoder, we distilled `facebook/vjepa2-vitl-fpc64-256` into a `10.59M` stateful student **`VisionV50`** (`1.94×` heavier than deploy `VisionV31 5.461M`, strictly zero pixel/depth gradients entering the backbone) over `315,006` frames, then ran a matched `600`-step stop-grad probe across `50` stratified frames (`5` categories). The four-axis outcome was scientifically razor-sharp: `VisionV50` **swept Gate 2 (5/5 categories in `0.72×/1.25×` illumination constancy: `0.9877` vs `0.9579`)**, boosted `+5f` motion-magnitude correlation **`15.4×`** (`0.1766` vs `0.0115`), and barely cleared Gate 3 (`22.39 dB >= 22.0 dB`). Yet it decisively **failed Gate 1 (`+5f` predictive flow EPE `10.830` vs `10.146 px`; `25%` occluded `15.950` vs `11.439 px`)**, dropped **`-6.35 dB`** matched PSNR (`22.39` vs `28.74 dB`, SSIM `0.6309` vs `0.8507`), and degraded Depth MAE **`1.54×`** (`1.88×` worse in sharp turns)."
+        },
+        {
+          "type": "paragraph",
+          "text": "Our root-cause diagnosis—masked-only latent prediction blurs high-frequency rigid boundaries like thin bollards, curbs, and dark walls—independently converged with Meta FAIR's **March 2026 `V-JEPA 2.1` paper [@vjepa212026]**, which showed V-JEPA 2 suffers dense spatial localization loss until visible+masked Dense Predictive Loss and Deep Self-Supervision are added (`+20`-point real-robot grasping gain, `0.307` NYUv2 RMSE). Honoring our pre-registered Go/No-Go contract, we refused to waste Stage 3 World Model cloud hours on a `1.94×` heavier blurred encoder, executed **`HALT_SAVE_COMPUTE`**, and terminated the L4 VM immediately to **`USD 0/hr`**, reserving `V-JEPA 2.1` or Hybrid JEPA regularization as a disciplined `V5.1` candidate."
+        },
+        {
+          "type": "widget",
+          "widgetId": "v50-jepa-ablation",
+          "id": "w-v50-jepa-ablation",
+          "title": "Interactive Lab | V5.0 (V-JEPA 2) 3-Gate HALT_SAVE_COMPUTE Verdict, 6-Col Proof Sheets & 4-Gen JEPA Lineage",
+          "subtitle": "Inspect the 3-gate HALT_SAVE_COMPUTE verdict, 5-category matched 600-step Stop-Grad metric bars and 6-column full-res proof sheets (82vh zoom), the 4-gen JEPA lineage (I-JEPA → V-JEPA 2.1), and our 4-way paradigm matrix.",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-dav2-3dvoxel-win",
+          "level": 2,
+          "text": "6.4 The USD 0.00 Local Winning Stack: DAV2 Metric Depth, Metal BEV V3.1 & 48×48×8 3D Occupancy Voxel"
+        },
+        {
+          "type": "paragraph",
+          "text": "**Pillar 1: USD 0.00 Local DAV2 Metric Depth Surgery [@depthanythingv22024]**. Rather than breaking `V4.1` compatibility with a blurred backbone, we bit-exact froze all `8,954,881` `VisionV31` trunk params (identical SHA-256, `0.000e+00` `z_wm` drift, zero `V4.1` retraining) and distilled `Depth Anything V2 Metric Outdoor` on local Apple M4 MPS into ONLY the `151,233`-param `depth_neck` (`1.66%` of weights; `6,062` train frames). Across `400` zero-leak unseen frames (`7` held-out clips), metric RMSE plunged `3.99×` (**`20.89m → 5.23m`**), dark-region AbsRel fell **`-64.6%`** (`0.5107 → 0.1806`), $\\delta < 1.25$ surged from `44.73%` to **`76.33%`**, and `E235`'s misread dark concrete wall snapped from `50.73m` to `20.94m` (teacher `18.14m`)—running at **`2.826 ms` Pure-ANE (`353.8 FPS`)**."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Pillar 2: Metal BEV V3 / V3.1 & Shadow-First Discipline**. Unprojecting P4 metric depth into a 4-pillar Pure-Metal BEV radar (minimap road prior + 12-object 2D Kalman TTC + dynamic pitch Bayesian log-odds + DAV2 drop-in) passed `46/46` Swift tests at **`0.173–0.197 ms` Pure GPU** (`0.677 ms` live in `E247 @ 56 FPS`), doubling offline crash warning lead (`461 ms → 932 ms`). Deploying `BEV V3` in **100% Shadow telemetry mode** during `E245` caught three real control-breaking live bugs at zero crash cost (pause-menu minimap leak, ego-hood CenterNet `ttcSec = 0`, dry sunny glass glare `17.18%` false water cells), delivering clean `BEV V3.1` (`0666ad4`)."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Pillar 3: Tesla-Style `48×48×8` Local 3D Occupancy Voxel & Honest Misses [@occ3d2023; @surroundocc2023]**. Flat 2D BEV conflates overhead garage ceilings and overpasses with ground obstacles, yet online 3DGS (`25–60+ ms/frame`, static collapse, dynamic smearing) and TSDF meshes (`3.5–12 ms/frame`) fail 60 Hz physics. Our egocentric **`48×48×8` 3D Occupancy Voxel** (`18,432` voxels, `72 KB` FP16, projected `~0.18–0.28 ms` fused Metal) cleanly separates overhead pass-through (`> 2.1m`, bins `6–7`) from body-height collision bands (`0.35–2.10m`, bins `1–5`). Across `12` strictly unseen zero-leak clips (`6` smooth + `6` crash), `Cand F` slashed command-arc false brakes from `12.77%` to **`0.78%`**, lifted static cleanliness to **`99.81%`** and no-full-block to **`99.71%`** (`-97.3%` error reduction), and extended pre-impact crash warning `1.70×` (**`1,105.5 → 1,883.3 ms`**; `5/6` explained, yellow bollards `0 → 2,933 ms`, dark garage SUV `0 → 3,000 ms`). **Honest disclosure**: we keep `Cand F` in pre-deployment validation due to three concrete gaps—missing `E232`'s low dark sidewalk trash bin (`0 ms`), scoring **`98.58%`** no-full-block on unseen `E186` night interchange (`0.42` pp shy of Vic's strict per-clip `>= 99.0%` gate), and requiring `by >= 0.70` ego-mask alignment for elevated box-van pitch (`SELL #4`, `81.0%` tuning clip) before Metal port."
+        },
+        {
+          "type": "table",
+          "id": "tbl-four-way-jepa-voxel",
+          "caption": "Table 5: Four-Way World Model & 3D Spatial Representation Comparison for 60 FPS Real-Time High-Speed Driving (Source: jepa_lit_addendum.json & v41_v50_chapter_spec.json)",
+          "layout": "wide",
+          "headers": [
+            "Dimension",
+            "Pixel Recon / Diffusion WM (MAE / DIAMOND / GameNGen)",
+            "V-JEPA 2 & V-JEPA 2-AC (Jun 2025, Masked Latent)",
+            "V-JEPA 2.1 Dense (Mar 2026, Dense + Deep SSL)",
+            "Ours (Frozen VisionV31 + DAV2 + 48×48×8 Voxel + WM V4.1)"
+          ],
+          "rows": [
+            [
+              "Core Representation & Target Space",
+              "RGB pixel or dense VAE latent reconstruction / denoising",
+              "High-level semantic latent space (L1 loss on masked tokens only)",
+              "Multi-layer dense latent space (Dense Predictive Loss on visible + masked tokens + Deep Self-Supervision)",
+              "Frozen multi-task spatial latent `z_wm` + distilled DAV2 metric depth + 48×48×8 local 3D occupancy voxel + action-conditioned flow WM V4.1"
+            ],
+            [
+              "High-Frequency Rigid Geometry (Thin Bollards, Curbs, Dark Walls)",
+              "High fidelity (diffusion stays sharp; deterministic MSE blurs over rollouts)",
+              "Severe soft-focus weakness: -6.35 dB matched PSNR and 1.54× worse Depth MAE (1.88× in turns) in V5.0",
+              "Substantially repaired: 0.307 NYUv2 linear-probe RMSE and +20-point real-robot grasping gain over V-JEPA 2-AC",
+              "Razor-sharp & physically grounded: VisionV31 28.74–32.20 dB + DAV2 dark AbsRel -64.6% (RMSE 20.89m→5.23m) + yellow bollards 0→2,933 ms lock-on"
+            ],
+            [
+              "Illumination Invariance & Motion Prior",
+              "Moderate: pixel-level objectives react strongly to brightness shifts and glare",
+              "Best-in-class: swept 5/5 regimes in V5.0 illumination invariance (0.9877 vs 0.9579) with 15× higher motion-magnitude correlation",
+              "Retains global motion/lighting robustness (77.7% SSv2) while unlocking dense localization",
+              "Solid (V31 lighting cos 0.9579); night weakness largely compensated via DAV2 dark-region distillation (E235 dark wall 32.6m→2.8m), ready for future Hybrid JEPA regularization"
+            ],
+            [
+              "3D Vertical Clearance (Overpasses & Garage Ceilings)",
+              "No explicit 3D occupancy geometry; purely implicit 2D appearance",
+              "No explicit metric depth or 3D height slices; cannot guarantee vertical clearance bounds",
+              "Stronger monocular depth features, still requiring an explicit metric decoder and 3D unprojection",
+              "Explicit 48×48×8 voxel grid (72 KB FP16): bridges/ceilings separate cleanly above $z > 2.1\\,\\text{m}$; 99.81% static clean, 0.78% false brake, dark-garage SUV 0→3,000 ms across 12 unseen clips"
+            ],
+            [
+              "Edge Latency & Control Rate (Apple M4 Real-Time)",
+              "Too slow: DIAMOND ~10 FPS (RTX 3090), GameNGen ~20 FPS (TPU); impossible on M4 edge",
+              "Native ViT-g + CEM MPC ~16s/step (RTX 4090, 4 Hz arm); distilled 10.6M student runs ~3 ms but fails geometry gate",
+              "Native billion-scale backbone too heavy for M4 directly; top candidate teacher for next-generation edge distillation",
+              "Full 55–60 FPS live control: VisionV31+DAV2 2.83 ms ANE + WM V4.1 ~2.0–2.66 ms ANE + BEV V3.1 0.20 ms Pure GPU"
+            ],
+            [
+              "GTA VI PS5 Empirical Verdict & Role",
+              "Blocked for live edge control (compute/latency wall; offline simulator reference only)",
+              "HALT_SAVE_COMPUTE triggered: pure V-JEPA 2 cannot replace VisionV31; viable only as an auxiliary illumination regularizer",
+              "High-priority V5.1 candidate teacher (must pass the same 50-frame 4-axis hard gate before replacing V31)",
+              "Production winner: E222 all-time +13,745.9 / 6/6 MEGA-SELL (+USD 11,885); E245 23 consecutive rounds 0.0000% strict dual-pedal & 49.27% neural steer (69.27–78% medium turns)"
+            ]
+          ],
+          "highlightRowIndices": [
+            1,
+            3,
+            5
+          ],
+          "footnote": "Synthesizes our matched 600-step 50-frame V5.0 ablation, Meta FAIR V-JEPA 2 (Jun 2025) / V-JEPA 2.1 (Mar 2026) metrics, and our USD 0 local DAV2 + Cand F 48×48×8 3D Occupancy Voxel 12-clip unseen benchmark."
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "id": "vic-dec-9",
+          "title": "Human Turning Point #9: Five Dec 27–28 Decisions — Same-Target f_T Audit, Hard HALT Discipline, Shadow >= 99% Gate & 3D Voxel Pivot",
+          "date": "2026-12-27 — 2026-12-28",
+          "badge": "5 Phase-13 Decisions",
+          "body": [
+            "1. **Same-Target $f_T$ Cross-Dream Matrix**: Pinned the exact same future frame $f_T$ across `Real / 1f-TF / 2f-AR / 5f-AR / 10f-AR`, cleanly separating 1-step error (`0.0990`) from 10-step pure drift (`0.2606`) and confirming `~12×` opposite-command divergence.",
+            "2. **Hard `HALT_SAVE_COMPUTE` Discipline**: Despite V-JEPA 2's frontier prestige and 5/5 lighting sweep, enforced the pre-registered Gate 1 failure rule immediately (`USD 0/hr` VM shutdown) and redirected effort to USD 0 local DAV2.",
+            "3. **Shadow-First Rollout & Strict `>= 99%` Per-Clip Gate**: Held off premature live takeover during `E245`, catching 3 real perception bugs at zero crash cost, and held `Cand F` back over `E186`'s `98.58%` single-clip shortfall.",
+            "4. **Tesla-Style `48×48×8` 3D Occupancy Voxel Over 3DGS**: Rejected `25–60 ms` online 3DGS on M4 60 Hz physics limits in favor of a `72 KB` FP16 egocentric voxel grid separating overhead ceilings from body-height obstacles.",
+            "5. **Controlled Inland S-Tier Save Slots (Dec 28)**: Eliminated `380–459s` coastal water-swimming noise from legacy Slot 2 by hand-recording 5 pristine inland multi-lane boulevard slots, immediately unlocking `E247`'s zero-dead-time `10.1m` opening (`U_eff = 75.1%`)."
+          ],
+          "takeaway": "Frontier systems rarely hinge on chasing the hottest paper—they hinge on clean controls, pre-registered stop-loss discipline, and sharp architecture trade-offs inside hard edge silicon budgets."
+        }
+      ]
+    },
+    {
+      "id": "sec-6-stage5",
+      "number": "07",
+      "stageTag": "Stage 5 Living Roadmap · V4.0/V4.1 Graduated → V4.2 / V5.1",
+      "dateRange": "Dec 25 – Dec 28, 2026+",
+      "title": "Stage 5 Living Roadmap: V4.0/V4.1 Blueprint Graduation & Next Frontier (V4.2 Metal 3D Voxel / V5.1)",
+      "subtitle": "Tracking how our Dec 25 causal-flow blueprint graduated into 49.27% live neural driving and 6/6 car sells, plus the open V4.2 fused-Metal 3D Voxel & V5.1 Dense-JEPA board",
+      "leadSummary": "Our Dec 25 V4.0 causal-flow blueprint (Eq. 7) graduated in Section 06 into `V4.0` (17.33M) and `V4.1` (49.27% live neural driving, 6/6 car sells, 55–56 FPS live, and USD 0 DAV2 depth). Here we preserve the full causal-flow formulation and interactive living board while shifting active milestones to **V4.2 (fused Metal 3D Occupancy Voxel clearing `>= 99%` per clip)** and **V5.1 (Hybrid Dense-JEPA / `V-JEPA 2.1` regularization)**.",
       "blocks": [
         {
           "type": "heading",
@@ -1267,7 +1481,7 @@
         {
           "type": "equation",
           "id": "eq-v4-causalflow",
-          "label": "Eq. (6)",
+          "label": "Eq. (7)",
           "latex": "\\begin{aligned}\n\\mathbf{u}_k &= \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} \\\\\n&\\quad + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}\n\\end{aligned}",
           "caption": "V4.0 Homogeneous Zero-at-Zero Action-Causal Optical Flow Decomposition (`models_v40.py`): isolates scene inertia from bias-free multiplicative action flow over $K=8$ learned kinematic spatial bases, guaranteeing exact zero-at-zero invariance (< 1e-7 FP32, exact 0.0 FP16/ANE) plus horizontal-flip symmetry $\\mathcal{L}_{\\text{cf\\_sym}}$ to lift Gate A steering divergence from 0.236 px to > 1.5 px.",
           "variables": [
@@ -1288,31 +1502,31 @@
         {
           "type": "list",
           "style": "checklist",
-          "title": "Pre-Registered V4.0 Exit Criteria & Current Open Blockers",
+          "title": "Graduated V4.0/V4.1 Gates vs. Active V4.2 / V5.1 Next-Frontier Criteria",
           "items": [
             {
-              "lead": "Edge Budget: M4 Pure-ANE < 6.0 ms (0% GPU)",
-              "detail": "`WorldModelV40` (< 3.1M) + unified water/frozen-feature eval, FP16 MAE < 0.005.",
-              "badge": "L0 Gate",
-              "status": "planned"
+              "lead": "Achieved: M4 Pure-ANE < 6.0 ms (0% GPU) & 55–56 FPS Live Closed-Loop",
+              "detail": "`WorldModelV41` (17.47M, `1.97–2.66 ms`) + frozen `VisionV31 + P4 DAV2` (`2.826 ms`, `0.000e+00` drift) + `BEV V3.1` (`0.173–0.197 ms` GPU) with bit-exact Phase A freeze.",
+              "badge": "Done · V4.1",
+              "status": "pass"
             },
             {
-              "lead": "Physics Gates: Gate A > 1.5 px, AUC_hard >= 0.85, Zero-Speed < 0.03",
-              "detail": "Cures V3.3 lateral shift (0.236 → >1.5 px) and idle bias with 0.000000 Phase B drift.",
-              "badge": "Physics",
-              "status": "planned"
+              "lead": "Achieved: 6/6 Autonomous Sells (MEGA-SELL +USD 11,885) & 49.27% Neural Drive",
+              "detail": "`E222` hit all-time peak `+44,195.2` and `6/6` sells; `E245` logged `23` consecutive epochs `0.0000%` strict dual-pedal, `49.27%` total neural steer, and `69.3–78.1%` medium-turn native takeover.",
+              "badge": "Done · V4.1",
+              "status": "pass"
             },
             {
-              "lead": "Blocker A: Toggle PS5 60 FPS Performance Mode",
-              "detail": "All 28 clean clips currently cap at 30 Hz (`TIER_A = 0`); awaits manual toggle by Vic.",
-              "badge": "Blocked · Vic",
-              "status": "fail"
-            },
-            {
-              "lead": "Blocker B: Repeatable Car Sales & Multi-Shop Cooldown",
-              "detail": "Selling triggers shop cooldowns requiring dynamic routing, tracked via >50% JS SF Shield Retirement.",
-              "badge": "In Progress",
+              "lead": "In Progress (V4.2): Fused Metal 3D Occupancy Voxel Clearing >= 99% Per Clip",
+              "detail": "Close `Cand F`'s last three gaps (`E186` `98.58% → >= 99%`, elevated box-van `SELL #4` via `by >= 0.70` ego-mask, and `E232` low curb trash bin) before porting the `< 0.3 ms` fused Metal shader.",
+              "badge": "V4.2 · Next",
               "status": "partial"
+            },
+            {
+              "lead": "Planned (V5.1): V-JEPA 2.1 Dense-JEPA Regularizer & Multi-Shop Cooldown Rotation",
+              "detail": "Evaluate `V-JEPA 2.1` [@vjepa212026] under the same 50-frame 4-axis gate to unite `0.98+` lighting constancy with crisp geometry, while expanding sharp-turn neural takeover and multi-shop Pay 'n' Spray rotation.",
+              "badge": "V5.1 · Planned",
+              "status": "planned"
             }
           ]
         },
@@ -1383,12 +1597,12 @@
     },
     {
       "id": "sec-7-related-work",
-      "number": "07",
+      "number": "08",
       "stageTag": "Related Work & Audit",
       "dateRange": "2011–2026 Red-Team Audit",
       "title": "Honest Related Work & Red-Team Academic Audit: Could We Have Used Off-the-Shelf Methods?",
-      "subtitle": "Placing our 10-day sprint under a 29-paper SOTA microscope—neither excusing missed shortcuts nor understating hard edge walls",
-      "leadSummary": "Answering Vic's candid question—'Are there off-the-shelf methods we missed while stuck here?'—across 29 verified 2011–2026 papers yields an unvarnished two-part verdict.",
+      "subtitle": "Placing our 13-day sprint under a 35-paper SOTA microscope—neither excusing missed shortcuts nor understating hard edge walls",
+      "leadSummary": "Answering Vic's candid question—'Are there off-the-shelf methods we missed while stuck here?'—across 35 verified 2011–2026 papers (including the 4-gen JEPA lineage and 3D occupancy voxels).",
       "blocks": [
         {
           "type": "heading",
@@ -1398,7 +1612,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [@dreamerv32025] needs 100M steps (57.9 PS5 days); **Voyager** [@voyager2023] needs RAM APIs; **CRADLE** [@cradle2024] takes 2–19 s/step pauses; **SIMA 2** [@sima22025] is closed datacenter; **DIAMOND / GameNGen / Genie 3** [@diamond2024; @gamengen2024; @genie2025] need datacenter GPUs/TPUs; and open 493M **NVIDIA NitroGen** [@nitrogen2026] cannot run raw under 6 ms on M4 ANE. Hitting **5.445 ms Pure-ANE (0% GPU)** with Flow-Warp, 11D PhysRisk, and Skill FSM is genuine edge embodied-AI work (explore all 29 papers below)."
+          "text": "Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [@dreamerv32025] needs 100M steps (57.9 PS5 days); **Voyager** [@voyager2023] needs RAM APIs; **CRADLE** [@cradle2024] takes 2–19 s/step pauses; **SIMA 2** [@sima22025] is closed datacenter; **DIAMOND / GameNGen / Genie 3** [@diamond2024; @gamengen2024; @genie2025] need datacenter GPUs/TPUs; and open 493M **NVIDIA NitroGen** [@nitrogen2026] cannot run raw under 6 ms on M4 ANE. Hitting **5.445 ms Pure-ANE (0% GPU)** with Flow-Warp, 11D PhysRisk, and Skill FSM is genuine edge embodied-AI work (explore all 35 papers below)."
         },
         {
           "type": "heading",
@@ -1422,9 +1636,13 @@
           "takeaway": "Remarkably, our stack converged almost 1-to-1 onto production **Comma OpenPilot** [@openpilot2025] + formal Safe RL Shielding (Table 5)."
         },
         {
+          "type": "paragraph",
+          "text": "Our expanded 35-paper matrix adds 6 targeted frontier works tracing the 4-generation JEPA lineage (`I-JEPA` [@ijepa2023] → `V-JEPA` [@vjepa2024] → `V-JEPA 2` [@vjepa22025] → `V-JEPA 2.1` [@vjepa212026]) alongside our winning monocular 3D geometry pillars (`Depth Anything V2` [@depthanythingv22024], `Occ3D` [@occ3d2023], and `SurroundOcc` [@surroundocc2023])."
+        },
+        {
           "type": "table",
           "id": "tbl-cross-audit",
-          "caption": "Table 5: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints",
+          "caption": "Table 6: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints",
           "layout": "wide",
           "headers": [
             "Subsystem",
@@ -1474,20 +1692,20 @@
         {
           "type": "widget",
           "widgetId": "literature_audit_matrix",
-          "title": "Interactive SOTA Literature Audit Matrix (29 Verified Works, 2011–2026)",
-          "subtitle": "Driven directly from research/literature_matrix.json: filter by Could Have Used Earlier (10), Partial Adaptation (10), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.",
+          "title": "Interactive SOTA Literature Audit Matrix (35 Verified Works, 2011–2026)",
+          "subtitle": "Driven directly from research/literature_matrix.json (35 verified papers): filter by Could Have Used Earlier (11), Partial Adaptation (15), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.",
           "layout": "wide"
         }
       ]
     },
     {
       "id": "sec-8-reflections",
-      "number": "08",
+      "number": "09",
       "stageTag": "Playbook & Reflections",
       "dateRange": "Retrospective & Playbook",
       "title": "Human–AI Collaboration Reflections & Next-Time Game Agent Playbook",
-      "subtitle": "Distilling 10 days of human intuition, AI forensic discoveries, and 29 papers into a repeatable Day-0 to Day-7 execution manual",
-      "leadSummary": "The highest-leverage artifact from 10 days and 159 commits isn't one binary—it's knowing where human judgment multiplies AI velocity (Table 6) and the exact Day 0–7 playbook below.",
+      "subtitle": "Distilling 10 days of human intuition, AI forensic discoveries, and 35 papers into a repeatable Day-0 to Day-7 execution manual",
+      "leadSummary": "The highest-leverage artifact from 10 days and 159 commits isn't one binary—it's knowing where human judgment multiplies AI velocity (Table 7) and the exact Day 0–7 playbook below.",
       "blocks": [
         {
           "type": "heading",
@@ -1498,7 +1716,7 @@
         {
           "type": "table",
           "id": "tbl-human-ai-leverage",
-          "caption": "Table 6: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)",
+          "caption": "Table 7: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)",
           "layout": "wide",
           "headers": [
             "Dimension",
@@ -1555,7 +1773,7 @@
           "type": "playbook_cards",
           "id": "next-time-playbook",
           "title": "Day 0 → Day 7 Engineering Playbook for Your Next Game Agent",
-          "subtitle": "Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 29-paper audit.",
+          "subtitle": "Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 35-paper audit.",
           "steps": [
             {
               "day": "Day 0",
@@ -1678,12 +1896,12 @@
         },
         {
           "type": "paragraph",
-          "text": "Sampled from Dec 25 capture `20261225_170626_GTA6_Human_Drive` (2,262 frames: `frames.mp4` + 19-DoF `actions.jsonl` + `meta.json`). **Honest disclosure**: although our `libchiaki` sender runs at 60 Hz, PS5 30fps Fidelity Mode capped true `monotonicNs` wall-clock capture at **29.72 Hz actual (median dt 35.61 ms, p90 38.35 ms, 76.085 s)—NOT 60 Hz**. We also fixed the `50.0 fps` header drift, slicing Clips A/B/C by exact `frameIndex` as native 640×360 short-GOP (`-g 2 -bf 0`) same-origin `video/mp4` for 1:1 zero-drift sync (Table 7)."
+          "text": "Sampled from Dec 25 capture `20261225_170626_GTA6_Human_Drive` (2,262 frames: `frames.mp4` + 19-DoF `actions.jsonl` + `meta.json`). **Honest disclosure**: although our `libchiaki` sender runs at 60 Hz, PS5 30fps Fidelity Mode capped true `monotonicNs` wall-clock capture at **29.72 Hz actual (median dt 35.61 ms, p90 38.35 ms, 76.085 s)—NOT 60 Hz**. We also fixed the `50.0 fps` header drift, slicing Clips A/B/C by exact `frameIndex` as native 640×360 short-GOP (`-g 2 -bf 0`) same-origin `video/mp4` for 1:1 zero-drift sync (Table 8)."
         },
         {
           "type": "table",
           "id": "tbl-appendix-clips",
-          "caption": "Table 7: Summary of the Three 100% Human Segments in Appendix A (Measured 29.72 Hz · 1:1 Frame-Exact · Same-Origin Short-GOP video/mp4)",
+          "caption": "Table 8: Summary of the Three 100% Human Segments in Appendix A (Measured 29.72 Hz · 1:1 Frame-Exact · Same-Origin Short-GOP video/mp4)",
           "layout": "wide",
           "headers": [
             "Segment",
@@ -1774,6 +1992,25 @@
       "term": "Action Chunking (ACT)",
       "symbol": "\\mathbf{a}_{t:t+H}",
       "definition": "Predicting $H$-step action trajectories blended via exponential temporal ensembling to eliminate single-step control jitter and hesitation."
+    },
+    {
+      "term": "Single-Axis Pedal",
+      "symbol": "p \\in [-1, +1]",
+      "definition": "V4.1's unified throttle/brake output ($R2 = \\max(0, p)$, $L2 = \\max(0, -p)$), algebraically guaranteeing zero simultaneous throttle-brake conflict (`0.0000%` across 23 consecutive epochs)."
+    },
+    {
+      "term": "Canonical 8D nav_cond",
+      "symbol": "\\mathbf{n}_t \\in \\mathbb{R}^8",
+      "definition": "V4.1's minimap navigation conditioning vector encoding GPS validity, confidence, near/far tangent steering, and upcoming turn geometry with exact zero-at-zero invariance (`0.000e+00`)."
+    },
+    {
+      "term": "HALT_SAVE_COMPUTE Gate",
+      "definition": "Pre-registered 3-gate acceptance contract (Predictive Flow, Photometric Invariance, 22 dB floor); triggered immediate VM shutdown to `USD 0/hr` when V5.0 (V-JEPA 2) failed Gate 1 with `-6.35 dB` PSNR."
+    },
+    {
+      "term": "48×48×8 Local 3D Occupancy Voxel",
+      "symbol": "\\mathcal{V} \\in \\mathbb{R}^{48\\times 48\\times 8}",
+      "definition": "Egocentric 3D safety grid (`72 KB` FP16) unprojected from local DAV2 metric depth, natively separating `> 2.1m` overhead ceilings from `0.35–2.10m` vehicle-body collision strata."
     }
   ],
   "references": [
@@ -2007,13 +2244,13 @@
     },
     {
       "id": "vjepa22025",
-      "authors": "Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR)",
+      "authors": "Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., LeCun, Y., Rabbat, M., Ballas, N., et al.",
       "year": 2025,
       "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
-      "venue": "Meta FAIR (Jun 2025)",
+      "venue": "Meta FAIR (June 2025)",
       "arxivId": "2506.09985",
       "url": "https://arxiv.org/abs/2506.09985",
-      "relevanceNote": "Massive self-supervised video features + 62-hr action predictor without pixel decoders—ideal V4.0 teacher."
+      "relevanceNote": ">1M hr video ViT-g (~1B) + <62h DROID zero-shot CEM MPC (~16s/step); direct teacher for our V5.0 HALT_SAVE_COMPUTE benchmark."
     },
     {
       "id": "sima22025",
@@ -2034,6 +2271,66 @@
       "arxivId": "2601.02427",
       "url": "https://arxiv.org/abs/2601.02427",
       "relevanceNote": "493M open gamepad VLA (40K hrs / 1,000+ games); too heavy raw for M4 ANE, ideal offline teacher for V4.0."
+    },
+    {
+      "id": "ijepa2023",
+      "authors": "Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M. G., LeCun, Y., & Ballas, N.",
+      "year": 2023,
+      "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)",
+      "venue": "CVPR 2023",
+      "arxivId": "2301.08243",
+      "url": "https://arxiv.org/abs/2301.08243",
+      "relevanceNote": "Foundational non-generative image JEPA (79.3% ImageNet-1K linear top-1 on ViT-H/14), initiating decoder-free latent prediction."
+    },
+    {
+      "id": "vjepa2024",
+      "authors": "Bardes, A., Garrido, Q., Ponce, J., Chen, X., Rabbat, M. G., LeCun, Y., Assran, M., & Ballas, N.",
+      "year": 2024,
+      "title": "Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)",
+      "venue": "TMLR 2024",
+      "arxivId": "2404.08471",
+      "url": "https://arxiv.org/abs/2404.08471",
+      "relevanceNote": "Extends JEPA to unlabeled video via spatiotemporal masking (frozen ViT-H/16: 81.9% K400, 72.2% SSv2)."
+    },
+    {
+      "id": "vjepa212026",
+      "authors": "Mur-Labadia, L., Muckley, M., Bar, A., Assran, M., Sinha, K., Rabbat, M., LeCun, Y., Ballas, N., & Bardes, A.",
+      "year": 2026,
+      "title": "V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning",
+      "venue": "Meta FAIR (March 2026)",
+      "arxivId": "2603.14482",
+      "url": "https://arxiv.org/abs/2603.14482",
+      "relevanceNote": "Adds Dense Predictive Loss and Deep Self-Supervision to repair V-JEPA 2's coarse spatial localization (+20-pt robot grasping, 0.307 NYUv2 RMSE), independently corroborating our V5.0 diagnosis."
+    },
+    {
+      "id": "depthanythingv22024",
+      "authors": "Yang, L., Kang, B., Huang, Z., Zhao, Z., Xu, X., Feng, J., & Zhao, H.",
+      "year": 2024,
+      "title": "Depth Anything V2",
+      "venue": "NeurIPS 2024",
+      "arxivId": "2406.09414",
+      "url": "https://arxiv.org/abs/2406.09414",
+      "relevanceNote": "Synthetic-teacher monocular depth foundation model (595K synthetic + 62M real); locally distilled into VisionV31's 151K neck (2.83 ms ANE), cutting dark AbsRel -64.6% and RMSE 20.89m→5.23m."
+    },
+    {
+      "id": "occ3d2023",
+      "authors": "Tian, X., Jiang, T., Yun, L., Mao, Y., Yang, H., Wang, Y., Wang, Y., & Zhao, H.",
+      "year": 2023,
+      "title": "Occ3D: A Large-Scale 3D Occupancy Prediction Benchmark for Autonomous Driving",
+      "venue": "NeurIPS 2023",
+      "arxivId": "2304.14365",
+      "url": "https://arxiv.org/abs/2304.14365",
+      "relevanceNote": "3D semantic occupancy benchmark for autonomous driving (0.4m/0.2m voxels), contextualizing our 48×48×8 local 3D occupancy voxel breakthrough (99.81% static clean, 0.78% false brake)."
+    },
+    {
+      "id": "surroundocc2023",
+      "authors": "Wei, Y., Zhao, L., Zheng, W., Zhu, Z., Zhou, J., & Lu, J.",
+      "year": 2023,
+      "title": "SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving",
+      "venue": "ICCV 2023",
+      "arxivId": "2303.09551",
+      "url": "https://arxiv.org/abs/2303.09551",
+      "relevanceNote": "Pioneers camera-only (LiDAR-free) 2D-to-3D volumetric occupancy lifting, paralleling our monocular DAV2 depth-unprojected 3D safety voxel field."
     }
   ],
   "acknowledgments": {
@@ -2260,7 +2557,7 @@
     "eyebrow": "HUMAN-DIRECTED RESEARCH · VIC HSU'S THINKING & CONTRIBUTIONS",
     "title": "AI Didn't Think of This Alone: 10 Pivotal Decisions Driven Directly by Vic Hsu",
     "subtitle": "Clarifying the real division of labor—every strategic brake, physical debugging catch, and anti-cheat rule originated from human engineering judgment",
-    "summary": "AI-assisted research reports often create the false impression that the AI swarm conceived the architecture autonomously. The ground-truth git and transcript record tells the opposite story: across 10 days and 159 commits, AI excelled at rapid implementation, forensic scripts, and ablation sweeps—yet repeatedly fell into proxy-metric illusions, code bloat, and tunnel-vision tuning. Every decisive escape came from Vic Hsu watching live PS5 feel and redirecting the system.",
+    "summary": "We distilled 12 irreplaceable human turning points directly from 13 days of transcripts and Git history (10 foundational Stage 1–4 pivots plus 2 decisive Dec 27–28 V4.1/V5.0/3D Voxel pivots)—each contrasting how AI got tunnel-visioned against the exact human intuition or red line that redirected the system.",
     "divisionOfLabor": {
       "humanRoleTitle": "Vic Hsu (Human Lead) — Problem Framing, Physical Intuition & Quality Bar",
       "humanRoleTraits": [
@@ -2272,7 +2569,7 @@
       "aiRoleTraits": [
         "High-speed engineering: shipped native libchiaki C-bridge, PyTorch/CoreML world models, and hot-reload JavaScriptCore FSM in hours",
         "Deep numerical & data forensics: exposed >41 dB gradient explosion, 9 poisoning bugs across 125K frames, the MSE Blur Paradox, and the 53/53 coasting-crash shortcut",
-        "Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 29-paper bibliography verification, and Drive sharding"
+        "Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 35-paper bibliography verification, and Drive sharding"
       ]
     },
     "pivots": [
@@ -2385,6 +2682,28 @@
         "vicInsight": "Halted premature GPU spend, instituted the 10-min run / 5-min F1 pit-stop 12-Hour Sprint with Drive-offload SSD discipline, and spotted single-shop Pay 'n' Spray sell cooldown economics.",
         "outcome": "Avoided wasting cloud runs on 0-sell / 30 Hz data, harvested 14 clean 0%-HUD gold clips + 8,969-frame Drive shard, and grounded V4.0's +60,000-frame graduation gates.",
         "sectionAnchor": "vic-dec-8"
+      },
+      {
+        "id": "pivot-11-halt-jepa",
+        "stage": "Stage 5 Live",
+        "date": "2026-12-28",
+        "title": "Rejecting Sunk-Cost Bias: Executing HALT_SAVE_COMPUTE on V5.0 (V-JEPA 2)",
+        "vicQuote": "Honor the pre-registered gates—failing Gate 1 stops training immediately; never burn Stage 3 compute on a blurred encoder.",
+        "aiBlindSpot": "Tempted by V-JEPA 2's frontier prestige, 5/5 lighting sweep, and barely-cleared 22.39 dB floor to keep spending cloud GPU hours.",
+        "vicInsight": "Held the matched 600-step stop-grad 4-axis bar alongside the same-target f_T cross-dream audit, refusing to rationalize -6.35 dB PSNR and 1.54× Depth MAE loss.",
+        "outcome": "Terminated cloud VM to USD 0/hr immediately and pivoted to USD 0 local DAV2 metric depth distillation (-64.6% dark error, 0.0e+00 z_wm drift).",
+        "sectionAnchor": "sec-6-v50-jepa-halt"
+      },
+      {
+        "id": "pivot-12-voxel-shadow99",
+        "stage": "Stage 5 Live",
+        "date": "2026-12-28",
+        "title": "Shadow-First >= 99% Gate & Tesla-Style 48×48×8 3D Occupancy Voxel Pivot",
+        "vicQuote": "Every smooth clip must clear >= 99% before live control takeover—validate in 100% Shadow first and separate ceilings via egocentric 3D voxels.",
+        "aiBlindSpot": "Wanted immediate live steering takeover after offline warning gains, or considered 25–60 ms/frame online 3DGS for 3D geometry.",
+        "vicInsight": "Rejected 3DGS on 60 Hz M4 physics constraints in favor of a 72 KB FP16 48×48×8 voxel grid, and hand-recorded clean Dec 28 inland save slots.",
+        "outcome": "Shadow BEV V3 caught 3 control-breaking E245 bugs at zero crash cost; Cand F cut false brakes 12.77% -> 0.78% and E247 opened 10.1m with 0.0s dead time.",
+        "sectionAnchor": "vic-dec-9"
       }
     ]
   }

@@ -38,7 +38,7 @@ export interface PaperDocument {
   videoExplainer: VideoExplainerBlock;
   /** Dedicated Human Author's Thinking vs. AI Execution ledger spotlighting Vic Hsu's pivots */
   humanVsAiLedger: HumanVsAiLedger;
-  /** 8 core research sections (sec-1-problem .. sec-8-reflections) + independent Appendix A (appendix-dataset-player) */
+  /** 9 core research sections (sec-1-problem .. sec-8-reflections incl. sec-6-stage5-v41-v50) + independent Appendix A (appendix-dataset-player) */
   sections: PaperSection[];
   glossary: GlossaryEntry[];
   references: ReferenceEntry[];
@@ -291,7 +291,10 @@ export type InteractiveWidgetId =
   | "sprint_scoreboard_table"         // Widget 4C: Embedded Interactive Epoch 01–12 Sprint Scoreboard Table + Animated Trend + Highlight Moments
   | "benchmarks_sprint_dashboard"     // Widget 4D: Empirical Benchmarks, Ablations & 12Hr Sprint Telemetry Dashboard
   | "literature_audit_matrix"         // Widget 5A: Filterable SOTA Literature Audit Matrix (Section 7)
-  | "roadmap_v4_board"                // Widget 5B: Living Stage 5 (V4.0) Roadmap Board + V3.3 vs V4.0 Causal Flow Virtual Steering Sandbox (Section 6)
+  | "roadmap_v4_board"                // Widget 5B: Living Stage 5 (V4.0/V4.2+) Roadmap Board + V3.3 vs V4.0 Causal Flow Virtual Steering Sandbox (Section 7)
+  | "modular-assembly-anim"           // Widget 5C: Stage 5 Live Animated 6-Step Modular Assembly Lab (Vision+Heads <-> Teacher, 14-Row Alignment Matrix, Bit-Exact Freeze, CoreML Strip & Live M4 ANE) (Section 6)
+  | "v41-breakthrough"                // Widget 5D: Stage 5 Live V4.0 -> V4.1 Neural Driving Breakthrough Lab (Cross-Dream Matrix, Gate E 5-Col Video, 8D nav_cond Counterfactual, Single-Axis Pedal, E12->E247) (Section 6)
+  | "v50-jepa-ablation"               // Widget 5E: Stage 5 Live V5.0 (V-JEPA 2) 4-Axis Stop-Grad Ablation & HALT_SAVE_COMPUTE Lab + Local USD 0 DAV2 & 48x48x8 3D Occupancy Voxel Inspector (Section 6)
   | "appendix_dataset_player";        // Widget A1: Appendix A Frame-by-Frame Human Driving Video (Clips A/B/C) + Authentic PS5AIStudio DualSense Action Overlay & Timeline Player
 
 export interface WidgetBlock {
@@ -388,18 +391,19 @@ export interface ReferenceEntry {
 }
 ```
 
-### 1.2 Canonical 9 Section IDs (8 Core Sections + Appendix A) & Embedded Widget Anchors
+### 1.2 Canonical 10 Section IDs (9 Core Sections + Appendix A) & Embedded Widget Anchors
 
 | # | Section `id` | Stage / Theme | Embedded Interactive HTML/SVG Widget Anchor(s) |
 |---|---|---|---|
-| 01 | `sec-1-problem` | Problem Formulation & The 6 Structural Walls | — |
+| 01 | `sec-1-problem` | Problem Formulation & The 6 Structural Walls | `six_walls_interactive_lab` |
 | 02 | `sec-2-stage1` | Stage 1: Model Stitching (`PS5GeminiAgent`) | `stage1_stitched_arch`, `latency_simulator` |
 | 03 | `sec-3-stage2` | Stage 2: Custom World Model V2 (`V2.0 → V2.2`) & Visual Training Lab | `model_paradigm_race`, `training_pipeline_lab`, `world_model_explorer`, `stage2_dual_lane_arch` |
-| 04 | `sec-4-stage3` | Stage 3: Scaling & Hardening V3 (`V3.0 → V3.3`) + Skill FSM & Call Graph | `visual_ab_loupe`, `convergence_comparator`, `hierarchy_fsm_callgraph`, `stage3_control_sandbox` |
-| 05 | `sec-5-stage4` | Stage 4: Objective-Function-First Scoring, 12Hr Sprint & V4.0 Data Engine | `stage4_objective_flywheel`, `sprint_scoreboard_table`, `benchmarks_sprint_dashboard` |
-| 06 | `sec-6-stage5` | Stage 5: V4.0 Blueprint & Living Roadmap | `roadmap_v4_board` |
-| 07 | `sec-7-related-work` | Related Work & Honest Red-Team Academic Audit | `literature_audit_matrix` |
-| 08 | `sec-8-reflections` | Human–AI Reflections & Next-Time Game Agent Playbook | *(Playbook cards block)* |
+| 04 | `sec-4-stage3` | Stage 3: Scaling & Hardening V3 (`V3.0 → V3.3`) + Skill FSM & Call Graph | `visual_ab_loupe`, `convergence_comparator`, `pos_neg_visual_matrix`, `training_recipe_inference_atlas`, `hierarchy_fsm_callgraph`, `minimap_3d_lag_sim`, `stage3_control_sandbox`, `stage3_frame_players` |
+| 05 | `sec-5-stage4` | Stage 4: Objective-Function-First Scoring, 12Hr Sprint & V4.0 Data Engine | `reward_hacking_sim`, `stage4_objective_flywheel`, `sprint_scoreboard_table`, `benchmarks_sprint_dashboard` |
+| 06 | `sec-6-stage5-v41-v50` | Stage 5 Live Evolution: Modular Assembly, V4.0 → V4.1 Breakthrough, V5.0 (V-JEPA 2) HALT & 3D Occupancy Voxel | `modular-assembly-anim`, `v41-breakthrough`, `v50-jepa-ablation` |
+| 07 | `sec-6-stage5` | Stage 5 Living Roadmap (V4.0/V4.1 Graduated → V4.2 Metal 3D Voxel & V5.1 Dense-JEPA Next) | `roadmap_v4_board` |
+| 08 | `sec-7-related-work` | Related Work & Honest Red-Team Academic Audit (35 SOTA Papers) | `literature_audit_matrix` |
+| 09 | `sec-8-reflections` | Human–AI Reflections & Next-Time Game Agent Playbook | *(Playbook cards block)* |
 | A | `appendix-dataset-player` | Appendix A: Human Demonstration Dataset & Frame-by-Frame Action Player | `appendix_dataset_player` |
 
 ---

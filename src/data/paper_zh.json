@@ -18,11 +18,11 @@
         "affiliation": "Human-AI Collaborative Research"
       }
     ],
-    "publishedDate": "2026-12-25",
-    "projectSpan": "2026-12-16 — 2026-12-25（10 天、159 次提交、5 個技術階段）",
-    "version": "1.0-publication",
+    "publishedDate": "2026-12-28",
+    "projectSpan": "2026-12-16 — 2026-12-28（13 天、247 輪閉環實戰、6 個技術階段）",
+    "version": "1.3-v41-v50-voxel",
     "venueBadge": "Interactive Systems Research Paper · Distill Style",
-    "readingTimeMinutes": 28,
+    "readingTimeMinutes": 34,
     "keywords": [
       "Black-Box Game Agent",
       "Latent World Model",
@@ -32,39 +32,43 @@
       "Exogenous Physics Risk",
       "Skill FSM & K6 Action Masks",
       "Objective-Function-First",
-      "HG-DAgger"
+      "HG-DAgger",
+      "V-JEPA 2 Ablation",
+      "Depth Anything V2",
+      "3D Occupancy Voxel",
+      "Single-Axis Pedal"
     ],
-    "tldr": "人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與戰略止損，搭配 AI Research Swarm 高速實作與法證排雷——十天、五階段、單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 直包原生 `libchiaki` 並證偽雲端/本地拼裝（1,469–2,693 ms）；Stage 2 僅花 USD 8.1 練出 7.752M 純 ANE 世界模型（4.867 ms、0% GPU）；Stage 3 以 USD 0 清洗 125K 資料（4.423 ms）、顯式光流扭曲、11D 外生風險（未見實撞 `AUC_hard` 0.3611 → 0.7226）與 -74.1% 程式碼瘦身落地 Skill FSM + K6 硬遮罩（0.00% 誤跳車）；Stage 4 暫停改模型，用反作弊 S15 評分與 12 輪 F1 進站收割 V4.0 黃金資料；Stage 5 給出活路線圖與 29 篇 SOTA 誠實紅隊審計。",
+    "tldr": "人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。",
     "heroStats": [
       {
-        "label": "推論延遲壓縮",
-        "value": "4.42–5.45 ms",
-        "delta": "比雲端 Gemini P50 (2,693 ms) 快 270–609×",
-        "detail": "Apple M4 Pure-ANE（183.7–226.1 FPS · 0% Metal GPU）"
+        "label": "M4 純 ANE 實機延遲",
+        "value": "1.97–2.83 ms",
+        "delta": "55–56 FPS 閉環 · 0% Metal 爭搶",
+        "detail": "V4.1 世界模型 1.97–2.66 ms ＋ P4 DAV2 視覺 2.826 ms ＋ BEV 0.20 ms GPU"
       },
       {
-        "label": "未見實撞風險辨識",
-        "value": "0.723 / 0.973",
-        "delta": "+0.362 AUC_hard (V3.1 → V3.3)",
-        "detail": "11D 純物理外生風險於未見 ep48 滑行撞車與 ep5016 攔腰撞擊"
+        "label": "V4.1 實機純神經駕駛",
+        "value": "49.27%",
+        "delta": "連 23 輪 0.0000% 雙踩 · 6/6 賣車",
+        "detail": "中度 GPS 彎道 69.3–78.1% 原生接管 · E222 超跑 MEGA-SELL +USD 11,885"
       },
       {
-        "label": "系統架構精簡度",
-        "value": "-74.1% 程式碼",
-        "delta": "95,368 → 24,711 行 Swift",
-        "detail": "熱載入 JS Skill FSM（17 SF + 5 GF K2–K6 + 9 階段硬遮罩）"
+        "label": "零元本地 DAV2＋3D 體素",
+        "value": "99.81% / 5.23m",
+        "delta": "暗部深度 -64.6% · 誤煞僅 0.78%",
+        "detail": "151K DAV2 (z_wm 0.0 漂移) ＋ 48×48×8 體素 1,883 ms 撞前預警"
       },
       {
-        "label": "12Hr 衝刺安全紅線",
-        "value": "0.0s TriLeak",
-        "delta": "14 黃金片 · 100% 0%-HUD",
-        "detail": "12 Epochs · 24 偷車 · 17 GPS · 19 脫困 · 0 賣車（誠實待解）"
+        "label": "V5.0 (V-JEPA 2) 實證閘門",
+        "value": "HALT · USD 0/hr",
+        "delta": "光照 5/5 完勝 vs. 光流失敗 -6.35 dB",
+        "detail": "嚴格止損 1.94× 較重柔焦骨幹，獨立收斂於 2026.03 V-JEPA 2.1 發現"
       },
       {
-        "label": "V2.2 雲端訓練成本",
-        "value": "USD 8.1",
-        "delta": "7.35 小時 1× NVIDIA L4",
-        "detail": "全專案總計僅 4 次短衝刺 L4 訓練與 USD 0 本地法證清洗"
+        "label": "系統瘦身與 35 篇審計",
+        "value": "-74.1% Swift",
+        "delta": "95,368 → 24,711 行 · 32 篇實證文獻",
+        "detail": "熱載入 Skill FSM + GF K6 硬遮罩 (0.00% 誤跳) ＋ 2011–2026 紅隊審計"
       }
     ]
   },
@@ -99,11 +103,11 @@
     "heading": "摘要",
     "paragraphs": [
       "在零售版 PlayStation 5 上挑戰黑箱 GTA VI 自主代理（步行尋車、毫秒開鎖 QTE、設 GPS 到高速車流避障），不同於可加速的 Atari 或具 RAM/API 的 Minecraft [@voyager2023; @dreamerv32025]：系統僅能透過 Remote Play 讀取有損 H.264 像素並送出 19 自由度手把指令，受限於不可暫停的 $1\\times$ 時鐘與單台 Mac mini M4 算力上限。",
-      "本文以視覺案例與實拍對照呈現 10 天五階段的真實人機分工：Stage 1 證偽高延遲拼裝架構；Stage 2 以 USD 8.1 壓出 4.867 ms 純 ANE 世界模型並解剖 2.5 小時馬拉松失誤；Stage 3 以 USD 0 125K 清洗、$+1/+5/+10$ 顯式光流扭曲、11D 純物理風險（`AUC_hard` 0.3611 → 0.7226）及熱載入 Skill FSM + GF K6 硬遮罩（`TriLeak = 0.00%`）完成神經符號閉環；Stage 4 以反作弊 $S_{15}$ 與 12 輪衝刺打造 V4.0 資料引擎；Stage 5 附上可重現訓練／拔除規格與 29 篇文獻紅隊審計。"
+      "本文以實拍案例與互動模組呈現 13 天 247 輪的人機協作演進：Stage 1 證偽高延遲拼裝架構；Stage 2–3 以 USD 8.1 壓出 4.42–4.87 ms 純 ANE 世界模型、$+1/+5/+10$ 光流扭曲、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）及 -74.1% 程式碼瘦身（K6 `TriLeak = 0.00%`）；Stage 4 以反作弊 $S_{15}$ 評分建立資料飛輪；Stage 5 實戰以 V4.0（17.33M 兩階段凍結）→ V4.1（`+138K` 8D `nav_cond` 與單軸踏板）完成 `6/6` 超跑 MEGA-SELL（`+USD 11,885`）與 **49.27%** 原生神經駕駛（連 23 輪 `0.0000%` 雙踩），透過四軸實證對 V5.0（V-JEPA 2）果斷執行 `HALT_SAVE_COMPUTE`（與 2026 年 3 月 `V-JEPA 2.1` [@vjepa212026] 結論不期而遇），並以本地 USD 0 蒸餾 DAV2 公制深度 [@depthanythingv22024] 與 48×48×8 3D 佔用體素 [@occ3d2023; @surroundocc2023] 搭配 35 篇頂會審計建立下一代底座。"
     ]
   },
   "executiveSummary": {
-    "heading": "十天五階段演進總覽",
+    "heading": "十三天六階段演進總覽",
     "subtitle": "每一次架構大轉彎都不是憑空想像，而是被實機遙測、失敗影片與物理限制逼出來的必然選擇。",
     "takeaways": [
       {
@@ -135,11 +139,18 @@
         "metricHighlight": "12 Epochs · 14 黃金片 · 24 偷車 · 0 賣車"
       },
       {
-        "stage": "Stage 5 · 持續推進",
-        "badge": "V4.0 規劃與審計",
-        "headline": "因果光流分解、ActionChunk 與可匯出活路線圖",
-        "summary": "鎖定 models_v40.py 零點齊次動作光流分解與兩階段凍結訓練，規劃 +60,000 幀補採、PS5 60Hz 切換與 HG-DAgger 實戰，並附完整 29 篇文獻審計與下次做遊戲代理的七日手冊。",
-        "metricHighlight": "目標 <6.0 ms · Gate A >1.5 px · 可互動匯出"
+        "stage": "Stage 5 Live",
+        "badge": "V4.1 飛躍 · V5.0 停損 · 3D 體素",
+        "headline": "V4.1 衝上 49.27% 原生神經駕駛；V-JEPA 2 實證停損、免費 DAV2＋3D 體素勝出",
+        "summary": "V4.1 僅加 138K 策略參數（8D nav_cond ＋ 單軸踏板）即達成連 23 輪 0.0000% 雙踩與 6/6 超跑 MEGA-SELL（+USD 11,885）；V5.0 (V-JEPA 2) 因 Gate 1 光流失敗與 -6.35 dB 果斷止損 USD 0/hr，改由本地零元 DAV2（RMSE 5.23m）＋ 48×48×8 3D 體素（99.81% 靜態乾淨）接棒。",
+        "metricHighlight": "49.27% Neural · 6/6 Sell · 99.81% 3D Voxel"
+      },
+      {
+        "stage": "Roadmap & Audit",
+        "badge": "V4.2 Metal 3D ＋ 35 篇審計",
+        "headline": "V4.0/V4.1 畢業後：把 3D 體素推過 99% 硬閘門並檢驗 V5.1 Dense-JEPA",
+        "summary": "追蹤已畢業的 V4.0/V4.1 與下一程 V4.2 融合 Metal 3D 體素（補齊 E186 98.58% 與 SELL #4 箱型車）及 V5.1 Dense-JEPA，並附 35 篇 SOTA 紅隊審計與下次做遊戲代理的七日實戰劇本。",
+        "metricHighlight": "35 SOTA Papers · V4.2 / V5.1 Live Board"
       }
     ]
   },
@@ -1250,13 +1261,216 @@
       ]
     },
     {
-      "id": "sec-6-stage5",
+      "id": "sec-6-stage5-v41-v50",
       "number": "06",
-      "stageTag": "Stage 5 · V4.0 Blueprint",
-      "dateRange": "To-Do / 持續維護路線圖",
-      "title": "第五階段：V4.0 因果光流世界模型藍圖與活路線圖（Living Roadmap）",
-      "subtitle": "已寫就隔離程式碼的下一代架構、+60,000 幀資料驗收標準，以及可於網頁互動追蹤並匯出 JSON 的任務看板",
-      "leadSummary": "Stage 5 已落地為隔離訓練腳本（`models_v40.py`、`gcp_v40_step2_world_model.py`）與明確畢業門檻——等資料閘門轉綠即一鍵啟動。",
+      "stageTag": "Stage 5 Live · V4.0 → V4.1 / V5.0",
+      "dateRange": "Dec 27–28, 2026",
+      "title": "第五階段實戰演進：模組化拼接、V4.0 → V4.1 神經駕駛飛躍、V5.0 (V-JEPA 2) 停損決策與 3D Occupancy Voxel",
+      "subtitle": "從 V4.0 17.33M 兩階段解耦與 V4.1 +138K 單軸踏板 49.27% 純神經自駕，到 V-JEPA 2 四軸實證停損（USD 0/hr）與本地零元 DAV2 ＋ 48×48×8 3D 佔用體素勝出",
+      "leadSummary": "12 月 27–28 日的真實續跑驗證了「模組化凍結拼接」的驚人複利：在位元零漂移鎖死 `VisionV31` 與 `V4.0` 物理主幹後，僅加 `138K` 策略參數的 **V4.1** 將實機純神經駕駛推上 **49.27%** 並創連 23 輪 `0.0000%` 雙踩；同期對前沿 **V5.0（V-JEPA 2）** 執行四軸硬閘門並果斷停損（`HALT_SAVE_COMPUTE`），改以零雲端費本地蒸餾 **DAV2 公制深度** 與 **48×48×8 3D 佔用體素** 拿下 60 Hz 邊緣實戰勝局。",
+      "blocks": [
+        {
+          "type": "heading",
+          "id": "sec-6-modular-assembly",
+          "level": 2,
+          "text": "6.1 模組化模型如何訓練、教師對齊、位元凍結並無縫拼接上線？"
+        },
+        {
+          "type": "paragraph",
+          "text": "很多人直覺以為端到端自駕就是把所有任務塞進單一巨型網路「從頭一起重訓」，但在單機 Apple M4 與有限雲端預算下，這是最容易引發梯度互毀的死路。我們的解方是**嚴格張量介面契約（`z_wm ∈ (-4, 4)^{64×18×32}`）**：先讓各個輕量頭在訓練期向 335M 級大老師（深度、語意、DIS 光流）對齊，再以 `.eval()` 與 SHA-256 校驗**逐位元凍結（`0.000e+00` 漂移）**已驗證主幹（例如 `V4.1` 凍結 `267` 組 Phase A 權重／BN 統計量、`P4 DAV2` 凍結全部 `8,954,881` 視覺主幹參數），讓下游策略與 3D 感知得以像樂高般獨立升級而完全不破壞相容性。"
+        },
+        {
+          "type": "paragraph",
+          "text": "匯出 CoreML FP16 時，僅用於訓練雕塑潛空間的輔助頭（No-Skip RGB 解碼器、教學輔助分支）一律徹底剝離（`VisionV31` 由 `9.106M` 瘦身至 `5.461M`，部署成本 **0.00 ms**）。上線後整條推論鏈在 Apple M4 上嚴格分道零爭搶：`VisionV31 + P4 DAV2`（**2.826 ms** 純 ANE）→ `WorldModel V4.1`（**1.97–2.66 ms** 純 ANE）→ `Metal BEV V3.1`（**0.173–0.197 ms** 純 GPU），在 `55–56 FPS` 串流下穩定保留充裕的雙向餘裕。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "modular-assembly-anim",
+          "id": "w-modular-assembly-anim",
+          "title": "互動實驗室｜六步驟模組化拼接動畫與 14 列 Head↔Teacher 對齊矩陣",
+          "subtitle": "逐步播放或點擊任一節點檢視介面契約：從 VisionV31＋多頭教師對齊（14 列可篩選對齊矩陣）、位元凍結（0.000e+00 零漂移）、CoreML 剝離，一路串起 55–56 FPS Apple M4 實時流水線。",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-v41-why-better",
+          "level": 2,
+          "text": "6.2 為什麼 V4.0 → V4.1 能一口氣把實機純神經駕駛從 6–12% 推上 49.27%？"
+        },
+        {
+          "type": "paragraph",
+          "text": "**第一步：V4.0 奠基（`17.33M` 參數、`357,452` 幀零 HUD 冷快取）**。基於零洩漏 `353` 檔（含 `42,692` 幀人類大師示範），V4.0 嚴格拆分 Phase A 物理預訓（`Ep 1–8`，`phys = 9.4099`，後續零漂移）與 Phase B `4.5×` 人類手感加權策略（`Ep 9–16`，`ChunkMAE` 由 `0.3987` 暴降 `-71.2%` 至 `0.1148`、按鍵 PR-AUC 飆升 `13.6×`、記憶航向誤差由 `128.4°` 壓至 `3.35°`、`DPO` 勝率 `89.57%`）。在 Vic 指定的**同目標幀 $f_T$ 交叉夢境矩陣**（`128` 段未見序列）中，V4.0 精準切開 1 步教師強制（`25.26 dB`、L1 `0.0990`）與 10 步純自迴歸漂移（`18.10 dB`、L1 `0.2606`、反向指令發散達 **`~12×`**），更於 `E222` 創下全案最高峰值 **`+44,195.2`**／終局 **`+13,745.9`** 並完成第 `6/6` 台超跑 **MEGA-SELL（Pfister Growler，`+USD 11,885`、`0s` 落網）**。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**第二步：V4.1 僅加 `+138K` 策略參數的兩刀精準手術（`17.47M`、`404,364` 幀、`46.3 min` 完訓）**。實戰顯示 V4.0 仍有兩大硬傷：缺少小地圖前瞻彎道幾何（中急彎被迫交給 SF 規則，純神經直通僅 `6–12%`），以及獨立 `R2`/`L2` 雙頭產生 `10–13%` 幽靈煞車同時踩踏。V4.1 在位元零漂移凍結全部 `17.33M` 物理主幹下，僅在策略層導入：(1) 嚴格零點不變（`nav_valid = 0` 時偏差精確 `0.000e+00`）的 **8D `nav_cond`**（涵蓋近／遠切線轉向與 `turnAheadDeg/90`），並唯讀回填舊 357K 資料杜絕新舊領域捷徑；(2) **單軸踏板 `pedal` $\\in [-1, +1]$**（$R2 = \\max(0, p)$、$L2 = \\max(0, -p)$），從代數結構直接保證 $R2 \\cdot L2 \\equiv 0$（橫跨 `133,120` 步掃描 `0` 次違規）。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**第三步：反事實與實機 247 輪鐵證**。離線反事實翻轉測試中，V4.1 在 PyTorch `512` 場景創 `97.27%` 轉向翻號率、在 M4 CoreML FP16 `32` 場景更達 **`100%` 翻號**並於急彎主動收油（`-0.1494` 踏板增量）。上線 PS5（`1.97–2.66 ms` 純 ANE @ `55–56 FPS`）後，幽靈煞車狂降 `14×+`（`10–13% → 0.00–0.72%`），原生神經雙踩連 10 輪、嚴格雙踩**連 23 輪精確 `0.0000%`**（`E245` 稽核 `0 / 64,169` 幀）；`E238` 純神經 V4.1 首度以 `2–3×` 正式反超規則走廊，`E243` 中度 GPS 彎道原生接管飆上 **`78.1%`**，`E245` 寫下全案新高 **`49.27%`** 總神經轉向，而 `E247` 在 Vic 親錄的 12/28 內陸 S 級存檔開局 `10.1` 分鐘更創六大死區全 `0.0s`、`S = +12,801.59`、`U_eff = 75.1%`、`0` 碰撞。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "v41-breakthrough",
+          "id": "w-v41-breakthrough",
+          "title": "互動實驗室｜V4.0 → V4.1 神經駕駛飛躍：三頁籤架構演化、同目標幀 5 欄影片與本地 3D 體素",
+          "subtitle": "三大頁籤一次看懂：(1) V3.3→V4.1 差異、反事實翻號與 11 場實機演進；(2) Stage 4 同目標幀交叉夢境與 Gate E 120 幀 All-Intra 5 欄播放器；(3) 零漂移 DAV2 深度與 Cand F 48×48×8 3D 體素（含誠實漏報與 82vh 放大檢視）。",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-v50-jepa-halt",
+          "level": 2,
+          "text": "6.3 V5.0（V-JEPA 2）四軸實證對決與 HALT_SAVE_COMPUTE 停損紀律"
+        },
+        {
+          "type": "paragraph",
+          "text": "一個無法迴避的前沿提問是：**既然 Meta FAIR 的聯合嵌入預測架構（JEPA）已從 `I-JEPA` [@ijepa2023]、`V-JEPA` [@vjepa2024] 演進至 `V-JEPA 2 & 2-AC` [@vjepa22025]（逾百萬小時影片 ViT-g 預訓＋62 小時動作規劃），我們能否用它取代 `VisionV31`？**先看架構底線：原版 `V-JEPA 2-AC` 仰賴 `800` 條候選軌跡的 CEM-MPC 在潛空間逼近單一靜態目標影像，在 RTX 4090 上每步規劃耗時約 `16 秒`（適用 `4 Hz` 桌面機械臂），與無靜態目標圖且須於 `<10 ms` 反應的 `60 Hz` 高速車流存在本質錯配（式 6）。"
+        },
+        {
+          "type": "equation",
+          "id": "eq-vjepa-halt",
+          "label": "Eq. (6)",
+          "latex": "\\begin{aligned}\n\\mathcal{L}_{\\text{V-JEPA}} &= \\frac{1}{|M|} \\sum_{k \\in M} \\left\\| P_{\\phi}\\!\\left(E_{\\theta}(x_c),\\, m_k\\right) - \\operatorname{sg}\\!\\left(E_{\\bar{\\theta}}(x)\\right)_k \\right\\|_1, \\\\\na^{*}_{1:H} &= \\arg\\min_{a_{1:H}} \\left\\| \\hat{z}_{t+H}\\!\\left(z_t,\\, a_{1:H}\\right) - E(x_{\\text{goal}}) \\right\\|_1\n\\end{aligned}",
+          "caption": "V-JEPA 遮罩潛空間 L1 預測目標（上）與 V-JEPA 2-AC 目標影像 CEM-MPC 規劃式（下）：前者刻意丟棄像素高頻細節換取光照不變語意，後者於 4 Hz 桌面操作有效但無法直上 60 Hz 動態車流。",
+          "variables": [
+            {
+              "symbol": "M,\\; m_k",
+              "meaning": "時空遮罩區塊集合與第 k 塊位置編碼；V-JEPA 2 僅對遮罩 token 計損，忽略可見背景與細微剛性邊界。"
+            },
+            {
+              "symbol": "P_\\phi,\\; \\operatorname{sg}(E_{\\bar{\\theta}})",
+              "meaning": "潛空間預測器與施加 Stop-Gradient 的 EMA 目標編碼器，全程零像素／深度解碼梯度。"
+            },
+            {
+              "symbol": "E(x_{\\text{goal}})",
+              "meaning": "單一靜態目標圖之潛向量；V-JEPA 2-AC 以 800 軌跡 CEM 最小化末端 L1 距離（RTX 4090 約 16s/步）。"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "為檢驗「蒸餾 JEPA 特徵＋邊緣高速策略」是否可行，我們以 `facebook/vjepa2-vitl-fpc64-256` 為教師，在 `315,006` 幀上練出 `10.59M` 有狀態學生 **`VisionV50`**（部署尺寸為 `VisionV31 5.461M` 的 `1.94×`，全程零像素／深度梯度流入主幹），並在完全對等的 `600` 步 stop-grad 探針協議下展開 50 幀五類別四軸對決。結果呈現極具科學價值的雙面分歧：`VisionV50` 在 **Gate 2（光照恆常性）5/5 類別完勝**（`0.9877` vs `0.9579`），且 `+5f` 動態幅度相關係數暴增 **`15.4×`**（`0.1766` vs `0.0115`），並低空跨過 Gate 3（`22.39 dB >= 22.0 dB`）；然而它明確敗在 **Gate 1（`+5f` 預測光流 EPE `10.830` vs `10.146 px`；25% 遮擋 `15.950` vs `11.439 px`）**，高頻視覺重建更狂跌 **`-6.35 dB`**（`22.39` vs `28.74 dB`、SSIM `0.6309` vs `0.8507`）、深度 MAE 惡化 **`1.54×`**（急彎高達 **`1.88×`**）。"
+        },
+        {
+          "type": "paragraph",
+          "text": "我們的實證根因——純遮罩潛空間預測會柔化細標誌柱、人行道緣與暗牆等高頻剛性微幾何——竟與 Meta FAIR 於 **2026 年 3 月發表的 `V-JEPA 2.1` [@vjepa212026]** 不期而遇：該論文指出 V-JEPA 2 密集空間特徵退化，必須同時對可見與遮罩 token 施加 Dense Predictive Loss 與 Deep Self-Supervision 才能補回定位精度（機器人抓取 `+20` 個百分點、NYUv2 `0.307` RMSE）。恪守事前鎖定的三道硬閘門，我們拒絕為模糊且重 `1.94×` 的骨幹浪費 Stage 3 世界模型雲端算力，當場執行 **`HALT_SAVE_COMPUTE`** 並將雲端 VM 歸零至 **`USD 0/hr`**，僅將 `V-JEPA 2.1` 或 Hybrid 光照正則列為下一程 `V5.1` 候選假說。"
+        },
+        {
+          "type": "widget",
+          "widgetId": "v50-jepa-ablation",
+          "id": "w-v50-jepa-ablation",
+          "title": "互動實驗室｜V5.0 (V-JEPA 2) 三閘門 HALT_SAVE_COMPUTE 決策、五類別 6 欄實拍與四代 JEPA 譜系",
+          "subtitle": "直覽三道硬閘門裁決與 5 大駕駛類別 VisionV31 vs VisionV50 同條件 600 步 Stop-Grad 6 欄原圖對照（支援 82vh 放大）、四代 JEPA 譜系（I-JEPA → V-JEPA 2.1）與四路線即時駕駛矩陣。",
+          "layout": "wide"
+        },
+        {
+          "type": "heading",
+          "id": "sec-6-dav2-3dvoxel-win",
+          "level": 2,
+          "text": "6.4 零元本地勝出架構：DAV2 公制深度蒸餾、Metal BEV V3.1 與 48×48×8 3D Occupancy Voxel"
+        },
+        {
+          "type": "paragraph",
+          "text": "**支柱一：USD 0.00 本地 DAV2 公制深度精準微創 [@depthanythingv22024]**。與其破壞 `V4.1` 相容性硬換模糊主幹，我們以 SHA-256 逐位元凍結 `VisionV31` 原有全部 `8,954,881` 參數（`z_wm` 最大漂移精確 **`0.000e+00`**，`V4.1` 零重訓直上），僅於本機 Apple M4 MPS 微調 `151,233` 參數的 `depth_neck`（僅佔 `1.66%`、`6,062` 幀）蒸餾 `Depth Anything V2 Metric Outdoor`。在 `400` 幀完全零洩漏未見盲測（`7` 支保留片）中，公制 RMSE 狂降 `3.99×`（**`20.89m → 5.23m`**）、暗部 AbsRel 驟減 **`-64.6%`**（`0.5107 → 0.1806`）、$\\delta < 1.25$ 由 `44.73%` 躍升至 **`76.33%`**，過去將 `E235` 暗牆誤判為 `50.73m` 的致命盲點一舉修正為 `20.94m`（老師真值 `18.14m`），純 ANE 實測僅 **`2.826 ms`（`353.8 FPS`）**。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**支柱二：Metal BEV V3 / V3.1 與 Shadow-First 安全紀律**。把 P4 公制深度反投影至四支柱純 Metal 鳥瞰雷達（小地圖道路先驗＋12 目標 2D Kalman TTC＋動態俯仰貝氏 Log-Odds＋DAV2 無縫接入）後，通過 `46/46` Swift 測試且純 GPU 僅 **`0.173–0.197 ms`**（`E247` 56 FPS 實機 `0.677 ms`），離線撞前預警翻倍（`461 ms → 932 ms`）。更關鍵的是 `E245` 堅持 **100% 純 Shadow 錄影先行**，在零車禍代價下當場抓出三顆上街必誤煞的真實 Bug（暫停選單小地圖洩漏、引擎蓋自檢 `ttcSec = 0`、晴天玻璃反光 `17.18%` 誤判積水），催生乾淨版 `BEV V3.1`（`0666ad4`）。"
+        },
+        {
+          "type": "paragraph",
+          "text": "**支柱三：Tesla 式 `48×48×8` 局部 3D Occupancy Voxel 與誠實缺口揭露 [@occ3d2023; @surroundocc2023]**。為根治平面 2D BEV 無法區分立體停車場天花板／高架橋與地面障礙的盲點，同時避開無法撐住 60 Hz 的線上 3DGS（`25–60+ ms/幀`、靜止崩潰、動態車拖影）與 TSDF 網格（`3.5–12 ms/幀`），我們設計了自車中心 **`48×48×8` 3D 佔用體素**（`18,432` 體素、僅 `72 KB` FP16、預計融合 Metal `~0.18–0.28 ms`），物理分離 `> 2.1m` 通航天花板（bins `6–7`）與 `0.35–2.10m` 車身碰撞層（bins `1–5`）。於 `12` 支嚴格零洩漏未見片（`6` 順開＋`6` 實撞）中，`Cand F` 將指令弧誤煞由 `12.77%` 狠砍至 **`0.78%`**、靜態純淨達 **`99.81%`**、零全阻擋達 **`99.71%`**（誤差暴降 `-97.3%`），撞前持續預警拉長 `1.70×`（**`1,105.5 → 1,883.3 ms`**，`5/6` 撞擊提前鎖定，黃色細標誌柱 `0 → 2,933 ms`、暗車庫 SUV `0 → 3,000 ms`）。**誠實揭露**：我們暫未讓 `Cand F` 接管實車，因為仍有三項明確待解缺口——未見 `E232` 漏報低矮深色人行道垃圾桶（`0 ms`）、未見 `E186` 夜間交流道零全阻擋為 **`98.58%`**（距 Vic 每片 `>= 99.0%` 硬閘門差 `0.42` 個百分點），以及紅隊審計發現調參片高視角箱型車 `SELL #4` 零全阻擋僅 `81.0%`（須在 Metal 移植前同步套用 `by >= 0.70` 嚴格自車遮罩）。"
+        },
+        {
+          "type": "table",
+          "id": "tbl-four-way-jepa-voxel",
+          "caption": "表 5：針對 60 FPS 即時高速駕駛的四路線世界模型與 3D 空間表徵橫向對照（資料來源：jepa_lit_addendum.json & v41_v50_chapter_spec.json）",
+          "layout": "wide",
+          "headers": [
+            "評估維度",
+            "像素重建／擴散世界模型 (MAE / DIAMOND / GameNGen)",
+            "V-JEPA 2 & V-JEPA 2-AC (2025.06, 遮罩潛空間)",
+            "V-JEPA 2.1 Dense (2026.03, 密集＋深層監督)",
+            "本專案勝出路線 (凍結 VisionV31 + DAV2 + 48×48×8 Voxel + WM V4.1)"
+          ],
+          "rows": [
+            [
+              "核心表徵與預測空間",
+              "RGB 像素或高頻 VAE 潛格重建／去噪",
+              "純高階語意潛空間（僅計算遮罩 token 的 L1 預測損失）",
+              "多層密集潛空間（Dense Predictive Loss 同計可見＋遮罩 token ＋ Deep Self-Supervision）",
+              "凍結多任務空間潛格 `z_wm` ＋ 蒸餾公制深度 DAV2 ＋ 局部 48×48×8 3D 佔據體素 ＋ 動作條件光流世界模型 V4.1"
+            ],
+            [
+              "高頻剛性微幾何（細標誌柱、防撞墩、暗牆）",
+              "高保留度（擴散保留細節，確定性 MSE 多步易糊）",
+              "明顯柔焦弱項：GTA V5.0 實測 PSNR -6.35 dB、3D 深度誤差大 1.54×（急彎 1.88×）",
+              "顯著補強：NYUv2 線性探針深度達 0.307 RMSE、實體機械臂抓取較 V-JEPA 2-AC 暴增 +20 個百分點",
+              "極度銳利且可物理驗證：VisionV31 28.74–32.20 dB ＋ DAV2 暗面誤差 -64.6%（RMSE 20.89m→5.23m）＋ 黃色細標誌柱 0→2,933 ms 鎖定"
+            ],
+            [
+              "日夜光照恆常性與動態運動先驗",
+              "偏弱：像素級損失易受曝光、陰影與路面反光干擾",
+              "絕對王者：V5.0 橫掃 5/5 場景光照恆常（0.9877 vs 0.9579），未來運動量級相關度高 15×",
+              "在保留全域動作與光照穩健性（SSv2 77.7%）的同時兼顧密集定位",
+              "中上（V31 光照 cos 0.9579）；藉由 DAV2 合成資料暗面深度蒸餾（E235 暗牆 32.6m→2.8m）大幅補償夜間短板，未來可掛 JEPA 輔助正則"
+            ],
+            [
+              "3D 高度分離（高架橋／車庫天花板不誤煞）",
+              "無顯式 3D 佔據幾何，仰賴 2D 畫面隱式推斷",
+              "無顯式公制深度或 3D 體素，無法保證公分級高度通航判定",
+              "具備更佳單目深度表徵，但仍需額外幾何解碼頭與 3D 投影",
+              "顯式 48×48×8 體素（72 KB FP16）：天花板與高架橋自動分層於 $z > 2.1\\,\\text{m}$，12 支未見實錄靜態乾淨 99.81%、誤煞 0.78%、暗車庫 SUV 0→3,000 ms"
+            ],
+            [
+              "邊緣推論延遲與控制頻率（Apple M4 實測）",
+              "極慢：DIAMOND CS:GO ~10 FPS (RTX 3090)、GameNGen ~20 FPS (TPU)，M4 無法閉環",
+              "原版 ViT-g + CEM MPC ~16 秒/步（RTX 4090，4 Hz 桌面臂）；蒸餾至 10.6M 學生可壓至 ~3 ms 但精度不達標",
+              "原版十億級骨幹過重；尚未於本專案蒸餾，為下一代邊緣學生模型的高優先候選教師",
+              "極速 55–60 FPS 實戰：VisionV31+DAV2 2.83 ms ANE ＋ WM V4.1 ~2.0–2.66 ms ANE ＋ BEV V3.1 0.20 ms Pure GPU（零 Metal 爭搶）"
+            ],
+            [
+              "GTA VI PS5 實戰結論與定位",
+              "淘汰（受阻於 M4 算力與多步擴散延遲；僅作離線研究參考）",
+              "觸發 HALT_SAVE_COMPUTE 停損：純 V-JEPA 2 不可取代 VisionV31，僅宜作 Hybrid 光照正則教師",
+              "極具潛力的 V5.1 候選教師（待於同樣 50 幀四軸嚴格閘門實測驗證是否跨越深度與細柱門檻）",
+              "現行量產勝出底座：E222 創 +13,745.9 / 6/6 MEGA-SELL (+USD 11,885)、E245 連 23 輪 0.0000% 雙踩與 49.27% 原生神經駕駛（中度彎道 69.27–78%）"
+            ]
+          ],
+          "highlightRowIndices": [
+            1,
+            3,
+            5
+          ],
+          "footnote": "彙整本專案 V5.0（600 步 stop-grad 50 幀五類別）實測、Meta FAIR V-JEPA 2 (2025.06) / V-JEPA 2.1 (2026.03) 論文指標，以及本地 USD 0 DAV2＋Cand F 48×48×8 3D Occupancy Voxel 12 支未見片基準。"
+        },
+        {
+          "type": "callout",
+          "variant": "vic_decision",
+          "id": "vic-dec-9",
+          "title": "人機決策點 #9：Dec 27–28 五大關鍵人類決策——從同目標幀交叉夢境、鐵血停損到 3D 體素與內陸基準",
+          "date": "2026-12-27 — 2026-12-28",
+          "badge": "5 Phase-13 Decisions",
+          "body": [
+            "1. **同目標幀 $f_T$ 交叉夢境比較法**：拒絕把不同時間戳並排比較，硬鎖同一目標幀並列 `Real / 1f-TF / 2f-AR / 5f-AR / 10f-AR`，精準分離單步誤差（`0.0990`）與 10 步純漂移（`0.2606`）並證實 `~12×` 反向指令分歧。",
+            "2. **鐵血停損閘門（`HALT_SAVE_COMPUTE`）**：面對光環耀眼且光照 5/5 完勝的 V-JEPA 2，堅持 Gate 1 未過即立刻停損關機（`USD 0/hr`），省下數小時無謂 L4 算力轉投本地零元 DAV2。",
+            "3. **純 Shadow 先行 ＋ 每片 `>= 99%` 硬門檻**：壓住離線指標翻倍的接管衝動，靠 `E245` 純 Shadow 零代價攔下 3 顆實機 Bug，並嚴格因 `E186` 單片 `98.58%` 暫緩 `Cand F` 實車接管。",
+            "4. **棄 3DGS 轉向 Tesla 式 `48×48×8` 3D 佔用體素**：從 Apple M4 60 Hz 物理算力底線出發，果斷淘汰 `25–60 ms` 線上 3DGS，以 `72 KB` FP16 體素原生分離高架天花板與車身碰撞層。",
+            "5. **控制變因與 12/28 純內陸 S 級存檔槽**：發現舊 Slot 2 海灣落水（`380–459s`）嚴重汙染 V4.1 駕駛基準後，親手錄製 5 組零水域內陸存檔（Slot 2–6），立刻在 `E247` 開局 10.1 分鐘驗證六死區全 `0.0s` 與 `U_eff = 75.1%`。"
+          ],
+          "takeaway": "前沿系統的勝負往往不取決於誰追最紅的論文，而取決於誰能設定誠實的對照基準、守住停損紀律，並在硬體物理約束內做出最銳利的架構取捨。"
+        }
+      ]
+    },
+    {
+      "id": "sec-6-stage5",
+      "number": "07",
+      "stageTag": "Stage 5 活路線圖 · V4.0/V4.1 畢業 → V4.2 / V5.1",
+      "dateRange": "Dec 25 – Dec 28, 2026+",
+      "title": "第五階段活路線圖：V4.0/V4.1 藍圖兌現總檢與 V4.2 Metal 3D 體素／V5.1 下一程",
+      "subtitle": "回顧 V4.0 因果光流公式如何兌現為實機 49.27% 神經駕駛與 6/6 賣車，並追蹤下一程 V4.2 融合 Metal 3D 體素與 V5.1 Dense-JEPA 活看板",
+      "leadSummary": "原訂 12/25 的 V4.0 因果光流藍圖（式 7）已於第 06 節兌現為 `V4.0`（17.33M）與 `V4.1`（49.27% 原生神經駕駛、6/6 超跑賣車、55–56 FPS 實機與 USD 0 DAV2 深度）。本節保留完整因果光流設計與活路線圖互動看板，將焦點無縫推進至下一程 **V4.2（融合 Metal 3D Occupancy Voxel 跨過每片 `>= 99%` 硬閘門）** 與 **V5.1（Dense-JEPA / `V-JEPA 2.1` 光照正則）**。",
       "blocks": [
         {
           "type": "heading",
@@ -1267,7 +1481,7 @@
         {
           "type": "equation",
           "id": "eq-v4-causalflow",
-          "label": "Eq. (6)",
+          "label": "Eq. (7)",
           "latex": "\\begin{aligned}\n\\mathbf{u}_k &= \\underbrace{\\mathbf{u}_{\\text{inertia}}\\!\\big(\\mathbf{h}_t, \\mathbf{z}_t, \\mathbf{z}_{\\text{vel}}, \\Delta t_k\\big)}_{\\partial \\mathbf{u}_{\\text{inertia}} / \\partial \\mathbf{a}_{\\text{exec}} \\equiv 0} \\\\\n&\\quad + \\underbrace{\\Delta\\mathbf{u}_{\\text{action}}\\!\\big(\\operatorname{sg}(\\mathbf{z}_t),\\; \\mathbf{a}_{\\text{exec}},\\; \\operatorname{sg}(\\mathbf{v}_{\\text{ego}}),\\; \\Delta t_k\\big)}_{\\mathbf{a}_{\\text{exec}}=\\mathbf{0} \\;\\Rightarrow\\; \\Delta\\mathbf{u}_{\\text{action}} \\equiv \\mathbf{0}}\n\\end{aligned}",
           "caption": "V4.0 零點齊次因果光流分解（`models_v40.py`）：將場景慣性光流與動作引起的增量光流物理隔離，後者以無偏置乘性門控組合 $K=8$ 組運動學空間基底場，嚴格滿足零輸入歸零（FP32 $< 10^{-7}$、FP16 精確 0.0）並搭配水平鏡像對稱損失 $\\mathcal{L}_{\\text{cf\\_sym}}$，直接治癒 V3.3 Gate A 橫向分歧僅 0.236 px 的沉痾。",
           "variables": [
@@ -1288,31 +1502,31 @@
         {
           "type": "list",
           "style": "checklist",
-          "title": "V4.0 畢業驗收硬門檻與目前待解阻塞項",
+          "title": "V4.0/V4.1 已畢業驗收項目 vs. V4.2 / V5.1 下一程開放閘門",
           "items": [
             {
-              "lead": "硬體紅線：M4 Pure-ANE < 6.0 ms（0% GPU）",
-              "detail": "`WorldModelV40`（< 3.1M）＋水體重蒸餾／凍結特徵評估，FP16 誤差 < 0.005。",
-              "badge": "L0 Gate",
-              "status": "planned"
+              "lead": "已達成：M4 Pure-ANE < 6.0 ms（0% GPU）與 55–56 FPS 實機閉環",
+              "detail": "`WorldModelV41`（17.47M，`1.97–2.66 ms`）＋ 凍結 `VisionV31 + P4 DAV2`（`2.826 ms`、`0.000e+00` 漂移）＋ `BEV V3.1`（`0.173–0.197 ms` GPU），Phase A 凍結零漂移。",
+              "badge": "Done · V4.1",
+              "status": "pass"
             },
             {
-              "lead": "物理門檻：Gate A > 1.5 px、AUC_hard >= 0.85、零速 < 0.03",
-              "detail": "根治 V3.3 橫向反事實疲軟（0.236 → >1.5 px）與靜止車速假值，Phase B 物理零漂移。",
-              "badge": "Physics",
-              "status": "planned"
+              "lead": "已達成：6/6 實機賣車（MEGA-SELL +USD 11,885）與 49.27% 原生神經駕駛",
+              "detail": "`E222` 創全案峰值 `+44,195.2` 與 6/6 賣車；`E245` 創連 23 輪 `0.0000%` 嚴格雙踩、`49.27%` 總神經轉向與 `69.3–78.1%` 中度彎道原生接管。",
+              "badge": "Done · V4.1",
+              "status": "pass"
             },
             {
-              "lead": "阻塞項 A：PS5 切 60 FPS 效能模式（解鎖 TIER_A）",
-              "detail": "目前 28 片受限 30Hz（`TIER_A = 0`），待 Vic 手動切換。",
-              "badge": "Blocked · Vic",
-              "status": "fail"
-            },
-            {
-              "lead": "阻塞項 B：首筆賣車與多店冷卻輪轉",
-              "detail": "賣車觸發單店冷卻須動態轉赴遠店，並以「JS SF 接管率降 > 50%」作規則退役 KPI。",
-              "badge": "In Progress",
+              "lead": "進行中（V4.2）：融合 Metal 3D Occupancy Voxel 跨過全片 >= 99% 硬門檻",
+              "detail": "將 `Cand F`（整體 `99.81%` 靜態乾淨、`0.78%` 誤煞）補齊 `E186` 單片 `98.58% → >= 99%`、高視角箱型車 `SELL #4`（`by >= 0.70` 遮罩）與 `E232` 低矮路緣垃圾桶，再移植 `< 0.3 ms` 融合 Metal 著色器。",
+              "badge": "V4.2 · Next",
               "status": "partial"
+            },
+            {
+              "lead": "規劃中（V5.1）：V-JEPA 2.1 Dense-JEPA 光照正則 ＋ 多店冷卻自動輪轉",
+              "detail": "待同樣 50 幀四軸硬閘門驗證 `V-JEPA 2.1` [@vjepa212026] 能否兼顧 `0.98+` 光照恆常與高頻幾何；同步以 12/28 內陸 S 級存檔推進急彎原生接管與多間 Pay 'n' Spray 冷卻輪轉。",
+              "badge": "V5.1 · Planned",
+              "status": "planned"
             }
           ]
         },
@@ -1383,12 +1597,12 @@
     },
     {
       "id": "sec-7-related-work",
-      "number": "07",
+      "number": "08",
       "stageTag": "Related Work & Audit",
       "dateRange": "2011–2026 紅隊文獻審計",
       "title": "誠實的學術審計：其實早有現成方法可以套嗎？還是我們真的踩在前沿深水區？",
-      "subtitle": "把十天實戰擺上 29 篇頂會論文顯微鏡——不自我安慰，也不妄自菲薄的雙面向裁決",
-      "leadSummary": "直面 Vic 的靈魂提問：「也許早有現成方法可以套，而我們一直卡在這邊？」橫向審計 29 篇 2011–2026 頂會論文，給出不護短的雙面裁決。",
+      "subtitle": "把十三天實戰擺上 35 篇頂會論文顯微鏡——不自我安慰，也不妄自菲薄的雙面向裁決",
+      "leadSummary": "直面 Vic 的靈魂提問：「也許早有現成方法可以套，而我們一直卡在這邊？」橫向審計 35 篇 2011–2026 頂會論文（含 4 代 JEPA 譜系與 3D 佔用體素），給出不護短的雙面裁決。",
       "blocks": [
         {
           "type": "heading",
@@ -1422,9 +1636,13 @@
           "takeaway": "繞了一週後，我們的最終架構竟然與量產開源端到端自駕 Comma OpenPilot [@openpilot2025]＋Safe RL Shielding 高度收斂（表 5）！"
         },
         {
+          "type": "paragraph",
+          "text": "本次亦擴增 6 篇關鍵文獻至 35 篇審計矩陣：串起四代 JEPA 演進（`I-JEPA` [@ijepa2023] → `V-JEPA` [@vjepa2024] → `V-JEPA 2` [@vjepa22025] → `V-JEPA 2.1` [@vjepa212026]），並納入單目 3D 勝出支柱 `Depth Anything V2` [@depthanythingv22024]、`Occ3D` [@occ3d2023] 與 `SurroundOcc` [@surroundocc2023]。"
+        },
+        {
           "type": "table",
           "id": "tbl-cross-audit",
-          "caption": "表 5：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖",
+          "caption": "表 6：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖",
           "layout": "wide",
           "headers": [
             "子系統",
@@ -1474,20 +1692,20 @@
         {
           "type": "widget",
           "widgetId": "literature_audit_matrix",
-          "title": "互動文獻審計矩陣：29 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性",
-          "subtitle": "直接由 research/literature_matrix.json 驅動：可依「早該直接套用 (10)」、「需改造適配 (10)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。",
+          "title": "互動文獻審計矩陣：35 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性",
+          "subtitle": "直接由 research/literature_matrix.json（35 篇實證論文）驅動：可依「早該直接套用 (11)」、「需改造適配 (15)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。",
           "layout": "wide"
         }
       ]
     },
     {
       "id": "sec-8-reflections",
-      "number": "08",
+      "number": "09",
       "stageTag": "Playbook & Reflections",
       "dateRange": "人機協作復盤與七日劇本",
       "title": "人機協作復盤：Vic 的思維槓桿、AI 的工程發現與「下次做遊戲代理」實戰手冊",
       "subtitle": "把這十天的昂貴學費濃縮成一份「如果明天重來，Day 0 到 Day 7 怎麼一槍打中靶心」的操作劇本",
-      "leadSummary": "十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 6）與下次從零起步絕不再踩坑的 8 天劇本。",
+      "leadSummary": "十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 7）與下次從零起步絕不再踩坑的 8 天劇本。",
       "blocks": [
         {
           "type": "heading",
@@ -1498,7 +1716,7 @@
         {
           "type": "table",
           "id": "tbl-human-ai-leverage",
-          "caption": "表 6：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）",
+          "caption": "表 7：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）",
           "layout": "wide",
           "headers": [
             "工程維度",
@@ -1678,12 +1896,12 @@
         },
         {
           "type": "paragraph",
-          "text": "範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 7）。"
+          "text": "範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 8）。"
         },
         {
           "type": "table",
           "id": "tbl-appendix-clips",
-          "caption": "表 7：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）",
+          "caption": "表 8：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）",
           "layout": "wide",
           "headers": [
             "精華片段",
@@ -1774,6 +1992,25 @@
       "term": "Action Chunking（ACT 動作區塊化）",
       "symbol": "\\mathbf{a}_{t:t+H}",
       "definition": "一次預測未來連續 $H$ 步動作序列並搭配時序加權集成，能大幅消除單步模仿學習的方向盤抖動與猶豫。"
+    },
+    {
+      "term": "單軸踏板（Single-Axis Pedal）",
+      "symbol": "p \\in [-1, +1]",
+      "definition": "V4.1 取代獨立 R2/L2 雙頭的單一連續輸出：$R2 = \\max(0, p)$、$L2 = \\max(0, -p)$，從代數上保證油門與煞車永不並踩（實機連 23 輪 `0.0000%` 雙踩）。"
+    },
+    {
+      "term": "8D 導航條件向量（nav_cond）",
+      "symbol": "\\mathbf{n}_t \\in \\mathbb{R}^8",
+      "definition": "V4.1 編碼小地圖 GPS 有效性、信心、近／遠切線轉向與前方彎道角度的條件向量，當 `nav_valid = 0` 時嚴格全零且零偏置（`0.000e+00`）。"
+    },
+    {
+      "term": "HALT_SAVE_COMPUTE 停損閘門",
+      "definition": "事前鎖定之三道硬驗收（Gate 1 預測光流、Gate 2 光照恆常、Gate 3 22 dB 底線）；V5.0 (V-JEPA 2) 因 Gate 1 落敗與 `-6.35 dB` PSNR 退步觸發立即關機至 `USD 0/hr`。"
+    },
+    {
+      "term": "48×48×8 局部 3D 佔用體素（3D Occupancy Voxel）",
+      "symbol": "\\mathcal{V} \\in \\mathbb{R}^{48\\times 48\\times 8}",
+      "definition": "由本地蒸餾 DAV2 公制深度反投影建立的自車中心 3D 體素安全場（`72 KB` FP16），原生分離 `> 2.1m` 高架天花板與 `0.35–2.10m` 車身碰撞層。"
     }
   ],
   "references": [
@@ -2007,13 +2244,13 @@
     },
     {
       "id": "vjepa22025",
-      "authors": "Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR)",
+      "authors": "Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., LeCun, Y., Rabbat, M., Ballas, N., et al.",
       "year": 2025,
       "title": "V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",
-      "venue": "Meta FAIR (Jun 2025)",
+      "venue": "Meta FAIR (June 2025)",
       "arxivId": "2506.09985",
       "url": "https://arxiv.org/abs/2506.09985",
-      "relevanceNote": "百萬小時影片自監督表徵搭配僅 62 小時動作微調零像素重建規劃器，為 V4.0 蒸餾提供理論藍圖。"
+      "relevanceNote": "1M+ 小時影片 ViT-g (~1B) ＋ <62h DROID 零樣本 CEM MPC（~16s/步），為本專案 V5.0 蒸餾教師並於 60 FPS 實證觸發 HALT_SAVE_COMPUTE。"
     },
     {
       "id": "sima22025",
@@ -2034,6 +2271,66 @@
       "arxivId": "2601.02427",
       "url": "https://arxiv.org/abs/2601.02427",
       "relevanceNote": "40,000 小時跨千款遊戲開源 493M 手把 VLA；不能直跑 M4 ANE，但為 V4.0 最佳離線手把先驗教師。"
+    },
+    {
+      "id": "ijepa2023",
+      "authors": "Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M. G., LeCun, Y., & Ballas, N.",
+      "year": 2023,
+      "title": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)",
+      "venue": "CVPR 2023",
+      "arxivId": "2301.08243",
+      "url": "https://arxiv.org/abs/2301.08243",
+      "relevanceNote": "非生成式影像潛空間區塊預測起點（ViT-H/14 ImageNet 線性 79.3%），建立拋棄像素解碼器的 JEPA 典範。"
+    },
+    {
+      "id": "vjepa2024",
+      "authors": "Bardes, A., Garrido, Q., Ponce, J., Chen, X., Rabbat, M. G., LeCun, Y., Assran, M., & Ballas, N.",
+      "year": 2024,
+      "title": "Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)",
+      "venue": "TMLR 2024",
+      "arxivId": "2404.08471",
+      "url": "https://arxiv.org/abs/2404.08471",
+      "relevanceNote": "將 JEPA 擴展至 200 萬支無標註影片之時空遮罩預測（凍結 ViT-H/16 達 K400 81.9%、SSv2 72.2%）。"
+    },
+    {
+      "id": "vjepa212026",
+      "authors": "Mur-Labadia, L., Muckley, M., Bar, A., Assran, M., Sinha, K., Rabbat, M., LeCun, Y., Ballas, N., & Bardes, A.",
+      "year": 2026,
+      "title": "V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning",
+      "venue": "Meta FAIR (March 2026)",
+      "arxivId": "2603.14482",
+      "url": "https://arxiv.org/abs/2603.14482",
+      "relevanceNote": "透過 Dense Predictive Loss 與 Deep Self-Supervision 解決 V-JEPA 2 密集幾何退化（機器人抓取 +20 點、NYUv2 0.307 RMSE），獨立印證本專案 V5.0 診斷。"
+    },
+    {
+      "id": "depthanythingv22024",
+      "authors": "Yang, L., Kang, B., Huang, Z., Zhao, Z., Xu, X., Feng, J., & Zhao, H.",
+      "year": 2024,
+      "title": "Depth Anything V2",
+      "venue": "NeurIPS 2024",
+      "arxivId": "2406.09414",
+      "url": "https://arxiv.org/abs/2406.09414",
+      "relevanceNote": "595K 精準合成＋62M 偽標註真實影像單目深度基礎模型；本地蒸餾至凍結 VisionV31 151K 頸部（2.83 ms ANE）把暗面誤差砍 -64.6%、RMSE 20.89m→5.23m。"
+    },
+    {
+      "id": "occ3d2023",
+      "authors": "Tian, X., Jiang, T., Yun, L., Mao, Y., Yang, H., Wang, Y., Wang, Y., & Zhao, H.",
+      "year": 2023,
+      "title": "Occ3D: A Large-Scale 3D Occupancy Prediction Benchmark for Autonomous Driving",
+      "venue": "NeurIPS 2023",
+      "arxivId": "2304.14365",
+      "url": "https://arxiv.org/abs/2304.14365",
+      "relevanceNote": "自駕 3D 語意佔據體素基準（0.4m/0.2m 體素），為本專案 48×48×8 局部 3D 佔據體素（靜態乾淨 99.81%、誤煞 0.78%）提供空間幾何脈絡。"
+    },
+    {
+      "id": "surroundocc2023",
+      "authors": "Wei, Y., Zhao, L., Zheng, W., Zhu, Z., Zhou, J., & Lu, J.",
+      "year": 2023,
+      "title": "SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving",
+      "venue": "ICCV 2023",
+      "arxivId": "2303.09551",
+      "url": "https://arxiv.org/abs/2303.09551",
+      "relevanceNote": "首創純視覺（推論期無 LiDAR）2D 至 3D 體素佔據升維，呼應本專案以單目 DAV2 公制深度反投影建構 3D 安全場。"
     }
   ],
   "acknowledgments": {
@@ -2260,7 +2557,7 @@
     "eyebrow": "HUMAN-DIRECTED RESEARCH · 作者 Vic 的核心思考與人類貢獻",
     "title": "這不是 AI 自己想出來的：十個由人類作者 Vic Hsu 親自拍板的關鍵轉折",
     "subtitle": "還原真實人機協作分工——每一場止損、每一個破局點與防作弊紅線，都來自第一線的人類物理直覺與工程品味",
-    "summary": "閱讀 AI 協作撰寫的技術論文時，最容易產生「好像所有架構都是 AI 自動推理出來」的錯覺。事實完全相反：在十天 159 次提交中，AI 擅長高速實作、寫法證腳本與跑消融實驗，卻也屢次陷入指標幻覺、過度堆疊程式碼與盲目調參的隧道視野；真正讓專案五度脫困的，是 Vic Hsu 盯著實機手感與影片做出的十次人類判斷。",
+    "summary": "我們從 13 天真實開發紀錄與 Git 提交中精選出 12 個無可替代的轉折點（涵蓋 Stage 1–4 十項奠基決策與 12/27–28 V4.1/V5.0/3D Voxel 兩項關鍵轉折）——每一個都展示「AI 原本會怎麼卡死，而 Vic 一句追問或紅線如何直接改寫系統命運」。",
     "divisionOfLabor": {
       "humanRoleTitle": "Vic Hsu（人類主導者）— 掌舵問題、物理直覺與品質紅線",
       "humanRoleTraits": [
@@ -2272,7 +2569,7 @@
       "aiRoleTraits": [
         "極速工程落地：數小時內實作原生 libchiaki 橋接、PyTorch/CoreML 世界模型與熱載入 JS 引擎",
         "深度數值與資料法證：抓出 >41 dB 梯度爆炸、125K 資料 9 大毒化蟲、MSE 模糊悖論與 53/53 滑行捷徑",
-        "全天候自動化閉環：執行 12 輪 F1 進站衝刺、4 級像素影片鑑識、29 篇文獻查證與多代理協作"
+        "全天候自動化閉環：執行 12 輪 F1 進站衝刺、4 級像素影片鑑識、35 篇文獻查證與多代理協作"
       ]
     },
     "pivots": [
@@ -2385,6 +2682,28 @@
         "vicInsight": "叫停盲目燒算力，定下「10 分鐘實跑 + 5 分鐘 F1 進站修補」的 12 小時衝刺節奏與磁碟卸載紀律，並點出單店賣車冷卻後必須動態路由更遠分店的真實遊戲經濟機制。",
         "outcome": "省下無效 GPU 預算、完整收割 14 支 100% 0%-HUD 黃金片與 8,969 幀首波分片，明確鎖定 V4.0 上線前的 60Hz 與首筆賣車門檻。",
         "sectionAnchor": "vic-dec-8"
+      },
+      {
+        "id": "pivot-11-halt-jepa",
+        "stage": "Stage 5 Live",
+        "date": "2026-12-28",
+        "title": "拒絕沉沒成本：V-JEPA 2 四軸未過 Gate 1 立刻執行 HALT_SAVE_COMPUTE",
+        "vicQuote": "事前鎖定三道硬閘門；未過 Gate 1 就立刻停損關機，絕不替模糊骨幹加練 Stage 3。",
+        "aiBlindSpot": "看到 V-JEPA 2 光照恆常性 5/5 完勝且低空跨過 22.0 dB 底線，容易受名校光環與沉沒成本誘惑繼續燒雲端 GPU。",
+        "vicInsight": "堅持同條件 600 步 stop-grad 四軸門檻與同目標幀 f_T 交叉夢境比較法，拒絕幫 -6.35 dB 與 1.54× 深度退步的 1.94× 重模型找藉口。",
+        "outcome": "即刻觸發 HALT_SAVE_COMPUTE 將雲端 VM 歸零至 USD 0/hr，轉向本地零元 DAV2 公制深度蒸餾（暗部誤差 -64.6%、z_wm 零漂移）。",
+        "sectionAnchor": "sec-6-v50-jepa-halt"
+      },
+      {
+        "id": "pivot-12-voxel-shadow99",
+        "stage": "Stage 5 Live",
+        "date": "2026-12-28",
+        "title": "Shadow 先行 >= 99% 硬門檻 ＋ 棄 3DGS 轉向 Tesla 式 48×48×8 3D 佔用體素",
+        "vicQuote": "每一支順開影片都要 >= 99% 正確才能上街接管；先純 Shadow 驗證，並用自車 3D 體素分離高架天花板。",
+        "aiBlindSpot": "離線預警翻倍就想立刻接管方向盤，或討論以重型線上 3DGS（25–60 ms/幀）取代 2D BEV。",
+        "vicInsight": "用 60 Hz 物理算力底線砍掉 3DGS、指定 72 KB FP16 局部 3D 佔用體素，並親錄 12/28 純內陸 S 級存檔消除海灣干擾。",
+        "outcome": "E245 純 Shadow 零車禍攔下 3 顆實機 Bug；Cand F 體素把誤煞由 12.77% 砍至 0.78%、E247 開局 10.1 分鐘六死區全 0.0s。",
+        "sectionAnchor": "vic-dec-9"
       }
     ]
   }

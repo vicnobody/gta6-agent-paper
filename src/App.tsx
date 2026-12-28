@@ -30,6 +30,7 @@ import {
   loadEpochEvolutionManifest,
   loadExplorableChartsData,
   loadFsmHierarchyData,
+  loadJepaLitAddendum,
   loadJournalMethodologySpec,
   loadLiteratureData,
   loadMediaManifest,
@@ -41,6 +42,8 @@ import {
   loadTrainingAtlasColdCacheSpec,
   loadTrainingPipelineSpec,
   loadTrainingSamplesManifest,
+  loadV41V50ChapterSpec,
+  loadV41V50MediaManifest,
   loadVisualCompareManifest,
   loadVisualStoryboardsManifest,
 } from './utils/researchData';
@@ -72,6 +75,9 @@ export const App: React.FC = () => {
   const posNegMatrixManifest = useMemo(() => loadPosNegMatrixManifest(), []);
   const trainingAtlasColdCacheSpec = useMemo(() => loadTrainingAtlasColdCacheSpec(), []);
   const stage3FrameClipsManifest = useMemo(() => loadStage3FrameClipsManifest(), []);
+  const v41V50ChapterSpec = useMemo(() => loadV41V50ChapterSpec(), []);
+  const v41V50MediaManifest = useMemo(() => loadV41V50MediaManifest(), []);
+  const jepaLitAddendum = useMemo(() => loadJepaLitAddendum(), []);
   const journalMethodologySpec = useMemo(() => loadJournalMethodologySpec(), []);
   const annotationExamplesManifest = useMemo(() => loadAnnotationExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
@@ -270,8 +276,9 @@ export const App: React.FC = () => {
             <a href="#sec-3-stage2">S2</a>
             <a href="#sec-4-stage3">S3</a>
             <a href="#sec-5-stage4">S4</a>
-            <a href="#sec-6-stage5">V4.0</a>
-            <a href="#sec-7-related-work">{t('文獻審計', 'Audit')}</a>
+            <a href="#sec-6-stage5-v41-v50" style={{ whiteSpace: 'nowrap' }}>V4.1/V5.0</a>
+            <a href="#sec-6-stage5">{t('路線', 'Plan')}</a>
+            <a href="#sec-7-related-work">{t('文獻', 'Audit')}</a>
             {doc.sections.some((s) => s.id === 'appendix-dataset-player') && (
               <a href="#appendix-dataset-player">{t('附錄 A', 'App. A')}</a>
             )}
@@ -417,7 +424,9 @@ export const App: React.FC = () => {
               { href: '#widget-labeler-challenge', zh: '🎯 8 題標注大師測驗', en: '🎯 8-Case Labeler Quiz' },
               { href: '#widget-minimap-3d-lag-sim', zh: '🗺️ 小地圖延遲模擬器', en: '🗺️ Minimap Lag Sim' },
               { href: '#widget-reward-hacking-sim', zh: '😈 防作弊 S15 計分沙盒', en: '😈 Anti-Cheat S15 Sim' },
-              { href: '#widget-v4-causal-wheel', zh: '🧪 V4.0 因果方向盤', en: '🧪 V4.0 Causal Wheel' },
+              { href: '#widget-modular-assembly-anim', zh: '🎬 訓練拼裝動畫', en: '🎬 Assembly Animator' },
+              { href: '#widget-v41-breakthrough', zh: '🚀 V4.1 突破 & 3D 體素', en: '🚀 V4.1 & 3D Voxel' },
+              { href: '#widget-v50-jepa-ablation', zh: '🛑 V5.0 JEPA 停損實證', en: '🛑 V5.0 JEPA Halt' },
               { href: '#appendix-dataset-player', zh: '🎮 逐幀 PS5 手把播放器', en: '🎮 Frame DualSense' },
             ].map((item) => (
               <a key={item.href} href={item.href} className="hero-playable-pill">
@@ -691,6 +700,9 @@ export const App: React.FC = () => {
                   posNegMatrixManifest={posNegMatrixManifest}
                   trainingAtlasColdCacheSpec={trainingAtlasColdCacheSpec}
                   stage3FrameClipsManifest={stage3FrameClipsManifest}
+                  v41V50ChapterSpec={v41V50ChapterSpec}
+                  v41V50MediaManifest={v41V50MediaManifest}
+                  jepaLitAddendum={jepaLitAddendum}
                   journalMethodologySpec={journalMethodologySpec}
                   annotationExamplesManifest={annotationExamplesManifest}
                   appendixDatasetSpec={appendixDatasetSpec}

@@ -14,10 +14,22 @@ const researchModules = import.meta.glob('../../research/*.json', { eager: true 
   { default?: unknown } | unknown
 >;
 
+const dataOptionalModules = import.meta.glob('../data/literature_matrix.json', { eager: true }) as Record<
+  string,
+  { default?: unknown } | unknown
+>;
+
 function getResearchJson(filename: string): any | null {
   const key = Object.keys(researchModules).find((k) => k.endsWith(`/${filename}`));
   if (!key) return null;
   const mod = researchModules[key] as any;
+  return mod?.default ?? mod ?? null;
+}
+
+function getOptionalDataJson(filename: string): any | null {
+  const key = Object.keys(dataOptionalModules).find((k) => k.endsWith(`/${filename}`));
+  if (!key) return null;
+  const mod = dataOptionalModules[key] as any;
   return mod?.default ?? mod ?? null;
 }
 
@@ -49,7 +61,7 @@ export interface LoadedLiterature {
 }
 
 export function loadLiteratureData(): LoadedLiterature {
-  const raw = getResearchJson('literature_matrix.json');
+  const raw = getOptionalDataJson('literature_matrix.json') || getResearchJson('literature_matrix.json');
   if (!raw || !Array.isArray(raw.papers)) {
     return { hydrated: false, entries: [], decisionTree: [] };
   }
@@ -61,7 +73,24 @@ export function loadLiteratureData(): LoadedLiterature {
     }
   }
 
-  const entries: LiteratureEntry[] = raw.papers.map((p: any, idx: number) => {
+  // Merge Phase 13 JEPA & 3D Occupancy addendum papers without duplicating existing IDs (e.g. vjepa2_2025)
+  const addendum = getResearchJson('jepa_lit_addendum.json');
+  const mergedPapers: any[] = [...raw.papers];
+  const seenPaperIds = new Set<string>(mergedPapers.map((p: any) => String(p.id || '')));
+  if (Array.isArray(addendum?.literature_matrix_addendum_entries)) {
+    for (const extra of addendum.literature_matrix_addendum_entries) {
+      const eid = String(extra?.id || '');
+      const existingAlias = String(extra?.existing_matrix_id || '');
+      if (!eid) continue;
+      if (seenPaperIds.has(eid) || (existingAlias && seenPaperIds.has(existingAlias))) {
+        continue;
+      }
+      seenPaperIds.add(eid);
+      mergedPapers.push(extra);
+    }
+  }
+
+  const entries: LiteratureEntry[] = mergedPapers.map((p: any, idx: number) => {
     const catObj = catMap.get(p.category);
     const feas: FeasibilityRating =
       p.feasibility === 'direct_fit' ||
@@ -599,6 +628,21 @@ export function loadTrainingAtlasColdCacheSpec(): any | null {
 
 export function loadStage3FrameClipsManifest(): any | null {
   return getResearchJson('stage3_frame_clips_manifest.json');
+}
+
+// ======================================================
+// 7. Phase 13 V4.0 -> V4.1 & V5.0 (V-JEPA 2) Chapter Loaders
+// ======================================================
+export function loadV41V50ChapterSpec(): any | null {
+  return getResearchJson('v41_v50_chapter_spec.json');
+}
+
+export function loadV41V50MediaManifest(): any | null {
+  return getResearchJson('v41_v50_media_manifest.json');
+}
+
+export function loadJepaLitAddendum(): any | null {
+  return getResearchJson('jepa_lit_addendum.json');
 }
 
 export function loadVisualStoryboardsManifest(): {

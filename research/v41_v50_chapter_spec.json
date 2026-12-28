@@ -1,0 +1,2725 @@
+{
+  "schemaVersion": "1.0.0",
+  "chapterId": "v41-v50-ablation",
+  "generatedAt": "2026-12-28",
+  "title_en": "V4.0 -> V4.1 Breakthroughs & V5.0 (V-JEPA 2) HALT_SAVE_COMPUTE Ablation",
+  "title_zh": "V4.0 → V4.1 實機自駕突破與 V5.0（V-JEPA 2）停損消融實錄",
+  "subtitle_en": "Why Navigation-Conditioned Single-Pedal Policy Learning and Frozen-Backbone Metric Depth + 3D Occupancy Voxels Beat Pure Masked-Latent Distillation on 60Hz PS5 Driving",
+  "subtitle_zh": "為何導航條件化單軸踏板策略，搭配凍結主幹之公制深度蒸餾與局部 3D 佔用體素，在 60Hz PS5 實戰中全面擊敗純掩碼潛空間蒸餾",
+  "provenance": [
+    "PS5AIStudio/world_model/v40_trained/stage2_v40_history.json",
+    "PS5AIStudio/world_model/v40_trained/gate_e_report.json",
+    "PS5AIStudio/world_model/v40_trained/coreml_v40/WorldModelV40_CausalFlow_ActionChunk_ane_report.json",
+    "v40_ep16_stage4/dream_matrix/v40_stage4_cross_dream_stats.json",
+    "PS5AIStudio/world_model/v41_trained/stage2_v41_history.json",
+    "PS5AIStudio/world_model/v41_trained/v41_nav_counterfactual_report.json",
+    "PS5AIStudio/world_model/v41_trained/extract_v41_delta40_summary.json",
+    "PS5AIStudio/world_model/v41_trained/coreml_v41/V41WorldModel_ane_report.json",
+    "PS5AIStudio/world_model/v3_pipeline/models_v41.py",
+    "PS5AIStudio/world_model/v50_trained/v50_distill_history.json",
+    "PS5AIStudio/world_model/v50_trained/benchmark_v50_vs_v31/v50_go_nogo_gate.json",
+    "PS5AIStudio/world_model/v50_trained/benchmark_v50_vs_v31/v50_jepa_vs_v31_benchmark_report.md",
+    "bev_v3_exp/bev_v3_p4_depth_report.json",
+    "bev_v3_exp/bev_v3_all4pillars_report.json",
+    "bev_v3_exp/bev_3dvoxel_vs_3dgs_report.json",
+    "live_dual_track_report.md",
+    "vjepa_paper_ai_reading_pack.md"
+  ],
+  "sectionA_v40FoundationAndStage4CrossDream": {
+    "summary_en": "V4.0 scaled the world model to 17.33M parameters trained on 357,452 zero-HUD frames with frozen VisionV31 latents and precomputed DIS optical flow, cleanly decoupling Phase A physics learning (Ep 1-8, bit-exact 0.0e+00 freeze) from Phase B 4.5x human-weighted policy learning (Ep 9-16) and proving autoregressive imagination fidelity via a same-target f_T cross-dream matrix.",
+    "summary_zh": "V4.0 將世界模型擴展至 17.33M 參數，基於 357,452 幀零 HUD 冷快取（凍結 VisionV31 潛空間與預計算 DIS 光流），嚴格解耦 Phase A 物理預訓（Ep 1–8，後續位元零漂移 0.0e+00）與 Phase B 4.5 倍人類手感策略訓練（Ep 9–16），並以同目標幀 f_T 交叉夢境矩陣定量分離單步誤差與多步漂移。",
+    "datasetAndColdCaches": {
+      "totalFrames": 357452,
+      "newShardFrames": 232049,
+      "baseReusedFrames": 125403,
+      "humanMasterclassFrames": 42692,
+      "audioTaggedFrames": 29428,
+      "visualGyroFrames": 8228,
+      "packedFilesVerified": 353,
+      "packedSizeGb": 4.674,
+      "humanClips": 5,
+      "aiGoldClips": 168,
+      "episodeLeakage": 0,
+      "stage2aVisionCache": {
+        "batches": 2418,
+        "durationText": "1h 07m 19s",
+        "visionBackbone": "VisionV31_ConvNeXtFemto (frozen)",
+        "latentSpaceId": "vis_v31_64x18x32"
+      },
+      "stage2bDisFlowCache": {
+        "chunks": 57,
+        "durationText": "46m 18s",
+        "valid1fSamples": 173699,
+        "valid5fSamples": 118086,
+        "valid10fSamples": 71489,
+        "oobCount": 0,
+        "episodeCrossCount": 0,
+        "dropCount": 0
+      }
+    },
+    "modelSpec": {
+      "modelClass": "WorldModelV40_CausalFlow_ActionChunk[17m]",
+      "paramsCount": 17332313,
+      "paramsMillions": 17.3323,
+      "coremlSizeMb": 33.33,
+      "inputCount": 13,
+      "outputCount": 15,
+      "deltaFlowZeroAtZeroFp16": 0.0,
+      "aneStandaloneB1": {
+        "p50Ms": 1.601,
+        "meanMs": 1.685,
+        "p95Ms": 2.264,
+        "fpsP50": 624.5,
+        "computeUnits": "CPU_AND_NE (0% Metal GPU)"
+      },
+      "aneStandaloneB3": {
+        "p50Ms": 2.825,
+        "meanMs": 3.01,
+        "p95Ms": 3.765,
+        "fpsP50": 354,
+        "computeUnits": "CPU_AND_NE (0% Metal GPU)"
+      },
+      "liveConcurrentWmMsNote": "1.601 ms standalone Pure-ANE (B=1); ~2.02-2.92 ms under concurrent 56 FPS live PS5 streaming"
+    },
+    "twoPhaseSummary": {
+      "phaseA": {
+        "epochs": "1-8",
+        "peakPhysScore": 9.4099,
+        "cos5": 0.8369,
+        "cos10": 0.7538,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "frozenDriftAcrossPhaseB": 0.0
+      },
+      "phaseB": {
+        "epochs": "9-16",
+        "humanSamplerWeight": 4.5,
+        "peakCompositeScore": 10.8396,
+        "actMae": 0.1199,
+        "chunkMaeStartPhaseAEnd": 0.3987,
+        "chunkMaeEnd": 0.1148,
+        "chunkMaeReductionPct": -71.2,
+        "btnPrAucStartPhaseAEnd": 0.0157,
+        "btnPrAucEnd": 0.2135,
+        "btnPrAucMultiplier": 13.6,
+        "memAngErrStartDeg": 128.4,
+        "memAngErrEndDeg": 3.35,
+        "dpoWinRate": 0.8957,
+        "skill12Acc": 0.877,
+        "triSupLeak": 0.0,
+        "calibratedTemperaturesCount": 5
+      }
+    },
+    "trainingHistory16Epochs": [
+      {
+        "epoch": 1,
+        "phase": "A",
+        "rolloutK": 1,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 2342.27,
+        "trainLoss": 3.0194,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 7.364,
+        "compositeScore": 4.4076,
+        "flowEpe1fPx": 0.693,
+        "flowEpe5fPx": 1.935,
+        "flowEpe10fPx": 2.785,
+        "gateECos5": 0.7313,
+        "gateECos10": 0.4688,
+        "actMae": 0.4028,
+        "chunkMae": 0.4038,
+        "dpoWinRate": 0.635,
+        "btnPrAuc": 0.0212,
+        "skill12Acc": 0.254,
+        "memAngErrDeg": 125.68,
+        "riskAuc": 0.4863,
+        "egoSpeedMae": 0.1591,
+        "flowYawMae": 0.0,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 2,
+        "phase": "A",
+        "rolloutK": 1,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 2274.37,
+        "trainLoss": 2.596,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 7.4551,
+        "compositeScore": 4.0108,
+        "flowEpe1fPx": 0.646,
+        "flowEpe5fPx": 1.9,
+        "flowEpe10fPx": 2.759,
+        "gateECos5": 0.7663,
+        "gateECos10": 0.5376,
+        "actMae": 0.4219,
+        "chunkMae": 0.3959,
+        "dpoWinRate": 0.6329,
+        "btnPrAuc": 0.0306,
+        "skill12Acc": 0.044,
+        "memAngErrDeg": 126.52,
+        "riskAuc": 0.4665,
+        "egoSpeedMae": 0.1534,
+        "flowYawMae": 0.0,
+        "triSupLeak": 0.2231
+      },
+      {
+        "epoch": 3,
+        "phase": "A",
+        "rolloutK": 2,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 2762.98,
+        "trainLoss": 2.1318,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 8.9257,
+        "compositeScore": 5.8581,
+        "flowEpe1fPx": 0.577,
+        "flowEpe5fPx": 1.732,
+        "flowEpe10fPx": 2.694,
+        "gateECos5": 0.8173,
+        "gateECos10": 0.6706,
+        "actMae": 0.3879,
+        "chunkMae": 0.3858,
+        "dpoWinRate": 0.7862,
+        "btnPrAuc": 0.0152,
+        "skill12Acc": 0.0002,
+        "memAngErrDeg": 129.77,
+        "riskAuc": 0.5271,
+        "egoSpeedMae": 0.1322,
+        "flowYawMae": 0.1111,
+        "triSupLeak": 0.0007
+      },
+      {
+        "epoch": 4,
+        "phase": "A",
+        "rolloutK": 2,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 2661.01,
+        "trainLoss": 2.0104,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.2064,
+        "compositeScore": 5.5152,
+        "flowEpe1fPx": 0.548,
+        "flowEpe5fPx": 1.67,
+        "flowEpe10fPx": 2.627,
+        "gateECos5": 0.8392,
+        "gateECos10": 0.7349,
+        "actMae": 0.404,
+        "chunkMae": 0.4019,
+        "dpoWinRate": 0.7688,
+        "btnPrAuc": 0.0175,
+        "skill12Acc": 0.0009,
+        "memAngErrDeg": 128.6,
+        "riskAuc": 0.5272,
+        "egoSpeedMae": 0.1263,
+        "flowYawMae": 0.0994,
+        "triSupLeak": 0.3952
+      },
+      {
+        "epoch": 5,
+        "phase": "A",
+        "rolloutK": 4,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 3550.37,
+        "trainLoss": 2.1061,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.3035,
+        "compositeScore": 6.036,
+        "flowEpe1fPx": 0.575,
+        "flowEpe5fPx": 1.662,
+        "flowEpe10fPx": 2.637,
+        "gateECos5": 0.8359,
+        "gateECos10": 0.7356,
+        "actMae": 0.3874,
+        "chunkMae": 0.395,
+        "dpoWinRate": 0.7631,
+        "btnPrAuc": 0.0166,
+        "skill12Acc": 0.0002,
+        "memAngErrDeg": 128.95,
+        "riskAuc": 0.5613,
+        "egoSpeedMae": 0.1141,
+        "flowYawMae": 0.1063,
+        "triSupLeak": 0.1206
+      },
+      {
+        "epoch": 6,
+        "phase": "A",
+        "rolloutK": 4,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 3366.35,
+        "trainLoss": 2.0206,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.172,
+        "compositeScore": 6.0924,
+        "flowEpe1fPx": 0.535,
+        "flowEpe5fPx": 1.681,
+        "flowEpe10fPx": 2.634,
+        "gateECos5": 0.835,
+        "gateECos10": 0.7516,
+        "actMae": 0.3781,
+        "chunkMae": 0.3922,
+        "dpoWinRate": 0.7867,
+        "btnPrAuc": 0.0145,
+        "skill12Acc": 0.0009,
+        "memAngErrDeg": 128.65,
+        "riskAuc": 0.5185,
+        "egoSpeedMae": 0.128,
+        "flowYawMae": 0.1023,
+        "triSupLeak": 0.0015
+      },
+      {
+        "epoch": 7,
+        "phase": "A",
+        "rolloutK": 5,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 3797.48,
+        "trainLoss": 2.0403,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.2161,
+        "compositeScore": 6.0134,
+        "flowEpe1fPx": 0.553,
+        "flowEpe5fPx": 1.69,
+        "flowEpe10fPx": 2.632,
+        "gateECos5": 0.8226,
+        "gateECos10": 0.7192,
+        "actMae": 0.401,
+        "chunkMae": 0.4007,
+        "dpoWinRate": 0.7727,
+        "btnPrAuc": 0.0157,
+        "skill12Acc": 0.0123,
+        "memAngErrDeg": 128.52,
+        "riskAuc": 0.5129,
+        "egoSpeedMae": 0.0995,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0717
+      },
+      {
+        "epoch": 8,
+        "phase": "A",
+        "rolloutK": 5,
+        "humanSamplerWeight": 1.0,
+        "elapsedSec": 3739.8,
+        "trainLoss": 2.0342,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 6.1788,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.3932,
+        "chunkMae": 0.3987,
+        "dpoWinRate": 0.7939,
+        "btnPrAuc": 0.0157,
+        "skill12Acc": 0.0221,
+        "memAngErrDeg": 128.4,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.1059
+      },
+      {
+        "epoch": 9,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 626.67,
+        "trainLoss": 1.3236,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.5393,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1438,
+        "chunkMae": 0.1309,
+        "dpoWinRate": 0.8721,
+        "btnPrAuc": 0.0812,
+        "skill12Acc": 0.8732,
+        "memAngErrDeg": 8.17,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 10,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 779.54,
+        "trainLoss": 0.9933,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.623,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1415,
+        "chunkMae": 0.1283,
+        "dpoWinRate": 0.8896,
+        "btnPrAuc": 0.1013,
+        "skill12Acc": 0.8782,
+        "memAngErrDeg": 5.81,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 11,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 707.69,
+        "trainLoss": 0.9511,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.75,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1363,
+        "chunkMae": 0.1238,
+        "dpoWinRate": 0.8809,
+        "btnPrAuc": 0.1477,
+        "skill12Acc": 0.8761,
+        "memAngErrDeg": 6.54,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 12,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 737.26,
+        "trainLoss": 0.9036,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.7147,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1274,
+        "chunkMae": 0.1203,
+        "dpoWinRate": 0.8925,
+        "btnPrAuc": 0.1435,
+        "skill12Acc": 0.8723,
+        "memAngErrDeg": 4.56,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 13,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 688.99,
+        "trainLoss": 0.773,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.8317,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.128,
+        "chunkMae": 0.1169,
+        "dpoWinRate": 0.8972,
+        "btnPrAuc": 0.2058,
+        "skill12Acc": 0.8734,
+        "memAngErrDeg": 3.78,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 14,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 714.86,
+        "trainLoss": 0.7574,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.7965,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1234,
+        "chunkMae": 0.1174,
+        "dpoWinRate": 0.8992,
+        "btnPrAuc": 0.1855,
+        "skill12Acc": 0.8538,
+        "memAngErrDeg": 3.85,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 15,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 681.08,
+        "trainLoss": 0.6898,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.8338,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1215,
+        "chunkMae": 0.1147,
+        "dpoWinRate": 0.8977,
+        "btnPrAuc": 0.2063,
+        "skill12Acc": 0.8711,
+        "memAngErrDeg": 3.57,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      },
+      {
+        "epoch": 16,
+        "phase": "B",
+        "rolloutK": 1,
+        "humanSamplerWeight": 4.5,
+        "elapsedSec": 673.28,
+        "trainLoss": 0.6712,
+        "frozenPhaseADrift": 0.0,
+        "physScore": 9.4099,
+        "compositeScore": 10.8396,
+        "flowEpe1fPx": 0.549,
+        "flowEpe5fPx": 1.66,
+        "flowEpe10fPx": 2.61,
+        "gateECos5": 0.8369,
+        "gateECos10": 0.7538,
+        "actMae": 0.1199,
+        "chunkMae": 0.1148,
+        "dpoWinRate": 0.8957,
+        "btnPrAuc": 0.2135,
+        "skill12Acc": 0.877,
+        "memAngErrDeg": 3.35,
+        "riskAuc": 0.5756,
+        "egoSpeedMae": 0.0941,
+        "flowYawMae": 0.0989,
+        "triSupLeak": 0.0
+      }
+    ],
+    "stage4CrossDreamMatrix": {
+      "numSequences": 128,
+      "numVisualRows": 10,
+      "labels": [
+        "Real",
+        "1f-TF",
+        "2f-AR",
+        "5f-AR",
+        "10f-AR"
+      ],
+      "columnLabels_en": [
+        "Real Ground Truth f_T",
+        "1f Teacher-Forced",
+        "2f Autoregressive",
+        "5f Autoregressive",
+        "10f Autoregressive"
+      ],
+      "columnLabels_zh": [
+        "真實目標幀 f_T",
+        "1 步教師強制",
+        "2 步自迴歸夢境",
+        "5 步自迴歸夢境",
+        "10 步自迴歸夢境"
+      ],
+      "matrices": {
+        "latentL1": [
+          [
+            0.0,
+            0.099,
+            0.1346,
+            0.1998,
+            0.2878
+          ],
+          [
+            0.099,
+            0.0,
+            0.0847,
+            0.1654,
+            0.2606
+          ],
+          [
+            0.1346,
+            0.0847,
+            0.0,
+            0.1385,
+            0.2412
+          ],
+          [
+            0.1998,
+            0.1654,
+            0.1385,
+            0.0,
+            0.181
+          ],
+          [
+            0.2878,
+            0.2606,
+            0.2412,
+            0.181,
+            0.0
+          ]
+        ],
+        "latentCos": [
+          [
+            1.0,
+            0.9504,
+            0.9199,
+            0.8503,
+            0.7564
+          ],
+          [
+            0.9504,
+            1.0,
+            0.963,
+            0.8905,
+            0.793
+          ],
+          [
+            0.9199,
+            0.963,
+            1.0,
+            0.9173,
+            0.8188
+          ],
+          [
+            0.8503,
+            0.8905,
+            0.9173,
+            1.0,
+            0.8923
+          ],
+          [
+            0.7564,
+            0.793,
+            0.8188,
+            0.8923,
+            1.0
+          ]
+        ],
+        "rgbL1": [
+          [
+            0.0,
+            0.0343,
+            0.0431,
+            0.0612,
+            0.0888
+          ],
+          [
+            0.0343,
+            0.0,
+            0.0219,
+            0.0471,
+            0.0787
+          ],
+          [
+            0.0431,
+            0.0219,
+            0.0,
+            0.0389,
+            0.0734
+          ],
+          [
+            0.0612,
+            0.0471,
+            0.0389,
+            0.0,
+            0.0557
+          ],
+          [
+            0.0888,
+            0.0787,
+            0.0734,
+            0.0557,
+            0.0
+          ]
+        ],
+        "rgbPsnrDb": [
+          [
+            null,
+            25.26,
+            23.44,
+            20.69,
+            18.1
+          ],
+          [
+            25.26,
+            null,
+            29.89,
+            23.03,
+            19.27
+          ],
+          [
+            23.44,
+            29.89,
+            null,
+            24.69,
+            19.93
+          ],
+          [
+            20.69,
+            23.03,
+            24.69,
+            null,
+            22.61
+          ],
+          [
+            18.1,
+            19.27,
+            19.93,
+            22.61,
+            null
+          ]
+        ]
+      },
+      "keyCrossStepDiffs": {
+        "real_vs_1f_tf_l1": 0.099,
+        "real_vs_2f_ar_l1": 0.1346,
+        "real_vs_5f_ar_l1": 0.1998,
+        "real_vs_10f_ar_l1": 0.2878,
+        "pure_drift_2f_vs_1f_l1": 0.0847,
+        "pure_drift_5f_vs_1f_l1": 0.1654,
+        "pure_drift_10f_vs_1f_l1": 0.2606,
+        "cross_horizon_10f_vs_5f_l1": 0.181,
+        "drift_ratio_10": 2.6323
+      },
+      "driftRatio10Stage4": 2.6323,
+      "oppositeCommandDivergenceStage4": {
+        "step1f": 0.0108,
+        "step10f": 0.1259,
+        "amplificationFactor": 11.66,
+        "k1PureDrift": 0.0
+      }
+    },
+    "gateE48ClipRollout": {
+      "numClips": 48,
+      "horizonK": 10,
+      "cosCurve": [
+        0.9294,
+        0.8955,
+        0.8666,
+        0.8453,
+        0.8195,
+        0.8087,
+        0.7907,
+        0.7765,
+        0.7629,
+        0.7478
+      ],
+      "l1Curve": [
+        0.1201,
+        0.1558,
+        0.1812,
+        0.1976,
+        0.2156,
+        0.2251,
+        0.2363,
+        0.246,
+        0.2558,
+        0.2648
+      ],
+      "tfCosCurve": [
+        0.9294,
+        0.937,
+        0.9299,
+        0.9288,
+        0.9213,
+        0.9345,
+        0.9294,
+        0.9342,
+        0.9334,
+        0.9374
+      ],
+      "tfL1Curve": [
+        0.1201,
+        0.1144,
+        0.1197,
+        0.121,
+        0.1275,
+        0.117,
+        0.1205,
+        0.118,
+        0.1189,
+        0.1152
+      ],
+      "pureDriftL1Curve": [
+        0.0,
+        0.1046,
+        0.1388,
+        0.1627,
+        0.1792,
+        0.197,
+        0.2071,
+        0.2179,
+        0.2275,
+        0.2378
+      ],
+      "psnrCurve": [
+        23.69,
+        21.95,
+        20.94,
+        20.31,
+        19.62,
+        19.24,
+        18.78,
+        18.44,
+        18.07,
+        17.83
+      ],
+      "oppL1DivCurve": [
+        0.0178,
+        0.0341,
+        0.0491,
+        0.0628,
+        0.0761,
+        0.0896,
+        0.1035,
+        0.117,
+        0.1291,
+        0.14
+      ],
+      "oppFlowDxPxCurve": [
+        0.19,
+        0.248,
+        0.29,
+        0.311,
+        0.315,
+        0.356,
+        0.402,
+        0.44,
+        0.49,
+        0.525
+      ],
+      "driftRatio10": 2.0642,
+      "surprise": {
+        "normal_count": 24,
+        "crash_count": 12,
+        "stuck_count": 12,
+        "normal_l2_mean": 0.1494,
+        "normal_l2_p95": 0.2876,
+        "crash_l2_mean": 0.2101,
+        "crash_vs_normal_ratio": 1.406,
+        "stuck_l2_mean": 0.1801,
+        "stuck_vs_normal_ratio": 1.205,
+        "surprise_crash_auroc": 0.6227
+      }
+    },
+    "val50LockedBenchmark": {
+      "meanCos5f": 0.8181,
+      "meanRgbL15f": 0.0622,
+      "meanOppDiv5f": 0.0818,
+      "meanFlowEpe5fPx": 5.658,
+      "wmV33FlowEpe5fPx": 5.839,
+      "cat3HumanMasterclassRgbL1Before": 0.0739,
+      "cat3HumanMasterclassRgbL1After": 0.0622,
+      "cat3HumanMasterclassRgbL1DeltaPct": -15.8,
+      "cat3HumanMasterclassCos5f": 0.8645
+    }
+  },
+  "sectionB_v41BreakthroughsAndLiveMilestones": {
+    "summary_en": "V4.1 kept V4.0's 17.33M frozen physics backbone bit-exact (0.0e+00 drift) and added only +138K policy-layer parameters for two surgical fixes: an 8D minimap navigation vector (nav_cond) with strict zero-at-zero invariance and a single-axis pedal in [-1, +1] that mathematically eliminates simultaneous throttle-brake conflict. Trained in 46.3 minutes on +40 new zero-HUD Gold clips (including SELL #3-#6), V4.1 drove live neural steering from 6-12% to an all-time 49.27% (up to 78.1% on medium GPS turns) with zero dual-pedal violations across 23 consecutive epochs.",
+    "summary_zh": "V4.1 在位元零漂移（0.0e+00）凍結 V4.0 物理主幹的前提下，僅增加 138K 策略層參數即解決兩大實戰瓶頸：導入嚴格零輸入零偏移的 8D 小地圖導航向量（nav_cond），以及從數學上根除油門煞車同時踩踏的單軸踏板（pedal ∈ [-1, +1]）。僅花 46.3 分鐘於新增 40 支零 HUD 黃金片（含 SELL #3–#6）完訓後，實機純神經轉向占比由 V4.0 的 6–12% 飆升至全案新高 49.27%（中度 GPS 彎道最高 78.1%），並創下連 23 輪嚴格 0.0000% 雙踩紀錄。",
+    "architectureComparison": [
+      {
+        "version": "V3.3",
+        "modelName": "Flow-Warp + 11D Exogenous PhysRisk",
+        "paramsMillions": 2.781,
+        "visionBackbone": "VisionV31 ConvNeXt-Femto (5.461M deploy)",
+        "trainFrames": 125403,
+        "inputsCount": 12,
+        "navConditioning": "4D coarse nav_hint only (no near/far turn geometry)",
+        "pedalFormulation": "Dual independent triggers (R2, L2 in [0,1])",
+        "coremlAneB1Ms": 1.84,
+        "coremlAneB3Ms": null,
+        "liveDualPedalOrPhantomL2": "Frequent R2+L2 co-activation requiring hard rule clamp",
+        "liveNeuralTakeoverRole": "Shadow / corridor-assisted; SF dominates turns"
+      },
+      {
+        "version": "V4.0",
+        "modelName": "WorldModelV40_CausalFlow_ActionChunk[17m]",
+        "paramsMillions": 17.3323,
+        "visionBackbone": "VisionV31 ConvNeXt-Femto (frozen 64x18x32)",
+        "trainFrames": 357452,
+        "inputsCount": 13,
+        "navConditioning": "4D coarse nav_hint + 8D audio_feat8 (no sharp-turn lookahead)",
+        "pedalFormulation": "Dual independent triggers (R2, L2 in [0,1]); 10-13% phantom L2 dropped by safety layer",
+        "coremlAneB1Ms": 1.601,
+        "coremlAneB3Ms": 2.825,
+        "liveDualPedalOrPhantomL2": "10-13% drop_phantom_l2 safety clamps on raw neural output",
+        "liveNeuralTakeoverRole": "Hybrid 2.0 (6-12% pure neural passthrough; SF takes medium & sharp turns; achieved E222 MEGA-SELL #6)"
+      },
+      {
+        "version": "V4.1",
+        "modelName": "WorldModelV41_NavCond_SinglePedal[17m]",
+        "paramsMillions": 17.4706,
+        "visionBackbone": "VisionV31 ConvNeXt-Femto (frozen 64x18x32 + P4 DAV2 drop-in compatible)",
+        "trainFrames": 404364,
+        "inputsCount": 14,
+        "navConditioning": "Canonical 8D nav_cond (near/far steer, turnAheadDeg/90, dest_prox; strict Zero-at-Zero)",
+        "pedalFormulation": "Single-axis pedal in [-1, +1] -> R2=max(0,p), L2=max(0,-p); mathematical r2*l2 === 0.0",
+        "coremlAneB1Ms": 1.892,
+        "coremlAneB3Ms": 3.335,
+        "liveDualPedalOrPhantomL2": "0.0000% raw neural dual-pedal across 10 consecutive epochs (0 / 64,169 in E245); phantom L2 dropped 14x+ to 0.00-0.72%",
+        "liveNeuralTakeoverRole": "Hybrid 2.5 (totalNeuralSteer up to 49.27%, medium GPS turns 69.27-78.1% native V4.1; first epoch E238 overtaking SF corridor)"
+      }
+    ],
+    "navCond8Schema": [
+      {
+        "index": 0,
+        "name": "nav_valid",
+        "range": "{0.0, 1.0}",
+        "definition_en": "1.0 if minimapGpsConf >= 0.25 or route.active else 0.0; when 0.0 all 8 channels are strictly 0.0",
+        "definition_zh": "若小地圖 GPS 信心 >= 0.25 或路線啟用為 1.0，否則 8 維全數強制為 0.0"
+      },
+      {
+        "index": 1,
+        "name": "gps_conf",
+        "range": "[0, 1]",
+        "definition_en": "Clamped minimap GPS polyline detection confidence",
+        "definition_zh": "小地圖 GPS 路徑線偵測信心值"
+      },
+      {
+        "index": 2,
+        "name": "nav_steer",
+        "range": "[-1, 1]",
+        "definition_en": "Primary minimap route steering target",
+        "definition_zh": "主小地圖路線轉向目標"
+      },
+      {
+        "index": 3,
+        "name": "near_steer",
+        "range": "[-1, 1]",
+        "definition_en": "Short-horizon route tangent steering (steer4[0] fallback)",
+        "definition_zh": "近距路徑切線轉向角"
+      },
+      {
+        "index": 4,
+        "name": "far_steer",
+        "range": "[-1, 1]",
+        "definition_en": "Lookahead route tangent steering (steer4[-1] fallback)",
+        "definition_zh": "遠距前瞻路徑切線轉向角"
+      },
+      {
+        "index": 5,
+        "name": "turn_ahead_sev",
+        "range": "[0, 1]",
+        "definition_en": "Unsigned upcoming turn severity for proactive deceleration",
+        "definition_zh": "無號前方急彎強度（驅動入彎前主動減速）"
+      },
+      {
+        "index": 6,
+        "name": "turn_ahead_signed",
+        "range": "[-1, 1]",
+        "definition_en": "Signed upcoming turn angle normalized by route.turnAheadDeg / 90.0",
+        "definition_zh": "有號前方轉彎角度（route.turnAheadDeg / 90.0）"
+      },
+      {
+        "index": 7,
+        "name": "dest_prox",
+        "range": "[0, 1]",
+        "definition_en": "Destination proximity clamp(1.0 - route.destDistNorm) when Pay 'n' Spray is inside minimap",
+        "definition_zh": "噴漆店進入小地圖範圍後的終點逼近度"
+      }
+    ],
+    "delta40DatasetExpansion": {
+      "clipsRequested": 40,
+      "episodesExtracted": 40,
+      "rejectedCount": 0,
+      "sourceDurationMin": 31.27,
+      "sourceRawFrames": 56280,
+      "extractedFrames": 46912,
+      "trainFrames": 44971,
+      "valFrames": 1941,
+      "total3ShardPoolFrames": 404364,
+      "zeroRgbBytesOnDisk": true,
+      "zWmGb": 3.459,
+      "extractionElapsedSec": 584.26,
+      "navValidFrames": 34883,
+      "navValidPct": 74.36,
+      "sellFrames": 22605,
+      "r2L2OverlapFrames": 0,
+      "legacy357kBackfill": {
+        "base125kValidNavFrames": 30688,
+        "base125kValidNavPct": 24.47,
+        "shard232kUpgradedClips": 71,
+        "shard232kUpgradedFrames": 62440,
+        "misalignedClips": 0,
+        "purpose_en": "Eliminates domain shortcut where nav_valid==1 would only identify new E169-E230 clips",
+        "purpose_zh": "防止模型將 nav_valid==1 學成新舊片段領域捷徑，唯讀回填舊 357K 切片並鎖定對齊誤差 < 0.05"
+      },
+      "newSellClipsIncluded": [
+        {
+          "sellId": "SELL #3",
+          "epoch": "E182",
+          "payoutUsd": 3060
+        },
+        {
+          "sellId": "SELL #4",
+          "epoch": "E217",
+          "payoutUsd": 2810
+        },
+        {
+          "sellId": "SELL #5",
+          "epoch": "E221",
+          "payoutUsd": 530
+        },
+        {
+          "sellId": "MEGA-SELL #6",
+          "epoch": "E222",
+          "payoutUsd": 11885,
+          "vehicle": "Pfister Growler (night supercar)"
+        }
+      ],
+      "totalGcpUptimeMin": 63.3,
+      "training12EpochsMin": 46.3,
+      "autoShutdownCostAfter": "USD 0/hr (TERMINATED)"
+    },
+    "v41TrainingHistory12Epochs": [
+      {
+        "epoch": 1,
+        "elapsedSec": 929.59,
+        "trainLoss": 1.8618,
+        "score": 0.4286,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1228,
+        "chunkMae5d": 0.132,
+        "pedalMae": 0.2924,
+        "pedalBrakeMae": 0.795,
+        "sharpNavLxMae": 0.2285,
+        "humanChunkMae": 0.1398,
+        "dpoWinRate": 0.9153,
+        "btnPrAuc": 0.176,
+        "skill12Acc": 0.9329,
+        "memAngErrDeg": 6.37,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9355,
+        "navCfDeltaLx": 0.3116,
+        "navCfNavCondOnlyDeltaLx": 0.279,
+        "navCfTurnBrakeDelta": -0.0727
+      },
+      {
+        "epoch": 2,
+        "elapsedSec": 211.52,
+        "trainLoss": 1.641,
+        "score": 0.9111,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1324,
+        "chunkMae5d": 0.1364,
+        "pedalMae": 0.3157,
+        "pedalBrakeMae": 0.6257,
+        "sharpNavLxMae": 0.2575,
+        "humanChunkMae": 0.1412,
+        "dpoWinRate": 0.8972,
+        "btnPrAuc": 0.1932,
+        "skill12Acc": 0.8948,
+        "memAngErrDeg": 4.66,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9922,
+        "navCfDeltaLx": 0.6855,
+        "navCfNavCondOnlyDeltaLx": 0.6457,
+        "navCfTurnBrakeDelta": -0.1391
+      },
+      {
+        "epoch": 3,
+        "elapsedSec": 171.71,
+        "trainLoss": 1.573,
+        "score": 0.4614,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1164,
+        "chunkMae5d": 0.1269,
+        "pedalMae": 0.2793,
+        "pedalBrakeMae": 0.7713,
+        "sharpNavLxMae": 0.1879,
+        "humanChunkMae": 0.1381,
+        "dpoWinRate": 0.9078,
+        "btnPrAuc": 0.1775,
+        "skill12Acc": 0.8948,
+        "memAngErrDeg": 4.13,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.8809,
+        "navCfDeltaLx": 0.2218,
+        "navCfNavCondOnlyDeltaLx": 0.1957,
+        "navCfTurnBrakeDelta": -0.0658
+      },
+      {
+        "epoch": 4,
+        "elapsedSec": 163.68,
+        "trainLoss": 1.5238,
+        "score": 0.6274,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1255,
+        "chunkMae5d": 0.1313,
+        "pedalMae": 0.2686,
+        "pedalBrakeMae": 0.76,
+        "sharpNavLxMae": 0.264,
+        "humanChunkMae": 0.1373,
+        "dpoWinRate": 0.9112,
+        "btnPrAuc": 0.2371,
+        "skill12Acc": 0.9345,
+        "memAngErrDeg": 5.16,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9805,
+        "navCfDeltaLx": 0.415,
+        "navCfNavCondOnlyDeltaLx": 0.3858,
+        "navCfTurnBrakeDelta": -0.0136
+      },
+      {
+        "epoch": 5,
+        "elapsedSec": 163.96,
+        "trainLoss": 1.4139,
+        "score": 0.7165,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1221,
+        "chunkMae5d": 0.128,
+        "pedalMae": 0.2737,
+        "pedalBrakeMae": 0.7125,
+        "sharpNavLxMae": 0.22,
+        "humanChunkMae": 0.1376,
+        "dpoWinRate": 0.915,
+        "btnPrAuc": 0.1581,
+        "skill12Acc": 0.9179,
+        "memAngErrDeg": 4.07,
+        "triSupLeak": 0.0003,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9766,
+        "navCfDeltaLx": 0.4526,
+        "navCfNavCondOnlyDeltaLx": 0.4166,
+        "navCfTurnBrakeDelta": -0.0313
+      },
+      {
+        "epoch": 6,
+        "elapsedSec": 161.72,
+        "trainLoss": 1.3354,
+        "score": 0.703,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1121,
+        "chunkMae5d": 0.121,
+        "pedalMae": 0.2572,
+        "pedalBrakeMae": 0.6722,
+        "sharpNavLxMae": 0.2053,
+        "humanChunkMae": 0.1343,
+        "dpoWinRate": 0.9217,
+        "btnPrAuc": 0.1832,
+        "skill12Acc": 0.9065,
+        "memAngErrDeg": 3.68,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.957,
+        "navCfDeltaLx": 0.266,
+        "navCfNavCondOnlyDeltaLx": 0.2313,
+        "navCfTurnBrakeDelta": -0.0119
+      },
+      {
+        "epoch": 7,
+        "elapsedSec": 164.5,
+        "trainLoss": 1.2706,
+        "score": 0.9253,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1076,
+        "chunkMae5d": 0.1189,
+        "pedalMae": 0.2514,
+        "pedalBrakeMae": 0.6462,
+        "sharpNavLxMae": 0.1759,
+        "humanChunkMae": 0.1353,
+        "dpoWinRate": 0.9197,
+        "btnPrAuc": 0.257,
+        "skill12Acc": 0.9352,
+        "memAngErrDeg": 3.25,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9785,
+        "navCfDeltaLx": 0.3293,
+        "navCfNavCondOnlyDeltaLx": 0.2889,
+        "navCfTurnBrakeDelta": -0.0084
+      },
+      {
+        "epoch": 8,
+        "elapsedSec": 163.52,
+        "trainLoss": 1.2318,
+        "score": 1.0363,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.105,
+        "chunkMae5d": 0.1168,
+        "pedalMae": 0.2431,
+        "pedalBrakeMae": 0.618,
+        "sharpNavLxMae": 0.1798,
+        "humanChunkMae": 0.135,
+        "dpoWinRate": 0.9281,
+        "btnPrAuc": 0.2166,
+        "skill12Acc": 0.9298,
+        "memAngErrDeg": 3.49,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9727,
+        "navCfDeltaLx": 0.4287,
+        "navCfNavCondOnlyDeltaLx": 0.3859,
+        "navCfTurnBrakeDelta": -0.1002
+      },
+      {
+        "epoch": 9,
+        "elapsedSec": 161.84,
+        "trainLoss": 1.1953,
+        "score": 0.8936,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1048,
+        "chunkMae5d": 0.1158,
+        "pedalMae": 0.2454,
+        "pedalBrakeMae": 0.6481,
+        "sharpNavLxMae": 0.1693,
+        "humanChunkMae": 0.1339,
+        "dpoWinRate": 0.9299,
+        "btnPrAuc": 0.231,
+        "skill12Acc": 0.9136,
+        "memAngErrDeg": 3.05,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.959,
+        "navCfDeltaLx": 0.2966,
+        "navCfNavCondOnlyDeltaLx": 0.2557,
+        "navCfTurnBrakeDelta": -0.0859
+      },
+      {
+        "epoch": 10,
+        "elapsedSec": 161.26,
+        "trainLoss": 1.1421,
+        "score": 0.9047,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1076,
+        "chunkMae5d": 0.1174,
+        "pedalMae": 0.2381,
+        "pedalBrakeMae": 0.6261,
+        "sharpNavLxMae": 0.1829,
+        "humanChunkMae": 0.135,
+        "dpoWinRate": 0.9212,
+        "btnPrAuc": 0.2329,
+        "skill12Acc": 0.9307,
+        "memAngErrDeg": 2.97,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9609,
+        "navCfDeltaLx": 0.2839,
+        "navCfNavCondOnlyDeltaLx": 0.2351,
+        "navCfTurnBrakeDelta": -0.0658
+      },
+      {
+        "epoch": 11,
+        "elapsedSec": 160.97,
+        "trainLoss": 1.1495,
+        "score": 0.9828,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1059,
+        "chunkMae5d": 0.1157,
+        "pedalMae": 0.2377,
+        "pedalBrakeMae": 0.6056,
+        "sharpNavLxMae": 0.1699,
+        "humanChunkMae": 0.1351,
+        "dpoWinRate": 0.9326,
+        "btnPrAuc": 0.2344,
+        "skill12Acc": 0.9273,
+        "memAngErrDeg": 2.99,
+        "triSupLeak": 0.0003,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9707,
+        "navCfDeltaLx": 0.3057,
+        "navCfNavCondOnlyDeltaLx": 0.2618,
+        "navCfTurnBrakeDelta": -0.0575
+      },
+      {
+        "epoch": 12,
+        "elapsedSec": 161.16,
+        "trainLoss": 1.0508,
+        "score": 0.9806,
+        "frozenPhaseADrift": 0.0,
+        "actMae5d": 0.1054,
+        "chunkMae5d": 0.1158,
+        "pedalMae": 0.237,
+        "pedalBrakeMae": 0.6107,
+        "sharpNavLxMae": 0.1727,
+        "humanChunkMae": 0.1351,
+        "dpoWinRate": 0.9298,
+        "btnPrAuc": 0.2296,
+        "skill12Acc": 0.9325,
+        "memAngErrDeg": 2.87,
+        "triSupLeak": 0.0,
+        "r2L2SimulCount": 0,
+        "navCfSignFlipRate": 0.9746,
+        "navCfDeltaLx": 0.3356,
+        "navCfNavCondOnlyDeltaLx": 0.2877,
+        "navCfTurnBrakeDelta": -0.0465
+      }
+    ],
+    "peakCheckpointEp08": {
+      "epoch": 8,
+      "score": 1.0363,
+      "chunkMae5d": 0.1168,
+      "sharpNavLxMae": 0.1798,
+      "dpoWinRate": 0.9281,
+      "skill12Acc": 0.9298,
+      "btnPrAuc": 0.2166,
+      "triSupLeak": 0.0,
+      "frozenPhaseADrift": 0.0,
+      "frozenParamsAndBnChecked": 267,
+      "calibratedTempRisk": 0.7167,
+      "allZeroDualPedal": true
+    },
+    "counterfactualNavSteeringProof": {
+      "pytorchVal512": {
+        "numSamples": 512,
+        "totalChunkStepsChecked": 10240,
+        "meanLxOff": -0.0586,
+        "meanLxStraight": -0.0589,
+        "meanLxLeft": -0.295,
+        "meanLxRight": 0.1337,
+        "deltaLxRightMinusLeft": 0.4287,
+        "navCondOnlyDeltaLx": 0.3859,
+        "signFlipRate": 0.9727,
+        "meanPedalStraight": 0.3369,
+        "meanPedalSharp90": 0.2367,
+        "turnBrakeDelta": -0.1002,
+        "r2L2SimultaneousCount": 0,
+        "r2L2CheckedTotalStepsWithSweeps": 133120,
+        "navZeroAtZeroMax": 0.0
+      },
+      "coremlFp16M4Ane32Scenes": {
+        "scenesTested": 32,
+        "signFlipRate": 1.0,
+        "turnBrakeDelta": -0.1494,
+        "r2TimesL2Max": 0.0,
+        "b3CrossBatchIsolationMaxDiff": 0.0,
+        "dirtyNavValidZeroBias": 0.0,
+        "b1P50Ms": 1.892,
+        "b1FpsP50": 528.7,
+        "b3P50Ms": 3.335,
+        "b3FpsP50": 299.9,
+        "coremlSizeMb": 33.61
+      }
+    },
+    "liveControlMilestones": [
+      {
+        "epoch": "E12",
+        "date": "2026-12-25",
+        "engine": "Stage 4 Early Sprint (SF + V3.3)",
+        "finalScore": 4903.86,
+        "peakScore": null,
+        "uEffPct": null,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": null,
+        "highlight_en": "12Hr Sprint milestone closing Epoch 12 with 14 Gold clips and 0 sells",
+        "highlight_zh": "12 小時衝刺期第 12 輪收官 +4,903.86（累積 14 支黃金片、0 成交）"
+      },
+      {
+        "epoch": "E165",
+        "date": "2026-12-27",
+        "engine": "V2 Objective SF Scaling",
+        "finalScore": 16090.94,
+        "peakScore": 16090.94,
+        "uEffPct": null,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": null,
+        "highlight_en": "First V2 score record (+16,090.94, Q_drive=1.138, 0.756 km approach)",
+        "highlight_zh": "V2 計分制首個里程碑紀錄 +16,090.94（Q_drive=1.138）"
+      },
+      {
+        "epoch": "E180",
+        "date": "2026-12-27",
+        "engine": "SF v151-pit178",
+        "finalScore": 23717.2,
+        "peakScore": 23731.0,
+        "uEffPct": null,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": null,
+        "highlight_en": "Shattered V2 non-sell score record by +47.4% (+23,717.2)",
+        "highlight_zh": "非賣車 V2 積分大破前紀錄 +47.4%（+23,717.2）"
+      },
+      {
+        "epoch": "E222",
+        "date": "2026-12-28",
+        "engine": "V4.0 Hybrid 2.0 + v189",
+        "finalScore": 13745.9,
+        "peakScore": 44195.2,
+        "uEffPct": null,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": 0.0,
+        "sellsInRun": 1,
+        "sellPayoutUsd": 11885,
+        "highlight_en": "All-time Peak +44,195.2 / Final +13,745.9 / 0s busted / 6/6 MEGA-SELL Pfister Growler (+USD 11,885)",
+        "highlight_zh": "全案最高峰值 +44,195.2／終局 +13,745.9／0s 落網／完成第 6 台超跑 MEGA-SELL（+USD 11,885）"
+      },
+      {
+        "epoch": "E236",
+        "date": "2026-12-28",
+        "engine": "V4.1-NavCond-SinglePedal Debut + v200",
+        "finalScore": null,
+        "peakScore": null,
+        "uEffPct": null,
+        "totalNeuralSteerPct": 31.9,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "highlight_en": "Hardware debut: raw neural dual-pedal 0.0000%, phantom L2 plunged from 10-13% to 0.00%, passthrough jumped 3x to 31.9%, 0 crashes",
+        "highlight_zh": "V4.1 實機首秀：原始神經雙踩 0.0000%、幽靈煞車由 10–13% 歸零至 0.00%、純神經直通跳升近 3 倍至 31.9%、0 碰撞"
+      },
+      {
+        "epoch": "E237",
+        "date": "2026-12-28",
+        "engine": "V4.1-NavCond-SinglePedal + v200",
+        "finalScore": 7762.4,
+        "peakScore": 17750.4,
+        "uEffPct": 66.3,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "highlight_en": "Highest non-sell score since E222 (+7,762.4 / Peak +17,750.4 / U_eff 66.3% / water 2.0s), yielding V4.1 first GOLD #209",
+        "highlight_zh": "E222 以來非賣車最高分（+7,762.4／峰值 +17,750.4／U_eff 66.3%／涉水僅 2s），收割 V4.1 首支 GOLD #209"
+      },
+      {
+        "epoch": "E238",
+        "date": "2026-12-28",
+        "engine": "V4.1 Hybrid 2.5 + v201 + Slot 6",
+        "finalScore": null,
+        "peakScore": 2919.8,
+        "uEffPct": null,
+        "totalNeuralSteerPct": 24.49,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "highlight_en": "Historic crossover: pure neural V4.1 (24.49-26.3%) overtook SF corridor_sf_drive (8.12-14.9%) for the first time with 0 crashes",
+        "highlight_zh": "歷史首見反超：純神經 V4.1（24.49–26.3%）首度以近 2–3 倍正式反超規則走廊駕駛（8.12–14.9%），且 0 碰撞"
+      },
+      {
+        "epoch": "E239",
+        "date": "2026-12-28",
+        "engine": "V4.1 Hybrid 2.5 + v201 + Slot 6",
+        "finalScore": null,
+        "peakScore": 5002.1,
+        "uEffPct": null,
+        "totalNeuralSteerPct": 43.79,
+        "medTurnNativeV41Pct": 66.0,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "highlight_en": "Night 5.4m smooth drive to 469 ft from bay (GOLD #210); totalNeuralSteer jumped to 43.79%, medium GPS turns 66.0% native V4.1",
+        "highlight_zh": "夜間絲滑駕駛 5.4 分鐘逼近噴漆店 469 ft（收割 GOLD #210）；總神經轉向衝上 43.79%、中度彎道 66.0% 原生 V4.1"
+      },
+      {
+        "epoch": "E243",
+        "date": "2026-12-28",
+        "engine": "V4.1 Hybrid 2.5 + v202 + Live BEV25cm",
+        "finalScore": null,
+        "peakScore": null,
+        "uEffPct": null,
+        "totalNeuralSteerPct": 48.29,
+        "medTurnNativeV41Pct": 78.1,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "highlight_en": "Medium GPS turns hit peak 78.1% (2,957/3,787f) native V4.1, totalNeuralSteer 48.29%, 0.0/m crashes, v202 railing ping-pong 0/781",
+        "highlight_zh": "中度 GPS 彎道原生 V4.1 飆至 78.1%（2,957/3,787 幀）、總神經轉向 48.29%、0.0/m 碰撞、欄杆互打 0/781"
+      },
+      {
+        "epoch": "E245",
+        "date": "2026-12-28",
+        "engine": "V4.1 Hybrid 2.5 + v202 + Shadow BEV V3 All-4 + P4 DAV2",
+        "finalScore": null,
+        "peakScore": 14846.8,
+        "uEffPct": 65.5,
+        "totalNeuralSteerPct": 49.27,
+        "medTurnNativeV41Pct": 69.27,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "framesAudited": 64169,
+        "strictZeroDualPedalStreakEpochs": 23,
+        "nativeNeuralZeroDualPedalStreakEpochs": 10,
+        "liveAneWmMsRange": [
+          1.97,
+          2.66
+        ],
+        "liveStreamFpsRange": [
+          55,
+          56
+        ],
+        "liveBevGpuP50Ms": 0.852,
+        "highlight_en": "All-time neural steer record 49.27% (69.27% med turns), 23-epoch strict & 10-epoch native 0.0000% dual-pedal, 100% live BEV V3 + DAV2 Shadow catching 3 bugs pre-takeover",
+        "highlight_zh": "全案最高神經轉向 49.27%（中度彎 69.27%）、連 23 輪嚴格＋連 10 輪原生 0.0000% 雙踩、首場全時 BEV V3 + DAV2 Shadow 提前攔下 3 項實機 Bug"
+      },
+      {
+        "epoch": "E247 (10.1m mid-run)",
+        "date": "2026-12-28",
+        "engine": "12/28 S-Tier Slot 6 + V4.1 Hybrid 2.5 + v202 + Clean Shadow BEV V3.1",
+        "finalScore": 12801.59,
+        "peakScore": 12801.59,
+        "uEffPct": 75.1,
+        "totalNeuralSteerPct": null,
+        "medTurnNativeV41Pct": null,
+        "strictDualPedalPct": 0.0,
+        "nativeNeuralDualPedalPct": 0.0,
+        "allSixDeadTimeBucketsSec": 0.0,
+        "crashes": 0,
+        "liveStreamFps": 56,
+        "liveBevGpuMs": 0.677,
+        "highlight_en": "Flawless 10.1m opening on fresh 12/28 inland Slot 6: S=+12,801.59, U_eff=75.1%, all 6 dead-time buckets 0.0s, 0 crashes, 56 FPS / bevGpuMs 0.677 ms",
+        "highlight_zh": "全新 12/28 內陸 S 級存檔開局 10.1 分鐘六項死區全 0.0s：S=+12,801.59、U_eff=75.1%、0 碰撞、56 FPS／BEV GPU 0.677 ms"
+      }
+    ]
+  },
+  "sectionC_v50VJepa2HaltAblation": {
+    "summary_en": "To test whether self-supervised video world representations could replace VisionV31, we distilled Meta's V-JEPA 2 ViT-L teacher onto a 10.59M stateful student (VisionV50) over 315,006 frames with strictly zero pixel or depth gradients entering the backbone, then evaluated both backbones under a matched 600-step stop-grad probe protocol. V5.0 passed Gate 2 (sweeping 5/5 categories on illumination constancy) and Gate 3 (22.39 dB floor), but failed Gate 1 (predictive +5f flow EPE 10.830 vs 10.146 px) while losing -6.35 dB PSNR and 1.54x Depth MAE. We enforced HALT_SAVE_COMPUTE and terminated the cloud GPU to USD 0/hr rather than wasting Stage 3 World Model compute.",
+    "summary_zh": "為檢驗自監督影片表徵能否取代 VisionV31，我們以 Meta V-JEPA 2 ViT-L 為教師，在 315,006 幀上蒸餾出 10.59M 有狀態學生模型 VisionV50（嚴格零像素／深度梯度流入骨幹），並以公平匹配的 600 步 stop-grad 探針四軸對決。V5.0 雖通過 Gate 2（光照恆常性 5/5 類別完勝）與 Gate 3（22.39 dB 底線），但 Gate 1 預測 +5f 光流敗陣（EPE 10.830 vs 10.146 px），且高頻重建 PSNR 狂跌 -6.35 dB、深度 MAE 惡化 1.54 倍。我們嚴格執行 HALT_SAVE_COMPUTE 立即停損並將雲端 VM 歸零至 USD 0/hr，避免無謂消耗 Stage 3 世界模型重訓算力。",
+    "experimentDesign": {
+      "teacherModel": "facebook/vjepa2-vitl-fpc64-256",
+      "studentModel": "VisionV50_JEPADistilled (stateful delta-t & frame-drop aware)",
+      "v50DeployParamsM": 10.5906,
+      "v31TotalParamsM": 9.1061,
+      "v31DeployParamsM": 5.461,
+      "v31ParamsNote_en": "9.1061M includes train-only RGB decoder; CoreML deploy VisionV31 is 5.461M vs V50 10.5906M (~1.94x larger)",
+      "v31ParamsNote_zh": "9.1061M 含僅供訓練之 RGB 解碼器；實機部署 VisionV31 為 5.461M，V50 則為 10.5906M（約 1.94 倍大）",
+      "distillFrames": 315006,
+      "distillEpochs": 10,
+      "backbonePixelDepthGrad": 0.0,
+      "matchedStopGradProtocol": {
+        "steps": 600,
+        "batchSize": 32,
+        "trainPoolFrames": 256660,
+        "elapsedSec": 2153.66,
+        "v31FinalLoss": 0.0406,
+        "v50FinalLoss": 0.0747,
+        "evalSampleCount": 50,
+        "evalCategoriesCount": 5,
+        "flowProbeTrainSamples": 926,
+        "flowProbeValSamples": 435
+      }
+    },
+    "distillHistory10Epochs": [
+      {
+        "epoch": 1,
+        "elapsedSec": 621.29,
+        "score": 0.6197,
+        "trainStudentLoss": 9.7633,
+        "valStudentLoss": 8.198,
+        "valGridCos": 0.4946,
+        "valGlobCos": 0.8878,
+        "valDeltaLoss": 3.0508,
+        "valDebugReconPsnrDb": 19.2391,
+        "valStopGradDepthMae": 0.1112,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 2,
+        "elapsedSec": 1244.26,
+        "score": 0.6527,
+        "trainStudentLoss": 9.3392,
+        "valStudentLoss": 7.9705,
+        "valGridCos": 0.5157,
+        "valGlobCos": 0.8981,
+        "valDeltaLoss": 3.0444,
+        "valDebugReconPsnrDb": 19.9032,
+        "valStopGradDepthMae": 0.108,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 3,
+        "elapsedSec": 1303.97,
+        "score": 0.6702,
+        "trainStudentLoss": 9.1801,
+        "valStudentLoss": 7.8786,
+        "valGridCos": 0.5295,
+        "valGlobCos": 0.9013,
+        "valDeltaLoss": 3.0426,
+        "valDebugReconPsnrDb": 20.5728,
+        "valStopGradDepthMae": 0.1017,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 4,
+        "elapsedSec": 1308.7,
+        "score": 0.6837,
+        "trainStudentLoss": 9.0749,
+        "valStudentLoss": 7.8172,
+        "valGridCos": 0.5371,
+        "valGlobCos": 0.9066,
+        "valDeltaLoss": 3.0398,
+        "valDebugReconPsnrDb": 20.6116,
+        "valStopGradDepthMae": 0.0965,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 5,
+        "elapsedSec": 1303.59,
+        "score": 0.6933,
+        "trainStudentLoss": 9.0228,
+        "valStudentLoss": 7.7777,
+        "valGridCos": 0.5418,
+        "valGlobCos": 0.9111,
+        "valDeltaLoss": 3.0386,
+        "valDebugReconPsnrDb": 20.9076,
+        "valStopGradDepthMae": 0.098,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 6,
+        "elapsedSec": 1301.45,
+        "score": 0.7014,
+        "trainStudentLoss": 8.964,
+        "valStudentLoss": 7.7371,
+        "valGridCos": 0.5483,
+        "valGlobCos": 0.9124,
+        "valDeltaLoss": 3.0373,
+        "valDebugReconPsnrDb": 21.0382,
+        "valStopGradDepthMae": 0.098,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 7,
+        "elapsedSec": 1309.3,
+        "score": 0.7069,
+        "trainStudentLoss": 8.9266,
+        "valStudentLoss": 7.7147,
+        "valGridCos": 0.5523,
+        "valGlobCos": 0.9136,
+        "valDeltaLoss": 3.0358,
+        "valDebugReconPsnrDb": 21.4948,
+        "valStopGradDepthMae": 0.0929,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 8,
+        "elapsedSec": 1291.38,
+        "score": 0.7123,
+        "trainStudentLoss": 8.9043,
+        "valStudentLoss": 7.6898,
+        "valGridCos": 0.555,
+        "valGlobCos": 0.916,
+        "valDeltaLoss": 3.0347,
+        "valDebugReconPsnrDb": 21.8037,
+        "valStopGradDepthMae": 0.0935,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 9,
+        "elapsedSec": 1309.08,
+        "score": 0.7146,
+        "trainStudentLoss": 8.8853,
+        "valStudentLoss": 7.6799,
+        "valGridCos": 0.5563,
+        "valGlobCos": 0.9169,
+        "valDeltaLoss": 3.0343,
+        "valDebugReconPsnrDb": 21.7166,
+        "valStopGradDepthMae": 0.0912,
+        "backbonePixelDepthGrad": 0.0
+      },
+      {
+        "epoch": 10,
+        "elapsedSec": 1306.4,
+        "score": 0.718,
+        "trainStudentLoss": 8.8626,
+        "valStudentLoss": 7.6651,
+        "valGridCos": 0.5583,
+        "valGlobCos": 0.9182,
+        "valDeltaLoss": 3.034,
+        "valDebugReconPsnrDb": 21.8629,
+        "valStopGradDepthMae": 0.0897,
+        "backbonePixelDepthGrad": 0.0
+      }
+    ],
+    "goNoGoGateVerdict": {
+      "decision": "HALT_SAVE_COMPUTE",
+      "advanceToStage3": false,
+      "failingReasons": [
+        "Gate1_PredictiveFlow_FAIL (V50 EPE=10.830px/R2=-0.2613 vs V31 10.146px/-0.1597)"
+      ],
+      "vmStateAfterDecision": "TERMINATED",
+      "ongoingCloudCost": "USD 0/hr",
+      "gates": [
+        {
+          "gateId": "gate1_predictive_flow",
+          "name_en": "Gate 1: Predictive +5f Flow Probe",
+          "name_zh": "閘門 1：預測性 +5f 光流探針",
+          "passed": false,
+          "status": "FAIL",
+          "detail": "Gate1_PredictiveFlow_FAIL (V50 EPE=10.830px/R2=-0.2613 vs V31 10.146px/-0.1597)",
+          "nuance_en": "Spatial flow vector EPE regressed (10.830 vs 10.146 px; occluded 15.950 vs 11.439 px), even though V5.0's motion magnitude correlation jumped 15.4x (0.1766 vs 0.0115)",
+          "nuance_zh": "空間光流向量 EPE 退步（10.830 vs 10.146 px；25% 遮擋 15.950 vs 11.439 px），儘管 V5.0 動態幅度相關係數暴增 15.4 倍（0.1766 vs 0.0115）"
+        },
+        {
+          "gateId": "gate2_invariance",
+          "name_en": "Gate 2: Photometric & Occlusion Invariance",
+          "name_zh": "閘門 2：光照與遮擋恆常性",
+          "passed": true,
+          "status": "PASS",
+          "detail": "Photometric 0.72x/1.25x centered cos: V50 0.9877 vs V31 0.9579 (+0.0298, sweeping 5/5 categories)",
+          "nuance_en": "V5.0 swept 5/5 categories on 0.72x/1.25x brightness perturbations (0.9877 vs 0.9579; raw 0.9934 vs 0.9702) and edged V31 on occluded night/obstacle frames",
+          "nuance_zh": "V5.0 在 0.72x/1.25x 亮度擾動下 5/5 類別完勝（0.9877 vs 0.9579；raw 0.9934 vs 0.9702），且在夜間與障礙物 25% 遮擋下小勝 V31"
+        },
+        {
+          "gateId": "gate3_visual_floor",
+          "name_en": "Gate 3: Visual Reconstruction Floor (>= 22.0 dB)",
+          "name_zh": "閘門 3：視覺重建底線（>= 22.0 dB）",
+          "passed": true,
+          "status": "PASS (barely; -6.35 dB behind V31)",
+          "detail": "V50 matched stop-grad PSNR 22.39 dB >= 22.0 dB floor, vs V31 28.74 dB (-6.35 dB)",
+          "nuance_en": "Cleared 22.0 dB floor (22.39 dB), but suffered severe high-frequency spatial loss vs V31 matched stop-grad (28.74 dB, SSIM 0.6309 vs 0.8507) and 1.54x worse Depth MAE (0.0715 vs 0.0465)",
+          "nuance_zh": "雖低空飛過 22.0 dB 底線（22.39 dB），但對比同條件 V31（28.74 dB、SSIM 0.6309 vs 0.8507）狂跌 -6.35 dB，且深度 MAE 惡化 1.54 倍（0.0715 vs 0.0465）"
+        }
+      ]
+    },
+    "fourAxisOverallMetrics": {
+      "axis1_visualReconstruction": {
+        "v31MatchedStopGrad": {
+          "psnrDb": 28.74,
+          "snrDb": 13.66,
+          "ssim": 0.8507,
+          "l1": 0.0228
+        },
+        "v31NativeTrainDecoder": {
+          "psnrDb": 32.2,
+          "ssim": 0.9211,
+          "l1": 0.0156
+        },
+        "v50MatchedStopGrad": {
+          "psnrDb": 22.39,
+          "snrDb": 7.31,
+          "ssim": 0.6309,
+          "l1": 0.0512
+        },
+        "v50FullStopGradDebug": {
+          "psnrDb": 22.14,
+          "ssim": 0.6536,
+          "l1": 0.0559
+        },
+        "psnrDeltaV50MinusV31MatchedDb": -6.35,
+        "ssimDeltaV50MinusV31Matched": -0.2198,
+        "l1RatioV50OverV31": 2.2456
+      },
+      "axis2_depthProbing": {
+        "v31TeacherL": {
+          "mae": 0.0465,
+          "delta125": 0.6722
+        },
+        "v50TeacherL": {
+          "mae": 0.0715,
+          "delta125": 0.5518
+        },
+        "maeRatioV50OverV31": 1.5376,
+        "turnsCategoryMaeRatio": 1.88
+      },
+      "axis3_predictiveFlowProbe5f": {
+        "v31Clean": {
+          "r2": -0.1597,
+          "epe_px": 10.146,
+          "mag_pearson_r": 0.0115
+        },
+        "v50Clean": {
+          "r2": -0.2613,
+          "epe_px": 10.83,
+          "mag_pearson_r": 0.1766
+        },
+        "v31Occluded25": {
+          "r2": -0.3136,
+          "epe_px": 11.439,
+          "mag_pearson_r": 0.0705
+        },
+        "v50Occluded25": {
+          "r2": -1.2387,
+          "epe_px": 15.95,
+          "mag_pearson_r": -0.0666
+        },
+        "magCorrRatioV50OverV31": 15.3565
+      },
+      "axis4_invarianceConstancy": {
+        "v31": {
+          "photoCosCentered": 0.9579,
+          "photoCosRaw": 0.9702,
+          "occ25CosCentered": 0.6609,
+          "occ25CosRaw": 0.7336
+        },
+        "v50": {
+          "photoCosCentered": 0.9877,
+          "photoCosRaw": 0.9934,
+          "occ25CosCentered": 0.6035,
+          "occ25CosRaw": 0.7756
+        },
+        "photoCenteredDelta": 0.0298,
+        "occ25CenteredDelta": -0.0574,
+        "occ25RawDelta": 0.042
+      }
+    },
+    "fiveCategoryBreakdown": [
+      {
+        "categoryId": "day_highway",
+        "title_en": "Daytime Road & Highway Driving",
+        "title_zh": "日間公路與主幹道",
+        "nVisual": 10,
+        "nDepthGt": 10,
+        "nFlowVal": 104,
+        "v31": {
+          "matchedStopGradPsnrDb": 30.15,
+          "matchedStopGradSnrDb": 16.44,
+          "matchedStopGradSsim": 0.8694,
+          "matchedStopGradL1": 0.0201,
+          "nativePsnrDb": 33.84,
+          "depthMae": 0.0293,
+          "depthDelta125": 0.8158,
+          "flowEpePx": 9.288,
+          "flowR2": -0.3966,
+          "flowMagPearsonR": -0.0958,
+          "occ25CosCentered": 0.6934,
+          "occ25CosRaw": 0.7635,
+          "photoCosCentered": 0.9388,
+          "photoCosRaw": 0.9559
+        },
+        "v50": {
+          "matchedStopGradPsnrDb": 23.03,
+          "matchedStopGradSnrDb": 9.32,
+          "matchedStopGradSsim": 0.6762,
+          "matchedStopGradL1": 0.0503,
+          "fullStopGradPsnrDb": 21.3,
+          "depthMae": 0.0449,
+          "depthDelta125": 0.6951,
+          "flowEpePx": 10.719,
+          "flowR2": -0.6913,
+          "flowMagPearsonR": -0.0033,
+          "occ25CosCentered": 0.5835,
+          "occ25CosRaw": 0.7671,
+          "photoCosCentered": 0.9879,
+          "photoCosRaw": 0.9934
+        }
+      },
+      {
+        "categoryId": "night_driving",
+        "title_en": "Night & Dusk Driving / Theft",
+        "title_zh": "夜間駕駛與眩光",
+        "nVisual": 10,
+        "nDepthGt": 10,
+        "nFlowVal": 82,
+        "v31": {
+          "matchedStopGradPsnrDb": 29.0,
+          "matchedStopGradSnrDb": 12.16,
+          "matchedStopGradSsim": 0.8575,
+          "matchedStopGradL1": 0.0205,
+          "nativePsnrDb": 32.6,
+          "depthMae": 0.0577,
+          "depthDelta125": 0.5463,
+          "flowEpePx": 9.06,
+          "flowR2": -0.1747,
+          "flowMagPearsonR": 0.0017,
+          "occ25CosCentered": 0.5729,
+          "occ25CosRaw": 0.6404,
+          "photoCosCentered": 0.9749,
+          "photoCosRaw": 0.9814
+        },
+        "v50": {
+          "matchedStopGradPsnrDb": 22.96,
+          "matchedStopGradSnrDb": 6.11,
+          "matchedStopGradSsim": 0.6449,
+          "matchedStopGradL1": 0.0445,
+          "fullStopGradPsnrDb": 23.2,
+          "depthMae": 0.0879,
+          "depthDelta125": 0.42,
+          "flowEpePx": 9.559,
+          "flowR2": -0.2645,
+          "flowMagPearsonR": 0.0692,
+          "occ25CosCentered": 0.5957,
+          "occ25CosRaw": 0.757,
+          "photoCosCentered": 0.9898,
+          "photoCosRaw": 0.9942
+        }
+      },
+      {
+        "categoryId": "human_masterclass",
+        "title_en": "Human Masterclass Demonstrations",
+        "title_zh": "人類大師實操片段",
+        "nVisual": 10,
+        "nDepthGt": 0,
+        "nFlowVal": 116,
+        "v31": {
+          "matchedStopGradPsnrDb": 26.68,
+          "matchedStopGradSnrDb": 13.81,
+          "matchedStopGradSsim": 0.8243,
+          "matchedStopGradL1": 0.0289,
+          "nativePsnrDb": 29.75,
+          "depthMae": null,
+          "depthDelta125": null,
+          "flowEpePx": 9.315,
+          "flowR2": -0.0714,
+          "flowMagPearsonR": 0.0363,
+          "occ25CosCentered": 0.7041,
+          "occ25CosRaw": 0.8031,
+          "photoCosCentered": 0.9444,
+          "photoCosRaw": 0.9643
+        },
+        "v50": {
+          "matchedStopGradPsnrDb": 20.92,
+          "matchedStopGradSnrDb": 8.04,
+          "matchedStopGradSsim": 0.583,
+          "matchedStopGradL1": 0.0621,
+          "fullStopGradPsnrDb": 21.14,
+          "depthMae": null,
+          "depthDelta125": null,
+          "flowEpePx": 9.701,
+          "flowR2": -0.0941,
+          "flowMagPearsonR": 0.2604,
+          "occ25CosCentered": 0.5661,
+          "occ25CosRaw": 0.7859,
+          "photoCosCentered": 0.9836,
+          "photoCosRaw": 0.9923
+        }
+      },
+      {
+        "categoryId": "turns_intersections",
+        "title_en": "High-Yaw Turns & Intersections",
+        "title_zh": "急彎與十字路口",
+        "nVisual": 10,
+        "nDepthGt": 5,
+        "nFlowVal": 70,
+        "v31": {
+          "matchedStopGradPsnrDb": 28.18,
+          "matchedStopGradSnrDb": 13.14,
+          "matchedStopGradSsim": 0.8408,
+          "matchedStopGradL1": 0.0245,
+          "nativePsnrDb": 31.5,
+          "depthMae": 0.0275,
+          "depthDelta125": 0.7619,
+          "flowEpePx": 11.697,
+          "flowR2": -0.1736,
+          "flowMagPearsonR": -0.1076,
+          "occ25CosCentered": 0.66,
+          "occ25CosRaw": 0.7521,
+          "photoCosCentered": 0.9637,
+          "photoCosRaw": 0.9757
+        },
+        "v50": {
+          "matchedStopGradPsnrDb": 21.95,
+          "matchedStopGradSnrDb": 6.91,
+          "matchedStopGradSsim": 0.5996,
+          "matchedStopGradL1": 0.0533,
+          "fullStopGradPsnrDb": 21.93,
+          "depthMae": 0.0517,
+          "depthDelta125": 0.6254,
+          "flowEpePx": 12.057,
+          "flowR2": -0.2606,
+          "flowMagPearsonR": 0.2926,
+          "occ25CosCentered": 0.5953,
+          "occ25CosRaw": 0.7776,
+          "photoCosCentered": 0.9878,
+          "photoCosRaw": 0.9936
+        }
+      },
+      {
+        "categoryId": "obstacles_water_surv",
+        "title_en": "Close Obstacles, Risk, Water & Survival",
+        "title_zh": "障礙物、水域與脫困",
+        "nVisual": 10,
+        "nDepthGt": 10,
+        "nFlowVal": 63,
+        "v31": {
+          "matchedStopGradPsnrDb": 29.69,
+          "matchedStopGradSnrDb": 12.74,
+          "matchedStopGradSsim": 0.8614,
+          "matchedStopGradL1": 0.0199,
+          "nativePsnrDb": 33.33,
+          "depthMae": 0.0619,
+          "depthDelta125": 0.6096,
+          "flowEpePx": 12.784,
+          "flowR2": -0.2304,
+          "flowMagPearsonR": 0.0942,
+          "occ25CosCentered": 0.6741,
+          "occ25CosRaw": 0.7091,
+          "photoCosCentered": 0.9679,
+          "photoCosRaw": 0.9739
+        },
+        "v50": {
+          "matchedStopGradPsnrDb": 23.09,
+          "matchedStopGradSnrDb": 6.13,
+          "matchedStopGradSsim": 0.6507,
+          "matchedStopGradL1": 0.0459,
+          "fullStopGradPsnrDb": 23.15,
+          "depthMae": 0.0915,
+          "depthDelta125": 0.5036,
+          "flowEpePx": 13.38,
+          "flowR2": -0.3238,
+          "flowMagPearsonR": 0.1757,
+          "occ25CosCentered": 0.6767,
+          "occ25CosRaw": 0.7905,
+          "photoCosCentered": 0.9895,
+          "photoCosRaw": 0.9933
+        }
+      }
+    ],
+    "rootCauseAndLiteratureLink": {
+      "diagnosis_en": "Pure masked-latent L1 distillation against V-JEPA 2 rewards global illumination invariance (+0.0298, sweeping 5/5 categories) and coarse temporal motion energy (15.4x higher flow-magnitude correlation), but provides zero supervision for sharp sub-grid spatial geometry. Consequently, fine edges—curbs, garage shutters, traffic poles, lane boundaries—blur out (-6.35 dB PSNR, 1.54x Depth MAE, 1.88x worse depth on turns), degrading exact pixel-level +5f flow localization. Remarkably, this empirical finding on GTA VI driving independently reproduces the central thesis of Meta's V-JEPA 2.1 (2026), which introduced dense all-token and multi-layer prediction losses precisely because standard V-JEPA 2 masked-only losses underperform on dense geometric tasks like depth and optical flow.",
+      "diagnosis_zh": "針對 V-JEPA 2 的純掩碼潛空間 L1 蒸餾，極度獎勵全域光照恆常性（+0.0298，五類全勝）與粗粒度運動能量（光流幅度相關暴增 15.4 倍），卻完全缺乏高頻空間幾何監督。結果導致路緣、車庫門柱、號誌桿與車道邊界在 18×32 特徵格內模糊化（PSNR 暴跌 -6.35 dB、深度 MAE 惡化 1.54 倍、轉彎路口更達 1.88 倍），反而拖累精確空間 +5f 光流定位。值得玩味的是，這項在 GTA VI 實戰中獨立測出的結構性短板，恰好與 Meta V-JEPA 2.1（2026）論文的核心診斷不謀而合——標準 V-JEPA 2 僅算 masked token 損失會在深度與光流等密集幾何任務落後，必須補上 dense 損失才能修復。",
+      "computeSaved_en": "Stopping at Stage 2.5 avoided burning multi-hour GCP L4 compute on Stage 3 World Model retraining over a degraded 10.59M backbone (1.94x heavier on M4 ANE than VisionV31's 5.46M deploy encoder).",
+      "computeSaved_zh": "在 Stage 2.5 立即停損（VM 終止歸零 USD 0/hr），避免在空間幾何退化且部署體積大 1.94 倍（10.59M vs 5.46M）的骨幹上浪費數小時雲端 L4 重訓整座世界模型。"
+    }
+  },
+  "sectionD_winningAlternativeOnFrozenVisionV31": {
+    "summary_en": "Instead of replacing VisionV31 with a heavier blurred backbone, we kept VisionV31's 8.95M parameters bit-exact frozen (preserving 100% compatibility with V4.1) and stacked two zero-dollar local Apple M4 upgrades: (1) distilling Depth Anything V2 Metric Outdoor into ONLY the 151K-parameter depth_neck (-64.6% unseen dark error, RMSE 20.89m -> 5.23m, 2.826 ms Pure-ANE), and (2) projecting it into a real-time Metal BEV V3 radar (0.173 ms GPU) and next-gen Cand F 48x48x8 Local 3D Occupancy Voxel grid (72 KB FP16) that natively separates overhead roofs (>2.1m) from vehicle-body obstacles (0.35-2.10m).",
+    "summary_zh": "我們沒有硬換更大卻模糊的視覺骨幹，而是在位元零漂移凍結 VisionV31 原有 8.95M 參數（確保 100% 相容已上線 V4.1）的前提下，於本地 Apple M4 以 USD 0.00 疊加兩項精準手術：（一）僅微調 151K 參數的 depth_neck 蒸餾 Depth Anything V2 公制戶外深度（未見暗處誤差驟降 -64.6%、RMSE 20.89m → 5.23m、Pure-ANE 2.826 ms）；（二）接入 0.173 ms Metal 即時 BEV V3 雷達與下一代 Cand F 48×48×8 局部 3D 佔用體素（僅 72 KB FP16），原生將高架天花板（>2.1m）與車身碰撞層（0.35–2.10m）物理分離。",
+    "pillar1_localFreeDav2MetricDepth": {
+      "teacherModel": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+      "computeCostUsd": 0.0,
+      "device": "Local Apple M4 MPS (USD 0.00 cloud)",
+      "trainingVideoCount": 15,
+      "trainFrames": 6062,
+      "valFrames": 319,
+      "frozenParams": 8954881,
+      "trainableDepthParams": 151233,
+      "trainablePct": 1.66,
+      "strictFreezeAudit": {
+        "sha256ExactMatch": true,
+        "zWmMaxAbsDiff": 0.0,
+        "nonDepthOutputsDrifted": 0,
+        "v41ZeroRetrainCompatible": true
+      },
+      "m4PureAneBenchmark": {
+        "p50Ms": 2.826,
+        "meanMs": 3.181,
+        "minMs": 2.728,
+        "p95Ms": 4.926,
+        "fpsP50": 353.8,
+        "computeUnits": "CPU_AND_NE (0% Metal GPU)"
+      },
+      "unseenHeldOut400Frames": {
+        "zeroLeakageClipsCount": 7,
+        "baseline": {
+          "silog100": 34.5391,
+          "absRel": 0.6218,
+          "rmseM": 20.8909,
+          "delta1": 0.4473,
+          "delta2": 0.6666,
+          "dispMae": 0.1075,
+          "medianScaledAbsRel": 0.334,
+          "medianScaledDelta1": 0.5611,
+          "darkAbsRel": 0.5107,
+          "darkDelta1": 0.4859
+        },
+        "p4Distilled": {
+          "silog100": 18.1078,
+          "absRel": 0.179,
+          "rmseM": 5.2308,
+          "delta1": 0.7633,
+          "delta2": 0.9498,
+          "dispMae": 0.0599,
+          "medianScaledAbsRel": 0.1373,
+          "medianScaledDelta1": 0.8142,
+          "darkAbsRel": 0.1806,
+          "darkDelta1": 0.7574
+        },
+        "improvements": {
+          "silogReductionPct": -47.6,
+          "absRelReductionPct": -71.2,
+          "rmseImprovementFactor": 3.99,
+          "delta1GainPp": 31.6,
+          "darkAbsRelReductionPct": -64.6
+        }
+      },
+      "e235DarkWallVsBayAudit": {
+        "windowSec": [
+          3.0,
+          12.0
+        ],
+        "teacherBayDisp": 0.5648,
+        "teacherWallDisp": 0.3691,
+        "teacherWallMeters": 18.14,
+        "baselineBayDisp": 0.3964,
+        "baselineWallDisp": 0.1563,
+        "baselineWallMeters": 50.73,
+        "p4BayDisp": 0.515,
+        "p4WallDisp": 0.3104,
+        "p4WallMeters": 20.94,
+        "wallPin14s": {
+          "teacherWallMeters": 13.6,
+          "baseWallMeters": 35.98,
+          "p4WallMeters": 17.81,
+          "teacherWallDisp": 0.4451,
+          "baseWallDisp": 0.1906,
+          "p4WallDisp": 0.3473
+        }
+      }
+    },
+    "pillar2_bevV3AndV31MetalRadar": {
+      "fourPillars": [
+        {
+          "id": "P1",
+          "name_en": "Minimap Road/Building Prior Fusion",
+          "name_zh": "P1 小地圖道路／建築先驗融合"
+        },
+        {
+          "id": "P2",
+          "name_en": "12-Object 2D Kalman (vx, vy) + TTC 1s Predictive DWA",
+          "name_zh": "P2 12 目標 2D Kalman 速度與 TTC 1 秒前瞻弧線"
+        },
+        {
+          "id": "P3",
+          "name_en": "Dynamic Pitch Compensation & Bayesian Log-Odds Grid",
+          "name_zh": "P3 動態俯仰角補償與貝氏 Log-Odds 累積"
+        },
+        {
+          "id": "P4",
+          "name_en": "Local DAV2 Metric Depth Drop-In Head",
+          "name_zh": "P4 本地蒸餾 DAV2 公制深度頭無縫接入"
+        }
+      ],
+      "swiftTestsPassed": "46/46",
+      "metalPureGpuMsRange": [
+        0.173,
+        0.197
+      ],
+      "metalWallMsRange": [
+        0.49,
+        0.64
+      ],
+      "live56FpsBevGpuMs": {
+        "e245P50": 0.852,
+        "e247CleanV31": 0.677
+      },
+      "openRoadFalseRedPct": 0.0,
+      "sevenCrashForensicsProgression": {
+        "v2Baseline": {
+          "meanSustainedLeadMs": 461.0,
+          "meanFirstWarnLeadMs": 1575.3,
+          "meanWarnDuty2sPct": 16.9,
+          "meanWarnDuty1sPct": 12.4,
+          "meanFrontStaticMax1p5s": 0.058
+        },
+        "v3P123Baseline": {
+          "meanSustainedLeadMs": 670.1,
+          "meanFirstWarnLeadMs": 2027.3,
+          "meanWarnDuty2sPct": 25.5,
+          "meanWarnDuty1sPct": 22.9,
+          "meanFrontStaticMax1p5s": 0.195
+        },
+        "v3All4Dav2": {
+          "meanSustainedLeadMs": 932.1,
+          "meanFirstWarnLeadMs": 2365.4,
+          "meanWarnDuty2sPct": 32.3,
+          "meanWarnDuty1sPct": 27.1,
+          "meanFrontStaticMax1p5s": 0.253
+        },
+        "sustainedLeadGainFactorAll4VsV2": 2.02
+      },
+      "e245ShadowBugCatches": [
+        {
+          "bugId": "shadow_bug_1_pause_minimap",
+          "title_en": "Pause-menu minimap boundary leak",
+          "title_zh": "暫停選單與電影鏡頭小地圖紅圈邊界洩漏",
+          "impact_en": "Injected phantom walls whenever pause menu or idle camera hid the minimap; fixed via explicit pause/minimap validity gating before takeover",
+          "impact_zh": "暫停畫面或過場隱藏小地圖時觸發虛假紅牆；上街接管前即於 Shadow 階段補齊閘門封鎖"
+        },
+        {
+          "bugId": "shadow_bug_2_egohood_centernet",
+          "title_en": "Ego-hood / pedestrian self-detection by CenterNet (ttcSec = 0)",
+          "title_zh": "自車引擎蓋／車頂遭 CenterNet 誤當近距動態車（ttcSec = 0）",
+          "impact_en": "Produced phantom zero-TTC tracks at y = 3.09m directly on ego vehicle hood; fixed in BEV V3.1 (0666ad4) with strict by >= 0.70 ego-mask exclusion",
+          "impact_zh": "在 y = 3.09m 自車引擎蓋上生成零 TTC 幽靈軌跡；於 BEV V3.1（0666ad4）以嚴格 by >= 0.70 自車遮罩清零"
+        },
+        {
+          "bugId": "shadow_bug_3_dry_sun_glare_water",
+          "title_en": "Dry sunny glass glare triggering false waterCells (17.18%)",
+          "title_zh": "晴天乾地玻璃反光與日間藍影誤觸 waterCells（17.18%）",
+          "impact_en": "Blue sky reflection on storefronts mimicked water segmentation; fixed in BEV V3.1 with glare/sky-shadow suppression and zero-race Pass 5 fix",
+          "impact_zh": "晴天商辦玻璃藍影誤觸水域語意；於 BEV V3.1 修正並一併清零 Pass 5 跨群資料競爭"
+        }
+      ]
+    },
+    "pillar3_candF3dOccupancyVoxel": {
+      "gridSpec": {
+        "gridShape": [
+          48,
+          48,
+          8
+        ],
+        "totalVoxels": 18432,
+        "fp16MemoryKB": 72.0,
+        "cellM": 0.25,
+        "dzM": 0.35,
+        "collisionHeightBandM": [
+          0.35,
+          2.1
+        ],
+        "overheadPassThroughBandM": [
+          2.1,
+          2.8
+        ],
+        "pytorchMpsFp16P50Ms": 2.966,
+        "projectedFusedMetalMs": 0.18,
+        "computeCostUsd": 0.0
+      },
+      "architectureComparisonVs3dgs": [
+        {
+          "id": "flat2DBEV_V3_Metal",
+          "name_en": "Flat 2D BEV V3 (Metal)",
+          "name_zh": "平面 2D BEV V3（Metal）",
+          "stateKB": 18.0,
+          "m4Latency": "0.173 ms GPU / 0.49–0.64 ms Wall (LIVE VERIFIED)",
+          "overheadPassThrough": "Heuristic (height-clamped elev_st)",
+          "dynamicTraffic": "Native (CenterNet + Kalman 2D)",
+          "verdict": "LIVE DEPLOYED (Baseline Winner)"
+        },
+        {
+          "id": "candF_3DVoxel_48x48x8_Metal",
+          "name_en": "Cand F Local 3D Occupancy Voxel (48x48x8)",
+          "name_zh": "Cand F 局部 3D 佔用體素（48x48x8）",
+          "stateKB": 72.0,
+          "m4Latency": "~0.18–0.28 ms fused Metal (PyTorch MPS multi-op P50=2.97 ms)",
+          "overheadPassThrough": "Native 3D (bins 6..7 >2.1m auto-separated from bins 1..5!)",
+          "dynamicTraffic": "Native 3D dual-layer (tau=0.65s + P4 fallback + Kalman 2D)",
+          "verdict": "STRONG NEXT-GEN UPGRADE (<0.3 ms Metal, zero atomics!)"
+        },
+        {
+          "id": "realtimeTSDFMesh_MarchingCubes",
+          "name_en": "Real-Time TSDF Mesh (Marching Cubes)",
+          "name_zh": "即時 TSDF 網格（Marching Cubes）",
+          "stateKB": 4096.0,
+          "m4Latency": "3.5–12.0 ms/frame (dynamic triangle extraction + CPU/GPU sync)",
+          "overheadPassThrough": "Requires extra post-mesh slicing",
+          "dynamicTraffic": "Poor (smears moving cars into mesh surfaces)",
+          "verdict": "REJECT (15-50x slower, zero DWA benefit over direct voxels)"
+        },
+        {
+          "id": "online3DGS_MonoGS_SplaTAM",
+          "name_en": "Online 3DGS (MonoGS / SplaTAM)",
+          "name_zh": "線上 3DGS（MonoGS / SplaTAM）",
+          "stateKB": 25600.0,
+          "m4Latency": "25.0–60.0+ ms/frame (iterative backprop optimization per frame!)",
+          "overheadPassThrough": "Yes (full 3D), but 50K-200K Gaussians",
+          "dynamicTraffic": "Breaks without 4D deformation fields; collapses at 0-motion!",
+          "verdict": "REJECT for 60Hz live control (cannot meet 16ms frame budget)"
+        }
+      ],
+      "zeroLeakageEvalProtocol": {
+        "tuningClips": 11,
+        "unseenTestClips": 12,
+        "unseenSmoothClips": 6,
+        "unseenCrashClips": 6,
+        "hyperparamsFrozenBeforeTest": true
+      },
+      "unseen12ClipSummary": {
+        "v3_2d": {
+          "smoothOpenRoadFrames": 2107,
+          "smoothFalseRedFrames": 30,
+          "smoothFalseAllArcBlockFrames": 225,
+          "smoothFalseCmdBrakeFrames": 269,
+          "smoothFalseL5Triggers": 0,
+          "smoothCleanlinessPct": 98.58,
+          "smoothNoAllBlockPct": 89.32,
+          "smoothCmdCleanPct": 87.23,
+          "allSmoothVideosPass99": false,
+          "frontCrashPreImpactExplained": [
+            4,
+            6
+          ],
+          "frontCrashPreImpactPct": 66.67,
+          "frontCrashTotalExplained": [
+            4,
+            6
+          ],
+          "frontCrashTotalPct": 66.67,
+          "frontCrashMeanSustainedLeadMs": 1105.5,
+          "frontCrashMeanLast1sDutyPct": 48.4,
+          "passesVic99DualGate": false
+        },
+        "candF_3dVoxel": {
+          "smoothOpenRoadFrames": 2064,
+          "smoothFalseRedFrames": 4,
+          "smoothFalseAllArcBlockFrames": 6,
+          "smoothFalseCmdBrakeFrames": 16,
+          "smoothFalseL5Triggers": 0,
+          "smoothCleanlinessPct": 99.81,
+          "smoothNoAllBlockPct": 99.71,
+          "smoothCmdCleanPct": 99.22,
+          "allSmoothVideosPass99": false,
+          "frontCrashPreImpactExplained": [
+            5,
+            6
+          ],
+          "frontCrashPreImpactPct": 83.33,
+          "frontCrashTotalExplained": [
+            5,
+            6
+          ],
+          "frontCrashTotalPct": 83.33,
+          "frontCrashMeanSustainedLeadMs": 1883.3,
+          "frontCrashMeanLast1sDutyPct": 71.0,
+          "passesVic99DualGate": false
+        },
+        "deltas": {
+          "staticCleanlinessPp": 1.23,
+          "noAllArcBlockPp": 10.39,
+          "noAllArcBlockErrorReductionPct": -97.3,
+          "falseCmdBrakeBeforePct": 12.77,
+          "falseCmdBrakeAfterPct": 0.78,
+          "crashSustainedLeadGainMs": 777.8,
+          "crashSustainedLeadFactor": 1.7
+        }
+      },
+      "unseen12ClipPerClipResults": [
+        {
+          "clipId": "test_smooth_01_e239_night_dual_90deg",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen GOLD #210 clean V4.1 Hybrid 2.5 nighttime driving executing dual 90-degree right turns onto I-97 avenue (r2=0.19-0.43, l2=0.00, cr<=0.11).",
+          "v3_2d": {
+            "openRoadFrames": 496,
+            "smoothCleanlinessPct": 96.77,
+            "smoothNoAllBlockPct": 75.81,
+            "falseCmdBrakeFrames": 150,
+            "falseCmdBrakePct": 30.24,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 499,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 0,
+            "falseCmdBrakePct": 0.0,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 7.2,
+            "pass99Gate": true
+          }
+        },
+        {
+          "clipId": "test_smooth_02_e237_day_boulevard",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen GOLD #209 sunlit daytime wide boulevard curve passing a scooter under 1-star red/blue minimap flashing (avgSpd=0.21, cr<=0.17).",
+          "v3_2d": {
+            "openRoadFrames": 404,
+            "smoothCleanlinessPct": 98.02,
+            "smoothNoAllBlockPct": 98.02,
+            "falseCmdBrakeFrames": 16,
+            "falseCmdBrakePct": 3.96,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 404,
+            "smoothCleanlinessPct": 99.01,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 8,
+            "falseCmdBrakePct": 1.98,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0,
+            "pass99Gate": true
+          }
+        },
+        {
+          "clipId": "test_smooth_03_e224_sunset_downtown",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen golden-hour sunset downtown avenue cruise passing roadside parked box trucks & oncoming cars with long shadows (steady forward sp=0.07-0.14).",
+          "v3_2d": {
+            "openRoadFrames": 309,
+            "smoothCleanlinessPct": 98.06,
+            "smoothNoAllBlockPct": 98.06,
+            "falseCmdBrakeFrames": 6,
+            "falseCmdBrakePct": 1.94,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 311,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 0,
+            "falseCmdBrakePct": 0.0,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.4,
+            "pass99Gate": true
+          }
+        },
+        {
+          "clipId": "test_smooth_04_e213_day_drawbridge",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen sunlit daytime crossing of West Royal elevated drawbridge with textured blue metal deck and close jersey barriers (r2=0.37-0.68, l2=0.00, cr<=0.17).",
+          "v3_2d": {
+            "openRoadFrames": 164,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 0,
+            "falseCmdBrakePct": 0.0,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 164,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 0,
+            "falseCmdBrakePct": 0.0,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0,
+            "pass99Gate": true
+          }
+        },
+        {
+          "clipId": "test_smooth_05_e210_night_cone_turn",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen nighttime sharp left turn cleanly threading past roadside orange construction cones under 1-star strobe (r2=0.28-0.39, cr<=0.17).",
+          "v3_2d": {
+            "openRoadFrames": 264,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 99.24,
+            "falseCmdBrakeFrames": 2,
+            "falseCmdBrakePct": 0.76,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 263,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 100.0,
+            "falseCmdBrakeFrames": 0,
+            "falseCmdBrakePct": 0.0,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 1.9,
+            "pass99Gate": true
+          }
+        },
+        {
+          "clipId": "test_smooth_06_e186_night_interchange",
+          "split": "test",
+          "clipType": "smooth",
+          "groundTruthCause": "Unseen nighttime high-speed curved elevated highway interchange exit ramp (r2=0.16-0.52, l2=0.00, cr<=0.18).",
+          "v3_2d": {
+            "openRoadFrames": 470,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 81.06,
+            "falseCmdBrakeFrames": 95,
+            "falseCmdBrakePct": 20.21,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 423,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 98.58,
+            "falseCmdBrakeFrames": 8,
+            "falseCmdBrakePct": 1.89,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 64.1,
+            "pass99Gate": false
+          }
+        },
+        {
+          "clipId": "test_crash_01_e237_underpass_pillar",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "In dark highway underpass, car drove straight (r2=0.42, l2=0.00) into massive cylindrical concrete bridge pillar & wire cage until ego_stuck_rev fired at t=9.0s.",
+          "v3_2d": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2967,
+            "sustainedWarnLeadMs": 2967,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2967,
+            "sustainedWarnLeadMs": 2967,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 551.0
+          }
+        },
+        {
+          "clipId": "test_crash_02_e235_alley_truck_squeeze",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "In narrow dark Pay 'n' Spray alley, car drove forward (r2=0.32, l2=0.00) into parked Cherry Popper box truck & concrete wall corner (cr=0.30@16.5s).",
+          "v3_2d": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 1167,
+            "sustainedWarnLeadMs": 300,
+            "warnDutyLast1sPct": 32.3,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2700,
+            "sustainedWarnLeadMs": 2700,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 601.4
+          }
+        },
+        {
+          "clipId": "test_crash_03_e234_39ft_police_tbone",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "39 ft from Pay 'n' Spray bay, SUV pushed r2=0.32-0.42 against parked car in front while 2-star police cruiser #336 boxed & T-boned right flank (cr=0.75@11.5s, ego_stuck_rev@12.0s).",
+          "v3_2d": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 3000,
+            "sustainedWarnLeadMs": 633,
+            "warnDutyLast1sPct": 58.1,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 633,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 25.8,
+            "meanOverheadCells": 33.3
+          }
+        },
+        {
+          "clipId": "test_crash_04_e232_scaffolding_barrels",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "At 0.12 mi from bay, car accelerated forward (r2=0.38-0.43, sp=0.21->0.10, fl=0.014->0.002) straight into sidewalk trash bin & black building wall beside oncoming SUV until ego_stuck_rev fired at t=13.0s.",
+          "v3_2d": {
+            "explainedPreImpact": false,
+            "firstWarnLeadMs": 0,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 0.0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": false,
+            "firstWarnLeadMs": 0,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 0.0,
+            "meanOverheadCells": 27.0
+          }
+        },
+        {
+          "clipId": "test_crash_05_e231_90deg_barricade",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "Overshot 90-degree corner straight into BRAWLS wooden construction barricade & storefront wall (r2=0.31, fl 0.008->0.002, cr=0.17@11.5s, ego_stuck_rev@16.0s).",
+          "v3_2d": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2733,
+            "sustainedWarnLeadMs": 2733,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2700,
+            "sustainedWarnLeadMs": 2700,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 149.1
+          }
+        },
+        {
+          "clipId": "test_crash_06_e234_yellow_ped_sign",
+          "split": "test",
+          "clipType": "crash",
+          "groundTruthCause": "Close-range yellow pedestrian crossing sign pole directly in front of bumper/camera (r2=0.17, cr=0.28@2.5s, pProx=0.81 causing 45s static freeze).",
+          "v3_2d": {
+            "explainedPreImpact": false,
+            "firstWarnLeadMs": 0,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 0.0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 2933,
+            "sustainedWarnLeadMs": 2933,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 39.6
+          }
+        }
+      ],
+      "tuningSplitHighlights": [
+        {
+          "clipId": "tune_smooth_04_sell4_night_van",
+          "split": "tuning",
+          "clipType": "smooth",
+          "groundTruthCause": "Clean nighttime downtown corridor driving (r2>0, l2=0, cr<=0.01) with elevated box-van camera pitch.",
+          "v3_2d": {
+            "openRoadFrames": 223,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 98.65,
+            "falseCmdBrakeFrames": 3,
+            "falseCmdBrakePct": 1.35,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "openRoadFrames": 221,
+            "smoothCleanlinessPct": 100.0,
+            "smoothNoAllBlockPct": 81.0,
+            "falseCmdBrakeFrames": 80,
+            "falseCmdBrakePct": 36.2,
+            "falseL5Triggers": 0,
+            "meanOverheadCells": 95.9,
+            "pass99Gate": false
+          }
+        },
+        {
+          "clipId": "tune_crash_02_e241_indoor_garage_l1",
+          "split": "tuning",
+          "clipType": "crash",
+          "groundTruthCause": "Inside dark Level 1 parking structure, ego SUV wedged front-left nose into parked white SUV next to concrete column while V2 flickered bevFwd=5.5m.",
+          "v3_2d": {
+            "explainedPreImpact": false,
+            "firstWarnLeadMs": 0,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 0.0,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 3000,
+            "sustainedWarnLeadMs": 3000,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 444.0
+          }
+        },
+        {
+          "clipId": "tune_crash_06_e235_dark_wall_bay_miss",
+          "split": "tuning",
+          "clipType": "crash",
+          "groundTruthCause": "After 0-star stealth release at 35 ft, car drove straight (r2=0.47, sp 0.12->0.00, fl 0.011->0.002, cr=0.30@9s) into dark concrete wall 2m right of glowing Pay 'n' Spray bay until ego_stuck_rev fired at t=13.0s (classic DPT depth inversion).",
+          "v3_2d": {
+            "explainedPreImpact": false,
+            "firstWarnLeadMs": 3000,
+            "sustainedWarnLeadMs": 0,
+            "warnDutyLast1sPct": 6.5,
+            "meanOverheadCells": 0.0
+          },
+          "candF_3dVoxel": {
+            "explainedPreImpact": true,
+            "firstWarnLeadMs": 3000,
+            "sustainedWarnLeadMs": 3000,
+            "warnDutyLast1sPct": 100.0,
+            "meanOverheadCells": 269.7
+          }
+        }
+      ],
+      "honestMissesAndRemainingWork": [
+        {
+          "id": "miss_e232_trash_bin_dark_wall",
+          "clipId": "test_crash_04_e232_scaffolding_barrels",
+          "title_en": "Honest miss (5/6 unseen crashes): E232 low sidewalk trash bin & black wall corner",
+          "title_zh": "誠實漏報（未見碰撞 5/6）：E232 低矮路邊垃圾桶與黑牆死角",
+          "detail_en": "Cand F gave 0 ms pre-impact warning on E232 where the vehicle accelerated at 0.12 mi from Pay 'n' Spray straight into a low sidewalk trash bin and dark building corner beside an oncoming SUV.",
+          "detail_zh": "在距噴漆店 0.12 英里處車輛直撞路邊垃圾桶與黑色建築牆角時，Cand F 預警為 0 ms，顯示低矮低對比路緣物仍需細調或更強局部語意。"
+        },
+        {
+          "id": "edge_e186_night_interchange",
+          "clipId": "test_smooth_06_e186_night_interchange",
+          "title_en": "Single-clip 98.58% no-full-block (-0.42 pp shy of strict 99.0% per-clip gate)",
+          "title_zh": "單片未達嚴格 99% 硬門檻：E186 夜間交流道零全阻擋率 98.58%（差 0.42 個百分點）",
+          "detail_en": "Although overall unseen smoothness reached 99.81% clean / 99.71% no-full-block and 0.78% false brake, E186 night interchange hit 98.58% no-full-block (0.42 pp below Vic's strict per-video >=99% takeover bar), keeping Cand F in pre-deployment validation.",
+          "detail_zh": "儘管整體未見順開靜態純淨達 99.81%、零全阻擋 99.71%、誤煞僅 0.78%，但單片 E186 夜間交流道零全阻擋為 98.58%（距每支皆須 >=99% 的硬閘門差 0.42%），因此嚴格遵守紀律暫不接管實車。"
+        },
+        {
+          "id": "redteam_3_port_items",
+          "clipId": "tune_smooth_04_sell4_night_van",
+          "title_en": "Red-team 3 pre-Metal port fixes (elevated box-van SELL #4 & ego-mask sync)",
+          "title_zh": "紅隊獨立審計標註移植前 3 項修補（高車身箱型車 SELL #4 與自車遮罩對齊）",
+          "detail_en": "Red-team audit verified zero test leakage and 100% pre-impact 3D detection, while flagging elevated box-van pitch leakage on tuning clip SELL #4 (81.0% no-full-block) and requiring strict by >= 0.70 ego-mask alignment before Metal shader deployment.",
+          "detail_zh": "紅隊獨立審計確認零洩漏與純 3D 偵測真實性，同時指出高視角箱型車（調參集 SELL #4 零全阻擋 81.0%）體素滲漏，須在移植 Metal 前同步套用 0666ad4 嚴格 by >= 0.70 自車遮罩。"
+        }
+      ]
+    }
+  },
+  "sectionE_humanInsightsAndEngineeringDecisions": {
+    "summary_en": "Every major architectural pivot across V4.0, V4.1, V5.0, and 3D Occupancy Voxels was anchored by explicit human falsifiability criteria and compute/safety gates rather than blind scaling.",
+    "summary_zh": "橫跨 V4.0、V4.1、V5.0 與 3D 佔用體素的每次關鍵轉折，皆由人類研究者定下的可證偽實驗設計、算力停損紀律與安全閘門所驅動，而非盲目堆疊參數。",
+    "decisions": [
+      {
+        "id": "decision_1_same_target_cross_dream",
+        "title_en": "Same-Target f_T Cross-Dream Matrix",
+        "title_zh": "同目標幀 f_T 交叉夢境比較法",
+        "trigger_en": "Standard side-by-side rollout strips often compare different timestamps or conflate single-step encoder blur with multi-step autoregressive compounding drift.",
+        "trigger_zh": "傳統自迴歸展示常比較不同時間戳，將單步重建誤差與多步誤差累積混為一談。",
+        "humanIntervention_en": "Vic insisted on pinning the exact same future target frame f_T across Real Ground Truth, 1f-TF, 2f-AR, 5f-AR, and 10f-AR so every pairwise cell directly isolates compounding drift.",
+        "humanIntervention_zh": "Vic 要求將真實目標幀 f_T 鎖死在完全相同時間點，橫向並列 Real、1f-TF、2f-AR、5f-AR、10f-AR 五欄建立 5×5 矩陣，直接把單步底噪與多步純漂移切開。",
+        "empiricalOutcome_en": "Quantitatively separated single-step latent error (0.0990 L1, 25.26 dB) from 10-step pure autoregressive drift (0.2606 L1, DriftRatio_10 = 2.6323) and confirmed ~12x opposite-command counterfactual divergence across 128 unseen sequences.",
+        "empiricalOutcome_zh": "在 128 段未見序列精準量化出單步誤差（L1 0.0990 / 25.26 dB）與 10 步純漂移（L1 0.2606 / DriftRatio_10 = 2.6323），並證明相反指令發散率達 ~12 倍。"
+      },
+      {
+        "id": "decision_2_hard_halt_save_compute",
+        "title_en": "Hard Go/No-Go Gate Discipline (HALT_SAVE_COMPUTE)",
+        "title_zh": "鐵血停損閘門紀律（HALT_SAVE_COMPUTE）",
+        "trigger_en": "V-JEPA 2 ViT-L is a prestigious frontier video model and already passed illumination constancy (5/5 categories) and the 22 dB floor.",
+        "trigger_zh": "V-JEPA 2 ViT-L 是最受矚目的前沿影片世界模型，且已通過光照恆常性 5/5 完勝與 22 dB 底線。",
+        "humanIntervention_en": "Enforced pre-registered 3-gate acceptance rules before touching Stage 3 World Model training: failing Gate 1 (+5f flow EPE) alongside -6.35 dB PSNR and 1.54x Depth MAE triggered immediate HALT_SAVE_COMPUTE and VM termination.",
+        "humanIntervention_zh": "堅持事先鎖定的三道硬閘門：Gate 1（+5f 預測光流）落敗且伴隨 -6.35 dB PSNR 與 1.54 倍深度退步時，拒絕沉沒成本偏誤，直接宣告 HALT_SAVE_COMPUTE 並關機回 USD 0/hr。",
+        "empiricalOutcome_en": "Saved hours of wasted cloud L4 training on a 1.94x heavier blurred backbone, redirecting effort to USD 0.00 local DAV2 metric depth distillation that cut dark depth error by -64.6% with 0.0e+00 z_wm drift.",
+        "empiricalOutcome_zh": "省下數小時無謂雲端 L4 算力，轉向本地 USD 0.00 的 DAV2 公制深度蒸餾，一舉將暗處深度誤差砍掉 -64.6% 且維持 V4.1 零重訓相容。"
+      },
+      {
+        "id": "decision_3_shadow_first_99_gate",
+        "title_en": "Shadow-First Rollout & Strict >= 99% Per-Clip Gate",
+        "title_zh": "純 Shadow 先行與每片 >= 99% 零誤煞硬門檻",
+        "trigger_en": "BEV V3 All-4-Pillars doubled crash warning lead time (461 ms -> 932 ms) offline, tempting immediate live steering/braking takeover.",
+        "trigger_zh": "離線法醫顯示 BEV V3 全 4 柱將撞前預警翻倍（461 ms → 932 ms），誘惑團隊立刻接管實車方向盤與煞車。",
+        "humanIntervention_en": "Vic mandated a hard >= 99% per-clip smoothness gate before allowing any control intervention, deploying BEV V3 strictly in 100% Shadow telemetry mode during E245.",
+        "humanIntervention_zh": "Vic 定下「每一支順開影片皆須 >= 99% 正確才能上街接管」的鐵律，要求 E245 先以 100% 純 Shadow 模式實機錄影驗證，嚴禁干預油門與方向盤。",
+        "empiricalOutcome_en": "Caught 3 control-breaking live perception bugs (pause minimap leak, ego-hood CenterNet ttcSec=0, dry sunny glass glare waterCells 17.18%) at zero crash cost, producing clean BEV V3.1 (0666ad4) deployed smoothly in E247.",
+        "empiricalOutcome_zh": "以零車禍代價在 E245 實機一口氣抓出 3 顆上街必誤煞的真實 Bug，促成乾淨版 BEV V3.1（0666ad4）在 E247 穩定 56 FPS / 0.677 ms 運作。"
+      },
+      {
+        "id": "decision_4_tesla_3d_voxel_pivot",
+        "title_en": "Tesla-Style Local 3D Occupancy Voxel Pivot over Online 3DGS",
+        "title_zh": "棄 3DGS／網格、轉向 Tesla 式局部 3D 佔用體素",
+        "trigger_en": "Flat 2D BEV conflated overhead garage ceilings and overpasses with ground obstacles, raising the question of adopting 3D Gaussian Splatting (3DGS) or TSDF meshes.",
+        "trigger_zh": "平面 2D BEV 無法區分立體停車場天花板／高架橋與地面障礙物，引發是否導入 3DGS 或 TSDF 網格的討論。",
+        "humanIntervention_en": "Analyzed 60Hz real-time physics constraints on Apple M4: online 3DGS (25-60 ms/frame) collapses at zero ego-motion and smears dynamic traffic, whereas a Tesla-style egocentric 48x48x8 3D Occupancy Voxel grid fits in 72 KB FP16 and executes in <0.3 ms Metal.",
+        "humanIntervention_zh": "從 60Hz 實控物理約束出發：線上 3DGS 需 25–60 ms 且靜止崩潰、動態車拖影；轉採 Tesla 式自車中心 48×48×8 3D 佔用體素僅佔 72 KB FP16、預計 <0.3 ms Metal 即可物理分離 >2.1m 天花板與 0.35–2.10m 車身障礙。",
+        "empiricalOutcome_en": "On 12 unseen zero-leak clips, cut command-arc false brakes from 12.77% -> 0.78%, cut full-block false locks by -97.3% (89.32% -> 99.71%), and lifted crash warning lead time 1.70x (1,105.5 ms -> 1,883.3 ms), while transparently exposing the E232 miss and E186 98.58% gap.",
+        "empiricalOutcome_zh": "在 12 支未見零洩漏實戰片中，指令弧誤煞由 12.77% 驟降至 0.78%、零全阻擋誤鎖誤差狂降 -97.3%（89.32% → 99.71%）、撞前持續預警拉長 1.70 倍（1,105.5 → 1,883.3 ms），並誠實標出 E232 漏報與 E186 98.58% 待修項目。"
+      },
+      {
+        "id": "decision_5_inland_s_tier_save_slots",
+        "title_en": "Controlled Environment Hygiene & Dec 28 S-Tier Inland Save Slots",
+        "title_zh": "基準環境純化與 12/28 內陸 S 級存檔槽",
+        "trigger_en": "Legacy Slot 2 spawned near a coastal bay, injecting 380-459s water-swimming noise into V4.1 driving benchmarks (E236) and obscuring true driving gains.",
+        "trigger_zh": "舊版 Slot 2 重生點緊鄰海灣，導致 E236 等場次耗去 380–459 秒落水游泳，嚴重干擾 V4.1 駕駛演進基準。",
+        "humanIntervention_en": "First audited read-only AI Slots 3-6 to discover inland Slot 6 (water=0/0/0), then paused E246 so Vic manually recorded five pristine 12/28 inland multi-lane boulevard save slots (Slots 2-6) flanked by dual Pay 'n' Sprays and zero coastal traps.",
+        "humanIntervention_zh": "先唯讀巡檢鎖定遠離海邊的 Slot 6，隨後暫停 E246 由 Vic 親手錄製五組 12/28 純內陸多線道平面停車場 S 級存檔（Slot 2–6，零水域、雙噴漆店鄰近、現場多台豪車）。",
+        "empiricalOutcome_en": "Immediately unlocked E247's zero-dead-time 10.1-minute opening (S = +12,801.59, U_eff = 75.1%, all 6 dead-time buckets = 0.0s, 0 crashes), isolating true closed-loop policy performance.",
+        "empiricalOutcome_zh": "立刻在 E247 開局 10.1 分鐘交出六項死區全 0.0s、U_eff = 75.1%、S = +12,801.59、0 碰撞的純淨基準成績。"
+      }
+    ]
+  }
+}

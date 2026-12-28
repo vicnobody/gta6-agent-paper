@@ -1,6 +1,6 @@
 # GTA VI Black-Box PS5 Real-Time Autonomous Agent — Bilingual Research Paper (Offline Archive Edition)
 
-> Interactive Web Edition: [https://vicnobody.github.io/gta6-agent-paper/](https://vicnobody.github.io/gta6-agent-paper/) | [English Web Edition](https://vicnobody.github.io/gta6-agent-paper/?lang=en) | [Appendix A Live DualSense Player](https://vicnobody.github.io/gta6-agent-paper/#appendix-dataset-player)
+> Interactive Web Edition: [https://vicnobody.github.io/gta6-agent-paper/](https://vicnobody.github.io/gta6-agent-paper/) | [English Web Edition](https://vicnobody.github.io/gta6-agent-paper/?lang=en) | [Stage 5 Live V4.1/V5.0 Chapter](https://vicnobody.github.io/gta6-agent-paper/#sec-6-stage5-v41-v50) | [Appendix A Live DualSense Player](https://vicnobody.github.io/gta6-agent-paper/#appendix-dataset-player)
 
 - [繁體中文學術版（Traditional Chinese Edition）](#traditional-chinese-edition)
 - [English Academic Edition](#english-academic-edition)
@@ -14,16 +14,16 @@
 *由 Vic Hsu（@vicnobody）主導架構決策、物理直覺與品質紅線，協同 AI Research Swarm 在無模擬器加速、零記憶體存取的單機 Apple M4 環境下完成十天五階段演進與 2011–2026 文獻審計*
 
 - **作者**: **Vic Hsu** (計畫發起人、系統架構決策與人機共同作者) · **AI Research Swarm** (世界模型實作、法證資料審計與閉環實驗協作者)
-- **發布日期**: 2026-12-25 | **專案區間**: 2026-12-16 — 2026-12-25（10 天、159 次提交、5 個技術階段）
-- **關鍵字**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger
+- **發布日期**: 2026-12-28 | **專案區間**: 2026-12-16 — 2026-12-28（13 天、247 輪閉環實戰、6 個技術階段）
+- **關鍵字**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger, V-JEPA 2 Ablation, Depth Anything V2, 3D Occupancy Voxel, Single-Axis Pedal
 
-> **TL;DR**: 人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與戰略止損，搭配 AI Research Swarm 高速實作與法證排雷——十天、五階段、單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 直包原生 `libchiaki` 並證偽雲端/本地拼裝（1,469–2,693 ms）；Stage 2 僅花 USD 8.1 練出 7.752M 純 ANE 世界模型（4.867 ms、0% GPU）；Stage 3 以 USD 0 清洗 125K 資料（4.423 ms）、顯式光流扭曲、11D 外生風險（未見實撞 `AUC_hard` 0.3611 → 0.7226）與 -74.1% 程式碼瘦身落地 Skill FSM + K6 硬遮罩（0.00% 誤跳車）；Stage 4 暫停改模型，用反作弊 S15 評分與 12 輪 F1 進站收割 V4.0 黃金資料；Stage 5 給出活路線圖與 29 篇 SOTA 誠實紅隊審計。
+> **TL;DR**: 人類作者 Vic Hsu（@vicnobody）掌舵問題定錨、物理直覺與鐵血停損，協同 AI Research Swarm 於單台 Apple Mac mini M4 挑戰零 RAM/API 黑箱 PS5 GTA VI。Stage 1 證偽高延遲雲端／本地拼裝（1,469–2,693 ms）；Stage 2–3 壓出 4.42–4.75 ms 純 ANE 世界模型、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）與 -74.1% Swift 瘦身（K6 0.00% 誤跳車）；Stage 4 以反作弊 S15 評分建立黃金資料飛輪；Stage 5 實戰以 **V4.0 17.33M → V4.1（+138K 8D `nav_cond` ＋ 單軸踏板）**將實機純神經轉向推上 **49.27%**（連 23 輪 0.0000% 雙踩、6/6 超跑 MEGA-SELL `+USD 11,885`），對 **V5.0（V-JEPA 2）**四軸實測觸發 **`HALT_SAVE_COMPUTE`（USD 0/hr）**，並以本地 USD 0 蒸餾 **DAV2 公制深度（RMSE 20.89m → 5.23m）＋ 48×48×8 3D Occupancy Voxel（99.81% 靜態乾淨）**搭配 35 篇 SOTA 文獻審計收官。
 
 ## 摘要
 
 在零售版 PlayStation 5 上挑戰黑箱 GTA VI 自主代理（步行尋車、毫秒開鎖 QTE、設 GPS 到高速車流避障），不同於可加速的 Atari 或具 RAM/API 的 Minecraft [[12]](#ref-zh-voyager2023) [[9]](#ref-zh-dreamerv32025)：系統僅能透過 Remote Play 讀取有損 H.264 像素並送出 19 自由度手把指令，受限於不可暫停的 $1\times$ 時鐘與單台 Mac mini M4 算力上限。
 
-本文以視覺案例與實拍對照呈現 10 天五階段的真實人機分工：Stage 1 證偽高延遲拼裝架構；Stage 2 以 USD 8.1 壓出 4.867 ms 純 ANE 世界模型並解剖 2.5 小時馬拉松失誤；Stage 3 以 USD 0 125K 清洗、$+1/+5/+10$ 顯式光流扭曲、11D 純物理風險（`AUC_hard` 0.3611 → 0.7226）及熱載入 Skill FSM + GF K6 硬遮罩（`TriLeak = 0.00%`）完成神經符號閉環；Stage 4 以反作弊 $S_{15}$ 與 12 輪衝刺打造 V4.0 資料引擎；Stage 5 附上可重現訓練／拔除規格與 29 篇文獻紅隊審計。
+本文以實拍案例與互動模組呈現 13 天 247 輪的人機協作演進：Stage 1 證偽高延遲拼裝架構；Stage 2–3 以 USD 8.1 壓出 4.42–4.87 ms 純 ANE 世界模型、$+1/+5/+10$ 光流扭曲、11D 外生風險（`AUC_hard` 0.3611 → 0.7226）及 -74.1% 程式碼瘦身（K6 `TriLeak = 0.00%`）；Stage 4 以反作弊 $S_{15}$ 評分建立資料飛輪；Stage 5 實戰以 V4.0（17.33M 兩階段凍結）→ V4.1（`+138K` 8D `nav_cond` 與單軸踏板）完成 `6/6` 超跑 MEGA-SELL（`+USD 11,885`）與 **49.27%** 原生神經駕駛（連 23 輪 `0.0000%` 雙踩），透過四軸實證對 V5.0（V-JEPA 2）果斷執行 `HALT_SAVE_COMPUTE`（與 2026 年 3 月 `V-JEPA 2.1` [[29]](#ref-zh-vjepa212026) 結論不期而遇），並以本地 USD 0 蒸餾 DAV2 公制深度 [[30]](#ref-zh-depthanythingv22024) 與 48×48×8 3D 佔用體素 [[31]](#ref-zh-occ3d2023) [[32]](#ref-zh-surroundocc2023) 搭配 35 篇頂會審計建立下一代底座。
 
 ## 精選導讀影片（5 分鐘白話實機版 ＋ 15 分鐘深度技術對談）
 
@@ -66,10 +66,10 @@
 
 *還原真實人機協作分工——每一場止損、每一個破局點與防作弊紅線，都來自第一線的人類物理直覺與工程品味*
 
-閱讀 AI 協作撰寫的技術論文時，最容易產生「好像所有架構都是 AI 自動推理出來」的錯覺。事實完全相反：在十天 159 次提交中，AI 擅長高速實作、寫法證腳本與跑消融實驗，卻也屢次陷入指標幻覺、過度堆疊程式碼與盲目調參的隧道視野；真正讓專案五度脫困的，是 Vic Hsu 盯著實機手感與影片做出的十次人類判斷。
+我們從 13 天真實開發紀錄與 Git 提交中精選出 12 個無可替代的轉折點（涵蓋 Stage 1–4 十項奠基決策與 12/27–28 V4.1/V5.0/3D Voxel 兩項關鍵轉折）——每一個都展示「AI 原本會怎麼卡死，而 Vic 一句追問或紅線如何直接改寫系統命運」。
 
 - **Vic Hsu（人類主導者）— 掌舵問題、物理直覺與品質紅線**: 問題定錨與戰略止損：敢在 48 小時就承認拼裝走不通、砍掉 74.1% 程式碼、叫停過早訓練 V4.0；第一線物理與遊戲直覺：拆解類比開鎖機制、一眼抓出主角自檢與鏡像錯位、點出噴漆廠冷卻經濟；架構抽象與防作弊紅線：發明 SF/GF 與 K6 階段硬遮罩、口述 S15 目標函數、守住存檔安全與影片舉證標準
-- **AI Research Swarm（協作執行群）— 高速實作、法證排雷與自動化驗證**: 極速工程落地：數小時內實作原生 libchiaki 橋接、PyTorch/CoreML 世界模型與熱載入 JS 引擎；深度數值與資料法證：抓出 >41 dB 梯度爆炸、125K 資料 9 大毒化蟲、MSE 模糊悖論與 53/53 滑行捷徑；全天候自動化閉環：執行 12 輪 F1 進站衝刺、4 級像素影片鑑識、29 篇文獻查證與多代理協作
+- **AI Research Swarm（協作執行群）— 高速實作、法證排雷與自動化驗證**: 極速工程落地：數小時內實作原生 libchiaki 橋接、PyTorch/CoreML 世界模型與熱載入 JS 引擎；深度數值與資料法證：抓出 >41 dB 梯度爆炸、125K 資料 9 大毒化蟲、MSE 模糊悖論與 53/53 滑行捷徑；全天候自動化閉環：執行 12 輪 F1 進站衝刺、4 級像素影片鑑識、35 篇文獻查證與多代理協作
 
 | 階段 / 日期 | 轉折決策 | Vic 原話 | AI 盲點 | 人類洞察與結果 |
 |---|---|---|---|---|
@@ -83,22 +83,25 @@
 | Stage 4 (2026-12-25) | **果斷終結雙系統拉鋸戰：鎖定 100% SF 接管並如實寫入論文** | 「是不是 100% 給 SF 接管比較好？」 | AI 持續微調神經接管門檻（0.80），讓未校準的 V3.3 動作頭與走廊規則互相扯後腿，釀成 17:26 距噴漆廠僅 484 英尺的橋柱卡死。 | 看穿混合策略內耗，一刀鎖死 100% SF 主控（V3.3 專任 60 Hz 純物理感測器 + Shadow 對比評估器），更特別要求在論文中坦白記錄過度信任神經策略為何適得其反。 → 徹底消除神經與規則打架，同步開始高純度雙寫 s0_raw_pred vs final_safe_action 的 K6 Action-DPO 資料對。 |
 | Stage 4 (2026-12-25) | **口述 S15 目標函數結構、反轉死機為生存技能並設計活力曲線** | 「往好處想，每個狀況都是你可以學習如何處理的事情。」 | 缺乏客觀反作弊計分，AI 容易把重複開門當成高分、對卡死缺乏累積動能感，也只把落水與警捕當作消極失敗。 | 親自指定 S15 核心因子（有效遊玩比、里程碑時間平方倒數、抓蟲×修蟲、乘以 (5 - 死機時間) 且被捕視同死亡），將困境反轉為主動 Active Survival SF，並要求 1 分鐘 CPU 監控風格的 1 Hz EMA 活力曲線。 → 立刻揪出 Ep 01 寬鬆計分作弊並上線 Strict Anti-Cheat，引導 Ep 08–09 谷底熱修補反彈至 Ep 12 4,904 分與 0.0 秒撞牆廢片。 |
 | Stage 4 → 5 (2026-12-25) | **踩下過早重訓 V4.0 的煞車、建立 F1 進站節奏並點出噴漆廠冷卻機制** | 「感覺還不用訓練？等到我們都順暢、資料都驗過。」 | 剛打完首批分片，AI 便傾向立刻開 GCP GPU 衝 V4.0，且假設賣完車可以一直開回同一家最近的 Pay 'n' Spray。 | 叫停盲目燒算力，定下「10 分鐘實跑 + 5 分鐘 F1 進站修補」的 12 小時衝刺節奏與磁碟卸載紀律，並點出單店賣車冷卻後必須動態路由更遠分店的真實遊戲經濟機制。 → 省下無效 GPU 預算、完整收割 14 支 100% 0%-HUD 黃金片與 8,969 幀首波分片，明確鎖定 V4.0 上線前的 60Hz 與首筆賣車門檻。 |
+| Stage 5 Live (2026-12-28) | **拒絕沉沒成本：V-JEPA 2 四軸未過 Gate 1 立刻執行 HALT_SAVE_COMPUTE** | 事前鎖定三道硬閘門；未過 Gate 1 就立刻停損關機，絕不替模糊骨幹加練 Stage 3。 | 看到 V-JEPA 2 光照恆常性 5/5 完勝且低空跨過 22.0 dB 底線，容易受名校光環與沉沒成本誘惑繼續燒雲端 GPU。 | 堅持同條件 600 步 stop-grad 四軸門檻與同目標幀 f_T 交叉夢境比較法，拒絕幫 -6.35 dB 與 1.54× 深度退步的 1.94× 重模型找藉口。 → 即刻觸發 HALT_SAVE_COMPUTE 將雲端 VM 歸零至 USD 0/hr，轉向本地零元 DAV2 公制深度蒸餾（暗部誤差 -64.6%、z_wm 零漂移）。 |
+| Stage 5 Live (2026-12-28) | **Shadow 先行 >= 99% 硬門檻 ＋ 棄 3DGS 轉向 Tesla 式 48×48×8 3D 佔用體素** | 每一支順開影片都要 >= 99% 正確才能上街接管；先純 Shadow 驗證，並用自車 3D 體素分離高架天花板。 | 離線預警翻倍就想立刻接管方向盤，或討論以重型線上 3DGS（25–60 ms/幀）取代 2D BEV。 | 用 60 Hz 物理算力底線砍掉 3DGS、指定 72 KB FP16 局部 3D 佔用體素，並親錄 12/28 純內陸 S 級存檔消除海灣干擾。 → E245 純 Shadow 零車禍攔下 3 顆實機 Bug；Cand F 體素把誤煞由 12.77% 砍至 0.78%、E247 開局 10.1 分鐘六死區全 0.0s。 |
 
-## 十天五階段演進總覽
+## 十三天六階段演進總覽
 
 *每一次架構大轉彎都不是憑空想像，而是被實機遙測、失敗影片與物理限制逼出來的必然選擇。*
 
-- **推論延遲壓縮**: **4.42–5.45 ms** (比雲端 Gemini P50 (2,693 ms) 快 270–609×) — Apple M4 Pure-ANE（183.7–226.1 FPS · 0% Metal GPU）
-- **未見實撞風險辨識**: **0.723 / 0.973** (+0.362 AUC_hard (V3.1 → V3.3)) — 11D 純物理外生風險於未見 ep48 滑行撞車與 ep5016 攔腰撞擊
-- **系統架構精簡度**: **-74.1% 程式碼** (95,368 → 24,711 行 Swift) — 熱載入 JS Skill FSM（17 SF + 5 GF K2–K6 + 9 階段硬遮罩）
-- **12Hr 衝刺安全紅線**: **0.0s TriLeak** (14 黃金片 · 100% 0%-HUD) — 12 Epochs · 24 偷車 · 17 GPS · 19 脫困 · 0 賣車（誠實待解）
-- **V2.2 雲端訓練成本**: **USD 8.1** (7.35 小時 1× NVIDIA L4) — 全專案總計僅 4 次短衝刺 L4 訓練與 USD 0 本地法證清洗
+- **M4 純 ANE 實機延遲**: **1.97–2.83 ms** (55–56 FPS 閉環 · 0% Metal 爭搶) — V4.1 世界模型 1.97–2.66 ms ＋ P4 DAV2 視覺 2.826 ms ＋ BEV 0.20 ms GPU
+- **V4.1 實機純神經駕駛**: **49.27%** (連 23 輪 0.0000% 雙踩 · 6/6 賣車) — 中度 GPS 彎道 69.3–78.1% 原生接管 · E222 超跑 MEGA-SELL +USD 11,885
+- **零元本地 DAV2＋3D 體素**: **99.81% / 5.23m** (暗部深度 -64.6% · 誤煞僅 0.78%) — 151K DAV2 (z_wm 0.0 漂移) ＋ 48×48×8 體素 1,883 ms 撞前預警
+- **V5.0 (V-JEPA 2) 實證閘門**: **HALT · USD 0/hr** (光照 5/5 完勝 vs. 光流失敗 -6.35 dB) — 嚴格止損 1.94× 較重柔焦骨幹，獨立收斂於 2026.03 V-JEPA 2.1 發現
+- **系統瘦身與 35 篇審計**: **-74.1% Swift** (95,368 → 24,711 行 · 32 篇實證文獻) — 熱載入 Skill FSM + GF K6 硬遮罩 (0.00% 誤跳) ＋ 2011–2026 紅隊審計
 
 - **[Stage 1 · Dec 16–17] 雲端太慢、本地太吃資源，拼裝現成 VLM 無法即時開車** (`P50 1,469–2,693 ms · 34,712 筆遙測`): 以原生 libchiaki 取代視窗擷取後，實測雲端 Gemini（P50 1,469–2,693 ms）、本地 d1-omni-600M（P50 2,516 ms）與 3 集 LeRobot ACT（147 ms），驗證高頻駕駛必須擁有單一低延遲邊緣大腦。
 - **[Stage 2 · Dec 18–23] ConvNeXt-Femto + 潛在世界模型跑進 5 ms 純 ANE，同時揭露污染標籤** (`4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1`): 以僅 USD 8.1 雲端 L4 算力自訓 7.752M 雙潛空間架構與 12 意圖 CLIP-512 庫，0% Metal GPU 跑出 205.5 FPS；但 2.5 小時馬拉松（203,670 幀、0 次長途公路）敲響離線與實機鴻溝警鐘。
 - **[Stage 3 · Dec 23–25] 法證清洗、+1/+5/+10 光流扭曲、11D 外生風險與階層式技能狀態機** (`ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak`): 零 GCP 費用修復 9 大標籤毒化蟲（V3.1 4.423 ms），以顯式 Flow-Warp 破解 MSE 模糊悖論、切除動作捷徑打造 11D 純物理風險（V3.3 5.445 ms），並以 -74.1% Swift 瘦身導入熱載入 Skill FSM 與 GF K6 硬動作遮罩。
 - **[Stage 4 · Dec 25] 暫停盲改模型：100% SF 接管、S15 評分與 12 小時資料衝刺** (`12 Epochs · 14 黃金片 · 24 偷車 · 0 賣車`): 終結神經與規則互搶控制權（17:26 橋柱事件），以 S15 評分與 1Hz 活力曲線驅動 12 輪實機衝刺，揭發 34 支假 30FPS 幻燈片與 PS5 30Hz 畫質模式，並收割打包 8,969 幀（3.97 GB）V4.0 首波分片。
-- **[Stage 5 · 持續推進] 因果光流分解、ActionChunk 與可匯出活路線圖** (`目標 <6.0 ms · Gate A >1.5 px · 可互動匯出`): 鎖定 models_v40.py 零點齊次動作光流分解與兩階段凍結訓練，規劃 +60,000 幀補採、PS5 60Hz 切換與 HG-DAgger 實戰，並附完整 29 篇文獻審計與下次做遊戲代理的七日手冊。
+- **[Stage 5 Live] V4.1 衝上 49.27% 原生神經駕駛；V-JEPA 2 實證停損、免費 DAV2＋3D 體素勝出** (`49.27% Neural · 6/6 Sell · 99.81% 3D Voxel`): V4.1 僅加 138K 策略參數（8D nav_cond ＋ 單軸踏板）即達成連 23 輪 0.0000% 雙踩與 6/6 超跑 MEGA-SELL（+USD 11,885）；V5.0 (V-JEPA 2) 因 Gate 1 光流失敗與 -6.35 dB 果斷止損 USD 0/hr，改由本地零元 DAV2（RMSE 5.23m）＋ 48×48×8 3D 體素（99.81% 靜態乾淨）接棒。
+- **[Roadmap & Audit] V4.0/V4.1 畢業後：把 3D 體素推過 99% 硬閘門並檢驗 V5.1 Dense-JEPA** (`35 SOTA Papers · V4.2 / V5.1 Live Board`): 追蹤已畢業的 V4.0/V4.1 與下一程 V4.2 融合 Metal 3D 體素（補齊 E186 98.58% 與 SELL #4 箱型車）及 V5.1 Dense-JEPA，並附 35 篇 SOTA 紅隊審計與下次做遊戲代理的七日實戰劇本。
 
 ---
 
@@ -634,19 +637,124 @@ Swarm 連續跑完 **12 個 Epoch**：揪出 Epoch 01 寬鬆計分作弊（37,09
 
 ---
 
+<a id="zh-sec-6-stage5-v41-v50"></a>
+
+## 06. 第五階段實戰演進：模組化拼接、V4.0 → V4.1 神經駕駛飛躍、V5.0 (V-JEPA 2) 停損決策與 3D Occupancy Voxel `Stage 5 Live · V4.0 → V4.1 / V5.0` (Dec 27–28, 2026)
+
+*從 V4.0 17.33M 兩階段解耦與 V4.1 +138K 單軸踏板 49.27% 純神經自駕，到 V-JEPA 2 四軸實證停損（USD 0/hr）與本地零元 DAV2 ＋ 48×48×8 3D 佔用體素勝出*
+
+> 12 月 27–28 日的真實續跑驗證了「模組化凍結拼接」的驚人複利：在位元零漂移鎖死 `VisionV31` 與 `V4.0` 物理主幹後，僅加 `138K` 策略參數的 **V4.1** 將實機純神經駕駛推上 **49.27%** 並創連 23 輪 `0.0000%` 雙踩；同期對前沿 **V5.0（V-JEPA 2）** 執行四軸硬閘門並果斷停損（`HALT_SAVE_COMPUTE`），改以零雲端費本地蒸餾 **DAV2 公制深度** 與 **48×48×8 3D 佔用體素** 拿下 60 Hz 邊緣實戰勝局。
+
+<a id="zh-sec-6-modular-assembly"></a>
+
+### 6.1 模組化模型如何訓練、教師對齊、位元凍結並無縫拼接上線？
+
+很多人直覺以為端到端自駕就是把所有任務塞進單一巨型網路「從頭一起重訓」，但在單機 Apple M4 與有限雲端預算下，這是最容易引發梯度互毀的死路。我們的解方是**嚴格張量介面契約（`z_wm ∈ (-4, 4)^{64×18×32}`）**：先讓各個輕量頭在訓練期向 335M 級大老師（深度、語意、DIS 光流）對齊，再以 `.eval()` 與 SHA-256 校驗**逐位元凍結（`0.000e+00` 漂移）**已驗證主幹（例如 `V4.1` 凍結 `267` 組 Phase A 權重／BN 統計量、`P4 DAV2` 凍結全部 `8,954,881` 視覺主幹參數），讓下游策略與 3D 感知得以像樂高般獨立升級而完全不破壞相容性。
+
+匯出 CoreML FP16 時，僅用於訓練雕塑潛空間的輔助頭（No-Skip RGB 解碼器、教學輔助分支）一律徹底剝離（`VisionV31` 由 `9.106M` 瘦身至 `5.461M`，部署成本 **0.00 ms**）。上線後整條推論鏈在 Apple M4 上嚴格分道零爭搶：`VisionV31 + P4 DAV2`（**2.826 ms** 純 ANE）→ `WorldModel V4.1`（**1.97–2.66 ms** 純 ANE）→ `Metal BEV V3.1`（**0.173–0.197 ms** 純 GPU），在 `55–56 FPS` 串流下穩定保留充裕的雙向餘裕。
+
+> **[Interactive Explorable Module: `modular-assembly-anim`]** — **互動實驗室｜六步驟模組化拼接動畫與 14 列 Head↔Teacher 對齊矩陣**
+> 逐步播放或點擊任一節點檢視介面契約：從 VisionV31＋多頭教師對齊（14 列可篩選對齊矩陣）、位元凍結（0.000e+00 零漂移）、CoreML 剝離，一路串起 55–56 FPS Apple M4 實時流水線。
+
+<a id="zh-sec-6-v41-why-better"></a>
+
+### 6.2 為什麼 V4.0 → V4.1 能一口氣把實機純神經駕駛從 6–12% 推上 49.27%？
+
+**第一步：V4.0 奠基（`17.33M` 參數、`357,452` 幀零 HUD 冷快取）**。基於零洩漏 `353` 檔（含 `42,692` 幀人類大師示範），V4.0 嚴格拆分 Phase A 物理預訓（`Ep 1–8`，`phys = 9.4099`，後續零漂移）與 Phase B `4.5×` 人類手感加權策略（`Ep 9–16`，`ChunkMAE` 由 `0.3987` 暴降 `-71.2%` 至 `0.1148`、按鍵 PR-AUC 飆升 `13.6×`、記憶航向誤差由 `128.4°` 壓至 `3.35°`、`DPO` 勝率 `89.57%`）。在 Vic 指定的**同目標幀 $f_T$ 交叉夢境矩陣**（`128` 段未見序列）中，V4.0 精準切開 1 步教師強制（`25.26 dB`、L1 `0.0990`）與 10 步純自迴歸漂移（`18.10 dB`、L1 `0.2606`、反向指令發散達 **`~12×`**），更於 `E222` 創下全案最高峰值 **`+44,195.2`**／終局 **`+13,745.9`** 並完成第 `6/6` 台超跑 **MEGA-SELL（Pfister Growler，`+USD 11,885`、`0s` 落網）**。
+
+**第二步：V4.1 僅加 `+138K` 策略參數的兩刀精準手術（`17.47M`、`404,364` 幀、`46.3 min` 完訓）**。實戰顯示 V4.0 仍有兩大硬傷：缺少小地圖前瞻彎道幾何（中急彎被迫交給 SF 規則，純神經直通僅 `6–12%`），以及獨立 `R2`/`L2` 雙頭產生 `10–13%` 幽靈煞車同時踩踏。V4.1 在位元零漂移凍結全部 `17.33M` 物理主幹下，僅在策略層導入：(1) 嚴格零點不變（`nav_valid = 0` 時偏差精確 `0.000e+00`）的 **8D `nav_cond`**（涵蓋近／遠切線轉向與 `turnAheadDeg/90`），並唯讀回填舊 357K 資料杜絕新舊領域捷徑；(2) **單軸踏板 `pedal` $\in [-1, +1]$**（$R2 = \max(0, p)$、$L2 = \max(0, -p)$），從代數結構直接保證 $R2 \cdot L2 \equiv 0$（橫跨 `133,120` 步掃描 `0` 次違規）。
+
+**第三步：反事實與實機 247 輪鐵證**。離線反事實翻轉測試中，V4.1 在 PyTorch `512` 場景創 `97.27%` 轉向翻號率、在 M4 CoreML FP16 `32` 場景更達 **`100%` 翻號**並於急彎主動收油（`-0.1494` 踏板增量）。上線 PS5（`1.97–2.66 ms` 純 ANE @ `55–56 FPS`）後，幽靈煞車狂降 `14×+`（`10–13% → 0.00–0.72%`），原生神經雙踩連 10 輪、嚴格雙踩**連 23 輪精確 `0.0000%`**（`E245` 稽核 `0 / 64,169` 幀）；`E238` 純神經 V4.1 首度以 `2–3×` 正式反超規則走廊，`E243` 中度 GPS 彎道原生接管飆上 **`78.1%`**，`E245` 寫下全案新高 **`49.27%`** 總神經轉向，而 `E247` 在 Vic 親錄的 12/28 內陸 S 級存檔開局 `10.1` 分鐘更創六大死區全 `0.0s`、`S = +12,801.59`、`U_eff = 75.1%`、`0` 碰撞。
+
+> **[Interactive Explorable Module: `v41-breakthrough`]** — **互動實驗室｜V4.0 → V4.1 神經駕駛飛躍：三頁籤架構演化、同目標幀 5 欄影片與本地 3D 體素**
+> 三大頁籤一次看懂：(1) V3.3→V4.1 差異、反事實翻號與 11 場實機演進；(2) Stage 4 同目標幀交叉夢境與 Gate E 120 幀 All-Intra 5 欄播放器；(3) 零漂移 DAV2 深度與 Cand F 48×48×8 3D 體素（含誠實漏報與 82vh 放大檢視）。
+
+- **V4.0 Gate E 5 欄同目標自迴歸夢境 All-Intra 影片**（`vid_v40_gate_e_dream_5col.mp4`，`120f @ 8 fps`，`5.30 MB`）：[Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_v40_gate_e_dream_5col.mp4)
+- **Stage 4 5×5 同目標幀交叉夢境圖表**：[v40_stage4_cross_dream_matrix.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/v40_stage4_cross_dream_matrix.jpg)
+
+<a id="zh-sec-6-v50-jepa-halt"></a>
+
+### 6.3 V5.0（V-JEPA 2）四軸實證對決與 HALT_SAVE_COMPUTE 停損紀律
+
+一個無法迴避的前沿提問是：**既然 Meta FAIR 的聯合嵌入預測架構（JEPA）已從 `I-JEPA` [[27]](#ref-zh-ijepa2023)、`V-JEPA` [[28]](#ref-zh-vjepa2024) 演進至 `V-JEPA 2 & 2-AC` [[24]](#ref-zh-vjepa22025)（逾百萬小時影片 ViT-g 預訓＋62 小時動作規劃），我們能否用它取代 `VisionV31`？**先看架構底線：原版 `V-JEPA 2-AC` 仰賴 `800` 條候選軌跡的 CEM-MPC 在潛空間逼近單一靜態目標影像，在 RTX 4090 上每步規劃耗時約 `16 秒`（適用 `4 Hz` 桌面機械臂），與無靜態目標圖且須於 `<10 ms` 反應的 `60 Hz` 高速車流存在本質錯配（式 6）。
+
+**Eq. (6)**
+
+$$
+\begin{aligned}
+\mathcal{L}_{\text{V-JEPA}} &= \frac{1}{|M|} \sum_{k \in M} \left\| P_{\phi}\!\left(E_{\theta}(x_c),\, m_k\right) - \operatorname{sg}\!\left(E_{\bar{\theta}}(x)\right)_k \right\|_1, \\
+a^{*}_{1:H} &= \arg\min_{a_{1:H}} \left\| \hat{z}_{t+H}\!\left(z_t,\, a_{1:H}\right) - E(x_{\text{goal}}) \right\|_1
+\end{aligned}
+$$
+
+*V-JEPA 遮罩潛空間 L1 預測目標（上）與 V-JEPA 2-AC 目標影像 CEM-MPC 規劃式（下）：前者刻意丟棄像素高頻細節換取光照不變語意，後者於 4 Hz 桌面操作有效但無法直上 60 Hz 動態車流。*
+
+- `$M,\; m_k$`: 時空遮罩區塊集合與第 k 塊位置編碼；V-JEPA 2 僅對遮罩 token 計損，忽略可見背景與細微剛性邊界。
+- `$P_\phi,\; \operatorname{sg}(E_{\bar{\theta}})$`: 潛空間預測器與施加 Stop-Gradient 的 EMA 目標編碼器，全程零像素／深度解碼梯度。
+- `$E(x_{\text{goal}})$`: 單一靜態目標圖之潛向量；V-JEPA 2-AC 以 800 軌跡 CEM 最小化末端 L1 距離（RTX 4090 約 16s/步）。
+
+為檢驗「蒸餾 JEPA 特徵＋邊緣高速策略」是否可行，我們以 `facebook/vjepa2-vitl-fpc64-256` 為教師，在 `315,006` 幀上練出 `10.59M` 有狀態學生 **`VisionV50`**（部署尺寸為 `VisionV31 5.461M` 的 `1.94×`，全程零像素／深度梯度流入主幹），並在完全對等的 `600` 步 stop-grad 探針協議下展開 50 幀五類別四軸對決。結果呈現極具科學價值的雙面分歧：`VisionV50` 在 **Gate 2（光照恆常性）5/5 類別完勝**（`0.9877` vs `0.9579`），且 `+5f` 動態幅度相關係數暴增 **`15.4×`**（`0.1766` vs `0.0115`），並低空跨過 Gate 3（`22.39 dB >= 22.0 dB`）；然而它明確敗在 **Gate 1（`+5f` 預測光流 EPE `10.830` vs `10.146 px`；25% 遮擋 `15.950` vs `11.439 px`）**，高頻視覺重建更狂跌 **`-6.35 dB`**（`22.39` vs `28.74 dB`、SSIM `0.6309` vs `0.8507`）、深度 MAE 惡化 **`1.54×`**（急彎高達 **`1.88×`**）。
+
+我們的實證根因——純遮罩潛空間預測會柔化細標誌柱、人行道緣與暗牆等高頻剛性微幾何——竟與 Meta FAIR 於 **2026 年 3 月發表的 `V-JEPA 2.1` [[29]](#ref-zh-vjepa212026)** 不期而遇：該論文指出 V-JEPA 2 密集空間特徵退化，必須同時對可見與遮罩 token 施加 Dense Predictive Loss 與 Deep Self-Supervision 才能補回定位精度（機器人抓取 `+20` 個百分點、NYUv2 `0.307` RMSE）。恪守事前鎖定的三道硬閘門，我們拒絕為模糊且重 `1.94×` 的骨幹浪費 Stage 3 世界模型雲端算力，當場執行 **`HALT_SAVE_COMPUTE`** 並將雲端 VM 歸零至 **`USD 0/hr`**，僅將 `V-JEPA 2.1` 或 Hybrid 光照正則列為下一程 `V5.1` 候選假說。
+
+> **[Interactive Explorable Module: `v50-jepa-ablation`]** — **互動實驗室｜V5.0 (V-JEPA 2) 三閘門 HALT_SAVE_COMPUTE 決策、五類別 6 欄實拍與四代 JEPA 譜系**
+> 直覽三道硬閘門裁決與 5 大駕駛類別 VisionV31 vs VisionV50 同條件 600 步 Stop-Grad 6 欄原圖對照（支援 82vh 放大）、四代 JEPA 譜系（I-JEPA → V-JEPA 2.1）與四路線即時駕駛矩陣。
+
+- **P4 本地零元 DAV2 暗牆蒸餾實拍對照**：[bev_v3_p4_depth_proof.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/bev_v3_p4_depth_proof.jpg)
+- **Cand F 48×48×8 局部 3D Occupancy Voxel 實戰證明**：[bev_3dvoxel_proof_sheet.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/bev_3dvoxel_proof_sheet.jpg)
+
+<a id="zh-sec-6-dav2-3dvoxel-win"></a>
+
+### 6.4 零元本地勝出架構：DAV2 公制深度蒸餾、Metal BEV V3.1 與 48×48×8 3D Occupancy Voxel
+
+**支柱一：USD 0.00 本地 DAV2 公制深度精準微創 [[30]](#ref-zh-depthanythingv22024)**。與其破壞 `V4.1` 相容性硬換模糊主幹，我們以 SHA-256 逐位元凍結 `VisionV31` 原有全部 `8,954,881` 參數（`z_wm` 最大漂移精確 **`0.000e+00`**，`V4.1` 零重訓直上），僅於本機 Apple M4 MPS 微調 `151,233` 參數的 `depth_neck`（僅佔 `1.66%`、`6,062` 幀）蒸餾 `Depth Anything V2 Metric Outdoor`。在 `400` 幀完全零洩漏未見盲測（`7` 支保留片）中，公制 RMSE 狂降 `3.99×`（**`20.89m → 5.23m`**）、暗部 AbsRel 驟減 **`-64.6%`**（`0.5107 → 0.1806`）、$\delta < 1.25$ 由 `44.73%` 躍升至 **`76.33%`**，過去將 `E235` 暗牆誤判為 `50.73m` 的致命盲點一舉修正為 `20.94m`（老師真值 `18.14m`），純 ANE 實測僅 **`2.826 ms`（`353.8 FPS`）**。
+
+**支柱二：Metal BEV V3 / V3.1 與 Shadow-First 安全紀律**。把 P4 公制深度反投影至四支柱純 Metal 鳥瞰雷達（小地圖道路先驗＋12 目標 2D Kalman TTC＋動態俯仰貝氏 Log-Odds＋DAV2 無縫接入）後，通過 `46/46` Swift 測試且純 GPU 僅 **`0.173–0.197 ms`**（`E247` 56 FPS 實機 `0.677 ms`），離線撞前預警翻倍（`461 ms → 932 ms`）。更關鍵的是 `E245` 堅持 **100% 純 Shadow 錄影先行**，在零車禍代價下當場抓出三顆上街必誤煞的真實 Bug（暫停選單小地圖洩漏、引擎蓋自檢 `ttcSec = 0`、晴天玻璃反光 `17.18%` 誤判積水），催生乾淨版 `BEV V3.1`（`0666ad4`）。
+
+**支柱三：Tesla 式 `48×48×8` 局部 3D Occupancy Voxel 與誠實缺口揭露 [[31]](#ref-zh-occ3d2023) [[32]](#ref-zh-surroundocc2023)**。為根治平面 2D BEV 無法區分立體停車場天花板／高架橋與地面障礙的盲點，同時避開無法撐住 60 Hz 的線上 3DGS（`25–60+ ms/幀`、靜止崩潰、動態車拖影）與 TSDF 網格（`3.5–12 ms/幀`），我們設計了自車中心 **`48×48×8` 3D 佔用體素**（`18,432` 體素、僅 `72 KB` FP16、預計融合 Metal `~0.18–0.28 ms`），物理分離 `> 2.1m` 通航天花板（bins `6–7`）與 `0.35–2.10m` 車身碰撞層（bins `1–5`）。於 `12` 支嚴格零洩漏未見片（`6` 順開＋`6` 實撞）中，`Cand F` 將指令弧誤煞由 `12.77%` 狠砍至 **`0.78%`**、靜態純淨達 **`99.81%`**、零全阻擋達 **`99.71%`**（誤差暴降 `-97.3%`），撞前持續預警拉長 `1.70×`（**`1,105.5 → 1,883.3 ms`**，`5/6` 撞擊提前鎖定，黃色細標誌柱 `0 → 2,933 ms`、暗車庫 SUV `0 → 3,000 ms`）。**誠實揭露**：我們暫未讓 `Cand F` 接管實車，因為仍有三項明確待解缺口——未見 `E232` 漏報低矮深色人行道垃圾桶（`0 ms`）、未見 `E186` 夜間交流道零全阻擋為 **`98.58%`**（距 Vic 每片 `>= 99.0%` 硬閘門差 `0.42` 個百分點），以及紅隊審計發現調參片高視角箱型車 `SELL #4` 零全阻擋僅 `81.0%`（須在 Metal 移植前同步套用 `by >= 0.70` 嚴格自車遮罩）。
+
+**表 5：針對 60 FPS 即時高速駕駛的四路線世界模型與 3D 空間表徵橫向對照（資料來源：jepa_lit_addendum.json & v41_v50_chapter_spec.json）**
+
+| 評估維度 | 像素重建／擴散世界模型 (MAE / DIAMOND / GameNGen) | V-JEPA 2 & V-JEPA 2-AC (2025.06, 遮罩潛空間) | V-JEPA 2.1 Dense (2026.03, 密集＋深層監督) | 本專案勝出路線 (凍結 VisionV31 + DAV2 + 48×48×8 Voxel + WM V4.1) |
+|---|---|---|---|---|
+| 核心表徵與預測空間 | RGB 像素或高頻 VAE 潛格重建／去噪 | 純高階語意潛空間（僅計算遮罩 token 的 L1 預測損失） | 多層密集潛空間（Dense Predictive Loss 同計可見＋遮罩 token ＋ Deep Self-Supervision） | 凍結多任務空間潛格 `z_wm` ＋ 蒸餾公制深度 DAV2 ＋ 局部 48×48×8 3D 佔據體素 ＋ 動作條件光流世界模型 V4.1 |
+| 高頻剛性微幾何（細標誌柱、防撞墩、暗牆） | 高保留度（擴散保留細節，確定性 MSE 多步易糊） | 明顯柔焦弱項：GTA V5.0 實測 PSNR -6.35 dB、3D 深度誤差大 1.54×（急彎 1.88×） | 顯著補強：NYUv2 線性探針深度達 0.307 RMSE、實體機械臂抓取較 V-JEPA 2-AC 暴增 +20 個百分點 | 極度銳利且可物理驗證：VisionV31 28.74–32.20 dB ＋ DAV2 暗面誤差 -64.6%（RMSE 20.89m→5.23m）＋ 黃色細標誌柱 0→2,933 ms 鎖定 |
+| 日夜光照恆常性與動態運動先驗 | 偏弱：像素級損失易受曝光、陰影與路面反光干擾 | 絕對王者：V5.0 橫掃 5/5 場景光照恆常（0.9877 vs 0.9579），未來運動量級相關度高 15× | 在保留全域動作與光照穩健性（SSv2 77.7%）的同時兼顧密集定位 | 中上（V31 光照 cos 0.9579）；藉由 DAV2 合成資料暗面深度蒸餾（E235 暗牆 32.6m→2.8m）大幅補償夜間短板，未來可掛 JEPA 輔助正則 |
+| 3D 高度分離（高架橋／車庫天花板不誤煞） | 無顯式 3D 佔據幾何，仰賴 2D 畫面隱式推斷 | 無顯式公制深度或 3D 體素，無法保證公分級高度通航判定 | 具備更佳單目深度表徵，但仍需額外幾何解碼頭與 3D 投影 | 顯式 48×48×8 體素（72 KB FP16）：天花板與高架橋自動分層於 $z > 2.1\,\text{m}$，12 支未見實錄靜態乾淨 99.81%、誤煞 0.78%、暗車庫 SUV 0→3,000 ms |
+| 邊緣推論延遲與控制頻率（Apple M4 實測） | 極慢：DIAMOND CS:GO ~10 FPS (RTX 3090)、GameNGen ~20 FPS (TPU)，M4 無法閉環 | 原版 ViT-g + CEM MPC ~16 秒/步（RTX 4090，4 Hz 桌面臂）；蒸餾至 10.6M 學生可壓至 ~3 ms 但精度不達標 | 原版十億級骨幹過重；尚未於本專案蒸餾，為下一代邊緣學生模型的高優先候選教師 | 極速 55–60 FPS 實戰：VisionV31+DAV2 2.83 ms ANE ＋ WM V4.1 ~2.0–2.66 ms ANE ＋ BEV V3.1 0.20 ms Pure GPU（零 Metal 爭搶） |
+| GTA VI PS5 實戰結論與定位 | 淘汰（受阻於 M4 算力與多步擴散延遲；僅作離線研究參考） | 觸發 HALT_SAVE_COMPUTE 停損：純 V-JEPA 2 不可取代 VisionV31，僅宜作 Hybrid 光照正則教師 | 極具潛力的 V5.1 候選教師（待於同樣 50 幀四軸嚴格閘門實測驗證是否跨越深度與細柱門檻） | 現行量產勝出底座：E222 創 +13,745.9 / 6/6 MEGA-SELL (+USD 11,885)、E245 連 23 輪 0.0000% 雙踩與 49.27% 原生神經駕駛（中度彎道 69.27–78%） |
+
+*彙整本專案 V5.0（600 步 stop-grad 50 幀五類別）實測、Meta FAIR V-JEPA 2 (2025.06) / V-JEPA 2.1 (2026.03) 論文指標，以及本地 USD 0 DAV2＋Cand F 48×48×8 3D Occupancy Voxel 12 支未見片基準。*
+
+> **[VIC_DECISION] 人機決策點 #9：Dec 27–28 五大關鍵人類決策——從同目標幀交叉夢境、鐵血停損到 3D 體素與內陸基準 (2026-12-27 — 2026-12-28)**
+>
+> 1. **同目標幀 $f_T$ 交叉夢境比較法**：拒絕把不同時間戳並排比較，硬鎖同一目標幀並列 `Real / 1f-TF / 2f-AR / 5f-AR / 10f-AR`，精準分離單步誤差（`0.0990`）與 10 步純漂移（`0.2606`）並證實 `~12×` 反向指令分歧。
+>
+> 2. **鐵血停損閘門（`HALT_SAVE_COMPUTE`）**：面對光環耀眼且光照 5/5 完勝的 V-JEPA 2，堅持 Gate 1 未過即立刻停損關機（`USD 0/hr`），省下數小時無謂 L4 算力轉投本地零元 DAV2。
+>
+> 3. **純 Shadow 先行 ＋ 每片 `>= 99%` 硬門檻**：壓住離線指標翻倍的接管衝動，靠 `E245` 純 Shadow 零代價攔下 3 顆實機 Bug，並嚴格因 `E186` 單片 `98.58%` 暫緩 `Cand F` 實車接管。
+>
+> 4. **棄 3DGS 轉向 Tesla 式 `48×48×8` 3D 佔用體素**：從 Apple M4 60 Hz 物理算力底線出發，果斷淘汰 `25–60 ms` 線上 3DGS，以 `72 KB` FP16 體素原生分離高架天花板與車身碰撞層。
+>
+> 5. **控制變因與 12/28 純內陸 S 級存檔槽**：發現舊 Slot 2 海灣落水（`380–459s`）嚴重汙染 V4.1 駕駛基準後，親手錄製 5 組零水域內陸存檔（Slot 2–6），立刻在 `E247` 開局 10.1 分鐘驗證六死區全 `0.0s` 與 `U_eff = 75.1%`。
+>
+> *Takeaway*: 前沿系統的勝負往往不取決於誰追最紅的論文，而取決於誰能設定誠實的對照基準、守住停損紀律，並在硬體物理約束內做出最銳利的架構取捨。
+
+---
+
 <a id="zh-sec-6-stage5"></a>
 
-## 06. 第五階段：V4.0 因果光流世界模型藍圖與活路線圖（Living Roadmap） `Stage 5 · V4.0 Blueprint` (To-Do / 持續維護路線圖)
+## 07. 第五階段活路線圖：V4.0/V4.1 藍圖兌現總檢與 V4.2 Metal 3D 體素／V5.1 下一程 `Stage 5 活路線圖 · V4.0/V4.1 畢業 → V4.2 / V5.1` (Dec 25 – Dec 28, 2026+)
 
-*已寫就隔離程式碼的下一代架構、+60,000 幀資料驗收標準，以及可於網頁互動追蹤並匯出 JSON 的任務看板*
+*回顧 V4.0 因果光流公式如何兌現為實機 49.27% 神經駕駛與 6/6 賣車，並追蹤下一程 V4.2 融合 Metal 3D 體素與 V5.1 Dense-JEPA 活看板*
 
-> Stage 5 已落地為隔離訓練腳本（`models_v40.py`、`gcp_v40_step2_world_model.py`）與明確畢業門檻——等資料閘門轉綠即一鍵啟動。
+> 原訂 12/25 的 V4.0 因果光流藍圖（式 7）已於第 06 節兌現為 `V4.0`（17.33M）與 `V4.1`（49.27% 原生神經駕駛、6/6 超跑賣車、55–56 FPS 實機與 USD 0 DAV2 深度）。本節保留完整因果光流設計與活路線圖互動看板，將焦點無縫推進至下一程 **V4.2（融合 Metal 3D Occupancy Voxel 跨過每片 `>= 99%` 硬閘門）** 與 **V5.1（Dense-JEPA / `V-JEPA 2.1` 光照正則）**。
 
 <a id="zh-sec-6-stage5-v4-architecture"></a>
 
 ### V4.0 四大架構升級：從根本解開 Gate A 慣性捷徑與單步抖動
 
-**Eq. (6)**
+**Eq. (7)**
 
 $$
 \begin{aligned}
@@ -661,12 +769,12 @@ $$
 - `$\Delta\mathbf{u}_{\text{action}}$`: 純動作反事實分支，搭配 `policyWeight = 0` 的寬路 S-Curve SysID 專項包，讓 `LX=-1` vs +1 在 +5f 的光流分歧突破 > 1.5 px。
 - `$\operatorname{sg}(\cdot)$`: 停止梯度運算子，搭配兩階段解耦訓練：Phase A（Ep 1–5）純練物理與 11D 風險；Phase B（Ep 6–14）以 `.eval()` 嚴格凍結物理分支（0.000000 漂移），獨立收斂 H=4..8 ActionChunk、K6 Action-DPO 與 12-SF 技能路由。
 
-**V4.0 畢業驗收硬門檻與目前待解阻塞項**
+**V4.0/V4.1 已畢業驗收項目 vs. V4.2 / V5.1 下一程開放閘門**
 
-- [L0 Gate] **硬體紅線：M4 Pure-ANE < 6.0 ms（0% GPU）**: `WorldModelV40`（< 3.1M）＋水體重蒸餾／凍結特徵評估，FP16 誤差 < 0.005。
-- [Physics] **物理門檻：Gate A > 1.5 px、AUC_hard >= 0.85、零速 < 0.03**: 根治 V3.3 橫向反事實疲軟（0.236 → >1.5 px）與靜止車速假值，Phase B 物理零漂移。
-- [Blocked · Vic] **阻塞項 A：PS5 切 60 FPS 效能模式（解鎖 TIER_A）**: 目前 28 片受限 30Hz（`TIER_A = 0`），待 Vic 手動切換。
-- [In Progress] **阻塞項 B：首筆賣車與多店冷卻輪轉**: 賣車觸發單店冷卻須動態轉赴遠店，並以「JS SF 接管率降 > 50%」作規則退役 KPI。
+- [Done · V4.1] **已達成：M4 Pure-ANE < 6.0 ms（0% GPU）與 55–56 FPS 實機閉環**: `WorldModelV41`（17.47M，`1.97–2.66 ms`）＋ 凍結 `VisionV31 + P4 DAV2`（`2.826 ms`、`0.000e+00` 漂移）＋ `BEV V3.1`（`0.173–0.197 ms` GPU），Phase A 凍結零漂移。
+- [Done · V4.1] **已達成：6/6 實機賣車（MEGA-SELL +USD 11,885）與 49.27% 原生神經駕駛**: `E222` 創全案峰值 `+44,195.2` 與 6/6 賣車；`E245` 創連 23 輪 `0.0000%` 嚴格雙踩、`49.27%` 總神經轉向與 `69.3–78.1%` 中度彎道原生接管。
+- [V4.2 · Next] **進行中（V4.2）：融合 Metal 3D Occupancy Voxel 跨過全片 >= 99% 硬門檻**: 將 `Cand F`（整體 `99.81%` 靜態乾淨、`0.78%` 誤煞）補齊 `E186` 單片 `98.58% → >= 99%`、高視角箱型車 `SELL #4`（`by >= 0.70` 遮罩）與 `E232` 低矮路緣垃圾桶，再移植 `< 0.3 ms` 融合 Metal 著色器。
+- [V5.1 · Planned] **規劃中（V5.1）：V-JEPA 2.1 Dense-JEPA 光照正則 ＋ 多店冷卻自動輪轉**: 待同樣 50 幀四軸硬閘門驗證 `V-JEPA 2.1` [[29]](#ref-zh-vjepa212026) 能否兼顧 `0.98+` 光照恆常與高頻幾何；同步以 12/28 內陸 S 級存檔推進急彎原生接管與多間 Pay 'n' Spray 冷卻輪轉。
 
 > **[VIC_DECISION] 人機決策點 #8：點出 Pay 'n' Spray 多店冷卻經濟學，定義 V4.0 真實開放世界驗收標準 (2026-12-25 13:59 UTC)**
 >
@@ -700,11 +808,11 @@ $$
 
 <a id="zh-sec-7-related-work"></a>
 
-## 07. 誠實的學術審計：其實早有現成方法可以套嗎？還是我們真的踩在前沿深水區？ `Related Work & Audit` (2011–2026 紅隊文獻審計)
+## 08. 誠實的學術審計：其實早有現成方法可以套嗎？還是我們真的踩在前沿深水區？ `Related Work & Audit` (2011–2026 紅隊文獻審計)
 
-*把十天實戰擺上 29 篇頂會論文顯微鏡——不自我安慰，也不妄自菲薄的雙面向裁決*
+*把十三天實戰擺上 35 篇頂會論文顯微鏡——不自我安慰，也不妄自菲薄的雙面向裁決*
 
-> 直面 Vic 的靈魂提問：「也許早有現成方法可以套，而我們一直卡在這邊？」橫向審計 29 篇 2011–2026 頂會論文，給出不護短的雙面裁決。
+> 直面 Vic 的靈魂提問：「也許早有現成方法可以套，而我們一直卡在這邊？」橫向審計 35 篇 2011–2026 頂會論文（含 4 代 JEPA 譜系與 3D 佔用體素），給出不護短的雙面裁決。
 
 <a id="zh-sec-7-related-work-verdict-a"></a>
 
@@ -732,7 +840,9 @@ $$
 >
 > *Takeaway*: 繞了一週後，我們的最終架構竟然與量產開源端到端自駕 Comma OpenPilot [[22]](#ref-zh-openpilot2025)＋Safe RL Shielding 高度收斂（表 5）！
 
-**表 5：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖**
+本次亦擴增 6 篇關鍵文獻至 35 篇審計矩陣：串起四代 JEPA 演進（`I-JEPA` [[27]](#ref-zh-ijepa2023) → `V-JEPA` [[28]](#ref-zh-vjepa2024) → `V-JEPA 2` [[24]](#ref-zh-vjepa22025) → `V-JEPA 2.1` [[29]](#ref-zh-vjepa212026)），並納入單目 3D 勝出支柱 `Depth Anything V2` [[30]](#ref-zh-depthanythingv22024)、`Occ3D` [[31]](#ref-zh-occ3d2023) 與 `SurroundOcc` [[32]](#ref-zh-surroundocc2023)。
+
+**表 6：系統架構橫向對照——我們的 V3.3 → V4.0 如何不期而遇地收斂至業界頂尖實戰藍圖**
 
 | 子系統 | Comma OpenPilot (量產自駕) | DINO-WM / V-JEPA 2 (世界模型) | Safe RL Shielding + BT | 本專案 V3.3 → V4.0 |
 |---|---|---|---|---|
@@ -742,24 +852,24 @@ $$
 | 安全與離散任務 | 硬性確定性 `panda` 安全韌體 | N/A（實驗室手臂） | 形式化安全護盾（0% 違規） | **GF K6 硬動作遮罩（0% TriLeak）+ K1–K5 + Skill FSM** |
 | 資料與目標引擎 | 車隊影子模式人工接管收割 | 百萬小時無標籤影片預訓練 | 護盾攔截回饋學習 | **$S_{15}$ 目標函數 + 4 級鑑識 + 6 分片 DAgger 收割** |
 
-> **[Interactive Explorable Module: `literature_audit_matrix`]** — **互動文獻審計矩陣：29 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性**
-> 直接由 research/literature_matrix.json 驅動：可依「早該直接套用 (10)」、「需改造適配 (10)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。
+> **[Interactive Explorable Module: `literature_audit_matrix`]** — **互動文獻審計矩陣：35 篇 2011–2026 SOTA 研究在黑箱 PS5 的真實適用性**
+> 直接由 research/literature_matrix.json（35 篇實證論文）驅動：可依「早該直接套用 (11)」、「需改造適配 (15)」、「PS5 實機受阻 (9)」與四大領域篩選，並展開細讀每篇為何成功或失敗。
 
 ---
 
 <a id="zh-sec-8-reflections"></a>
 
-## 08. 人機協作復盤：Vic 的思維槓桿、AI 的工程發現與「下次做遊戲代理」實戰手冊 `Playbook & Reflections` (人機協作復盤與七日劇本)
+## 09. 人機協作復盤：Vic 的思維槓桿、AI 的工程發現與「下次做遊戲代理」實戰手冊 `Playbook & Reflections` (人機協作復盤與七日劇本)
 
 *把這十天的昂貴學費濃縮成一份「如果明天重來，Day 0 到 Day 7 怎麼一槍打中靶心」的操作劇本*
 
-> 十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 6）與下次從零起步絕不再踩坑的 8 天劇本。
+> 十天 159 次提交最值錢的資產不是單一權重檔，而是人機互補分工（表 7）與下次從零起步絕不再踩坑的 8 天劇本。
 
 <a id="zh-sec-8-reflections-human-ai"></a>
 
 ### 人機分工的真正槓桿：Vic 做了什麼？AI Swarm 又發現了什麼？
 
-**表 6：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）**
+**表 7：十日實戰中的人機互補分工圖譜（全部對應真實對話紀錄與提交歷史）**
 
 | 工程維度 | 人類主導者（Vic）的不可替代槓桿 | AI Research Swarm 的不可替代槓桿 |
 |---|---|---|
@@ -843,9 +953,9 @@ $$
 
 ### 資料集檔案結構（frames.mp4 ＋ actions.jsonl ＋ meta.json）與時間軸鑑識
 
-範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 7）。
+範例取自 12/25 實錄 `20261225_170626_GTA6示範_1706_開車`（2,262 幀：`frames.mp4` ＋ 19 維 `actions.jsonl` ＋ `meta.json`）。**誠實揭露**：雖手把發射端為 60 Hz，但當時 PS5 處於 30fps 畫質模式，依真實 `monotonicNs` 牆鐘實測取樣率為 **29.72 Hz（中位間隔 35.61 ms、p90 38.35 ms、76.085 s）——並非 60 Hz 錄影**；我們亦修正了原始 `50.0 fps` 標頭漂移，按 `frameIndex` 切出 Clips A/B/C 並以原生 640×360 短 GOP（`-g 2 -bf 0`）同源 `video/mp4` 託管，確保逐幀 1:1 零誤差對齊（表 8）。
 
-**表 7：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）**
+**表 8：附錄 A 三段精選 100% 人類實錄片段統計（實測 29.72 Hz · 1:1 逐幀同步 · 同源短 GOP video/mp4 支援瞬間單幀步進）**
 
 | 精華片段 | 影格區間與長度 | 類比轉向／煞車統計 | 離散按鍵實錄 | 代表性操控與驗證看點 |
 |---|---|---|---|---|
@@ -879,6 +989,10 @@ $$
 - **S15 目標函數與 Live Vitality Sparkline** (`$S_{15},\; V(t)$`): Stage 4 導入的反作弊 15 分鐘綜合任務評分（結合有效遊玩率、里程碑平方速度加權、零信任影片驗證與逾 5 分鐘二次方死機懲罰）以及 1 Hz 即時活力曲線。
 - **HG-DAgger（人類門控資料聚合）**: 由策略在前面執行、人類僅於偏離危險邊緣時瞬間接管救車，並高權重回收接管前後片段以根治模仿學習 $O(\epsilon T^2)$ 協變數偏移的互動式學習流程。
 - **Action Chunking（ACT 動作區塊化）** (`$\mathbf{a}_{t:t+H}$`): 一次預測未來連續 $H$ 步動作序列並搭配時序加權集成，能大幅消除單步模仿學習的方向盤抖動與猶豫。
+- **單軸踏板（Single-Axis Pedal）** (`$p \in [-1, +1]$`): V4.1 取代獨立 R2/L2 雙頭的單一連續輸出：$R2 = \max(0, p)$、$L2 = \max(0, -p)$，從代數上保證油門與煞車永不並踩（實機連 23 輪 `0.0000%` 雙踩）。
+- **8D 導航條件向量（nav_cond）** (`$\mathbf{n}_t \in \mathbb{R}^8$`): V4.1 編碼小地圖 GPS 有效性、信心、近／遠切線轉向與前方彎道角度的條件向量，當 `nav_valid = 0` 時嚴格全零且零偏置（`0.000e+00`）。
+- **HALT_SAVE_COMPUTE 停損閘門**: 事前鎖定之三道硬驗收（Gate 1 預測光流、Gate 2 光照恆常、Gate 3 22 dB 底線）；V5.0 (V-JEPA 2) 因 Gate 1 落敗與 `-6.35 dB` PSNR 退步觸發立即關機至 `USD 0/hr`。
+- **48×48×8 局部 3D 佔用體素（3D Occupancy Voxel）** (`$\mathcal{V} \in \mathbb{R}^{48\times 48\times 8}$`): 由本地蒸餾 DAV2 公制深度反投影建立的自車中心 3D 體素安全場（`72 KB` FP16），原生分離 `> 2.1m` 高架天花板與 `0.35–2.10m` 車身碰撞層。
 
 ## 參考文獻（2011–2026 經查證）
 
@@ -905,9 +1019,15 @@ $$
 21. <a id="ref-zh-lerobot2024"></a>Cadene, R., Alibert, S., Soare, A., Wolf, T., et al. (Hugging Face) (2024). *LeRobot: State-of-the-Art Machine Learning for Real-World Robotics in PyTorch*. Hugging Face Open Source (2024–2026). [Link](https://github.com/huggingface/lerobot) — *Stage 1 採用的標準化 Parquet+MP4 資料格式與 ACT 框架，應延續其嚴格同步資料契約。*
 22. <a id="ref-zh-openpilot2025"></a>Comma.ai Engineering Team (2025). *openpilot: Edge 20 Hz End-to-End Driving + Deterministic Safety Firmware (panda)*. Comma.ai Production Open Source. [Link](https://github.com/commaai/openpilot) — *最接近本專案最終收斂架構的工業量產系統：邊緣高頻多視距模型＋硬安全韌體＋影子接管收割。*
 23. <a id="ref-zh-uitars2025"></a>Qin, Y., Ye, Y., Fang, J., Wang, H., et al. (ByteDance Seed) (2025). *UI-TARS: Pioneering Automated GUI Interaction with Native Agents*. ByteDance Seed (Jan 2025). [2501.12326](https://arxiv.org/abs/2501.12326) — *原生純截圖 GUI VLM，最適合於暫停期間接管 GTA 地圖設點與商店選單。*
-24. <a id="ref-zh-vjepa22025"></a>Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR) (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. Meta FAIR (Jun 2025). [2506.09985](https://arxiv.org/abs/2506.09985) — *百萬小時影片自監督表徵搭配僅 62 小時動作微調零像素重建規劃器，為 V4.0 蒸餾提供理論藍圖。*
+24. <a id="ref-zh-vjepa22025"></a>Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., LeCun, Y., Rabbat, M., Ballas, N., et al. (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. Meta FAIR (June 2025). [2506.09985](https://arxiv.org/abs/2506.09985) — *1M+ 小時影片 ViT-g (~1B) ＋ <62h DROID 零樣本 CEM MPC（~16s/步），為本專案 V5.0 蒸餾教師並於 60 FPS 實證觸發 HALT_SAVE_COMPUTE。*
 25. <a id="ref-zh-sima22025"></a>SIMA Team, Google DeepMind (2025). *SIMA 2: A Generalist Embodied Agent for Virtual Worlds*. Google DeepMind (Dec 2025). [2512.04797](https://arxiv.org/abs/2512.04797) — *Gemini 骨幹自主推理與自我獎勵強化學習，雖為封閉資料中心模型，但印證自我評分演進方向。*
 26. <a id="ref-zh-nitrogen2026"></a>Magne, L., Awadalla, A., Wang, G., Fan, L., et al. (NVIDIA / Stanford / Caltech) (2026). *NitroGen: An Open Foundation Model for Generalist Gaming Agents*. CVPR Oral (Jan 2026). [2601.02427](https://arxiv.org/abs/2601.02427) — *40,000 小時跨千款遊戲開源 493M 手把 VLA；不能直跑 M4 ANE，但為 V4.0 最佳離線手把先驗教師。*
+27. <a id="ref-zh-ijepa2023"></a>Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M. G., LeCun, Y., & Ballas, N. (2023). *Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)*. CVPR 2023. [2301.08243](https://arxiv.org/abs/2301.08243) — *非生成式影像潛空間區塊預測起點（ViT-H/14 ImageNet 線性 79.3%），建立拋棄像素解碼器的 JEPA 典範。*
+28. <a id="ref-zh-vjepa2024"></a>Bardes, A., Garrido, Q., Ponce, J., Chen, X., Rabbat, M. G., LeCun, Y., Assran, M., & Ballas, N. (2024). *Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)*. TMLR 2024. [2404.08471](https://arxiv.org/abs/2404.08471) — *將 JEPA 擴展至 200 萬支無標註影片之時空遮罩預測（凍結 ViT-H/16 達 K400 81.9%、SSv2 72.2%）。*
+29. <a id="ref-zh-vjepa212026"></a>Mur-Labadia, L., Muckley, M., Bar, A., Assran, M., Sinha, K., Rabbat, M., LeCun, Y., Ballas, N., & Bardes, A. (2026). *V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning*. Meta FAIR (March 2026). [2603.14482](https://arxiv.org/abs/2603.14482) — *透過 Dense Predictive Loss 與 Deep Self-Supervision 解決 V-JEPA 2 密集幾何退化（機器人抓取 +20 點、NYUv2 0.307 RMSE），獨立印證本專案 V5.0 診斷。*
+30. <a id="ref-zh-depthanythingv22024"></a>Yang, L., Kang, B., Huang, Z., Zhao, Z., Xu, X., Feng, J., & Zhao, H. (2024). *Depth Anything V2*. NeurIPS 2024. [2406.09414](https://arxiv.org/abs/2406.09414) — *595K 精準合成＋62M 偽標註真實影像單目深度基礎模型；本地蒸餾至凍結 VisionV31 151K 頸部（2.83 ms ANE）把暗面誤差砍 -64.6%、RMSE 20.89m→5.23m。*
+31. <a id="ref-zh-occ3d2023"></a>Tian, X., Jiang, T., Yun, L., Mao, Y., Yang, H., Wang, Y., Wang, Y., & Zhao, H. (2023). *Occ3D: A Large-Scale 3D Occupancy Prediction Benchmark for Autonomous Driving*. NeurIPS 2023. [2304.14365](https://arxiv.org/abs/2304.14365) — *自駕 3D 語意佔據體素基準（0.4m/0.2m 體素），為本專案 48×48×8 局部 3D 佔據體素（靜態乾淨 99.81%、誤煞 0.78%）提供空間幾何脈絡。*
+32. <a id="ref-zh-surroundocc2023"></a>Wei, Y., Zhao, L., Zheng, W., Zhu, Z., Zhou, J., & Lu, J. (2023). *SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving*. ICCV 2023. [2303.09551](https://arxiv.org/abs/2303.09551) — *首創純視覺（推論期無 LiDAR）2D 至 3D 體素佔據升維，呼應本專案以單目 DAV2 公制深度反投影建構 3D 安全場。*
 
 ## 致謝與引用方式
 
@@ -933,16 +1053,16 @@ $$
 *Directed by Vic Hsu's (@vicnobody) human intuition, physical debugging instincts, and strategic pivots with an AI Research Swarm on single-machine Apple M4 hardware—plus an honest 2011–2026 red-team literature audit*
 
 - **Authors**: **Vic Hsu** (Project Lead, Systems Architect & Human Co-Author) · **AI Research Swarm** (World Model Implementation, Forensic Data Audits & Closed-Loop Experiments)
-- **Published**: 2026-12-25 | **Span**: Dec 16 – Dec 25, 2026 (10 Days · 159 Commits · 5 Stages)
-- **Keywords**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger
+- **Published**: 2026-12-28 | **Span**: Dec 16 – Dec 28, 2026 (13 Days · 247 Live Epochs · 6 Technical Phases)
+- **Keywords**: Black-Box Game Agent, Latent World Model, PS5 Remote Play, Apple M4 Pure-ANE, Optical Flow-Warp, Exogenous Physics Risk, Skill FSM & K6 Action Masks, Objective-Function-First, HG-DAgger, V-JEPA 2 Ablation, Depth Anything V2, 3D Occupancy Voxel, Single-Axis Pedal
 
-> **TL;DR**: Directed by Vic Hsu (@vicnobody)'s physical intuition and strategic pivots with an AI Research Swarm across 10 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 wrapped native `libchiaki` and falsified stitched VLMs (1,469–2,693 ms P50); Stage 2 trained a custom 7.752M Pure-ANE world model for USD 8.1 (4.867 ms, 0% GPU); Stage 3 paired USD 0 125K forensic cleaning (4.423 ms), explicit Flow-Warp, and 11D exogenous PhysRisk (unseen `AUC_hard` 0.3611 → 0.7226) with a -74.1% Swift refactor, Skill FSM, and GF K6 hard masks (0.00% bailout); Stage 4 froze model churn behind Vic's anti-cheat S15 objective and a 12-Epoch F1 pit-stop DAgger engine; Stage 5 delivers a living V4.0 roadmap and a 29-paper SOTA red-team audit.
+> **TL;DR**: Directed by Vic Hsu (@vicnobody)'s physical intuition and stop-loss discipline with an AI Research Swarm across 13 days on a single Apple Mac mini M4 over black-box PS5 Remote Play (zero RAM/API, unstoppable 1× clock): Stage 1 falsified stitched VLMs (1,469–2,693 ms); Stages 2–3 delivered a 4.42–4.75 ms Pure-ANE world model, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (0.00% K6 bailout); Stage 4 locked anti-cheat S15 scoring to fuel V4.0 data harvesting; Stage 5 live evolution scaled **V4.0 (17.33M) → V4.1 (+138K 8D `nav_cond` + single-axis pedal)** to **49.27% live neural steering** (23 consecutive epochs `0.0000%` dual-pedal, `6/6` MEGA-SELL `+USD 11,885`), triggered **`HALT_SAVE_COMPUTE` (USD 0/hr)** on **V5.0 (V-JEPA 2)**, and crowned a USD 0 local **DAV2 metric depth (RMSE 20.89m → 5.23m) + 48×48×8 3D Occupancy Voxel (99.81% static clean)** stack backed by a 35-paper SOTA audit.
 
 ## Abstract
 
 Controlling GTA VI autonomously on a retail PS5—locating cars on foot, nailing millisecond lockpick QTEs, setting GPS, and weaving through highway traffic—strips away every shortcut of Atari or RAM-backed Minecraft benchmarks [[12]](#ref-en-voyager2023) [[9]](#ref-en-dreamerv32025). Over Remote Play, the agent sees only compressed H.264 pixels and drives via 19-DoF gamepad packets against an unstoppable $1\times$ clock on one Apple Mac mini M4.
 
-This visual-first technical chronicle traces 10 days of human-directed iteration across five stages: falsifying stitched cloud/local VLMs (Stage 1); training a USD 8.1, 4.867 ms Pure-ANE world model and auditing its 2.5-hour marathon failure (Stage 2); shipping USD 0 125K cleaning, $+1/+5/+10$ explicit Flow-Warp, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and hot-reload Skill FSM + GF K6 masks (`TriLeak = 0.00%`) (Stage 3); pivoting to Vic's anti-cheat $S_{15}$ objective and 12-Epoch DAgger data engine (Stage 4); and concluding with full reproducible training/stripping specs, a V4.0 roadmap, and a 29-paper red-team audit (Stage 5).
+Through real video proofs and interactive labs, we document 13 days and 247 epochs of human–AI engineering: Stage 1 falsified stitched VLMs; Stages 2–3 achieved a USD 8.1 4.42–4.87 ms Pure-ANE world model, $+1/+5/+10$ Flow-Warp, 11D exogenous PhysRisk (`AUC_hard` 0.3611 → 0.7226), and -74.1% Swift slimming (`TriLeak = 0.00%`); Stage 4 institutionalized anti-cheat $S_{15}$ scoring; Stage 5 live evolution deployed V4.0 (17.33M two-phase frozen) → V4.1 (`+138K` 8D `nav_cond` + single-axis pedal) to land `6/6` autonomous car sells (MEGA-SELL `+USD 11,885`) and **49.27%** native neural steering (23 consecutive epochs `0.0000%` dual-pedal), enforced `HALT_SAVE_COMPUTE` on V5.0 (V-JEPA 2) (independently echoing Meta's March 2026 `V-JEPA 2.1` [[29]](#ref-en-vjepa212026) diagnosis), and stacked USD 0 local DAV2 metric depth [[30]](#ref-en-depthanythingv22024) with a `48×48×8` 3D Occupancy Voxel grid [[31]](#ref-en-occ3d2023) [[32]](#ref-en-surroundocc2023) alongside a 35-paper SOTA red-team audit.
 
 ## Featured Explainer Videos (5-Min Plain-Language Story + 15-Min Deep Dive)
 
@@ -985,10 +1105,10 @@ This visual-first technical chronicle traces 10 days of human-directed iteration
 
 *Clarifying the real division of labor—every strategic brake, physical debugging catch, and anti-cheat rule originated from human engineering judgment*
 
-AI-assisted research reports often create the false impression that the AI swarm conceived the architecture autonomously. The ground-truth git and transcript record tells the opposite story: across 10 days and 159 commits, AI excelled at rapid implementation, forensic scripts, and ablation sweeps—yet repeatedly fell into proxy-metric illusions, code bloat, and tunnel-vision tuning. Every decisive escape came from Vic Hsu watching live PS5 feel and redirecting the system.
+We distilled 12 irreplaceable human turning points directly from 13 days of transcripts and Git history (10 foundational Stage 1–4 pivots plus 2 decisive Dec 27–28 V4.1/V5.0/3D Voxel pivots)—each contrasting how AI got tunnel-visioned against the exact human intuition or red line that redirected the system.
 
 - **Vic Hsu (Human Lead) — Problem Framing, Physical Intuition & Quality Bar**: Strategic pivots & hard brakes: called the Day-2 stitching dead end, cut 74.1% Swift bloat, locked 100% SF takeover, and halted premature V4.0 GPU training; First-hand physical & gameplay intuition: explained analog lockpicking physics, spotted protagonist self-detection & camera mirroring, flagged multi-shop cooldown economics; System abstraction & accountability: invented SF/GF and per-stage K6 masks, dictated the S15 objective structure, enforced save-slot red lines and video-backed proof
-- **AI Research Swarm (Execution Leverage) — Velocity, Forensics & Automation**: High-speed engineering: shipped native libchiaki C-bridge, PyTorch/CoreML world models, and hot-reload JavaScriptCore FSM in hours; Deep numerical & data forensics: exposed >41 dB gradient explosion, 9 poisoning bugs across 125K frames, the MSE Blur Paradox, and the 53/53 coasting-crash shortcut; Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 29-paper bibliography verification, and Drive sharding
+- **AI Research Swarm (Execution Leverage) — Velocity, Forensics & Automation**: High-speed engineering: shipped native libchiaki C-bridge, PyTorch/CoreML world models, and hot-reload JavaScriptCore FSM in hours; Deep numerical & data forensics: exposed >41 dB gradient explosion, 9 poisoning bugs across 125K frames, the MSE Blur Paradox, and the 53/53 coasting-crash shortcut; Continuous closed-loop ops: ran 12 F1 pit-stop epochs, 4-tier pixel video forensics, 35-paper bibliography verification, and Drive sharding
 
 | Stage / Date | Turning Point | Vic's Quote | AI Blind Spot | Human Insight & Outcome |
 |---|---|---|---|---|
@@ -1002,22 +1122,25 @@ AI-assisted research reports often create the false impression that the AI swarm
 | Stage 4 (2026-12-25) | **Ending Hybrid Policy Tug-of-War: Locking 100% SF Takeover** | "Isn't 100% SF takeover cleaner right now?" | AI kept tuning neural takeover confidence (0.80) while V3.3's policy head actively fought corridor rules—culminating in the 17:26 overpass pillar lockup 484 ft from Pay 'n' Spray. | Called an immediate halt to hybrid tug-of-war, pinned 100% SF control (re-scoping V3.3 to 60 Hz pure sensor + Shadow evaluator), and insisted we document why over-trusting neural policies failed. → Ended two-system conflict and began cleanly dual-logging s0_raw_pred vs final_safe_action pairs for K6 Action-DPO. |
 | Stage 4 (2026-12-25) | **Inventing the S15 Objective, Active Survival SF & 1 Hz Vitality Sparkline** | "Look on the bright side—every bad trap is something you can learn how to escape." | Without an ungameable run objective, loose counters inflated repeated door grabs into fake streaks while busts and water traps were treated purely as wasted time. | Dictated S15's exact structure (active uptime, inverse-square milestone speed, bugs found × fixed, (5 - dead time) with arrest = death), flipped traps into Active Survival SF, and specified a 1 Hz CPU-style EMA Vitality Sparkline. → Caught Ep 01 reward hacking immediately, enforced Strict Anti-Cheat from Ep 06, and drove the rebound from Ep 08–09 lows to Ep 12's 4,904 peak (0.0s dead-wall). |
 | Stage 4 → 5 (2026-12-25) | **Pulling the Brake on Premature V4.0 Training & Catching Shop Cooldowns** | "Feels too early to train—wait until the loop is smooth and every clip is verified." | As soon as the first shard packed, AI leaned toward launching GCP V4.0 training immediately and assumed repeated sales could always route to the nearest Pay 'n' Spray. | Halted premature GPU spend, instituted the 10-min run / 5-min F1 pit-stop 12-Hour Sprint with Drive-offload SSD discipline, and spotted single-shop Pay 'n' Spray sell cooldown economics. → Avoided wasting cloud runs on 0-sell / 30 Hz data, harvested 14 clean 0%-HUD gold clips + 8,969-frame Drive shard, and grounded V4.0's +60,000-frame graduation gates. |
+| Stage 5 Live (2026-12-28) | **Rejecting Sunk-Cost Bias: Executing HALT_SAVE_COMPUTE on V5.0 (V-JEPA 2)** | Honor the pre-registered gates—failing Gate 1 stops training immediately; never burn Stage 3 compute on a blurred encoder. | Tempted by V-JEPA 2's frontier prestige, 5/5 lighting sweep, and barely-cleared 22.39 dB floor to keep spending cloud GPU hours. | Held the matched 600-step stop-grad 4-axis bar alongside the same-target f_T cross-dream audit, refusing to rationalize -6.35 dB PSNR and 1.54× Depth MAE loss. → Terminated cloud VM to USD 0/hr immediately and pivoted to USD 0 local DAV2 metric depth distillation (-64.6% dark error, 0.0e+00 z_wm drift). |
+| Stage 5 Live (2026-12-28) | **Shadow-First >= 99% Gate & Tesla-Style 48×48×8 3D Occupancy Voxel Pivot** | Every smooth clip must clear >= 99% before live control takeover—validate in 100% Shadow first and separate ceilings via egocentric 3D voxels. | Wanted immediate live steering takeover after offline warning gains, or considered 25–60 ms/frame online 3DGS for 3D geometry. | Rejected 3DGS on 60 Hz M4 physics constraints in favor of a 72 KB FP16 48×48×8 voxel grid, and hand-recorded clean Dec 28 inland save slots. → Shadow BEV V3 caught 3 control-breaking E245 bugs at zero crash cost; Cand F cut false brakes 12.77% -> 0.78% and E247 opened 10.1m with 0.0s dead time. |
 
-## Ten Days, Five Architectural Stages at a Glance
+## 13-Day Six-Phase Evolution Overview
 
 *Every strategic pivot was forced by live telemetry, forensic video evidence, and hard physical constraints—never guesswork.*
 
-- **Inference Latency**: **4.42–5.45 ms** (270–609× faster vs. Cloud P50 (2,693 ms)) — Apple M4 Pure-ANE (183.7–226.1 FPS · 0% Metal GPU)
-- **Unseen Crash Detection**: **0.723 / 0.973** (+0.362 AUC_hard (V3.1 → V3.3)) — 11D exogenous PhysRisk on unseen ep48 coasting & ep5016 T-bone
-- **Codebase Slimming**: **-74.1% Swift** (95,368 → 24,711 lines) — Hot-reload JS Skill FSM (17 SF + 5 GF K2–K6 + 9 hard masks)
-- **12Hr Sprint Safety**: **0.0s TriLeak** (14 Gold Clips · 100% 0%-HUD) — 12 Epochs · 24 steals · 17 GPS · 19 survivals · 0 sells (open)
-- **V2.2 Cloud Cost**: **USD 8.1** (7.35 hrs on 1× NVIDIA L4) — Entire 10-day campaign ran on 4 short L4 bursts + USD 0 local cleaning
+- **M4 Pure-ANE Edge Latency**: **1.97–2.83 ms** (55–56 FPS live · 0% GPU contention) — V4.1 WM 1.97–2.66 ms + P4 DAV2 Vision 2.826 ms + BEV 0.20 ms GPU
+- **V4.1 Live Neural Drive**: **49.27%** (23-ep 0.0000% dual-pedal · 6/6 sells) — 69.3–78.1% medium GPS turns native V4.1 · E222 MEGA-SELL +USD 11,885
+- **USD 0 DAV2 + 3D Voxel**: **99.81% / 5.23m** (Dark AbsRel -64.6% · 0.78% false brake) — 151K DAV2 (0.0 z_wm drift) + 48×48×8 Voxel 1,883 ms crash warning
+- **V5.0 (V-JEPA 2) Gate**: **HALT · USD 0/hr** (5/5 lighting win vs. Flow FAIL -6.35 dB) — Disciplined stop on 1.94× heavier blurred backbone; matches V-JEPA 2.1
+- **Slimming & 35-Paper Audit**: **-74.1% Swift** (95,368 → 24,711 lines · 32 verified refs) — Hot-reload Skill FSM + GF K6 masks (0.00% bailout) + 2011–2026 audit
 
 - **[Stage 1 · Dec 16–17] Cloud Too Slow, Local Too Contended—Stitched VLMs Cannot Drive Real-Time** (`P50 1,469–2,693 ms · 34,712 telemetry rows`): After wrapping native libchiaki for 60 FPS streaming, benchmarks of Cloud Gemini (1,469–2,693 ms), local d1-omni-600M (2,516 ms), and 3-episode LeRobot ACT (147 ms) proved real-time driving requires a unified edge brain.
 - **[Stage 2 · Dec 18–23] 7.752M ConvNeXt-Femto + Latent Dynamics Hit 4.87 ms Pure-ANE Despite Noisy Labels** (`4.867 ms Pure-ANE · Recon 51.6 dB · USD 8.1`): Trained on 97K frames for USD 8.1 on GCP L4, V2.2-Final ran at 205.5 FPS with 0% Metal GPU contention—yet a 2.5-hour live marathon (203,670 frames, 0 road cruises) exposed the brutal offline-to-online gap.
 - **[Stage 3 · Dec 23–25] 125K Forensic Clean, +1/+5/+10 Flow-Warp, 11D PhysRisk & Hierarchical Skill FSM** (`ep48 AUC 0.36→0.72 · Swift -74.1% · 0% TriLeak`): USD 0 forensic cleaning fixed 9 poisoning bugs (V3.1 4.423 ms); V3.3 explicit Flow-Warp defeated the MSE Blur Paradox while 11D exogenous PhysRisk doubled unseen crash AUC_hard (0.36→0.72), backed by a -74.1% Swift slim-down and hot-reload JS Skill FSM.
 - **[Stage 4 · Dec 25] Pausing Model Churn: 100% SF Takeover, S15 Scoring & 12Hr DAgger Data Engine** (`12 Epochs · 14 Gold Clips · 24 Steals · 0 Sells`): Ended hybrid policy tug-of-war (17:26 overpass pillar pin), deployed S15 anti-cheat scoring + 1 Hz Vitality Sparkline across 12 live epochs, caught 34 fake-30FPS slideshows & PS5 30Hz Fidelity mode, and packed an 8,969-frame (3.97 GB) V4.0 shard.
-- **[Stage 5 · Living Plan] CausalFlow Decomposition, ActionChunk & Exportable Living Roadmap** (`Target <6.0 ms · Gate A >1.5 px · Exportable JSON`): Isolated models_v40.py zero-at-zero action-flow decomposition and two-phase frozen training targeting +60,000 high-signal frames—paired with our 29-paper SOTA red-team audit and Day 0–7 Playbook.
+- **[Stage 5 Live] V4.1 Hits 49.27% Neural Drive; V-JEPA 2 Halted as USD 0 DAV2 + 3D Voxel Wins** (`49.27% Neural · 6/6 Sell · 99.81% 3D Voxel`): Adding just +138K policy params (8D nav_cond + single-axis pedal) yielded 23 epochs of 0.0000% dual-pedal and 6/6 MEGA-SELL (+USD 11,885); V5.0 (V-JEPA 2) triggered HALT_SAVE_COMPUTE (USD 0/hr) on Gate 1 Flow FAIL and -6.35 dB PSNR, while USD 0 local DAV2 (5.23m RMSE) + 48×48×8 3D Voxel (99.81% clean) won.
+- **[Roadmap & Audit] Post-V4.1 Next Frontier: Clearing 99% Per-Clip 3D Voxel & Testing V5.1 Dense-JEPA** (`35 SOTA Papers · V4.2 / V5.1 Live Board`): Tracks graduated V4.0/V4.1 milestones alongside open V4.2 fused-Metal 3D Voxel hardening (closing E186 98.58% and SELL #4 box-van) and V5.1 Dense-JEPA—paired with our 35-paper red-team audit and Day 0–7 Playbook.
 
 ---
 
@@ -1553,19 +1676,124 @@ Across **12 live epochs**, catching Epoch 01's loose-trigger loophole (37,098 in
 
 ---
 
+<a id="en-sec-6-stage5-v41-v50"></a>
+
+## 06. Stage 5 Live Evolution: Modular Assembly, V4.0 → V4.1 Neural Driving Breakthrough, V5.0 (V-JEPA 2) HALT Decision & 3D Occupancy Voxel `Stage 5 Live · V4.0 → V4.1 / V5.0` (Dec 27–28, 2026)
+
+*From V4.0 17.33M two-phase decoupling and V4.1 +138K single-pedal 49.27% live neural driving to V-JEPA 2 four-axis HALT_SAVE_COMPUTE and the USD 0.00 local DAV2 + 48×48×8 3D Occupancy Voxel winning stack*
+
+> Live runs across Dec 27–28 proved the compounding power of bit-exact modular assembly: freezing `VisionV31` and `V4.0`'s physics trunk allowed a surgical `+138K` policy upgrade (**V4.1**) to vault native neural driving to **49.27%** with `23` consecutive epochs of `0.0000%` dual-pedal, while our pre-registered 4-axis gate triggered **`HALT_SAVE_COMPUTE`** on **V5.0 (V-JEPA 2)** and crowned a `USD 0.00` local **DAV2 metric depth + `48×48×8` 3D Occupancy Voxel** edge stack.
+
+<a id="en-sec-6-modular-assembly"></a>
+
+### 6.1 How Modular Models Are Trained, Teacher-Aligned, Frozen, and Assembled Live
+
+Conventional end-to-end intuition tempts teams to throw every objective into one giant network and retrain from scratch—a recipe for gradient tug-of-war on a single Apple M4 and modest cloud budget. Instead, we enforce a strict latent tensor contract (`z_wm ∈ (-4, 4)^{64×18×32}`): lightweight heads align to 335M-class teachers (depth, semantics, DIS optical flow) during training, after which proven trunks are locked bit-exact via `.eval()` and SHA-256 checksums (`0.000e+00` drift across `267` Phase A buffers in `V4.1` and all `8,954,881` backbone params in `P4 DAV2`), allowing downstream policy and 3D geometry modules to snap in like Lego without retraining the world model.
+
+At CoreML FP16 export, every train-only supervision scaffold (No-Skip RGB decoder, auxiliary teacher heads) is stripped cleanly to **0.00 ms** (`VisionV31` shrinks from `9.106M` to `5.461M` deploy). Live on Apple M4, execution partitions cleanly across silicon engines with zero contention: `VisionV31 + P4 DAV2` (**2.826 ms** Pure-ANE) → `WorldModel V4.1` (**1.97–2.66 ms** Pure-ANE) → `Metal BEV V3.1` (**0.173–0.197 ms** Pure GPU), sustaining `55–56 FPS` closed-loop PS5 control.
+
+> **[Interactive Explorable Module: `modular-assembly-anim`]** — **Interactive Lab | Six-Step Modular Assembly Animation & 14-Row Head-Teacher Alignment Matrix**
+> Step through or click any node to inspect exact tensor contracts: VisionV31 + multi-head teacher alignment (filterable 14-row matrix), bit-exact 0.000e+00 freeze, CoreML stripping, and the live 55–56 FPS Apple M4 pipeline.
+
+<a id="en-sec-6-v41-why-better"></a>
+
+### 6.2 Why V4.0 → V4.1 Vaulted Live Neural Steering From 6–12% to 49.27%
+
+**Step 1: V4.0 Foundation (`17.33M` params, `357,452` zero-HUD cold-cached frames)**. Trained across `353` zero-leak shards (`42,692` human masterclass frames), V4.0 cleanly decoupled Phase A physics (`Ep 1–8`, peak `phys = 9.4099`, `0.000e+00` frozen drift) from Phase B `4.5×` human-weighted policy learning (`Ep 9–16`, cutting `ChunkMAE` `-71.2%` from `0.3987` to `0.1148`, lifting button PR-AUC `13.6×`, slashing heading error `128.4° → 3.35°`, `89.57%` DPO win rate). Under Vic's **same-target $f_T$ cross-dream matrix** (`128` unseen sequences), V4.0 isolated 1-step teacher-forced fidelity (`25.26 dB`, L1 `0.0990`) from 10-step pure autoregressive drift (`18.10 dB`, L1 `0.2606`, **`~12×`** opposite-command divergence) and drove `E222`'s all-time peak **`+44,195.2`** / final **`+13,745.9`** plus our `6/6` **MEGA-SELL** Pfister Growler (`+USD 11,885`, `0s` busted).
+
+**Step 2: V4.1's `+138K` Surgical Policy Upgrade (`17.47M`, `404,364` frames, `46.3 min` training)**. Live telemetry revealed two V4.0 ceilings: lacking lookahead turn geometry kept pure neural passthrough at `6–12%` while SF took turns, and independent `R2`/`L2` outputs caused `10–13%` phantom simultaneous throttle-brake clamps. Keeping V4.0's `17.33M` physics trunk frozen bit-exact (`0.000e+00` across `267` buffers), V4.1 added just `+138K` policy-layer params for two structural fixes: (1) a canonical **8D `nav_cond`** vector (near/far tangent steering + signed `turnAheadDeg/90`) enforcing strict zero-at-zero invariance (`0.000e+00` bias when GPS is inactive), backed by read-only legacy backfill across the 357K pool to prevent domain shortcuts; and (2) a **single-axis `pedal`** $\in [-1, +1]$ decomposed as $R2 = \max(0, p)$ and $L2 = \max(0, -p)$, guaranteeing $R2 \cdot L2 \equiv 0$ by construction (`0 / 133,120` swept steps).
+
+**Step 3: Counterfactual Proof & 247-Epoch Live Breakthrough**. Offline counterfactual sweeps verified `97.27%` steering sign-flip responsiveness in PyTorch (`512` val scenes) and **`100%` sign flip** in M4 CoreML FP16 (`32` scenes) alongside proactive sharp-turn deceleration (`-0.1494` pedal delta). Live on PS5 (`1.97–2.66 ms` Pure-ANE @ `55–56 FPS`), phantom L2 clamps collapsed `14×+` (`10–13% → 0.00–0.72%`), native neural dual-pedal stayed **`0.0000%` across `10` consecutive epochs** (`23` strict epochs; `0 / 64,169` frames in `E245`), `E238` saw pure neural V4.1 overtake SF corridor driving for the first time (`2–3×`), `E243` reached **`78.1%`** native V4.1 on medium GPS turns, `E245` set the all-time **`49.27%`** total neural steering record, and `E247` opened with `10.1` flawless minutes (`S = +12,801.59`, `U_eff = 75.1%`, all `6` dead-time buckets `0.0s`, `0` crashes) on Vic's pristine Dec 28 inland Slot 6.
+
+> **[Interactive Explorable Module: `v41-breakthrough`]** — **Interactive Lab | V4.0 → V4.1 Breakthrough: 3-Tab Evolution, 5-Col Gate E Dream Player & Local 3D Voxel**
+> Explore three rich tabs: (1) V3.3→V4.1 diff, counterfactual flip proof & 11 live milestones; (2) Stage 4 same-target f_T cross-dream & 120-frame All-Intra Gate E 5-column video player; (3) zero-drift DAV2 depth & Cand F 48×48×8 3D Voxel with honest misses and 82vh zoom.
+
+- **V4.0 Gate E 5-Column Same-Target Autoregressive Dream All-Intra Video** (`vid_v40_gate_e_dream_5col.mp4`, `120f @ 8 fps`, `5.30 MB`): [Same-Origin MP4](https://vicnobody.github.io/gta6-agent-paper/videos/vid_v40_gate_e_dream_5col.mp4)
+- **Stage 4 5×5 Same-Target Cross-Dream Matrix Proof**: [v40_stage4_cross_dream_matrix.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/v40_stage4_cross_dream_matrix.jpg)
+
+<a id="en-sec-6-v50-jepa-halt"></a>
+
+### 6.3 V5.0 (V-JEPA 2) Four-Axis Ablation & The HALT_SAVE_COMPUTE Discipline
+
+A pivotal frontier question remained: **given Meta FAIR's four-generation Joint-Embedding Predictive Architecture lineage—`I-JEPA` [[27]](#ref-en-ijepa2023) → `V-JEPA` [[28]](#ref-en-vjepa2024) → `V-JEPA 2 & 2-AC` [[24]](#ref-en-vjepa22025) (`>1M` hr video ViT-g + `<62h` action planning)—could a JEPA backbone replace `VisionV31`?** Structurally, native `V-JEPA 2-AC` runs `800`-trajectory CEM-MPC in latent space toward a single static goal image at `~16 s/step` on an RTX 4090 (built for `4 Hz` tabletop robot arms), making it fundamentally incompatible with `<10 ms`, `60 Hz` urban traffic without a static goal image (Eq. 6).
+
+**Eq. (6)**
+
+$$
+\begin{aligned}
+\mathcal{L}_{\text{V-JEPA}} &= \frac{1}{|M|} \sum_{k \in M} \left\| P_{\phi}\!\left(E_{\theta}(x_c),\, m_k\right) - \operatorname{sg}\!\left(E_{\bar{\theta}}(x)\right)_k \right\|_1, \\
+a^{*}_{1:H} &= \arg\min_{a_{1:H}} \left\| \hat{z}_{t+H}\!\left(z_t,\, a_{1:H}\right) - E(x_{\text{goal}}) \right\|_1
+\end{aligned}
+$$
+
+*V-JEPA masked latent L1 objective (top) and V-JEPA 2-AC goal-image CEM-MPC planner (bottom): discarding pixel decoding buys illumination-invariant semantics at the cost of rigid high-frequency geometry, while 800-rollout CEM cannot meet 60 Hz edge budgets.*
+
+- `$M,\; m_k$`: Masked spatiotemporal blocks and positional queries; V-JEPA 2 applies L1 loss exclusively to masked tokens, omitting dense visible boundary supervision.
+- `$P_\phi,\; \operatorname{sg}(E_{\bar{\theta}})$`: Latent predictor and stop-gradient EMA target encoder trained with strictly zero pixel or depth reconstruction gradients.
+- `$E(x_{\text{goal}})$`: Single static goal-image embedding minimized via 800-rollout CEM planning (~16 s/step on RTX 4090).
+
+To test whether distilled JEPA representations could still upgrade our fast edge encoder, we distilled `facebook/vjepa2-vitl-fpc64-256` into a `10.59M` stateful student **`VisionV50`** (`1.94×` heavier than deploy `VisionV31 5.461M`, strictly zero pixel/depth gradients entering the backbone) over `315,006` frames, then ran a matched `600`-step stop-grad probe across `50` stratified frames (`5` categories). The four-axis outcome was scientifically razor-sharp: `VisionV50` **swept Gate 2 (5/5 categories in `0.72×/1.25×` illumination constancy: `0.9877` vs `0.9579`)**, boosted `+5f` motion-magnitude correlation **`15.4×`** (`0.1766` vs `0.0115`), and barely cleared Gate 3 (`22.39 dB >= 22.0 dB`). Yet it decisively **failed Gate 1 (`+5f` predictive flow EPE `10.830` vs `10.146 px`; `25%` occluded `15.950` vs `11.439 px`)**, dropped **`-6.35 dB`** matched PSNR (`22.39` vs `28.74 dB`, SSIM `0.6309` vs `0.8507`), and degraded Depth MAE **`1.54×`** (`1.88×` worse in sharp turns).
+
+Our root-cause diagnosis—masked-only latent prediction blurs high-frequency rigid boundaries like thin bollards, curbs, and dark walls—independently converged with Meta FAIR's **March 2026 `V-JEPA 2.1` paper [[29]](#ref-en-vjepa212026)**, which showed V-JEPA 2 suffers dense spatial localization loss until visible+masked Dense Predictive Loss and Deep Self-Supervision are added (`+20`-point real-robot grasping gain, `0.307` NYUv2 RMSE). Honoring our pre-registered Go/No-Go contract, we refused to waste Stage 3 World Model cloud hours on a `1.94×` heavier blurred encoder, executed **`HALT_SAVE_COMPUTE`**, and terminated the L4 VM immediately to **`USD 0/hr`**, reserving `V-JEPA 2.1` or Hybrid JEPA regularization as a disciplined `V5.1` candidate.
+
+> **[Interactive Explorable Module: `v50-jepa-ablation`]** — **Interactive Lab | V5.0 (V-JEPA 2) 3-Gate HALT_SAVE_COMPUTE Verdict, 6-Col Proof Sheets & 4-Gen JEPA Lineage**
+> Inspect the 3-gate HALT_SAVE_COMPUTE verdict, 5-category matched 600-step Stop-Grad metric bars and 6-column full-res proof sheets (82vh zoom), the 4-gen JEPA lineage (I-JEPA → V-JEPA 2.1), and our 4-way paradigm matrix.
+
+- **P4 Local USD 0 DAV2 Dark-Wall Metric Depth Proof**: [bev_v3_p4_depth_proof.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/bev_v3_p4_depth_proof.jpg)
+- **Cand F 48×48×8 Local 3D Occupancy Voxel Proof Sheet**: [bev_3dvoxel_proof_sheet.jpg](https://vicnobody.github.io/gta6-agent-paper/images/v41_v50/bev_3dvoxel_proof_sheet.jpg)
+
+<a id="en-sec-6-dav2-3dvoxel-win"></a>
+
+### 6.4 The USD 0.00 Local Winning Stack: DAV2 Metric Depth, Metal BEV V3.1 & 48×48×8 3D Occupancy Voxel
+
+**Pillar 1: USD 0.00 Local DAV2 Metric Depth Surgery [[30]](#ref-en-depthanythingv22024)**. Rather than breaking `V4.1` compatibility with a blurred backbone, we bit-exact froze all `8,954,881` `VisionV31` trunk params (identical SHA-256, `0.000e+00` `z_wm` drift, zero `V4.1` retraining) and distilled `Depth Anything V2 Metric Outdoor` on local Apple M4 MPS into ONLY the `151,233`-param `depth_neck` (`1.66%` of weights; `6,062` train frames). Across `400` zero-leak unseen frames (`7` held-out clips), metric RMSE plunged `3.99×` (**`20.89m → 5.23m`**), dark-region AbsRel fell **`-64.6%`** (`0.5107 → 0.1806`), $\delta < 1.25$ surged from `44.73%` to **`76.33%`**, and `E235`'s misread dark concrete wall snapped from `50.73m` to `20.94m` (teacher `18.14m`)—running at **`2.826 ms` Pure-ANE (`353.8 FPS`)**.
+
+**Pillar 2: Metal BEV V3 / V3.1 & Shadow-First Discipline**. Unprojecting P4 metric depth into a 4-pillar Pure-Metal BEV radar (minimap road prior + 12-object 2D Kalman TTC + dynamic pitch Bayesian log-odds + DAV2 drop-in) passed `46/46` Swift tests at **`0.173–0.197 ms` Pure GPU** (`0.677 ms` live in `E247 @ 56 FPS`), doubling offline crash warning lead (`461 ms → 932 ms`). Deploying `BEV V3` in **100% Shadow telemetry mode** during `E245` caught three real control-breaking live bugs at zero crash cost (pause-menu minimap leak, ego-hood CenterNet `ttcSec = 0`, dry sunny glass glare `17.18%` false water cells), delivering clean `BEV V3.1` (`0666ad4`).
+
+**Pillar 3: Tesla-Style `48×48×8` Local 3D Occupancy Voxel & Honest Misses [[31]](#ref-en-occ3d2023) [[32]](#ref-en-surroundocc2023)**. Flat 2D BEV conflates overhead garage ceilings and overpasses with ground obstacles, yet online 3DGS (`25–60+ ms/frame`, static collapse, dynamic smearing) and TSDF meshes (`3.5–12 ms/frame`) fail 60 Hz physics. Our egocentric **`48×48×8` 3D Occupancy Voxel** (`18,432` voxels, `72 KB` FP16, projected `~0.18–0.28 ms` fused Metal) cleanly separates overhead pass-through (`> 2.1m`, bins `6–7`) from body-height collision bands (`0.35–2.10m`, bins `1–5`). Across `12` strictly unseen zero-leak clips (`6` smooth + `6` crash), `Cand F` slashed command-arc false brakes from `12.77%` to **`0.78%`**, lifted static cleanliness to **`99.81%`** and no-full-block to **`99.71%`** (`-97.3%` error reduction), and extended pre-impact crash warning `1.70×` (**`1,105.5 → 1,883.3 ms`**; `5/6` explained, yellow bollards `0 → 2,933 ms`, dark garage SUV `0 → 3,000 ms`). **Honest disclosure**: we keep `Cand F` in pre-deployment validation due to three concrete gaps—missing `E232`'s low dark sidewalk trash bin (`0 ms`), scoring **`98.58%`** no-full-block on unseen `E186` night interchange (`0.42` pp shy of Vic's strict per-clip `>= 99.0%` gate), and requiring `by >= 0.70` ego-mask alignment for elevated box-van pitch (`SELL #4`, `81.0%` tuning clip) before Metal port.
+
+**Table 5: Four-Way World Model & 3D Spatial Representation Comparison for 60 FPS Real-Time High-Speed Driving (Source: jepa_lit_addendum.json & v41_v50_chapter_spec.json)**
+
+| Dimension | Pixel Recon / Diffusion WM (MAE / DIAMOND / GameNGen) | V-JEPA 2 & V-JEPA 2-AC (Jun 2025, Masked Latent) | V-JEPA 2.1 Dense (Mar 2026, Dense + Deep SSL) | Ours (Frozen VisionV31 + DAV2 + 48×48×8 Voxel + WM V4.1) |
+|---|---|---|---|---|
+| Core Representation & Target Space | RGB pixel or dense VAE latent reconstruction / denoising | High-level semantic latent space (L1 loss on masked tokens only) | Multi-layer dense latent space (Dense Predictive Loss on visible + masked tokens + Deep Self-Supervision) | Frozen multi-task spatial latent `z_wm` + distilled DAV2 metric depth + 48×48×8 local 3D occupancy voxel + action-conditioned flow WM V4.1 |
+| High-Frequency Rigid Geometry (Thin Bollards, Curbs, Dark Walls) | High fidelity (diffusion stays sharp; deterministic MSE blurs over rollouts) | Severe soft-focus weakness: -6.35 dB matched PSNR and 1.54× worse Depth MAE (1.88× in turns) in V5.0 | Substantially repaired: 0.307 NYUv2 linear-probe RMSE and +20-point real-robot grasping gain over V-JEPA 2-AC | Razor-sharp & physically grounded: VisionV31 28.74–32.20 dB + DAV2 dark AbsRel -64.6% (RMSE 20.89m→5.23m) + yellow bollards 0→2,933 ms lock-on |
+| Illumination Invariance & Motion Prior | Moderate: pixel-level objectives react strongly to brightness shifts and glare | Best-in-class: swept 5/5 regimes in V5.0 illumination invariance (0.9877 vs 0.9579) with 15× higher motion-magnitude correlation | Retains global motion/lighting robustness (77.7% SSv2) while unlocking dense localization | Solid (V31 lighting cos 0.9579); night weakness largely compensated via DAV2 dark-region distillation (E235 dark wall 32.6m→2.8m), ready for future Hybrid JEPA regularization |
+| 3D Vertical Clearance (Overpasses & Garage Ceilings) | No explicit 3D occupancy geometry; purely implicit 2D appearance | No explicit metric depth or 3D height slices; cannot guarantee vertical clearance bounds | Stronger monocular depth features, still requiring an explicit metric decoder and 3D unprojection | Explicit 48×48×8 voxel grid (72 KB FP16): bridges/ceilings separate cleanly above $z > 2.1\,\text{m}$; 99.81% static clean, 0.78% false brake, dark-garage SUV 0→3,000 ms across 12 unseen clips |
+| Edge Latency & Control Rate (Apple M4 Real-Time) | Too slow: DIAMOND ~10 FPS (RTX 3090), GameNGen ~20 FPS (TPU); impossible on M4 edge | Native ViT-g + CEM MPC ~16s/step (RTX 4090, 4 Hz arm); distilled 10.6M student runs ~3 ms but fails geometry gate | Native billion-scale backbone too heavy for M4 directly; top candidate teacher for next-generation edge distillation | Full 55–60 FPS live control: VisionV31+DAV2 2.83 ms ANE + WM V4.1 ~2.0–2.66 ms ANE + BEV V3.1 0.20 ms Pure GPU |
+| GTA VI PS5 Empirical Verdict & Role | Blocked for live edge control (compute/latency wall; offline simulator reference only) | HALT_SAVE_COMPUTE triggered: pure V-JEPA 2 cannot replace VisionV31; viable only as an auxiliary illumination regularizer | High-priority V5.1 candidate teacher (must pass the same 50-frame 4-axis hard gate before replacing V31) | Production winner: E222 all-time +13,745.9 / 6/6 MEGA-SELL (+USD 11,885); E245 23 consecutive rounds 0.0000% strict dual-pedal & 49.27% neural steer (69.27–78% medium turns) |
+
+*Synthesizes our matched 600-step 50-frame V5.0 ablation, Meta FAIR V-JEPA 2 (Jun 2025) / V-JEPA 2.1 (Mar 2026) metrics, and our USD 0 local DAV2 + Cand F 48×48×8 3D Occupancy Voxel 12-clip unseen benchmark.*
+
+> **[VIC_DECISION] Human Turning Point #9: Five Dec 27–28 Decisions — Same-Target f_T Audit, Hard HALT Discipline, Shadow >= 99% Gate & 3D Voxel Pivot (2026-12-27 — 2026-12-28)**
+>
+> 1. **Same-Target $f_T$ Cross-Dream Matrix**: Pinned the exact same future frame $f_T$ across `Real / 1f-TF / 2f-AR / 5f-AR / 10f-AR`, cleanly separating 1-step error (`0.0990`) from 10-step pure drift (`0.2606`) and confirming `~12×` opposite-command divergence.
+>
+> 2. **Hard `HALT_SAVE_COMPUTE` Discipline**: Despite V-JEPA 2's frontier prestige and 5/5 lighting sweep, enforced the pre-registered Gate 1 failure rule immediately (`USD 0/hr` VM shutdown) and redirected effort to USD 0 local DAV2.
+>
+> 3. **Shadow-First Rollout & Strict `>= 99%` Per-Clip Gate**: Held off premature live takeover during `E245`, catching 3 real perception bugs at zero crash cost, and held `Cand F` back over `E186`'s `98.58%` single-clip shortfall.
+>
+> 4. **Tesla-Style `48×48×8` 3D Occupancy Voxel Over 3DGS**: Rejected `25–60 ms` online 3DGS on M4 60 Hz physics limits in favor of a `72 KB` FP16 egocentric voxel grid separating overhead ceilings from body-height obstacles.
+>
+> 5. **Controlled Inland S-Tier Save Slots (Dec 28)**: Eliminated `380–459s` coastal water-swimming noise from legacy Slot 2 by hand-recording 5 pristine inland multi-lane boulevard slots, immediately unlocking `E247`'s zero-dead-time `10.1m` opening (`U_eff = 75.1%`).
+>
+> *Takeaway*: Frontier systems rarely hinge on chasing the hottest paper—they hinge on clean controls, pre-registered stop-loss discipline, and sharp architecture trade-offs inside hard edge silicon budgets.
+
+---
+
 <a id="en-sec-6-stage5"></a>
 
-## 06. Stage 5: V4.0 Causal-Flow Blueprint & Living Roadmap `Stage 5 · V4.0 Blueprint` (To-Do / Living Roadmap)
+## 07. Stage 5 Living Roadmap: V4.0/V4.1 Blueprint Graduation & Next Frontier (V4.2 Metal 3D Voxel / V5.1) `Stage 5 Living Roadmap · V4.0/V4.1 Graduated → V4.2 / V5.1` (Dec 25 – Dec 28, 2026+)
 
-*Code-ready V4.0 architecture upgrades, +60,000-frame data gates, and an interactive status tracker built to evolve*
+*Tracking how our Dec 25 causal-flow blueprint graduated into 49.27% live neural driving and 6/6 car sells, plus the open V4.2 fused-Metal 3D Voxel & V5.1 Dense-JEPA board*
 
-> Stage 5 is already materialized in isolated code (`models_v40.py`, `gcp_v40_step2_world_model.py`) with pre-registered exit gates—ready to fire once data gates turn green.
+> Our Dec 25 V4.0 causal-flow blueprint (Eq. 7) graduated in Section 06 into `V4.0` (17.33M) and `V4.1` (49.27% live neural driving, 6/6 car sells, 55–56 FPS live, and USD 0 DAV2 depth). Here we preserve the full causal-flow formulation and interactive living board while shifting active milestones to **V4.2 (fused Metal 3D Occupancy Voxel clearing `>= 99%` per clip)** and **V5.1 (Hybrid Dense-JEPA / `V-JEPA 2.1` regularization)**.
 
 <a id="en-sec-6-stage5-v4-architecture"></a>
 
 ### V4.0 Architecture Upgrades: Solving Gate A Causality & Action Jitter by Construction
 
-**Eq. (6)**
+**Eq. (7)**
 
 $$
 \begin{aligned}
@@ -1580,12 +1808,12 @@ $$
 - `$\Delta\mathbf{u}_{\text{action}}$`: Action-causal flow residual trained with `policyWeight = 0` S-curve SysID packs and $2\times$ mirror symmetry.
 - `$\operatorname{sg}(\cdot)$`: Stop-gradient isolation paired with Two-Phase Decoupled Training: Phase A (Ep 1–5) trains pure physics & 11D risk; Phase B (Ep 6–14) freezes Phase A strictly in `.eval()` (0.000000 drift) while converging H=4..8 ActionChunk, K6 Action-DPO, and the 12-SF Skill Router.
 
-**Pre-Registered V4.0 Exit Criteria & Current Open Blockers**
+**Graduated V4.0/V4.1 Gates vs. Active V4.2 / V5.1 Next-Frontier Criteria**
 
-- [L0 Gate] **Edge Budget: M4 Pure-ANE < 6.0 ms (0% GPU)**: `WorldModelV40` (< 3.1M) + unified water/frozen-feature eval, FP16 MAE < 0.005.
-- [Physics] **Physics Gates: Gate A > 1.5 px, AUC_hard >= 0.85, Zero-Speed < 0.03**: Cures V3.3 lateral shift (0.236 → >1.5 px) and idle bias with 0.000000 Phase B drift.
-- [Blocked · Vic] **Blocker A: Toggle PS5 60 FPS Performance Mode**: All 28 clean clips currently cap at 30 Hz (`TIER_A = 0`); awaits manual toggle by Vic.
-- [In Progress] **Blocker B: Repeatable Car Sales & Multi-Shop Cooldown**: Selling triggers shop cooldowns requiring dynamic routing, tracked via >50% JS SF Shield Retirement.
+- [Done · V4.1] **Achieved: M4 Pure-ANE < 6.0 ms (0% GPU) & 55–56 FPS Live Closed-Loop**: `WorldModelV41` (17.47M, `1.97–2.66 ms`) + frozen `VisionV31 + P4 DAV2` (`2.826 ms`, `0.000e+00` drift) + `BEV V3.1` (`0.173–0.197 ms` GPU) with bit-exact Phase A freeze.
+- [Done · V4.1] **Achieved: 6/6 Autonomous Sells (MEGA-SELL +USD 11,885) & 49.27% Neural Drive**: `E222` hit all-time peak `+44,195.2` and `6/6` sells; `E245` logged `23` consecutive epochs `0.0000%` strict dual-pedal, `49.27%` total neural steer, and `69.3–78.1%` medium-turn native takeover.
+- [V4.2 · Next] **In Progress (V4.2): Fused Metal 3D Occupancy Voxel Clearing >= 99% Per Clip**: Close `Cand F`'s last three gaps (`E186` `98.58% → >= 99%`, elevated box-van `SELL #4` via `by >= 0.70` ego-mask, and `E232` low curb trash bin) before porting the `< 0.3 ms` fused Metal shader.
+- [V5.1 · Planned] **Planned (V5.1): V-JEPA 2.1 Dense-JEPA Regularizer & Multi-Shop Cooldown Rotation**: Evaluate `V-JEPA 2.1` [[29]](#ref-en-vjepa212026) under the same 50-frame 4-axis gate to unite `0.98+` lighting constancy with crisp geometry, while expanding sharp-turn neural takeover and multi-shop Pay 'n' Spray rotation.
 
 > **[VIC_DECISION] Human Turning Point #8: Spotting Multi-Shop Pay 'n' Spray Cooldowns & Setting V4.0 Graduation Criteria (2026-12-25 13:59 UTC)**
 >
@@ -1619,17 +1847,17 @@ $$
 
 <a id="en-sec-7-related-work"></a>
 
-## 07. Honest Related Work & Red-Team Academic Audit: Could We Have Used Off-the-Shelf Methods? `Related Work & Audit` (2011–2026 Red-Team Audit)
+## 08. Honest Related Work & Red-Team Academic Audit: Could We Have Used Off-the-Shelf Methods? `Related Work & Audit` (2011–2026 Red-Team Audit)
 
-*Placing our 10-day sprint under a 29-paper SOTA microscope—neither excusing missed shortcuts nor understating hard edge walls*
+*Placing our 13-day sprint under a 35-paper SOTA microscope—neither excusing missed shortcuts nor understating hard edge walls*
 
-> Answering Vic's candid question—'Are there off-the-shelf methods we missed while stuck here?'—across 29 verified 2011–2026 papers yields an unvarnished two-part verdict.
+> Answering Vic's candid question—'Are there off-the-shelf methods we missed while stuck here?'—across 35 verified 2011–2026 papers (including the 4-gen JEPA lineage and 3D occupancy voxels).
 
 <a id="en-sec-7-related-work-verdict-a"></a>
 
 ### Verdict A (Validation): Through Late 2026, No Off-the-Shelf Drop-In Model Works on Black-Box PS5
 
-Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [[9]](#ref-en-dreamerv32025) needs 100M steps (57.9 PS5 days); **Voyager** [[12]](#ref-en-voyager2023) needs RAM APIs; **CRADLE** [[15]](#ref-en-cradle2024) takes 2–19 s/step pauses; **SIMA 2** [[25]](#ref-en-sima22025) is closed datacenter; **DIAMOND / GameNGen / Genie 3** [[17]](#ref-en-diamond2024) [[18]](#ref-en-gamengen2024) [[14]](#ref-en-genie2025) need datacenter GPUs/TPUs; and open 493M **NVIDIA NitroGen** [[26]](#ref-en-nitrogen2026) cannot run raw under 6 ms on M4 ANE. Hitting **5.445 ms Pure-ANE (0% GPU)** with Flow-Warp, 11D PhysRisk, and Skill FSM is genuine edge embodied-AI work (explore all 29 papers below).
+Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [[9]](#ref-en-dreamerv32025) needs 100M steps (57.9 PS5 days); **Voyager** [[12]](#ref-en-voyager2023) needs RAM APIs; **CRADLE** [[15]](#ref-en-cradle2024) takes 2–19 s/step pauses; **SIMA 2** [[25]](#ref-en-sima22025) is closed datacenter; **DIAMOND / GameNGen / Genie 3** [[17]](#ref-en-diamond2024) [[18]](#ref-en-gamengen2024) [[14]](#ref-en-genie2025) need datacenter GPUs/TPUs; and open 493M **NVIDIA NitroGen** [[26]](#ref-en-nitrogen2026) cannot run raw under 6 ms on M4 ANE. Hitting **5.445 ms Pure-ANE (0% GPU)** with Flow-Warp, 11D PhysRisk, and Skill FSM is genuine edge embodied-AI work (explore all 35 papers below).
 
 <a id="en-sec-7-related-work-verdict-b"></a>
 
@@ -1651,7 +1879,9 @@ Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [[9
 >
 > *Takeaway*: Remarkably, our stack converged almost 1-to-1 onto production **Comma OpenPilot** [[22]](#ref-en-openpilot2025) + formal Safe RL Shielding (Table 5).
 
-**Table 5: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints**
+Our expanded 35-paper matrix adds 6 targeted frontier works tracing the 4-generation JEPA lineage (`I-JEPA` [[27]](#ref-en-ijepa2023) → `V-JEPA` [[28]](#ref-en-vjepa2024) → `V-JEPA 2` [[24]](#ref-en-vjepa22025) → `V-JEPA 2.1` [[29]](#ref-en-vjepa212026)) alongside our winning monocular 3D geometry pillars (`Depth Anything V2` [[30]](#ref-en-depthanythingv22024), `Occ3D` [[31]](#ref-en-occ3d2023), and `SurroundOcc` [[32]](#ref-en-surroundocc2023)).
+
+**Table 6: Architectural Convergence — Our V3.3 → V4.0 Stack Side-by-Side With Production & Academic Blueprints**
 
 | Subsystem | Comma OpenPilot (Production Driving) | DINO-WM / V-JEPA 2 (World Models) | Safe RL Shielding + BT | Our GTA VI V3.3 → V4.0 |
 |---|---|---|---|---|
@@ -1661,24 +1891,24 @@ Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [[9
 | Safety & Discrete | Deterministic `panda` safety firmware | N/A (lab robots) | Formal safety shield (0% viol.) | **GF K6 Action Masks (0% TriLeak) + K1–K5 + Skill FSM** |
 | Data & Objective | Fleet shadow disengagement harvest | 1M+ hr video pretraining | Shield-override feedback | **$S_{15}$ Objective + 4-Tier Forensics + 6-Shard DAgger** |
 
-> **[Interactive Explorable Module: `literature_audit_matrix`]** — **Interactive SOTA Literature Audit Matrix (29 Verified Works, 2011–2026)**
-> Driven directly from research/literature_matrix.json: filter by Could Have Used Earlier (10), Partial Adaptation (10), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.
+> **[Interactive Explorable Module: `literature_audit_matrix`]** — **Interactive SOTA Literature Audit Matrix (35 Verified Works, 2011–2026)**
+> Driven directly from research/literature_matrix.json (35 verified papers): filter by Could Have Used Earlier (11), Partial Adaptation (15), or Blocked on PS5 (9) and inspect exact PS5 trade-offs.
 
 ---
 
 <a id="en-sec-8-reflections"></a>
 
-## 08. Human–AI Collaboration Reflections & Next-Time Game Agent Playbook `Playbook & Reflections` (Retrospective & Playbook)
+## 09. Human–AI Collaboration Reflections & Next-Time Game Agent Playbook `Playbook & Reflections` (Retrospective & Playbook)
 
-*Distilling 10 days of human intuition, AI forensic discoveries, and 29 papers into a repeatable Day-0 to Day-7 execution manual*
+*Distilling 10 days of human intuition, AI forensic discoveries, and 35 papers into a repeatable Day-0 to Day-7 execution manual*
 
-> The highest-leverage artifact from 10 days and 159 commits isn't one binary—it's knowing where human judgment multiplies AI velocity (Table 6) and the exact Day 0–7 playbook below.
+> The highest-leverage artifact from 10 days and 159 commits isn't one binary—it's knowing where human judgment multiplies AI velocity (Table 7) and the exact Day 0–7 playbook below.
 
 <a id="en-sec-8-reflections-human-ai"></a>
 
 ### Complementary Human–AI Leverage Across 10 Days
 
-**Table 6: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)**
+**Table 7: Verified Human vs. AI Swarm Complementary Leverage (Grounded in Git & Transcript History)**
 
 | Dimension | Human Lead (Vic) Unique Leverage | AI Research Swarm Unique Leverage |
 |---|---|---|
@@ -1705,7 +1935,7 @@ Every headline agent relaxes at least one hard PS5 constraint: **DreamerV3** [[9
 
 Starting a brand-new black-box AAA game agent tomorrow? **Skip cloud steering and scratch training on Day 1**—run this exact 8-day sequence:
 
-**Day 0 → Day 7 Engineering Playbook for Your Next Game Agent** — *Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 29-paper audit.*
+**Day 0 → Day 7 Engineering Playbook for Your Next Game Agent** — *Concrete daily objectives, do/avoid rules, and vetted tools synthesized from our 10-day sprint and 35-paper audit.*
 
 - **Day 0 — Objective Function, Dual-Track 0%-HUD Harness & K1–K5 Kill-Switches (Zero ML)**
   - *Objective*: Guarantee honest scoring, clean training capture, and zero unattended stall marathons before writing a line of PyTorch.
@@ -1762,9 +1992,9 @@ Starting a brand-new black-box AAA game agent tomorrow? **Skip cloud steering an
 
 ### Dataset Anatomy (frames.mp4 + actions.jsonl + meta.json) & Timing Forensics
 
-Sampled from Dec 25 capture `20261225_170626_GTA6_Human_Drive` (2,262 frames: `frames.mp4` + 19-DoF `actions.jsonl` + `meta.json`). **Honest disclosure**: although our `libchiaki` sender runs at 60 Hz, PS5 30fps Fidelity Mode capped true `monotonicNs` wall-clock capture at **29.72 Hz actual (median dt 35.61 ms, p90 38.35 ms, 76.085 s)—NOT 60 Hz**. We also fixed the `50.0 fps` header drift, slicing Clips A/B/C by exact `frameIndex` as native 640×360 short-GOP (`-g 2 -bf 0`) same-origin `video/mp4` for 1:1 zero-drift sync (Table 7).
+Sampled from Dec 25 capture `20261225_170626_GTA6_Human_Drive` (2,262 frames: `frames.mp4` + 19-DoF `actions.jsonl` + `meta.json`). **Honest disclosure**: although our `libchiaki` sender runs at 60 Hz, PS5 30fps Fidelity Mode capped true `monotonicNs` wall-clock capture at **29.72 Hz actual (median dt 35.61 ms, p90 38.35 ms, 76.085 s)—NOT 60 Hz**. We also fixed the `50.0 fps` header drift, slicing Clips A/B/C by exact `frameIndex` as native 640×360 short-GOP (`-g 2 -bf 0`) same-origin `video/mp4` for 1:1 zero-drift sync (Table 8).
 
-**Table 7: Summary of the Three 100% Human Segments in Appendix A (Measured 29.72 Hz · 1:1 Frame-Exact · Same-Origin Short-GOP video/mp4)**
+**Table 8: Summary of the Three 100% Human Segments in Appendix A (Measured 29.72 Hz · 1:1 Frame-Exact · Same-Origin Short-GOP video/mp4)**
 
 | Segment | Frames, Duration & Size | Analog Steer / L2 Brake Stats | Discrete Buttons Logged | Signature Control & Verification Highlights |
 |---|---|---|---|---|
@@ -1798,6 +2028,10 @@ The player streams same-origin native `video/mp4` (zero Drive iframe freeze) wit
 - **S15 Objective & Live Vitality Sparkline** (`$S_{15},\; V(t)$`): Stage 4's anti-reward-hacking 15-minute run score (combining active uptime, speed-weighted milestones, proof-locked bug fixes, and quadratic dead-time bleed past 5 min) paired with a 1 Hz EMA vitality trace.
 - **HG-DAgger (Human-Gated DAgger)**: Interactive imitation learning where the policy drives while a human intervenes solely near unsafe/OOD states, harvesting high-signal recovery trajectories to cut compounding error from $O(\epsilon T^2)$ to $O(\epsilon T)$.
 - **Action Chunking (ACT)** (`$\mathbf{a}_{t:t+H}$`): Predicting $H$-step action trajectories blended via exponential temporal ensembling to eliminate single-step control jitter and hesitation.
+- **Single-Axis Pedal** (`$p \in [-1, +1]$`): V4.1's unified throttle/brake output ($R2 = \max(0, p)$, $L2 = \max(0, -p)$), algebraically guaranteeing zero simultaneous throttle-brake conflict (`0.0000%` across 23 consecutive epochs).
+- **Canonical 8D nav_cond** (`$\mathbf{n}_t \in \mathbb{R}^8$`): V4.1's minimap navigation conditioning vector encoding GPS validity, confidence, near/far tangent steering, and upcoming turn geometry with exact zero-at-zero invariance (`0.000e+00`).
+- **HALT_SAVE_COMPUTE Gate**: Pre-registered 3-gate acceptance contract (Predictive Flow, Photometric Invariance, 22 dB floor); triggered immediate VM shutdown to `USD 0/hr` when V5.0 (V-JEPA 2) failed Gate 1 with `-6.35 dB` PSNR.
+- **48×48×8 Local 3D Occupancy Voxel** (`$\mathcal{V} \in \mathbb{R}^{48\times 48\times 8}$`): Egocentric 3D safety grid (`72 KB` FP16) unprojected from local DAV2 metric depth, natively separating `> 2.1m` overhead ceilings from `0.35–2.10m` vehicle-body collision strata.
 
 ## Verified References (2011–2026)
 
@@ -1824,9 +2058,15 @@ The player streams same-origin native `video/mp4` (zero Drive iframe freeze) wit
 21. <a id="ref-en-lerobot2024"></a>Cadene, R., Alibert, S., Soare, A., Wolf, T., et al. (Hugging Face) (2024). *LeRobot: State-of-the-Art Machine Learning for Real-World Robotics in PyTorch*. Hugging Face Open Source (2024–2026). [Link](https://github.com/huggingface/lerobot) — *Standardized Parquet + MP4 v3.0 dataset contracts adopted in Stage 1 and worth retaining long-term.*
 22. <a id="ref-en-openpilot2025"></a>Comma.ai Engineering Team (2025). *openpilot: Edge 20 Hz End-to-End Driving + Deterministic Safety Firmware (panda)*. Comma.ai Production Open Source. [Link](https://github.com/commaai/openpilot) — *Closest production blueprint to our final V3.3→V4.0 hybrid edge perception + hard safety shield stack.*
 23. <a id="ref-en-uitars2025"></a>Qin, Y., Ye, Y., Fang, J., Wang, H., et al. (ByteDance Seed) (2025). *UI-TARS: Pioneering Automated GUI Interaction with Native Agents*. ByteDance Seed (Jan 2025). [2501.12326](https://arxiv.org/abs/2501.12326) — *Native pixel-only GUI VLM ideal for offloading static GTA pause maps and Pay 'n' Spray menus.*
-24. <a id="ref-en-vjepa22025"></a>Assran, M., Bardes, A., Garrido, Q., LeCun, Y., et al. (Meta FAIR) (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. Meta FAIR (Jun 2025). [2506.09985](https://arxiv.org/abs/2506.09985) — *Massive self-supervised video features + 62-hr action predictor without pixel decoders—ideal V4.0 teacher.*
+24. <a id="ref-en-vjepa22025"></a>Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., LeCun, Y., Rabbat, M., Ballas, N., et al. (2025). *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*. Meta FAIR (June 2025). [2506.09985](https://arxiv.org/abs/2506.09985) — *>1M hr video ViT-g (~1B) + <62h DROID zero-shot CEM MPC (~16s/step); direct teacher for our V5.0 HALT_SAVE_COMPUTE benchmark.*
 25. <a id="ref-en-sima22025"></a>SIMA Team, Google DeepMind (2025). *SIMA 2: A Generalist Embodied Agent for Virtual Worlds*. Google DeepMind (Dec 2025). [2512.04797](https://arxiv.org/abs/2512.04797) — *Closed datacenter Gemini agent; validates self-rewarding iteration mirrored in Stage 4's S15 scoring.*
 26. <a id="ref-en-nitrogen2026"></a>Magne, L., Awadalla, A., Wang, G., Fan, L., et al. (NVIDIA / Stanford / Caltech) (2026). *NitroGen: An Open Foundation Model for Generalist Gaming Agents*. CVPR Oral (Jan 2026). [2601.02427](https://arxiv.org/abs/2601.02427) — *493M open gamepad VLA (40K hrs / 1,000+ games); too heavy raw for M4 ANE, ideal offline teacher for V4.0.*
+27. <a id="ref-en-ijepa2023"></a>Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M. G., LeCun, Y., & Ballas, N. (2023). *Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA)*. CVPR 2023. [2301.08243](https://arxiv.org/abs/2301.08243) — *Foundational non-generative image JEPA (79.3% ImageNet-1K linear top-1 on ViT-H/14), initiating decoder-free latent prediction.*
+28. <a id="ref-en-vjepa2024"></a>Bardes, A., Garrido, Q., Ponce, J., Chen, X., Rabbat, M. G., LeCun, Y., Assran, M., & Ballas, N. (2024). *Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA)*. TMLR 2024. [2404.08471](https://arxiv.org/abs/2404.08471) — *Extends JEPA to unlabeled video via spatiotemporal masking (frozen ViT-H/16: 81.9% K400, 72.2% SSv2).*
+29. <a id="ref-en-vjepa212026"></a>Mur-Labadia, L., Muckley, M., Bar, A., Assran, M., Sinha, K., Rabbat, M., LeCun, Y., Ballas, N., & Bardes, A. (2026). *V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning*. Meta FAIR (March 2026). [2603.14482](https://arxiv.org/abs/2603.14482) — *Adds Dense Predictive Loss and Deep Self-Supervision to repair V-JEPA 2's coarse spatial localization (+20-pt robot grasping, 0.307 NYUv2 RMSE), independently corroborating our V5.0 diagnosis.*
+30. <a id="ref-en-depthanythingv22024"></a>Yang, L., Kang, B., Huang, Z., Zhao, Z., Xu, X., Feng, J., & Zhao, H. (2024). *Depth Anything V2*. NeurIPS 2024. [2406.09414](https://arxiv.org/abs/2406.09414) — *Synthetic-teacher monocular depth foundation model (595K synthetic + 62M real); locally distilled into VisionV31's 151K neck (2.83 ms ANE), cutting dark AbsRel -64.6% and RMSE 20.89m→5.23m.*
+31. <a id="ref-en-occ3d2023"></a>Tian, X., Jiang, T., Yun, L., Mao, Y., Yang, H., Wang, Y., Wang, Y., & Zhao, H. (2023). *Occ3D: A Large-Scale 3D Occupancy Prediction Benchmark for Autonomous Driving*. NeurIPS 2023. [2304.14365](https://arxiv.org/abs/2304.14365) — *3D semantic occupancy benchmark for autonomous driving (0.4m/0.2m voxels), contextualizing our 48×48×8 local 3D occupancy voxel breakthrough (99.81% static clean, 0.78% false brake).*
+32. <a id="ref-en-surroundocc2023"></a>Wei, Y., Zhao, L., Zheng, W., Zhu, Z., Zhou, J., & Lu, J. (2023). *SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving*. ICCV 2023. [2303.09551](https://arxiv.org/abs/2303.09551) — *Pioneers camera-only (LiDAR-free) 2D-to-3D volumetric occupancy lifting, paralleling our monocular DAV2 depth-unprojected 3D safety voxel field.*
 
 ## Acknowledgments & Citation
 

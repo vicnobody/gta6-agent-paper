@@ -1,0 +1,351 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-28",
+  "chapterId": "v41_v50_jepa_ablation",
+  "assetDir": "images/v41_v50",
+  "videoDir": "videos",
+  "summary": {
+    "totalImages": 10,
+    "totalVideos": 1,
+    "imagesSizeMB": 8.61,
+    "videosSizeMB": 5.299,
+    "totalSizeMB": 13.909
+  },
+  "v50BenchmarkSheets": {
+    "protocol_zh": "同基準 600 步 Stop-Grad 凍結特徵探針（315,006 幀統一資料池，10.591M V5.0 JEPA vs. 9.106M VisionV31；決策：HALT_SAVE_COMPUTE）",
+    "protocol_en": "Matched 600-step Stop-Grad frozen feature probe (315,006 frames, 10.591M V5.0 JEPA vs. 9.106M VisionV31; verdict: HALT_SAVE_COMPUTE)",
+    "columns": [
+      {
+        "col": 1,
+        "header": "REAL",
+        "label_zh": "1. 原始未見實景 (REAL)",
+        "label_en": "1. Unseen Ground Truth (REAL)"
+      },
+      {
+        "col": 2,
+        "header": "V31 Matched-SG",
+        "label_zh": "2. VisionV31 凍結解碼 RGB (銳利)",
+        "label_en": "2. VisionV31 Matched Stop-Grad RGB (Sharp)"
+      },
+      {
+        "col": 3,
+        "header": "V50 Matched-SG",
+        "label_zh": "3. V5.0 JEPA 凍結解碼 RGB (模糊)",
+        "label_en": "3. V5.0 JEPA Matched Stop-Grad RGB (Blurry)"
+      },
+      {
+        "col": 4,
+        "header": "V31 Depth",
+        "label_zh": "4. VisionV31 3D 幾何深度",
+        "label_en": "4. VisionV31 3D Metric Depth"
+      },
+      {
+        "col": 5,
+        "header": "V50 SG-Depth",
+        "label_zh": "5. V5.0 JEPA Stop-Grad 深度 (1.54× 誤差)",
+        "label_en": "5. V5.0 JEPA Stop-Grad Depth (1.54x Worse MAE)"
+      },
+      {
+        "col": 6,
+        "header": "V50 z_jepa PCA",
+        "label_zh": "6. V5.0 潛空間 PCA 與遮擋餘弦 (occC)",
+        "label_en": "6. V5.0 z_jepa Latent PCA & Occlusion Cosine"
+      }
+    ],
+    "sheets": [
+      {
+        "id": "v50_sheet_day_highway",
+        "category": "day_highway",
+        "imagePath": "images/v41_v50/v50_sheet_day_highway.jpg",
+        "width": 3072,
+        "height": 2944,
+        "sizeKB": 917.4,
+        "rowsCount": 10,
+        "title_zh": "V5.0 JEPA vs. VisionV31｜類別 1：日間公路與高架直道（10 幀未見盲測）",
+        "title_en": "V5.0 JEPA vs. VisionV31 | Cat 1: Daytime Road & Highway Driving (10 Unseen Frames)",
+        "caption_zh": "6 欄對照一目了然：V31 在日間公路達成 30.15 dB（SSIM 0.8694）與銳利深度（MAE 0.0293, δ<1.25 81.58%），而純遮罩蒸餾的 V5.0 JEPA 退化至 23.03 dB（-7.12 dB）與 MAE 0.0449，僅在光照不變性（photo_cos 0.9879 vs 0.9388）領先。",
+        "caption_en": "Clear 6-column proof: VisionV31 achieves 30.15 dB (SSIM 0.8694) and crisp depth (MAE 0.0293, d1.25 81.58%), whereas pure masked-latent V5.0 JEPA drops to 23.03 dB (-7.12 dB) and 0.0449 MAE while winning illumination constancy (0.9879 vs 0.9388).",
+        "metrics": {
+          "v31PsnrDb": 30.15,
+          "v50PsnrDb": 23.03,
+          "v31DepthMae": 0.0293,
+          "v50DepthMae": 0.0449,
+          "v31PhotoCos": 0.9388,
+          "v50PhotoCos": 0.9879
+        }
+      },
+      {
+        "id": "v50_sheet_night_driving",
+        "category": "night_driving",
+        "imagePath": "images/v41_v50/v50_sheet_night_driving.jpg",
+        "width": 3072,
+        "height": 2944,
+        "sizeKB": 900.7,
+        "rowsCount": 10,
+        "title_zh": "V5.0 JEPA vs. VisionV31｜類別 2：夜間與黃昏實駕／偷車（10 幀未見盲測）",
+        "title_en": "V5.0 JEPA vs. VisionV31 | Cat 2: Night & Dusk Driving / Theft (10 Unseen Frames)",
+        "caption_zh": "夜間低光頭燈眩光下，V5.0 遮擋一致性小勝（occ_cos 0.5957 vs 0.5729）且光照穩定度達 0.9898，但剛體輪廓嚴重發糊（22.96 vs 29.00 dB）且深度誤差高達 0.0879（V31 為 0.0577），無法辨識暗夜柱體與車緣。",
+        "caption_en": "Under harsh night glare, V5.0 slightly leads occlusion cosine (0.5957 vs 0.5729) and photometric constancy (0.9898), yet blurs vehicle silhouettes (22.96 vs 29.00 dB) and degrades depth MAE to 0.0879 vs V31's 0.0577.",
+        "metrics": {
+          "v31PsnrDb": 29.0,
+          "v50PsnrDb": 22.96,
+          "v31DepthMae": 0.0577,
+          "v50DepthMae": 0.0879,
+          "v31PhotoCos": 0.9749,
+          "v50PhotoCos": 0.9898
+        }
+      },
+      {
+        "id": "v50_sheet_human_masterclass",
+        "category": "human_masterclass",
+        "imagePath": "images/v41_v50/v50_sheet_human_masterclass.jpg",
+        "width": 3072,
+        "height": 2944,
+        "sizeKB": 1034.7,
+        "rowsCount": 10,
+        "title_zh": "V5.0 JEPA vs. VisionV31｜類別 3：人類高階駕駛示範（10 幀未見盲測）",
+        "title_en": "V5.0 JEPA vs. VisionV31 | Cat 3: Human Masterclass Demonstrations (10 Unseen Frames)",
+        "caption_zh": "人類精細過彎與狹巷閃避場景：V5.0 動態速度振幅相關性明顯較強（mag_r 0.2604 vs 0.0363），但高頻空間細節損失 -5.76 dB（20.92 vs 26.68 dB，SSIM 0.5830 vs 0.8243），細節車道線與障礙邊界模糊。",
+        "caption_en": "In technical human cornering and alley maneuvers, V5.0 improves motion-magnitude correlation (0.2604 vs 0.0363) but loses -5.76 dB visual clarity (20.92 vs 26.68 dB, SSIM 0.5830 vs 0.8243).",
+        "metrics": {
+          "v31PsnrDb": 26.68,
+          "v50PsnrDb": 20.92,
+          "v31DepthMae": null,
+          "v50DepthMae": null,
+          "v31PhotoCos": 0.9444,
+          "v50PhotoCos": 0.9836
+        }
+      },
+      {
+        "id": "v50_sheet_turns_intersections",
+        "category": "turns_intersections",
+        "imagePath": "images/v41_v50/v50_sheet_turns_intersections.jpg",
+        "width": 3072,
+        "height": 2944,
+        "sizeKB": 965.8,
+        "rowsCount": 10,
+        "title_zh": "V5.0 JEPA vs. VisionV31｜類別 4：大舵角過彎與複雜路口（10 幀未見盲測）",
+        "title_en": "V5.0 JEPA vs. VisionV31 | Cat 4: High-Yaw Turns & Intersections (10 Unseen Frames)",
+        "caption_zh": "高偏航角轉彎路口是防撞決策核心：V31 深度誤差僅 0.0275（δ<1.25 76.19%）且重建 28.18 dB；V5.0 深度誤差翻近倍至 0.0517（δ<1.25 跌至 62.54%），重建跌至 21.95 dB（-6.23 dB），直接印證純遮罩 JEPA 損耗近距幾何。",
+        "caption_en": "High-yaw turns decide corner safety: V31 holds 0.0275 depth MAE (76.19% d1.25) and 28.18 dB, whereas V5.0 nearly doubles depth error to 0.0517 (62.54% d1.25) and drops -6.23 dB in RGB clarity.",
+        "metrics": {
+          "v31PsnrDb": 28.18,
+          "v50PsnrDb": 21.95,
+          "v31DepthMae": 0.0275,
+          "v50DepthMae": 0.0517,
+          "v31PhotoCos": 0.9637,
+          "v50PhotoCos": 0.9878
+        }
+      },
+      {
+        "id": "v50_sheet_obstacles_water_surv",
+        "category": "obstacles_water_surv",
+        "imagePath": "images/v41_v50/v50_sheet_obstacles_water_surv.jpg",
+        "width": 3072,
+        "height": 2944,
+        "sizeKB": 896.3,
+        "rowsCount": 10,
+        "title_zh": "V5.0 JEPA vs. VisionV31｜類別 5：近距障礙、水域與求生高危（10 幀未見盲測）",
+        "title_en": "V5.0 JEPA vs. VisionV31 | Cat 5: Close Obstacles, Risk, Water & Survival (10 Unseen Frames)",
+        "caption_zh": "最致命的近距柱體與水域避障：V5.0 遮擋餘弦略勝（0.6767 vs 0.6741），但視覺清晰度驟降 -6.60 dB（23.09 vs 29.69 dB）且深度誤差惡化至 0.0915（V31 為 0.0619），成為 Gate 1 觸發 HALT_SAVE_COMPUTE 的關鍵證據。",
+        "caption_en": "In critical near-obstacle and water scenes, V5.0 edges occlusion cosine (0.6767 vs 0.6741) yet loses -6.60 dB RGB fidelity (23.09 vs 29.69 dB) and degrades depth MAE to 0.0915 vs V31's 0.0619—decisively triggering HALT_SAVE_COMPUTE.",
+        "metrics": {
+          "v31PsnrDb": 29.69,
+          "v50PsnrDb": 23.09,
+          "v31DepthMae": 0.0619,
+          "v50DepthMae": 0.0915,
+          "v31PhotoCos": 0.9679,
+          "v50PhotoCos": 0.9895
+        }
+      }
+    ]
+  },
+  "v40Stage4DreamProof": {
+    "matrixImage": {
+      "id": "v40_stage4_cross_dream_matrix",
+      "imagePath": "images/v41_v50/v40_stage4_cross_dream_matrix.jpg",
+      "width": 3072,
+      "height": 2992,
+      "sizeKB": 1537.8,
+      "numSequences": 128,
+      "numVisualRows": 10,
+      "title_zh": "V4.0 Stage 4 同目標幀 f_T 跨步做夢矩陣（N=128 未見序列 · 10 種多樣場景）",
+      "title_en": "V4.0 Stage 4 Same-Target f_T Cross-Dream Matrix (N=128 Unseen Sequences · 10 Diverse Targets)",
+      "caption_zh": "Vic 提出之嚴格同目標驗證法：由 1f/2f/5f/10f 前出發全部收斂到完全同一真實目標幀 f_T，以 |10f-1f| 剝離單步誤差、純粹量測自回歸滾雪球漂移（1f-TF 25.26 dB / Cos 0.950 → 5f-AR 20.69 dB / 0.850 → 10f-AR 18.10 dB / 0.756，DriftRatio_10 = 2.63×）。",
+      "caption_en": "Vic's strict same-target f_T evaluation: trajectories launched 1f/2f/5f/10f earlier all converge on identical real target f_T, isolating pure autoregressive snowball drift via |10f-1f| (1f-TF 25.26 dB / Cos 0.950 -> 5f-AR 20.69 dB / 0.850 -> 10f-AR 18.10 dB / 0.756, DriftRatio_10 = 2.63x).",
+      "columns": [
+        { "col": 1, "header": "1. REAL f_T", "label_zh": "1. 真實目標幀 f_T", "label_en": "1. Real Target Frame f_T" },
+        { "col": 2, "header": "2. 1-Step TF (y_T)", "label_zh": "2. 1 步教師強制做夢 (L1=0.099)", "label_en": "2. 1-Step Teacher-Forced (L1=0.099)" },
+        { "col": 3, "header": "3. 2-Step AR", "label_zh": "3. 2 步純自回歸做夢 (L1=0.135)", "label_en": "3. 2-Step Pure AR Dream (L1=0.135)" },
+        { "col": 4, "header": "4. 5-Step AR", "label_zh": "4. 5 步純自回歸做夢 (L1=0.200)", "label_en": "4. 5-Step Pure AR Dream (L1=0.200)" },
+        { "col": 5, "header": "5. 10-Step AR", "label_zh": "5. 10 步純自回歸做夢 (L1=0.288)", "label_en": "5. 10-Step Pure AR Dream (L1=0.288)" },
+        { "col": 6, "header": "6. Pure Drift |10f-1f|", "label_zh": "6. 純滾雪球漂移熱圖 |10f-1f|", "label_en": "6. Pure Snowball Drift Heatmap |10f-1f|" }
+      ]
+    },
+    "videoClip": {
+      "id": "vid_v40_gate_e_dream_5col",
+      "streamUrl": "videos/vid_v40_gate_e_dream_5col.mp4",
+      "posterPath": "images/v41_v50/v40_gate_e_dream_poster.jpg",
+      "allIntra": true,
+      "codec": "h264",
+      "pixFmt": "yuv420p",
+      "width": 1920,
+      "height": 264,
+      "fps": 8.0,
+      "frameCount": 120,
+      "durationSec": 15.0,
+      "sizeMB": 5.299,
+      "badge_zh": "V4.0 Gate E 五欄即時做夢對照 · All-Intra 120 幀逐格可查",
+      "badge_en": "V4.0 GATE E 5-COLUMN LIVE DREAM PROOF · ALL-INTRA 120 FRAMES",
+      "title_zh": "V4.0 Gate E 五欄閉環做夢實測：真實畫面 vs. 1步 TF vs. 純 AR vs. 純漂移熱圖 vs. 反向指令反事實",
+      "title_en": "V4.0 Gate E 5-Column Dream Proof: Real vs. 1-Step TF vs. Pure AR vs. Pure Drift vs. Opposite-Action Counterfactual",
+      "subtitle_zh": "涵蓋 6 段未見 10 步連續實駕與步行序列（120 幀全關鍵幀編碼，支援左右鍵無延遲單幀回溯），同框檢視自回歸漂移熱圖與第 5 欄反向舵角指令（Opp-Act）的因果分歧。",
+      "subtitle_en": "Six unseen 10-step driving and on-foot rollouts encoded 100% All-Intra (120 I-frames) for instant frame-by-frame stepping, aligning pure AR drift heatmaps beside opposite-action counterfactual divergence.",
+      "columns": [
+        { "col": 1, "header": "1. REAL +kf", "label_zh": "1. 真實未來影格", "label_en": "1. Real Future Frame" },
+        { "col": 2, "header": "2. 1-Step TF", "label_zh": "2. 1 步教師強制 (tfL1)", "label_en": "2. 1-Step Teacher-Forced (tfL1)" },
+        { "col": 3, "header": "3. Pure AR", "label_zh": "3. 純自回歸推演 (arCos)", "label_en": "3. Pure AR Rollout (arCos)" },
+        { "col": 4, "header": "4. Pure Drift |AR-TF|", "label_zh": "4. 純滾雪球漂移 |AR-TF|", "label_en": "4. Pure Drift Heatmap |AR-TF|" },
+        { "col": 5, "header": "5. Opp-Act", "label_zh": "5. 反向指令反事實 (oppDiv)", "label_en": "5. Opposite-Action Counterfactual (oppDiv)" }
+      ],
+      "keyMoments": [
+        {
+          "frame": 10,
+          "tSec": 1.25,
+          "tag_zh": "日間倉儲皮卡 +06f",
+          "tag_en": "Day Warehouse Pickup +06f",
+          "caption_zh": "straight_day 序列第 6 步：高光天空出現輕微 AR 雜訊（arCos=0.624），第 5 欄反向左滿舵 LX=-0.85 清晰產生因果分歧（oppDiv=0.067）。",
+          "caption_en": "straight_day step +06f: mild highlight drift in AR sky (arCos=0.624) while opposite command LX=-0.85 clearly diverges in column 5 (oppDiv=0.067)."
+        },
+        {
+          "frame": 30,
+          "tSec": 3.75,
+          "tag_zh": "高偏航多車轉彎 +06f",
+          "tag_en": "High-Yaw Multi-Car Turn +06f",
+          "caption_zh": "turns_high_yaw 第 6 步（真實 LX=+0.57）：純 AR 緊鎖多輛對向來車與彎道車線（arCos=0.863, |AR-TF|=0.191），第 5 欄反打 LX=-0.57 顯著改變車頭航向（oppDiv=0.076）。",
+          "caption_en": "turns_high_yaw +06f (real LX=+0.57): Pure AR tracks oncoming traffic sharply (arCos=0.863, |AR-TF|=0.191) while opposite LX=-0.57 shifts heading (oppDiv=0.076)."
+        },
+        {
+          "frame": 50,
+          "tSec": 6.25,
+          "tag_zh": "夜間停車場障礙 +06f",
+          "tag_en": "Night Lot Obstacles +06f",
+          "caption_zh": "obstacles_risk 夜間車位繞行第 6 步：暗光下純 AR 仍維持停車線與車體結構（arCos=0.706），反向左舵產生強分歧 oppDiv=0.107。",
+          "caption_en": "obstacles_risk +06f: under low light, Pure AR retains parking stripes and car volumes (arCos=0.706) while opposite steer drives strong oppDiv=0.107."
+        },
+        {
+          "frame": 70,
+          "tSec": 8.75,
+          "tag_zh": "人類步行示範 +06f",
+          "tag_en": "Human On-Foot Demo +06f",
+          "caption_zh": "human_masterclass 第 6 步（LX=-0.37）：純 AR 精準保持角色輪廓與遠景棕櫚街景（arCos=0.873, |AR-TF|=0.165），反打 LX=+0.37 觸發清楚視角位移。",
+          "caption_en": "human_masterclass +06f (LX=-0.37): Pure AR preserves player silhouette and street horizon (arCos=0.873, |AR-TF|=0.165) while opposite LX=+0.37 shifts trajectory."
+        },
+        {
+          "frame": 90,
+          "tSec": 11.25,
+          "tag_zh": "俯視黃昏超低漂移 +06f",
+          "tag_en": "Dusk Low-Drift AR +06f",
+          "caption_zh": "night_dusk 俯視皮卡第 6 步：展現極低滾雪球漂移（arCos=0.946, |AR-TF|=0.083），第 4 欄幾乎全深藍零發散，反向指令 oppDiv=0.090。",
+          "caption_en": "night_dusk +06f: ultra-stable AR rollout (arCos=0.946, |AR-TF|=0.083) with near-flat dark-blue drift map and crisp oppDiv=0.090."
+        },
+        {
+          "frame": 119,
+          "tSec": 14.875,
+          "tag_zh": "陽光公路滿 10 步 +10f",
+          "tag_en": "Sunlit Highway Full +10f",
+          "caption_zh": "straight_day 滿 10 步純自回歸終點：即使盲推 10 幀未見真實畫面，紅色皮卡與公路透視仍銳利穩定（arCos=0.862, |AR-TF|=0.154, oppDiv=0.082）。",
+          "caption_en": "straight_day full +10f AR horizon: after 10 closed-loop dreamed frames without real pixels, the red pickup and highway lanes remain crisp (arCos=0.862, |AR-TF|=0.154)."
+        }
+      ]
+    }
+  },
+  "winningAlternatives": {
+    "voxel3DProof": {
+      "id": "bev_3dvoxel_proof_sheet",
+      "imagePath": "images/v41_v50/bev_3dvoxel_proof_sheet.jpg",
+      "width": 1760,
+      "height": 2040,
+      "sizeKB": 517.1,
+      "rowsCount": 6,
+      "title_zh": "Cand F 局部 48×48×8 3D 佔據體素 vs. 平面 2D BEV V3（6 支零洩漏未見實測對照）",
+      "title_en": "Cand F Local 48x48x8 3D Occupancy Voxel vs. Flat 2D BEV V3 (6 Zero-Leak Unseen Test Clips)",
+      "caption_zh": "僅 72 KB FP16（18,432 體素，預估融合 Metal <0.3 ms）在凍結 VisionV31 + DAV2 之上原生分離紅＝靜態碰撞 [0.35–2.1m]、橘＝動態來車、藍＝高架頭頂 [>2.1m]：未見 12 支零洩漏盲測平滑潔淨率 98.58%→99.81%、誤鎖死 89.32%→99.71%、誤煞車 12.77%→0.78%、撞前預警 1,105.5ms→1,883.3ms，並秒抓平面 2D BEV 漏判的黃色行人標誌桿（第 6 列）！",
+      "caption_en": "Only 72 KB FP16 (18,432 voxels, projected fused Metal <0.3 ms) stacked on frozen VisionV31 + DAV2 natively separates Red=Static [0.35–2.1m], Amber=Dynamic, and Blue=Overhead [>2.1m]: unseen 12-clip eval improves smooth cleanliness 98.58%->99.81%, false lock 89.32%->99.71%, false brake 12.77%->0.78%, warning lead 1,105.5ms->1,883.3ms, and catches the yellow crossing pole missed by 2D BEV (Row 6)!",
+      "columns": [
+        { "col": 1, "header": "Live PS5 RGB + Telemetry", "label_zh": "1. 未見 PS5 實機畫面與控制遙測", "label_en": "1. Unseen PS5 RGB & Control Telemetry" },
+        { "col": 2, "header": "Flat 2D BEV V3 (P1-P4)", "label_zh": "2. 平面 2D BEV V3 (易誤鎖或漏細桿)", "label_en": "2. Flat 2D BEV V3 (False Locks / Pole Misses)" },
+        { "col": 3, "header": "Cand F: 3D Voxel Collision + Overhead", "label_zh": "3. Cand F 3D 碰撞＋高架俯視投影", "label_en": "3. Cand F 3D Collision + Overhead Projection" },
+        { "col": 4, "header": "Cand F: 48x48x8 3D Occupancy Voxels (Isometric)", "label_zh": "4. Cand F 48×48×8 3D 體素等軸立體視圖", "label_en": "4. Cand F 48x48x8 3D Voxels (Isometric)" }
+      ],
+      "rows": [
+        { "row": 1, "clipId": "test_smooth_01_e239_night_dual", "label_zh": "E239 夜間雙車道流暢轉彎：2D 誤報 Fwd=0.00m，3D 體素清澈放行 5.50m", "label_en": "E239 Night Smooth Turn: 2D falsely blocks Fwd=0.00m; 3D Voxel cleanly clears 5.50m" },
+        { "row": 2, "clipId": "test_smooth_04_e213_day_drawbridge", "label_zh": "E213 日間開闊跨橋：2D 與 3D 體素同步零誤報 5.50m 順行", "label_en": "E213 Sunlit Drawbridge: clean 5.50m corridor with zero false alerts" },
+        { "row": 3, "clipId": "test_crash_01_e237_underpass_pillar", "label_zh": "E237 暗處高架橋柱直撞：立體分離藍高架橋頂 (>2.1m) 與紅實心橋柱 (0.00m 煞停)", "label_en": "E237 Dark Underpass Pillar: cleanly separates blue overhead bridge from red pillar wall" },
+        { "row": 4, "clipId": "test_crash_02_e235_alley_truck_squeeze", "label_zh": "E235 昏暗噴漆店後巷貨車擠壓：立體切出左側動態車與右側牆壁 (Cmd=1.75m)", "label_en": "E235 Dark Pay 'n' Spray Alley: separates left dynamic truck & right wall cleanly" },
+        { "row": 5, "clipId": "test_crash_05_e231_90deg_barricade", "label_zh": "E231 90 度急彎撞 BRAWLS 護欄：清晰紅體素牆面＋藍屋簷立體結構", "label_en": "E231 90-deg BRAWLS Barricade: crisp red storefront wall under blue awning overhang" },
+        { "row": 6, "clipId": "test_crash_06_e234_yellow_ped_sign", "label_zh": "E234 黃色行人標誌桿：平面 2D BEV 完全漏判 (5.50m)，3D 體素秒抓細桿 Cmd=0.00m！", "label_en": "E234 Yellow Ped Sign Pole: 2D BEV misses completely (5.50m); 3D Voxel nails pole at Cmd=0.00m!" }
+      ],
+      "metrics": {
+        "voxelGrid": "48x48x8 (18,432 voxels)",
+        "fp16StateKB": 72.0,
+        "smoothCleanPct": [98.58, 99.81],
+        "noFalseLockPct": [89.32, 99.71],
+        "falseBrakePct": [12.77, 0.78],
+        "frontCrashExplained": ["4/6 (66.7%)", "5/6 (83.3%)"],
+        "warningLeadMs": [1105.5, 1883.3]
+      }
+    },
+    "bonusProofs": [
+      {
+        "id": "bev_v3_p4_depth_proof",
+        "imagePath": "images/v41_v50/bev_v3_p4_depth_proof.jpg",
+        "width": 1680,
+        "height": 1180,
+        "sizeKB": 314.6,
+        "rowsCount": 5,
+        "title_zh": "免費本地 DAV2 公尺深度頭蒸餾對照（151K 參數 · 0.000 z_wm 零漂移 · 2.83 ms 純 ANE）",
+        "title_en": "Free Local DAV2 Metric Depth Head Distillation (151K Params · 0.000 z_wm Drift · 2.83 ms Pure-ANE)",
+        "caption_zh": "零雲端費（USD 0.00）在本地凍結 8.95M VisionV31 骨幹（SHA-256 逐位元一致，z_wm 漂移精確 0.0）僅微調 151K 深度頭：400 幀零洩漏未見盲測 RMSE 由 20.89m 暴降至 5.23m（-75.0%）、暗部 AbsRel 狂降 -64.6%（0.5107→0.1806）、δ<1.25 由 44.7% 飆升至 76.3%，純 ANE 實測 2.826 ms（353.8 FPS）！",
+        "caption_en": "Zero cloud cost (USD 0.00) on bit-exact frozen 8.95M VisionV31 (0.000 z_wm drift), fine-tuning only 151K depth-head params: across 400 zero-leak unseen frames, RMSE drops 20.89m -> 5.23m (-75.0%), dark AbsRel drops -64.6% (0.5107 -> 0.1806), d1.25 jumps 44.7% -> 76.3% at 2.826 ms Pure-ANE (353.8 FPS)!",
+        "columns": [
+          { "col": 1, "header": "UNSEEN HELD-OUT BENCHMARK FRAME", "label_zh": "1. 未見高難暗牆／夜光實景", "label_en": "1. Unseen Dark Wall / Night Glare Frame" },
+          { "col": 2, "header": "VisionV31 Baseline (coreml_v33)", "label_zh": "2. 舊版 VisionV31 深度 (暗牆誤判 50.7m)", "label_en": "2. Baseline VisionV31 Depth (Misreads Dark Wall 50.7m)" },
+          { "col": 3, "header": "DAV2-Metric-Outdoor Teacher (cal 1.33x)", "label_zh": "3. DAV2 公尺戶外大老師真值", "label_en": "3. DAV2-Metric-Outdoor Teacher Oracle" },
+          { "col": 4, "header": "P4 DAV2-Distilled CoreML FP16 ANE", "label_zh": "4. P4 蒸餾 151K 純 ANE 深度頭 (2.83 ms)", "label_en": "4. P4 Distilled 151K CoreML FP16 ANE (2.83 ms)" }
+        ],
+        "metrics": {
+          "trainableParams": 151233,
+          "zWmMaxAbsDiff": 0.0,
+          "computeCostUsd": 0.0,
+          "aneP50Ms": 2.826,
+          "aneFps": 353.8,
+          "rmseBeforeM": 20.89,
+          "rmseAfterM": 5.23,
+          "darkAbsRelDropPct": -64.6,
+          "delta1BeforePct": 44.73,
+          "delta1AfterPct": 76.33
+        }
+      },
+      {
+        "id": "v40_val50_cat3_human_masterclass",
+        "imagePath": "images/v41_v50/v40_val50_cat3_human_masterclass.jpg",
+        "width": 2560,
+        "height": 2976,
+        "sizeKB": 1697.7,
+        "rowsCount": 10,
+        "title_zh": "V4.0 Ep 16 Val-50 原生解析度審計｜人類大師級示範（+5f 做夢＋光流＋反向因果分歧）",
+        "title_en": "V4.0 Ep 16 Val-50 Native-Res Audit | Human Masterclass (+5f Dream + Pred Flow + Opp -a)",
+        "caption_zh": "4.5× 人類資料加權完訓成果（5 欄 × 10 幀未見人類高階示範）：原生 RGB 重建達 27.55 dB、+5f 做夢餘弦 0.864、光流 EPE 4.82 px，且第 4 欄同步展示反向舵角因果分歧 Opp-a 與預測光流場，驗證 V4.0 打破 V3.3 慣性捷徑。",
+        "caption_en": "Post-4.5x human upweighting audit (5 cols x 10 unseen human demos): 27.55 dB recon, +5f dream cosine 0.864, flow EPE 4.82 px, with column 4 confirming live opposite-action (Opp-a) causal divergence.",
+        "columns": [
+          { "col": 1, "header": "1. IMAGE (Native 512x288 RGB)", "label_zh": "1. 原生 512×288 實景", "label_en": "1. Native 512x288 RGB" },
+          { "col": 2, "header": "2. INPUT (Model Tensor + HUD)", "label_zh": "2. 模型輸入張量與手把動作", "label_en": "2. Model Tensor + Action HUD" },
+          { "col": 3, "header": "3. GOLDEN (Real +5f + DIS GT)", "label_zh": "3. 真實 +5f 目標與 DIS 光流", "label_en": "3. Real +5f Golden + DIS GT" },
+          { "col": 4, "header": "4. OUTPUT (V4.0 +5f + Opp -a)", "label_zh": "4. V4.0 自夢 +5f 與反向因果", "label_en": "4. V4.0 Dream +5f & Opp -a" },
+          { "col": 5, "header": "5. DIFF (Golden - Output)", "label_zh": "5. Turbo 像素差異熱圖與指標", "label_en": "5. Turbo Diff Heatmap & Metrics" }
+        ]
+      }
+    ]
+  }
+}

@@ -259,7 +259,10 @@ export type InteractiveWidgetId =
   | 'sprint_scoreboard_table'
   | 'literature_audit_matrix'
   | 'roadmap_v4_board'
-  | 'appendix_dataset_player';
+  | 'appendix_dataset_player'
+  | 'modular-assembly-anim'
+  | 'v41-breakthrough'
+  | 'v50-jepa-ablation';
 
 export interface WidgetBlock {
   type: 'widget';
