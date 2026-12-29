@@ -571,13 +571,13 @@ export const SlidesApp: React.FC = () => {
   };
 
   const renderSlideHeader = (compact = false) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 4 : 7 }}>
+    <div className="sl-header-block">
       <div className="sl-kicker-row">
         <span className="sl-kicker">
           <Sparkles size={13} />
           <span>{pickBi(slide.kicker, lang)}</span>
         </span>
-        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', color: 'var(--sl-ink-muted)' }}>
+        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', color: 'var(--sl-ink-muted)' }}>
           {slide.timeRangeLabel} · {slide.durationSec}s
         </span>
       </div>
@@ -757,7 +757,7 @@ export const SlidesApp: React.FC = () => {
                     · {deck.dateSpan || 'Dec 16–28, 2026'} · 30:00 Keynote
                   </span>
                 </div>
-                <div style={{ width: '100%', maxWidth: 960 }}>{renderBigStats()}</div>
+                <div className="sl-cover-stats-wrap">{renderBigStats()}</div>
                 <button
                   type="button"
                   data-testid="slides-start-btn"
@@ -776,52 +776,108 @@ export const SlidesApp: React.FC = () => {
 
           {/* ---------------------------------------------------------------
               LAYOUT 2: SPLIT VIDEO (Slides 05, 07, 08, 11, 17)
+              Special Ultra-Wide Full-Width Strip for Slide 17 (1920x264 5-Col!)
              --------------------------------------------------------------- */}
           {slide.layout === 'split-video' && (
             <div className="sl-canvas">
               {renderSlideHeader(true)}
-              <div className="sl-split-grid">
-                <div className="sl-story-col">
-                  <ul className="sl-bullets">
-                    {(lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en || []).map((b: string, i: number) => (
-                      <li key={i}>
-                        <span className="sl-bullet-dot" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {renderVicSpotlight()}
-                  {slide.media?.images?.[0] && (
-                    <button
-                      type="button"
-                      data-testid="slide-open-matrix-lightbox"
-                      className="sl-tool-btn active"
-                      style={{ alignSelf: 'flex-start', padding: '7px 13px' }}
-                      onClick={() =>
-                        setLightboxImg({
-                          src: resolvePublicAsset(slide.media.images[0].src),
-                          title: pickBi(slide.media.images[0].label, lang),
-                        })
-                      }
-                    >
-                      <Maximize2 size={13} />
-                      <span>{t('開啟 85vh 高解析 5×5 交叉做夢矩陣圖', 'Open 85vh Full-Res 5x5 Cross-Dream Matrix')}</span>
-                    </button>
-                  )}
-                </div>
+              {slide.slug === 'slide-17' || slide.media?.videos?.[0]?.id === 'vid_v40_gate_e_dream_5col' ? (
+                <div className="sl-ultrawide-wrap" data-testid="slide-ultrawide-dream">
+                  {/* Full-Width 97vw Top 5-Col Video Theater + Aligned 5-Col Legend Bar */}
+                  <div className="sl-ultrawide-top">
+                    <div className="sl-ultrawide-cols">
+                      <span className="sl-ultrawide-col-pill">{t('1. REAL +kf 真實畫面', '1. REAL +kf Ground Truth')}</span>
+                      <span className="sl-ultrawide-col-pill">{t('2. 1-Step TF 單步教師', '2. 1-Step Teacher-Forced')}</span>
+                      <span className="sl-ultrawide-col-pill accent-emerald">{t('3. Pure AR 世界模型自推', '3. Pure AR World Model')}</span>
+                      <span className="sl-ultrawide-col-pill">{t('4. Pure Drift 2.63× 漂移', '4. Pure Drift (2.63×)')}</span>
+                      <span className="sl-ultrawide-col-pill accent-rose">{t('5. Opp-Act 反向反事實 ~12×', '5. Opp-Act Counterfactual ~12×')}</span>
+                    </div>
+                    {slide.media?.videos?.[0] && (
+                      <CinemaVideoPlayer
+                        video={slide.media.videos[0]}
+                        isSlideActive={true}
+                        accent="var(--sl-cyan)"
+                        lang={lang}
+                        t={t}
+                      />
+                    )}
+                  </div>
 
-                <div>
-                  {slide.media?.videos?.[0] && (
-                    <CinemaVideoPlayer
-                      video={slide.media.videos[0]}
-                      isSlideActive={true}
-                      lang={lang}
-                      t={t}
-                    />
-                  )}
+                  {/* Lower 2-Column Split: Story + Vic Spotlight (Left) vs Huge Zoomable 5x5 Cross-Dream Matrix (Right) */}
+                  <div className="sl-ultrawide-bottom">
+                    <div className="sl-story-col" style={{ justifyContent: 'space-between' }}>
+                      <ul className="sl-bullets">
+                        {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                          <li key={i}>
+                            <span className="sl-bullet-dot" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {renderVicSpotlight()}
+                      {renderBigStats()}
+                    </div>
+
+                    {slide.media?.images?.[0] && (
+                      <div
+                        className="sl-proof-card"
+                        data-testid="slide-open-matrix-lightbox"
+                        onClick={() =>
+                          setLightboxImg({
+                            src: resolvePublicAsset(slide.media.images[0].src),
+                            title: pickBi(slide.media.images[0].label, lang),
+                          })
+                        }
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                          <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                            {pickBi(slide.media.images[0].label, lang)}
+                          </span>
+                          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                            <Maximize2 size={12} /> 85vh
+                          </span>
+                        </div>
+                        <div className="sl-proof-media-well">
+                          <img
+                            src={resolvePublicAsset(slide.media.images[0].src)}
+                            alt={pickBi(slide.media.images[0].label, lang)}
+                            className="sl-proof-img"
+                            loading="lazy"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-              {renderBigStats()}
+              ) : (
+                <>
+                  <div className="sl-split-grid">
+                    <div className="sl-story-col">
+                      <ul className="sl-bullets">
+                        {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                          <li key={i}>
+                            <span className="sl-bullet-dot" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {renderVicSpotlight()}
+                    </div>
+
+                    <div className="sl-media-col">
+                      {slide.media?.videos?.[0] && (
+                        <CinemaVideoPlayer
+                          video={slide.media.videos[0]}
+                          isSlideActive={true}
+                          lang={lang}
+                          t={t}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {renderBigStats()}
+                </>
+              )}
             </div>
           )}
 
@@ -887,26 +943,41 @@ export const SlidesApp: React.FC = () => {
 
           {/* ---------------------------------------------------------------
               LAYOUT 4: LIVE INTERACTIVE WIDGET (Slides 06, 09, 13, 15, 20)
+              Ultra-Compact Single-Row Header + Keynote Full-Stage Host!
              --------------------------------------------------------------- */}
           {slide.layout === 'live-widget' && (
             <>
               <div className="sl-widget-header-compact">
-                <div style={{ minWidth: 0, flex: '1 1 480px' }}>
-                  <div className="sl-kicker" style={{ fontSize: '0.67rem' }}>
-                    <Zap size={12} />
-                    <span>{t('現場互動實驗室 · LIVE INTERACTIVE DEMO', 'LIVE INTERACTIVE LAB ON STAGE')} · {pickBi(slide.kicker, lang)}</span>
-                  </div>
-                  <h1 className="sl-title-compact" style={{ fontSize: 'clamp(1.06rem, 1.55vw, 1.42rem)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 420px' }}>
+                  <span className="sl-act-pill" style={{ fontSize: '0.67rem', padding: '2px 8px', flexShrink: 0 }}>
+                    <Zap size={11} /> LIVE DEMO
+                  </span>
+                  <h1
+                    className="sl-title-compact"
+                    style={{
+                      fontSize: 'clamp(1.0rem, 1.42vw, 1.52rem)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                    title={pickBi(slide.title, lang)}
+                  >
                     {pickBi(slide.title, lang)}
                   </h1>
                 </div>
-                <div className="sl-analogy" style={{ padding: '5px 11px', fontSize: '0.78rem', maxWidth: 460 }}>
+                <div
+                  className="sl-analogy"
+                  style={{ padding: '4px 10px', fontSize: 'clamp(0.74rem, 0.88vw, 0.92rem)', maxWidth: '46%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                  title={pickBi(slide.analogy, lang)}
+                >
                   <span>💡</span>
-                  <span>{pickBi(slide.analogy, lang)}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{pickBi(slide.analogy, lang)}</span>
                 </div>
               </div>
               <div className="sl-widget-scroll-frame" data-testid={`slide-live-widget-${slide.widgetId}`}>
-                {renderLiveWidget(slide.widgetId)}
+                <div className="sl-widget-host">
+                  {renderLiveWidget(slide.widgetId)}
+                </div>
               </div>
             </>
           )}
@@ -918,13 +989,13 @@ export const SlidesApp: React.FC = () => {
             <div className="sl-canvas">
               {renderSlideHeader(true)}
 
-              {/* Special Case Slide 18: V3.3->V4.1 Comparison Table + Stage 5 Live Highlight Video! */}
+              {/* Special Case Slide 18: 42% Left Table & Bullets + 58% MASSIVE Full-Height Stage 5 Video! */}
               {slide.media?.videos?.length > 0 ? (
-                <div className="sl-split-grid">
+                <div className="sl-split-grid sl-split-table">
                   <div className="sl-story-col">
                     <ul className="sl-bullets">
-                      {(lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en || []).map((b: string, i: number) => (
-                        <li key={i} style={{ fontSize: '0.88rem' }}>
+                      {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                        <li key={i} style={{ fontSize: 'clamp(0.84rem, 0.98vw, 1.15rem)' }}>
                           <span className="sl-bullet-dot" />
                           <span>{b}</span>
                         </li>
@@ -933,7 +1004,7 @@ export const SlidesApp: React.FC = () => {
 
                     {Array.isArray(slide.comparisonRows) && slide.comparisonRows.length > 0 && (
                       <div className="paper-table-wrap" style={{ background: 'var(--sl-card)' }}>
-                        <table className="paper-table" style={{ fontSize: '0.76rem' }}>
+                        <table className="paper-table" style={{ fontSize: 'clamp(0.76rem, 0.86vw, 0.96rem)' }}>
                           <thead>
                             <tr>
                               <th>{t('世代', 'Ver')}</th>
@@ -968,26 +1039,29 @@ export const SlidesApp: React.FC = () => {
                       </div>
                     )}
 
-                    {slide.media?.images?.[0] && (
-                      <button
-                        type="button"
-                        className="sl-tool-btn"
-                        style={{ alignSelf: 'flex-start' }}
-                        onClick={() =>
-                          setLightboxImg({
-                            src: resolvePublicAsset(slide.media.images[0].src),
-                            title: pickBi(slide.media.images[0].label, lang),
-                            badge: pickBi(slide.media.images[0].highlightBadge, lang),
-                          })
-                        }
-                      >
-                        <Maximize2 size={13} />
-                        <span>{t('檢視 Val-50 人類實操 85vh 大圖', 'Inspect Val-50 Human Audit (85vh)')}</span>
-                      </button>
-                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, width: '100%', minWidth: 0 }}>
+                      {renderVicSpotlight()}
+                      {slide.media?.images?.[0] && (
+                        <button
+                          type="button"
+                          className="sl-tool-btn active"
+                          style={{ padding: '6px 12px' }}
+                          onClick={() =>
+                            setLightboxImg({
+                              src: resolvePublicAsset(slide.media.images[0].src),
+                              title: pickBi(slide.media.images[0].label, lang),
+                              badge: pickBi(slide.media.images[0].highlightBadge, lang),
+                            })
+                          }
+                        >
+                          <Maximize2 size={13} />
+                          <span>{t('檢視 Val-50 人類實操 85vh 大圖', 'Inspect Val-50 Human Audit (85vh)')}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  <div>
+                  <div className="sl-media-col">
                     <CinemaVideoPlayer
                       video={slide.media.videos[0]}
                       isSlideActive={true}
@@ -998,44 +1072,67 @@ export const SlidesApp: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                /* Image-First Proof Gallery (Slides 10 & 21) */
-                <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className={(slide.media?.images?.length || 0) >= 3 ? 'sl-proof-grid-3' : 'sl-proof-grid-2'}>
-                    {(slide.media?.images || []).map((img: any) => (
-                      <div
-                        key={img.id}
-                        className="sl-proof-card"
-                        data-testid={`slide-proof-${img.id}`}
-                        onClick={() =>
-                          setLightboxImg({
-                            src: resolvePublicAsset(img.src),
-                            title: pickBi(img.label, lang),
-                            badge: pickBi(img.highlightBadge, lang),
-                          })
-                        }
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                          {img.highlightBadge && (
-                            <span className="sl-act-pill" style={{ fontSize: '0.67rem', padding: '2px 8px' }}>
-                              {pickBi(img.highlightBadge, lang)}
-                            </span>
-                          )}
-                          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.66rem', color: 'var(--sl-ink-muted)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                            <Maximize2 size={11} /> 85vh
-                          </span>
-                        </div>
-                        <img
-                          src={resolvePublicAsset(img.src)}
-                          alt={pickBi(img.label, lang)}
-                          className="sl-proof-img"
-                          loading="lazy"
-                        />
-                        <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--sl-ink-2)', lineHeight: 1.38 }}>
-                          {pickBi(img.label, lang)}
-                        </div>
+                /* Full-Bleed Image Proof Gallery (Slides 10 & 21) — Pairs Bullets Inside Card Footer: ZERO Hollow Void! */
+                <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {(() => {
+                    const imgs: any[] = slide.media?.images || [];
+                    const bulletsList: string[] = (lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? [];
+                    return (
+                      <div className={imgs.length >= 3 ? 'sl-proof-grid-3' : 'sl-proof-grid-2'}>
+                        {imgs.map((img: any, idx: number) => {
+                          // Pair bullet[idx] into card idx (on 2-card Slide 21, include any extra bullet[2] on card 2)
+                          const cardBullets =
+                            imgs.length === 2 && idx === 1
+                              ? bulletsList.slice(1)
+                              : bulletsList[idx]
+                              ? [bulletsList[idx]]
+                              : [];
+                          return (
+                            <div
+                              key={img.id}
+                              className="sl-proof-card"
+                              data-testid={`slide-proof-${img.id}`}
+                              onClick={() =>
+                                setLightboxImg({
+                                  src: resolvePublicAsset(img.src),
+                                  title: pickBi(img.label, lang),
+                                  badge: pickBi(img.highlightBadge, lang),
+                                })
+                              }
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                                {img.highlightBadge && (
+                                  <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                                    {pickBi(img.highlightBadge, lang)}
+                                  </span>
+                                )}
+                                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700 }}>
+                                  <Maximize2 size={11} /> 85vh
+                                </span>
+                              </div>
+                              <div className="sl-proof-media-well">
+                                <img
+                                  src={resolvePublicAsset(img.src)}
+                                  alt={pickBi(img.label, lang)}
+                                  className="sl-proof-img"
+                                  loading="lazy"
+                                />
+                              </div>
+                              <div className="sl-proof-footer">
+                                <div className="sl-proof-caption">{pickBi(img.label, lang)}</div>
+                                {cardBullets.map((cb, bi) => (
+                                  <div key={bi} className="sl-proof-bullet">
+                                    <span className="sl-bullet-dot" style={{ marginTop: '0.45em', width: 6, height: 6 }} />
+                                    <span>{cb}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })()}
                   {renderVicSpotlight()}
                 </div>
               )}
@@ -1053,14 +1150,14 @@ export const SlidesApp: React.FC = () => {
               <div className="sl-bento-grid">
                 {(slide.cards || []).map((card: any, idx: number) => (
                   <div key={idx} className="sl-bento-card" data-accent={card.accent || 'cyan'}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--sl-ink-muted)' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--sl-ink)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--sl-ink-muted)', gap: 8 }}>
+                      <span className="sl-bento-title">
                         {pickBi(card.title, lang)}
                       </span>
                       {renderCardIcon(card.icon)}
                     </div>
                     <div className="sl-bento-metric">{localizeMetric(card.metric, lang)}</div>
-                    <p style={{ margin: 0, fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--sl-ink-2)' }}>
+                    <p className="sl-bento-detail">
                       {pickBi(card.detail, lang)}
                     </p>
                   </div>
@@ -1081,21 +1178,21 @@ export const SlidesApp: React.FC = () => {
                 {(slide.timelineSteps || []).map((st: any, idx: number) => (
                   <div key={idx} className="sl-timeline-node" data-accent={st.accent || 'cyan'}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.74rem', fontWeight: 800, color: 'var(--sl-cyan)' }}>
+                      <span className="sl-tl-stage">
                         {st.stage}
                       </span>
-                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.67rem', color: 'var(--sl-ink-muted)' }}>
+                      <span className="sl-tl-dates">
                         {st.dates}
                       </span>
                     </div>
-                    <strong style={{ fontSize: '0.96rem', color: 'var(--sl-ink)', lineHeight: 1.28 }}>
+                    <strong className="sl-tl-name">
                       {pickBi(st.name, lang)}
                     </strong>
-                    <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.77rem', fontWeight: 700, color: 'var(--sl-emerald)' }}>
+                    <div className="sl-tl-metric">
                       {localizeMetric(st.metric, lang)}
                     </div>
-                    <div style={{ marginTop: 'auto', paddingTop: 8, borderTop: '1px dashed var(--sl-border)', fontSize: '0.77rem', lineHeight: 1.44, color: 'var(--sl-ink-2)' }}>
-                      <strong style={{ color: 'var(--sl-amber)', display: 'block', fontSize: '0.68rem', marginBottom: 2 }}>
+                    <div className="sl-tl-pivot">
+                      <strong style={{ color: 'var(--sl-amber)', display: 'block', fontSize: '0.78em', marginBottom: 3 }}>
                         {t('關鍵轉折', 'Key Pivot')}
                       </strong>
                       {pickBi(st.pivot, lang)}
@@ -1152,9 +1249,9 @@ export const SlidesApp: React.FC = () => {
                   })()}
                 </div>
 
-                {/* Custom Crisp SVG 2D SOTA Quadrant */}
-                <div style={{ padding: 12, borderRadius: 16, background: '#0b1222', border: '1px solid rgba(148,163,184,0.28)' }}>
-                  <svg viewBox="0 0 640 370" style={{ width: '100%', height: 'auto', display: 'block' }}>
+                {/* Custom Crisp Full-Height SVG 2D SOTA Quadrant (70% width!) */}
+                <div className="sl-quadrant-stage">
+                  <svg viewBox="0 0 640 370" preserveAspectRatio="xMidYMid meet" className="sl-quadrant-svg">
                     {/* Quadrant Shading (Top-Right Winning Zone) */}
                     <rect x="64" y="24" width="548" height="292" rx="8" fill="#0f172a" stroke="rgba(148,163,184,0.22)" />
                     <rect x="338" y="24" width="274" height="146" fill="rgba(16,185,129,0.12)" />

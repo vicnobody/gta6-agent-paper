@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Apple-Keynote / TED Cinema Presentation Stage (`src/slides/slides.css`)
+   Apple-Keynote / IMAX Cinema Presentation Stage (`src/slides/slides.css`)
+   Phase 16 Overhaul: Edge-to-Edge 97vw x 90vh Utilization (1280x800 -> 2560x1440)
    Dark Cinema Default + High-Contrast Light Projector Mode + Print-to-PDF
    ========================================================================== */
 
@@ -8,14 +9,14 @@
   --sl-bg-0: #060a13;
   --sl-bg-1: #0d1526;
   --sl-bg-2: #131f37;
-  --sl-card: rgba(15, 23, 42, 0.78);
+  --sl-card: rgba(15, 23, 42, 0.8);
   --sl-card-solid: #111b2e;
   --sl-border: rgba(148, 163, 184, 0.18);
   --sl-border-strong: rgba(148, 163, 184, 0.34);
   --sl-ink: #f8fafc;
   --sl-ink-2: #cbd5e1;
   --sl-ink-muted: #94a3b8;
-  --sl-bar-bg: rgba(7, 11, 20, 0.86);
+  --sl-bar-bg: rgba(7, 11, 20, 0.9);
   --sl-cyan: #38bdf8;
   --sl-emerald: #34d399;
   --sl-amber: #fbbf24;
@@ -29,14 +30,14 @@
   --sl-bg-0: #f6f8fc;
   --sl-bg-1: #eef2f8;
   --sl-bg-2: #e2e8f0;
-  --sl-card: rgba(255, 255, 255, 0.92);
+  --sl-card: rgba(255, 255, 255, 0.94);
   --sl-card-solid: #ffffff;
   --sl-border: rgba(15, 23, 42, 0.12);
   --sl-border-strong: rgba(15, 23, 42, 0.24);
   --sl-ink: #0f172a;
   --sl-ink-2: #334155;
   --sl-ink-muted: #64748b;
-  --sl-bar-bg: rgba(255, 255, 255, 0.92);
+  --sl-bar-bg: rgba(255, 255, 255, 0.94);
   --sl-cyan: #0284c7;
   --sl-emerald: #059669;
   --sl-amber: #d97706;
@@ -70,16 +71,16 @@ body.slides-body {
 }
 
 /* =========================================================
-   Top Chrome Bar (50px, ultra-clean single row)
+   Slim Top Chrome Bar (42px — maximizes vertical stage!)
    ========================================================= */
 .sl-topbar {
-  height: 50px;
+  height: 42px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 0 18px;
+  padding: 0 clamp(12px, 1.4vw, 24px);
   background: var(--sl-bar-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--sl-border);
@@ -90,7 +91,7 @@ body.slides-body {
 .sl-topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -98,12 +99,12 @@ body.slides-body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--sl-border-strong);
   background: var(--sl-card);
   color: var(--sl-ink);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -120,27 +121,27 @@ body.slides-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--sl-cyan) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--sl-cyan) 34%, transparent);
   color: var(--sl-cyan);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.71rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 380px;
+  max-width: 440px;
 }
 
 .sl-act-progress {
   flex: 1;
-  max-width: 340px;
+  max-width: 420px;
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 6px;
+  height: 5px;
 }
 
 .sl-act-seg {
@@ -160,19 +161,19 @@ body.slides-body {
 
 .sl-act-seg.active {
   background: var(--sl-cyan);
-  transform: scaleY(1.55);
+  transform: scaleY(1.6);
 }
 
 .sl-tool-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 4px 9px;
+  border-radius: 7px;
   border: 1px solid var(--sl-border);
   background: var(--sl-card);
   color: var(--sl-ink-2);
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -187,7 +188,7 @@ body.slides-body {
 }
 
 /* =========================================================
-   Main Presentation Stage (100% Fit with Zero Clipping)
+   Main Presentation Stage (97vw x ~90vh Edge-to-Edge!)
    ========================================================= */
 .sl-stage-wrap {
   flex: 1;
@@ -203,8 +204,8 @@ body.slides-body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(14px, 2.2vh, 28px) clamp(20px, 3vw, 48px);
+  justify-content: stretch;
+  padding: clamp(8px, 1.2vh, 18px) clamp(14px, 1.8vw, 32px);
   overflow: hidden;
   position: relative;
 }
@@ -215,25 +216,33 @@ body.slides-body {
 
 .sl-stage.sl-stage-widget {
   justify-content: flex-start;
-  padding: 12px clamp(16px, 2.4vw, 34px) 10px;
-  gap: 10px;
+  padding: clamp(6px, 0.9vh, 12px) clamp(12px, 1.5vw, 26px) 8px;
+  gap: 8px;
 }
 
 .sl-canvas {
   width: 100%;
-  max-width: 1460px;
+  max-width: min(97vw, 2360px);
   margin: 0 auto;
+  flex: 1;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(10px, 1.5vh, 18px);
+  gap: clamp(8px, 1.15vh, 15px);
   min-height: 0;
 }
 
 /* =========================================================
-   Keynote Typography & Badges
+   Keynote Typography (Fluid 1280x800 -> 2560x1440!)
    ========================================================= */
+.sl-header-block {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 0.55vh, 7px);
+  flex-shrink: 0;
+}
+
 .sl-kicker-row {
   display: flex;
   flex-wrap: wrap;
@@ -245,9 +254,9 @@ body.slides-body {
 .sl-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.68rem, 0.85vw, 0.8rem);
+  font-size: clamp(0.68rem, 0.8vw, 0.92rem);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -255,21 +264,21 @@ body.slides-body {
 }
 
 .sl-title {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: 'Newsreader', 'Noto Serif TC', Georgia, serif;
-  font-size: clamp(1.48rem, 2.55vw, 2.45rem);
+  font-size: clamp(1.5rem, 2.25vw, 2.95rem);
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--sl-ink);
 }
 
 .sl-title-compact {
-  margin: 2px 0 0;
+  margin: 0;
   font-family: 'Newsreader', 'Noto Serif TC', Georgia, serif;
-  font-size: clamp(1.22rem, 1.9vw, 1.72rem);
+  font-size: clamp(1.26rem, 1.85vw, 2.38rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.16;
   color: var(--sl-ink);
 }
 
@@ -277,14 +286,14 @@ body.slides-body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 13px;
-  border-radius: 10px;
+  padding: clamp(5px, 0.65vh, 9px) clamp(10px, 1vw, 15px);
+  border-radius: 9px;
   background: color-mix(in srgb, var(--sl-amber) 11%, var(--sl-card));
   border-left: 3.5px solid var(--sl-amber);
-  font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+  font-size: clamp(0.82rem, 1.02vw, 1.18rem);
   font-weight: 600;
   color: var(--sl-ink);
-  line-height: 1.4;
+  line-height: 1.38;
 }
 
 .sl-bullets {
@@ -293,14 +302,14 @@ body.slides-body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: clamp(7px, 1.1vh, 12px);
+  gap: clamp(8px, 1.2vh, 16px);
 }
 
 .sl-bullets li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: clamp(0.86rem, 1.08vw, 1.04rem);
+  gap: 11px;
+  font-size: clamp(0.88rem, 1.08vw, 1.3rem);
   line-height: 1.48;
   color: var(--sl-ink-2);
 }
@@ -311,41 +320,54 @@ body.slides-body {
   border-radius: 50%;
   background: var(--sl-cyan);
   flex-shrink: 0;
-  margin-top: 0.45em;
+  margin-top: 0.48em;
   box-shadow: 0 0 8px color-mix(in srgb, var(--sl-cyan) 70%, transparent);
 }
 
 .sl-vic-badge {
-  display: inline-flex;
+  display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 8px 13px;
+  gap: 9px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  padding: clamp(7px, 0.9vh, 12px) clamp(11px, 1.1vw, 16px);
   border-radius: 10px;
   background: color-mix(in srgb, var(--sl-indigo) 14%, var(--sl-card));
   border: 1px solid color-mix(in srgb, var(--sl-indigo) 38%, transparent);
-  font-size: clamp(0.76rem, 0.92vw, 0.88rem);
+  font-size: clamp(0.78rem, 0.94vw, 1.08rem);
   line-height: 1.44;
   color: var(--sl-ink);
 }
 
-/* Big Stats Chips Strip */
+.sl-vic-badge > div {
+  min-width: 0;
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+}
+
+/* Compact Horizontal-Friendly Bottom KPI Strip (never steals vertical space!) */
 .sl-stats-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: clamp(8px, 0.8vw, 14px);
   flex-shrink: 0;
 }
 
 .sl-stat-chip {
-  padding: clamp(8px, 1.1vh, 13px) 14px;
-  border-radius: 12px;
+  padding: clamp(6px, 0.8vh, 11px) clamp(11px, 1vw, 16px);
+  border-radius: 11px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border);
   border-top: 3px solid var(--sl-cyan);
   backdrop-filter: blur(8px);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
   min-width: 0;
 }
 
@@ -356,13 +378,11 @@ body.slides-body {
 
 .sl-stat-val {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(1.15rem, 1.8vw, 1.68rem);
+  font-size: clamp(1.12rem, 1.65vw, 2.15rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
   color: var(--sl-cyan);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .sl-stat-chip[data-accent='emerald'] .sl-stat-val { color: var(--sl-emerald); }
@@ -371,14 +391,14 @@ body.slides-body {
 .sl-stat-chip[data-accent='indigo'] .sl-stat-val { color: var(--sl-indigo); }
 
 .sl-stat-lbl {
-  font-size: clamp(0.7rem, 0.82vw, 0.78rem);
+  font-size: clamp(0.7rem, 0.82vw, 0.94rem);
   color: var(--sl-ink-muted);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 /* =========================================================
-   Layout 1: Cover Video (`cover-video`)
+   Layout 1: Cover Video (`cover-video`) — Dramatic Theater
    ========================================================= */
 .sl-cover-root {
   position: relative;
@@ -396,15 +416,15 @@ body.slides-body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
-  filter: saturate(1.15) contrast(1.06);
+  opacity: 0.46;
+  filter: saturate(1.16) contrast(1.06);
   pointer-events: none;
 }
 
 .sl-cover-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 75% 75% at 50% 48%, rgba(6, 10, 19, 0.45) 0%, rgba(6, 10, 19, 0.92) 85%);
+  background: radial-gradient(ellipse 78% 76% at 50% 48%, rgba(6, 10, 19, 0.38) 0%, rgba(6, 10, 19, 0.9) 86%);
   pointer-events: none;
 }
 
@@ -419,22 +439,22 @@ body.slides-body {
 .sl-cover-content {
   position: relative;
   z-index: 2;
-  max-width: 1180px;
+  max-width: min(92vw, 1680px);
   width: 100%;
-  padding: 24px 36px;
+  padding: clamp(20px, 3vh, 44px) clamp(24px, 3vw, 56px);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: clamp(12px, 1.8vh, 22px);
+  gap: clamp(14px, 2.2vh, 28px);
 }
 
 .sl-cover-title {
   margin: 0;
   font-family: 'Newsreader', 'Noto Serif TC', Georgia, serif;
-  font-size: clamp(2.1rem, 4.1vw, 3.85rem);
+  font-size: clamp(2.2rem, 4.3vw, 4.85rem);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   background: linear-gradient(120deg, var(--sl-ink) 20%, var(--sl-cyan) 70%, var(--sl-emerald) 100%);
   -webkit-background-clip: text;
@@ -442,61 +462,94 @@ body.slides-body {
   color: transparent;
 }
 
+.sl-cover-stats-wrap {
+  width: 100%;
+  max-width: min(88vw, 1380px);
+}
+
+.sl-cover-stats-wrap .sl-stat-chip {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(10px, 1.4vh, 18px) 16px;
+}
+
 .sl-cover-cta {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 28px;
+  padding: clamp(12px, 1.5vh, 18px) clamp(26px, 2.5vw, 40px);
   border-radius: 999px;
   border: none;
   background: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
   color: #ffffff;
-  font-size: 1rem;
+  font-size: clamp(0.98rem, 1.25vw, 1.32rem);
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(2, 132, 199, 0.42);
+  box-shadow: 0 12px 34px rgba(2, 132, 199, 0.44);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .sl-cover-cta:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 16px 40px rgba(16, 185, 129, 0.52);
 }
 
 /* =========================================================
-   Layout 2: Split Video (`split-video`) & Cinema Player
+   Layout 2: Split Video (`split-video`) & Full-Height Cinema Player
+   35% Story / 65% MASSIVE Video Theater!
    ========================================================= */
 .sl-split-grid {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 42%) minmax(0, 58%);
-  gap: clamp(16px, 2vw, 28px);
-  align-items: center;
+  grid-template-columns: minmax(320px, 0.56fr) 1fr;
+  gap: clamp(14px, 1.8vw, 28px);
+  align-items: stretch;
+}
+
+.sl-split-grid.sl-split-table {
+  grid-template-columns: minmax(360px, 0.72fr) 1fr;
 }
 
 .sl-story-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.4vh, 16px);
+  justify-content: center;
+  gap: clamp(10px, 1.4vh, 18px);
   min-width: 0;
+  min-height: 0;
+}
+
+.sl-media-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
 }
 
 .sl-cinema-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  gap: 7px;
+  padding: clamp(8px, 1vh, 12px);
   border-radius: 14px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border-strong);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.36);
   min-width: 0;
-  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+  height: 100%;
+  box-sizing: border-box;
 }
 
+/* Media Well fills 100% of remaining height — ZERO hollow dark void! */
 .sl-video-frame {
   position: relative;
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
   border-radius: 10px;
   overflow: hidden;
@@ -508,14 +561,10 @@ body.slides-body {
 
 .sl-video-el {
   width: 100%;
-  max-height: clamp(220px, 46vh, 490px);
+  height: 100%;
   object-fit: contain;
   display: block;
   background: #020617;
-}
-
-.sl-dual-grid .sl-video-el {
-  max-height: clamp(185px, 38vh, 380px);
 }
 
 .sl-video-controls {
@@ -524,6 +573,7 @@ body.slides-body {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .sl-vbtn {
@@ -536,7 +586,7 @@ body.slides-body {
   background: var(--sl-card-solid);
   color: var(--sl-ink);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: clamp(0.68rem, 0.74vw, 0.78rem);
   font-weight: 700;
   cursor: pointer;
 }
@@ -549,61 +599,192 @@ body.slides-body {
 }
 
 /* =========================================================
-   Layout 3: Dual Video (`dual-video`)
+   Slide 17 Dedicated Ultra-Wide Layout (1920x264 5-Col Dream!)
+   ========================================================= */
+.sl-ultrawide-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.2vh, 16px);
+}
+
+.sl-ultrawide-top {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sl-ultrawide-top .sl-cinema-card {
+  height: auto;
+  flex: none;
+}
+
+.sl-ultrawide-top .sl-video-frame {
+  flex: none;
+  height: auto;
+}
+
+.sl-ultrawide-top .sl-video-el {
+  width: 100%;
+  height: auto;
+  max-height: 25vh;
+  object-fit: contain;
+}
+
+.sl-ultrawide-cols {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 2px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.64rem, 0.78vw, 0.86rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.sl-ultrawide-col-pill {
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sl-cyan) 10%, var(--sl-card-solid));
+  border: 1px solid var(--sl-border);
+  color: var(--sl-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sl-ultrawide-col-pill.accent-emerald {
+  border-color: color-mix(in srgb, var(--sl-emerald) 45%, transparent);
+  color: var(--sl-emerald);
+}
+
+.sl-ultrawide-col-pill.accent-rose {
+  border-color: color-mix(in srgb, var(--sl-rose) 48%, transparent);
+  color: var(--sl-rose);
+}
+
+.sl-ultrawide-bottom {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 0.92fr) 1.08fr;
+  gap: clamp(14px, 1.6vw, 24px);
+  align-items: stretch;
+}
+
+/* Prevent 3+1 orphan KPI chip wrap inside Slide 17's narrower left column */
+.sl-ultrawide-bottom .sl-stats-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1800px) {
+  .sl-ultrawide-bottom .sl-stats-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   Layout 3: Dual Video (`dual-video`) — 50/50 Edge-to-Edge!
    ========================================================= */
 .sl-dual-grid {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  align-items: stretch;
 }
 
 /* =========================================================
    Layout 4: Live Interactive Widget Stage (`live-widget`)
+   Single-Row Ultra-Compact Header + Keynote Full-Stage Host!
    ========================================================= */
 .sl-widget-header-compact {
+  width: 100%;
+  max-width: min(97vw, 2360px);
+  margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 6px 14px;
+  border-radius: 10px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border);
   flex-shrink: 0;
+  min-height: 40px;
 }
 
 .sl-widget-scroll-frame {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  width: 100%;
+  max-width: min(97vw, 2360px);
+  margin: 0 auto;
   overflow-y: auto;
   overflow-x: hidden;
   border-radius: 14px;
-  padding: 4px 2px 14px;
+  padding: 2px 2px 10px;
 }
 
-.sl-widget-scroll-frame .widget-frame {
-  margin-top: 0;
-  margin-bottom: 0;
+/* STRICTLY SCOPED `.sl-widget-host` Keynote Full-Stage Overrides (main paper `/` untouched!) */
+.sl-widget-host {
+  width: 100%;
+  max-width: 100%;
+}
+
+.sl-widget-host > *,
+.sl-widget-host .widget-frame {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.sl-widget-host .widget-header {
+  padding: 8px 14px !important;
+  gap: 8px !important;
+}
+
+.sl-widget-host .widget-eyebrow,
+.sl-widget-host .widget-subtitle {
+  display: none !important;
+}
+
+.sl-widget-host .widget-title {
+  font-size: clamp(0.95rem, 1.15vw, 1.24rem) !important;
+  margin: 0 !important;
+  line-height: 1.25 !important;
+}
+
+.sl-widget-host .widget-body {
+  padding: 10px 14px !important;
+  gap: 10px !important;
+}
+
+.sl-widget-host .widget-footer {
+  padding: 6px 14px !important;
+  font-size: 0.72rem !important;
 }
 
 /* =========================================================
    Layout 5: Metrics Cards Bento (`metrics-cards`)
    ========================================================= */
 .sl-bento-grid {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-  align-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+  align-items: stretch;
 }
 
 .sl-bento-card {
-  padding: clamp(14px, 1.8vh, 22px) 18px;
+  padding: clamp(16px, 2.2vh, 30px) clamp(16px, 1.6vw, 26px);
   border-radius: 16px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border);
@@ -611,7 +792,8 @@ body.slides-body {
   backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: center;
+  gap: clamp(8px, 1.2vh, 14px);
   min-width: 0;
 }
 
@@ -622,9 +804,9 @@ body.slides-body {
 
 .sl-bento-metric {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(1.32rem, 2vw, 1.85rem);
+  font-size: clamp(1.42rem, 2.25vw, 2.55rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
   color: var(--sl-cyan);
 }
 
@@ -633,29 +815,77 @@ body.slides-body {
 .sl-bento-card[data-accent='rose'] .sl-bento-metric { color: var(--sl-rose); }
 .sl-bento-card[data-accent='indigo'] .sl-bento-metric { color: var(--sl-indigo); }
 
+.sl-bento-title {
+  font-weight: 800;
+  font-size: clamp(0.92rem, 1.15vw, 1.38rem);
+  color: var(--sl-ink);
+  line-height: 1.25;
+}
+
+.sl-bento-detail {
+  margin: 0;
+  font-size: clamp(0.84rem, 1.02vw, 1.22rem);
+  line-height: 1.5;
+  color: var(--sl-ink-2);
+}
+
 /* =========================================================
    Layout 6: Timeline (`timeline`)
    ========================================================= */
 .sl-timeline-track {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  gap: clamp(10px, 1.1vw, 18px);
   align-items: stretch;
-  position: relative;
 }
 
 .sl-timeline-node {
-  padding: 14px 13px;
+  padding: clamp(14px, 1.8vh, 26px) clamp(12px, 1.2vw, 22px);
   border-radius: 14px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border);
   border-top: 4px solid var(--sl-cyan);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: clamp(7px, 1.1vh, 14px);
   min-width: 0;
+}
+
+.sl-tl-stage {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.74rem, 0.9vw, 1.04rem);
+  font-weight: 800;
+  color: var(--sl-cyan);
+}
+
+.sl-tl-dates {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.67rem, 0.78vw, 0.9rem);
+  color: var(--sl-ink-muted);
+}
+
+.sl-tl-name {
+  font-size: clamp(0.96rem, 1.22vw, 1.48rem);
+  color: var(--sl-ink);
+  line-height: 1.25;
+}
+
+.sl-tl-metric {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.78rem, 0.96vw, 1.14rem);
+  font-weight: 700;
+  color: var(--sl-emerald);
+}
+
+.sl-tl-pivot {
+  margin-top: auto;
+  padding-top: clamp(8px, 1vh, 14px);
+  border-top: 1px dashed var(--sl-border);
+  font-size: clamp(0.78rem, 0.94vw, 1.12rem);
+  line-height: 1.46;
+  color: var(--sl-ink-2);
 }
 
 .sl-timeline-node[data-accent='rose'] { border-top-color: var(--sl-rose); }
@@ -664,35 +894,50 @@ body.slides-body {
 .sl-timeline-node[data-accent='indigo'] { border-top-color: var(--sl-indigo); }
 
 /* =========================================================
-   Layout 7: Visual Proof (`visual-proof`)
+   Layout 7: Visual Proof (`visual-proof`) — ZERO Empty Card Void!
    ========================================================= */
 .sl-proof-grid-3 {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(12px, 1.3vw, 22px);
   align-items: stretch;
 }
 
+/* On 2K/4K wide displays (>=1680x900), 2+1 Asymmetric Bento gives Card 1&2 exact 16:9 fit + MASSIVE Card 3 Hero Chart! */
+@media (min-width: 1680px) and (min-height: 900px) {
+  .sl-proof-grid-3 {
+    grid-template-columns: 0.78fr 1.22fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .sl-proof-grid-3 > .sl-proof-card:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+}
+
 .sl-proof-grid-2 {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: clamp(14px, 1.5vw, 24px);
   align-items: stretch;
 }
 
 .sl-proof-card {
-  padding: 10px;
+  padding: clamp(9px, 1vh, 14px);
   border-radius: 14px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border-strong);
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: clamp(7px, 0.9vh, 11px);
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
   cursor: zoom-in;
   transition: border-color 0.16s ease, transform 0.16s ease;
 }
@@ -702,28 +947,80 @@ body.slides-body {
   transform: translateY(-2px);
 }
 
+/* Full-bleed responsive image well — fills evenly across all proof cards (including 480x270 on 2560x1440!) */
+.sl-proof-media-well {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 9px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sl-bg-0) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .sl-proof-img {
   width: 100%;
-  flex: 1;
-  min-height: 0;
-  max-height: clamp(180px, 34vh, 360px);
-  object-fit: cover;
-  object-position: top center;
-  border-radius: 8px;
+  height: 100%;
+  object-fit: contain;
   display: block;
-  background: #020617;
+}
+
+.sl-proof-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 4px;
+  border-top: 1px solid var(--sl-border);
+}
+
+.sl-proof-caption {
+  font-size: clamp(0.8rem, 0.95vw, 1.08rem);
+  font-weight: 700;
+  color: var(--sl-ink);
+  line-height: 1.35;
+}
+
+.sl-proof-bullet {
+  font-size: clamp(0.76rem, 0.88vw, 1.02rem);
+  color: var(--sl-ink-2);
+  line-height: 1.42;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
 }
 
 /* =========================================================
-   Layout 8: SOTA Quadrant (`quadrant`)
+   Layout 8: SOTA Quadrant (`quadrant`) — 30% Story / 70% HUGE SVG!
    ========================================================= */
 .sl-quadrant-grid {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 38%) minmax(0, 62%);
-  gap: 20px;
+  grid-template-columns: minmax(300px, 0.43fr) 1fr;
+  gap: clamp(14px, 1.8vw, 28px);
+  align-items: stretch;
+}
+
+.sl-quadrant-stage {
+  height: 100%;
+  min-height: 0;
+  padding: clamp(10px, 1.2vh, 18px);
+  border-radius: 16px;
+  background: #0b1222;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  display: flex;
   align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.sl-quadrant-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* =========================================================
@@ -731,15 +1028,15 @@ body.slides-body {
    ========================================================= */
 .sl-closing-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: clamp(12px, 1.3vw, 20px);
 }
 
 .sl-closing-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 15px 16px;
+  gap: 8px;
+  padding: clamp(15px, 2vh, 24px) clamp(16px, 1.6vw, 24px);
   border-radius: 14px;
   background: var(--sl-card);
   border: 1px solid var(--sl-border-strong);
@@ -756,16 +1053,16 @@ body.slides-body {
 }
 
 /* =========================================================
-   Bottom Remote Bar (50px)
+   Slim Bottom Remote Bar (42px)
    ========================================================= */
 .sl-bottombar {
-  height: 50px;
+  height: 42px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 18px;
+  padding: 0 clamp(12px, 1.4vw, 24px);
   background: var(--sl-bar-bg);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--sl-border);
@@ -781,13 +1078,13 @@ body.slides-body {
 .sl-nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 13px;
-  border-radius: 9px;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 8px;
   border: 1px solid var(--sl-border-strong);
   background: var(--sl-card);
   color: var(--sl-ink);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -808,7 +1105,7 @@ body.slides-body {
   align-items: center;
   gap: 10px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   color: var(--sl-ink-muted);
 }
 
@@ -880,7 +1177,7 @@ body.slides-body {
 }
 
 .sl-grid-modal {
-  width: min(1320px, 96vw);
+  width: min(1420px, 96vw);
   max-height: 88vh;
   background: var(--sl-card-solid);
   border: 1px solid var(--sl-border-strong);
@@ -927,7 +1224,7 @@ body.slides-body {
 }
 
 .sl-lightbox-box {
-  width: min(94vw, 1480px);
+  width: min(94vw, 1680px);
   height: 85vh;
   background: #070b14;
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -947,24 +1244,34 @@ body.slides-body {
   }
   .sl-canvas {
     height: auto;
+    flex: none;
   }
   .sl-split-grid,
+  .sl-split-grid.sl-split-table,
   .sl-dual-grid,
   .sl-quadrant-grid,
+  .sl-ultrawide-bottom,
   .sl-proof-grid-3,
   .sl-proof-grid-2,
   .sl-timeline-track {
     grid-template-columns: minmax(0, 1fr);
   }
+  .sl-video-frame,
+  .sl-proof-media-well {
+    min-height: 220px;
+  }
   .sl-act-progress,
   .sl-kbd-hints {
     display: none;
   }
+  .sl-widget-header-compact {
+    flex-wrap: wrap;
+  }
   .sl-notes-drawer {
     position: fixed;
-    top: 50px;
+    top: 42px;
     right: 0;
-    bottom: 50px;
+    bottom: 42px;
     z-index: 60;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
   }

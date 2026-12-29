@@ -5,6 +5,9 @@ dist/
 # Video Production Studio (large local clips, TTS venv, rendered MP4s)
 video_studio/
 
+# Google Slides high-DPI temporary export crops (uploaded to native Google Slides, not web assets)
+research/gslides_assets/
+
 # Environment & Secrets
 .env
 .env.*
