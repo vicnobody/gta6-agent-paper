@@ -114,6 +114,28 @@ export interface SlideUiStrings {
   col5: [string, string, string, string, string];
   widgetEnNotice: string;
   liveDemo: string;
+  soundboardTitle: string;
+  playSound: string;
+  stopSound: string;
+  realEventBadge: string;
+  radioFpBadge: string;
+  expandClip: string;
+  telemetryTitle: string;
+  navCondTitle: string;
+  zeroAtZeroBadge: string;
+  antiBlurTitle: string;
+  hsvWheelTitle: string;
+  flowRight: string;
+  flowLeft: string;
+  flowDown: string;
+  flowUp: string;
+  flowZero: string;
+  liveFlowVideo: string;
+  flowSamplesBtn: (n: number) => string;
+  qteWallTab: (n: number) => string;
+  fullVideosTab: string;
+  antiBlurTab: (n: number) => string;
+  matrixTab: string;
 }
 
 export const UI_I18N: Record<SlideLang, SlideUiStrings> = {
@@ -186,6 +208,28 @@ export const UI_I18N: Record<SlideLang, SlideUiStrings> = {
     ],
     widgetEnNotice: '',
     liveDemo: 'LIVE DEMO',
+    soundboardTitle: '48 kHz 實錄音效互動面板（點擊試聽真實事件 vs 廣播誤報）',
+    playSound: '播放音檔',
+    stopSound: '停止',
+    realEventBadge: '真實事件',
+    radioFpBadge: '廣播誤報',
+    expandClip: '放大檢視',
+    telemetryTitle: 'FSM v213 撞前斷油同步遙測（油門 R2 vs 距離）',
+    navCondTitle: '8D nav_cond 導航條件張量解剖（dim 0 .. 7）',
+    zeroAtZeroBadge: 'Strict Zero-at-Zero 嚴格歸零',
+    antiBlurTitle: '反模糊因果實證（正舵 +a vs 反舵 -a）',
+    hsvWheelTitle: 'HSV 光流色環',
+    flowRight: '紅/黃=右移',
+    flowLeft: '青/藍=左移',
+    flowDown: '綠=下/近',
+    flowUp: '紫=上移',
+    flowZero: '黑=靜止/FOE',
+    liveFlowVideo: '實機流場影片',
+    flowSamplesBtn: (n) => `${n} 組光流驗收樣本`,
+    qteWallTab: (n) => `自動循環 QTE 牆 (${n} 段)`,
+    fullVideosTab: '完整雙片檢視',
+    antiBlurTab: (n) => `反模糊特寫 (${n})`,
+    matrixTab: '5×5 交叉矩陣',
   },
   en: {
     backToPaper: 'Back to Paper',
@@ -256,6 +300,28 @@ export const UI_I18N: Record<SlideLang, SlideUiStrings> = {
     ],
     widgetEnNotice: '',
     liveDemo: 'LIVE DEMO',
+    soundboardTitle: '48 kHz Live Audio Soundboard (Audition Real Events vs Radio FP)',
+    playSound: 'Play clip',
+    stopSound: 'Stop',
+    realEventBadge: 'Real Event',
+    radioFpBadge: 'Radio FP',
+    expandClip: 'Expand clip',
+    telemetryTitle: 'FSM v213 Pre-Impact Throttle Cut Telemetry (R2 vs Distance)',
+    navCondTitle: '8D nav_cond Tensor Anatomy (dim 0 .. 7)',
+    zeroAtZeroBadge: 'Strict Zero-at-Zero',
+    antiBlurTitle: 'Anti-Blur Causal Proof (+a vs Counterfactual -a)',
+    hsvWheelTitle: 'HSV Flow Wheel',
+    flowRight: 'Red/Yel=Right',
+    flowLeft: 'Cyan/Blu=Left',
+    flowDown: 'Green=Down',
+    flowUp: 'Purple=Up',
+    flowZero: 'Black=0/FOE',
+    liveFlowVideo: 'Live Flow Video',
+    flowSamplesBtn: (n) => `${n} Flow Samples`,
+    qteWallTab: (n) => `Auto-Loop QTE Wall (${n})`,
+    fullVideosTab: 'Full Dual Videos',
+    antiBlurTab: (n) => `Anti-Blur Crops (${n})`,
+    matrixTab: '5x5 Cross Matrix',
   },
   kr: {
     backToPaper: '전체 논문으로',
@@ -326,6 +392,28 @@ export const UI_I18N: Record<SlideLang, SlideUiStrings> = {
     ],
     widgetEnNotice: '인터랙티브 실험실은 EN UI (슬라이드·발표대본 한국어)',
     liveDemo: 'LIVE DEMO',
+    soundboardTitle: '48 kHz 실녹음 사운드보드 (실제 이벤트 vs 라디오 오탐 청취)',
+    playSound: '재생',
+    stopSound: '정지',
+    realEventBadge: '실제 이벤트',
+    radioFpBadge: '라디오 오탐',
+    expandClip: '확대 보기',
+    telemetryTitle: 'FSM v213 충돌 전 스로틀 차단 텔레메트리 (R2 vs 거리)',
+    navCondTitle: '8D nav_cond 내비게이션 텐서 해부 (dim 0 .. 7)',
+    zeroAtZeroBadge: 'Strict Zero-at-Zero 엄격 영점',
+    antiBlurTitle: '비블러 인과 실증 (+a vs 반대조향 -a)',
+    hsvWheelTitle: 'HSV 광류 색상환',
+    flowRight: '적/황=우측',
+    flowLeft: '청/남=좌측',
+    flowDown: '녹=하/접근',
+    flowUp: '보라=상측',
+    flowZero: '흑=정지/FOE',
+    liveFlowVideo: '실기 광류 영상',
+    flowSamplesBtn: (n) => `광류 검증 샘플 ${n}종`,
+    qteWallTab: (n) => `자동 반복 QTE 월 (${n}개)`,
+    fullVideosTab: '전체 듀얼 영상',
+    antiBlurTab: (n) => `비블러 클로즈업 (${n})`,
+    matrixTab: '5×5 교차 행렬',
   },
   jp: {
     backToPaper: '論文へ戻る',
@@ -396,6 +484,28 @@ export const UI_I18N: Record<SlideLang, SlideUiStrings> = {
     ],
     widgetEnNotice: 'インタラクティブ実験はEN表示（スライド・ノート日本語）',
     liveDemo: 'LIVE DEMO',
+    soundboardTitle: '48 kHz 実録音サウンドボード（実イベント vs ラジオ誤報を聴き比べ）',
+    playSound: '再生',
+    stopSound: '停止',
+    realEventBadge: '実イベント',
+    radioFpBadge: 'ラジオ誤報',
+    expandClip: '拡大表示',
+    telemetryTitle: 'FSM v213 衝突前スロットル遮断テレメトリ（R2 vs 距離）',
+    navCondTitle: '8D nav_cond ナビ条件テンソル解剖（dim 0 .. 7）',
+    zeroAtZeroBadge: 'Strict Zero-at-Zero 厳格ゼロ化',
+    antiBlurTitle: '非ブラー因果実証（正操舵 +a vs 逆操舵 -a）',
+    hsvWheelTitle: 'HSV 光流カラー環',
+    flowRight: '赤/黄=右移動',
+    flowLeft: '青/水=左移動',
+    flowDown: '緑=下/接近',
+    flowUp: '紫=上移動',
+    flowZero: '黒=静止/FOE',
+    liveFlowVideo: '実機フロー動画',
+    flowSamplesBtn: (n) => `光流検証サンプル ${n}種`,
+    qteWallTab: (n) => `自動ループ QTE ウォール (${n}本)`,
+    fullVideosTab: 'フル2画面動画',
+    antiBlurTab: (n) => `非ブラー拡大 (${n})`,
+    matrixTab: '5×5 クロス行列',
   },
 };
 

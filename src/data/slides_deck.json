@@ -1168,17 +1168,25 @@
       },
       "bullets": {
         "zh": [
-          "ConvNeXt-Femto (5.32M) 分出 f8 感知與有界 z_wm (576 格)，消除梯度拉扯",
-          "WorldModel (2.44M) 吃 8 槽歷史＋12 意圖 CLIP-512，總算力費僅 USD 8.1",
+          "視覺眼 ConvNeXt (5.32M) 把畫面 12:1 壓進有界特徵網格 z_wm [64×18×32] (-4,+4)",
+          "想像腦 WorldModel (2.44M) 吃 8 槽 z_wm 歷史＋12 意圖 CLIP，算力僅 USD 8.1",
           "鎖死 CPU_AND_NE 跑出 4.867 ms（0% GPU），比開 Metal GPU 反而快 2.28×"
         ],
         "en": [
-          "ConvNeXt-Femto (5.32M) splits f8 perception from bounded z_wm (576 cells)",
-          "WorldModel (2.44M) fuses 8-slot history + 12 CLIP intents for just USD 8.1",
+          "Vision eyes (5.32M) compress RGB 12:1 into latent grid z_wm [64x18x32] in (-4,+4)",
+          "WorldModel brain (2.44M) fuses 8-slot z_wm + 12 CLIP intents for just USD 8.1",
           "Pinning CPU_AND_NE hits 4.867 ms (0% GPU)—2.28x faster than Metal GPU"
         ]
       },
       "bigStats": [
+        {
+          "value": "12:1 z_wm",
+          "label": {
+            "zh": "[64×18×32] 有界潛空間",
+            "en": "[64x18x32] Bounded Grid"
+          },
+          "accent": "indigo"
+        },
         {
           "value": "USD 8.1",
           "label": {
@@ -1194,14 +1202,6 @@
             "en": "V2.2 Pure-ANE"
           },
           "accent": "cyan"
-        },
-        {
-          "value": "7.75M",
-          "label": {
-            "zh": "總部署參數 (14.8 MB)",
-            "en": "Deploy Params (14.8 MB)"
-          },
-          "accent": "indigo"
         },
         {
           "value": "2.28×",
@@ -1227,8 +1227,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 10:45 – 12:30（105 秒）｜白話講清楚雙潛空間橋接、USD 8.1 低成本奇蹟與 Apple M4 四後端實測。\n[口語講稿] Stage 2 我們只花 8.1 美元、7.35 小時 GCP L4 算力，就在 97,036 幀上練出總共只有 775 萬參數、14.8 MB 的『直覺眼＋想像腦』。這裡踩過第一個關鍵坑：如果視覺編碼器從零訓練，背貼圖雖能刷重建分數，但一到未見場景 3D 深度直接暴跌 9.58 dB！改吃 ImageNet 預訓練 ConvNeXt-Femto 後，我們把潛空間一分為二：高解析 f8 負責語意分割與偵測，有界 z_wm 壓進 (-4, 4) 專餵給 2.44M 世界模型，徹底消滅多任務梯度拉扯。而且實測 Apple M4 四種後端出現超反直覺結果：鎖死純神經引擎 CPU_AND_NE 跑出 4.867 毫秒（205.5 FPS、0% GPU），比開 Metal GPU 的 11.74 毫秒反而快了 2.28 倍！整張顯卡乾乾淨淨留給串流與慢思考 VLM！\n[現場互動提示] 👉 點播右側 V2.2 實駕精華 20 秒，讓大家看到系統首度在單台 Mac 上流暢尋車上路，然後拋出懸念切第 8 頁。",
-        "en": "[Pacing] 10:45 – 12:30 (105s) | Explain dual-latent decoupling, USD 8.1 cloud training, and M4 ANE/GPU isolation.\n[Spoken Script] Stage 2 cost just USD 8.1 on a single cloud L4 across 97,036 frames to build a 14.8 MB dual-module brain. From-scratch vision encoders suffered a -9.58 dB unseen depth collapse, so pretrained ConvNeXt-Femto was essential. We split its output into high-res f8 for perception and bounded z_wm for our 2.44M World Model, eliminating multi-task gradient tug-of-war. Best of all, Apple M4 4-backend profiling proved pinning CPU_AND_NE hit 4.867 ms (205.5 FPS, 0% GPU)—2.28x faster than Metal GPU, keeping the GPU 100% free for Remote Play and VLM reasoning.\n[Live Stage Cue] 👉 Play 20 seconds of V2.2 live driving highlights on the right, then pivot to the 2.5-hour marathon reality check on Slide 8."
+        "zh": "[時間節奏] 10:45 – 12:30（105 秒）｜首次白話定義核心名詞 z_wm（世界模型潛空間特徵網格），講清「視覺眼 vs 世界模型腦」的清晰分工與純 ANE 隔離！\n[口語講稿] Stage 2 我們只花 8.1 美元、7.35 小時 GCP L4 算力，就在 97,036 幀上練出總共只有 775 萬參數、14.8 MB 的『視覺眼＋世界模型腦』。在繼續往下講前，先用一句白話介紹今天最常出現的關鍵張量 z_wm——它叫『世界模型潛空間特徵網格』！視覺編碼器 ConvNeXt-Femto 扮演「單幀空間眼睛」，把一張 288×512×3 彩色畫面（44 萬個浮點數）精準 12:1 壓縮成 64×18×32（36,864 個浮點數）的緊湊網格 z_wm，並用 4*tanh(0.25x) 壓進 (-4, +4) 防止數值爆炸；旁邊另切出高解析 f8 負責分割偵測，消除多任務梯度拉扯。接著 WorldModel 扮演「時序物理與決策大腦」，吃下過去 8 格 z_wm 歷史與 12 種 CLIP 意圖推演未來！最反直覺的是 M4 實測：鎖死純神經引擎 CPU_AND_NE 跑出 4.867 毫秒（205.5 FPS、0% GPU），比開 Metal GPU 反而快了 2.28 倍！\n[現場互動提示] 👉 講到 z_wm 時用手比出「44 萬像素 → 12:1 壓成 64×18×32 空間密碼」讓全場一秒懂，接著點播右側 V2.2 實駕精華 20 秒切入第 8 頁！",
+        "en": "[Pacing] 10:45 – 12:30 (105s) | Plain-language first definition of z_wm (World Model Latent Feature Grid), Vision vs. WorldModel split, and M4 ANE isolation.\n[Spoken Script] Stage 2 cost just USD 8.1 on one cloud L4 to build a 14.8 MB two-brain system. Before going further, let's define our key tensor z_wm in plain English: z_wm is the World Model Latent Feature Grid. Our single-frame Vision encoder (ConvNeXt-Femto eyes) compresses a 288x512x3 RGB frame (442,368 floats) 12:1 into a compact [64x18x32] grid (36,864 floats) bounded strictly in (-4, +4) via 4*tanh(0.25x), while high-res f8 handles segmentation without gradient interference. Then our 2.44M WorldModel acts as the temporal physics-and-policy brain, reading 8 frames of z_wm history plus 12 CLIP intents. Even better, Apple M4 profiling proved Pure-ANE hit 4.867 ms (205.5 FPS, 0% GPU)—2.28x faster than Metal GPU!\n[Live Stage Cue] 👉 Emphasize the 12:1 RGB -> z_wm [64x18x32] compression clearly so every listener follows Stages 3–5, then play 20s of the V2.2 driving video."
       },
       "act": {
         "zh": "Act 2 · Stage 1–2：拼裝必死、世界模型與多頭蒸餾",
@@ -1352,27 +1352,27 @@
         "en": "Under the Hood · One RGB Frame to 13 Tensors"
       },
       "title": {
-        "zh": "解密 VisionV31：內建 151K 深度頭與零負擔剝離",
-        "en": "Inside VisionV31: 151K Depth Neck & 0.00 ms Strip"
+        "zh": "VisionV31 雙腦契約：z_wm [64×18×32] 與 151K 深度",
+        "en": "VisionV31 Contract: z_wm [64x18x32] & 151K Depth"
       },
       "analogy": {
-        "zh": "像一台附帶練習輔助輪的賽車：訓練時靠四位大師把車架調到極致，上場前拆掉輔助輪零重量奔馳",
-        "en": "Like training wheels on a race chassis: 4 teachers sculpt the frame, then training decoders strip off at 0.00 ms"
+        "zh": "VisionV31 是只看當下的「空間眼」，把 RGB 12:1 編碼成 z_wm 遞給「時序腦」WorldModel 推演未來",
+        "en": "VisionV31 is the stateless spatial eye compressing RGB 12:1 into z_wm for the WorldModel physics brain"
       },
       "storyBridge": {
-        "zh": "光看靜態圖還不夠直覺——下一頁我們用 6 步驟 HTML+SVG 互動動畫，現場演一次模型怎麼訓練、剝離與零漂移組裝 →",
-        "en": "Static specs only go so far—Slide 10 animates all 6 training, stripping, and bit-exact assembly steps live ->"
+        "zh": "光看靜態規格還不夠直覺——下一頁打開 6 步驟組裝動畫與頂部『VisionV31 ↔ z_wm ↔ WorldModel』雙腦契約條！ →",
+        "en": "Slide 10 animates all 6 assembly steps live with our top VisionV31 <-> z_wm <-> WorldModel Two-Brain Contract Bar ->"
       },
       "bullets": {
         "zh": [
-          "拔除 Skip 捷徑逼純 z_wm 從 24.6 飆至 33.59 dB，單張 288×512 輸出 13 路張量",
-          "內建 5 尺度 DPT-Lite depth_neck 僅 151K 參數（佔全網 1.66%），日後可零元熱抽換！",
-          "厚重 3.58M 無跳接 PixelDecoder 僅存於訓練期雕琢幾何，匯出 CoreML 剝離僅 0.00 ms"
+          "z_wm [1,64,18,32]（4*tanh(0.25x) ∈ (-4,+4)）：12:1 無跳接壓縮，33.59 dB 銳利幾何",
+          "雙腦清楚切界：VisionV31 (5.46M, 2.83ms) 看單幀；WorldModel (17.47M, 1.89ms) 推未來",
+          "內建 151K 深度頭可免費熱抽換；3.58M PixelDecoder 上機剝離精確 0.00 ms"
         ],
         "en": [
-          "Deleting skips forced pure z_wm from 24.6 to 33.59 dB, emitting 13 tensors/frame",
-          "Built-in 5-scale depth_neck is just 151K params (1.66%)—swappable later for USD 0!",
-          "Heavy 3.58M PixelDecoder shapes geometry during training and strips at 0.00 ms deploy"
+          "z_wm [1,64,18,32] (4*tanh(0.25x) in (-4,+4)): 12:1 no-skip code at 33.59 dB",
+          "Clean split: VisionV31 (5.46M, 2.83ms) sees 1 frame; WorldModel predicts time",
+          "Built-in 151K depth neck swaps for USD 0; 3.58M decoder strips at 0.00 ms"
         ]
       },
       "bigStats": [
@@ -1564,56 +1564,59 @@
         {
           "icon": "shield-check",
           "tag": {
-            "zh": "模組 4 · 下游不互毀契約",
-            "en": "Module 4 · Zero-Drift Contract"
+            "zh": "模組 4 · 雙腦匯流排契約",
+            "en": "Module 4 · Two-Brain Bus"
           },
           "title": {
-            "zh": "13 路張量契約與 Stage B 凍結",
-            "en": "13-Tensor Contract & Stage B Freeze"
+            "zh": "VisionV31 (單幀眼) ↔ WorldModel (時序腦)",
+            "en": "VisionV31 (Eyes) <-> WorldModel (Brain)"
           },
-          "metric": "0.000e+00",
+          "metric": {
+            "zh": "12:1 · 0.0 漂移",
+            "en": "12:1 · 0.0 Drift"
+          },
           "subLabel": {
-            "zh": "z_wm 有界流形 (-4, 4) 成全系統共通語言",
-            "en": "Bounded z_wm (-4, 4) as universal bus"
+            "zh": "z_wm [1,64,18,32] = 4*tanh(0.25x) 成唯一交界",
+            "en": "z_wm [1,64,18,32] = 4*tanh(0.25x) boundary"
           },
           "desc": {
-            "zh": "鎖定主幹與 BatchNorm 在 .eval() 訓練下游狀態／QTE 頭，保證幾何零退化且可獨立迭代世界模型。",
-            "en": "Locking backbone and BatchNorm in .eval() trains downstream heads with 0.00 dB geometry loss."
+            "zh": "VisionV31 負責把單張 RGB 譯成 z_wm 與 13 路感知；WorldModel 吃 8 幀 z_wm 歷史推演未來、光流與動作塊。",
+            "en": "VisionV31 encodes RGB_t -> z_wm + 13 heads; WorldModel reads 8-frame z_wm history to predict future, flow & actions."
           },
           "contrast": {
             "leftLabel": {
-              "zh": "大雜燴端到端重訓",
-              "en": "Monolithic Retrain"
+              "zh": "VisionV31 (眼睛)",
+              "en": "VisionV31 (Eyes)"
             },
             "leftValue": {
-              "zh": "改策略就毀 3D 深度",
-              "en": "Policy breaks depth"
+              "zh": "5.46M · 2.83ms 單幀",
+              "en": "5.46M · 2.83ms 1-frame"
             },
             "rightLabel": {
-              "zh": "模組凍結契約",
-              "en": "Frozen Contract"
+              "zh": "WM V4.1 (物理+策略)",
+              "en": "WM V4.1 (Time+Policy)"
             },
             "rightValue": {
-              "zh": "0.000e+00 逐位元零漂移",
-              "en": "0.000e+00 bit-exact"
+              "zh": "17.47M · 1.89ms 10步",
+              "en": "17.47M · 1.89ms +10f"
             }
           },
           "details": {
             "zh": [
-              "z_wm 作為統一匯流排：V3.1、V3.3、V4.0、V4.1 全部直接插拔免重訓視覺",
-              "預先離線快取 z_wm 讓後續 404K 幀訓練速度暴增數倍"
+              "442,368 RGB 浮點 → 36,864 潛空間浮點（每軸 16× 步幅、64 通道）",
+              "V3.1 / V3.3 / V4.0 / V4.1 與 151K DAV2 皆直接插拔免重訓對方"
             ],
             "en": [
-              "Universal z_wm bus: V3.1, V3.3, V4.0, and V4.1 plug in without vision retrain",
-              "Offline z_wm cold caches accelerate 404K-frame policy iteration dramatically"
+              "442,368 RGB floats -> 36,864 latent floats (16x spatial stride, 64 ch)",
+              "V3.1, V3.3, V4.0, V4.1 & 151K DAV2 hot-swap with 0.000e+00 drift"
             ]
           },
           "accent": "amber"
         }
       ],
       "speakerNotes": {
-        "zh": "[時間節奏] 14:00 – 15:30（90 秒）｜正面回答大家最常問的架構疑問：為什麼一張畫面能同時做深度、分割、偵測加世界模型，後面還能免費單獨修深度？\n[口語講稿] 在進動畫前，這頁直接打開 VisionV31 的引擎蓋！很多人好奇：單張 288×512 RGB 進來，怎麼不到 3 毫秒就一次吐出 13 路張量？核心秘密有三個：第一，我們砍光 V2.2 的高解析 Skip 捷徑，用一顆僅存於訓練期的 3.58M 無跳接 PixelDecoder，把 33.59 dB 的銳利街景幾何硬生生刻進 64×18×32 的有界 z_wm 裡——匯出 CoreML 上機時整顆解碼器直接剝離，部署成本精確 0.00 毫秒！第二，內建的 5 尺度深度頭 depth_neck 只有 151K 參數（佔全網 1.66%）且絕不回寫 z_wm——這替我們在 Stage 5 埋下超級伏筆：後面直接免費熱抽換 DAV2 公制深度頭，完全不用重訓 V4.1！第三，鎖定 SHA-256 逐位元凍結，讓視覺、物理與策略像樂高一樣獨立演進！\n[現場互動提示] 👉 重點指第二張綠色卡片的『151,233 參數、可獨立抽換』與第三張紫卡片的『0.00 ms 剝離』，接著馬上切第 10 頁用活生生的動畫演示全流程！",
-        "en": "[Pacing] 14:00 – 15:30 (90s) | Directly explain how VisionV31 outputs 13 tensors and why its 151K depth neck enables zero-retrain upgrades.\n[Spoken Script] Before our live animation, let's open VisionV31's hood. How does one 288x512 frame output 13 rich tensors in under 3 milliseconds? Three secrets. First, we deleted all skip shortcuts and used a training-only 3.58M no-skip PixelDecoder to carve 33.59 dB geometry straight into bounded z_wm—then stripped that entire decoder before CoreML export for exactly 0.00 ms runtime cost. Second, our built-in 5-scale depth_neck is just 151K parameters (1.66% of the net) and never mutates z_wm—which later let us hot-swap USD 0 metric depth without retraining V4.1! Third, SHA-256 bit-exact freezing lets Vision, Physics, and Policy evolve like modular Lego blocks.\n[Live Stage Cue] 👉 Highlight Card 2 (151K swappable depth neck) and Card 3 (0.00 ms stripped scaffold), then jump straight into Slide 10's 6-step animation."
+        "zh": "[時間節奏] 14:00 – 15:30（90 秒）｜徹底講透 z_wm 到底是什麼、VisionV31 跟 WorldModel 的清楚分界，以及為什麼 151K 深度頭可免費抽換！\n[口語講稿] 在進動畫前，先把兩顆神經網路的邊界畫得一清二楚！第一顆 VisionV31（5.46M、純 ANE 2.83 ms）是「無狀態單幀空間眼睛」：吃進一張 288×512×3 RGB（442,368 浮點數），同時吐出 13 路張量——其中最核心的就是 z_wm [1, 64, 18, 32]（36,864 浮點數，精確 12:1 壓縮、用 4*tanh(0.25x) 限幅在 (-4, +4)）。為了不讓它偷靠 Skip 捷徑作弊，我們用一顆僅存於訓練期的 3.58M 無跳接 PixelDecoder 把 33.59 dB 銳利幾何刻進 z_wm，部署上機前直接剝離成 0.00 毫秒！第二顆 WorldModel V4.1（17.47M、1.89 ms）才是「多幀時序物理引擎＋決策大腦」，專門吃 8 幀 z_wm 歷史、動作與 8D 導航，去預測未來 10 步畫面、光流、風險跟 4 步動作分塊！同時 VisionV31 內建的 151K 深度頭絕不改動 z_wm，埋下後面 USD 0 抽換公制深度的神級伏筆！\n[現場互動提示] 👉 重點指第四張琥珀卡的「VisionV31 眼睛 vs WorldModel 時序腦」對照條與第二張 151K 深度頭，馬上切第 10 頁現場看動畫！",
+        "en": "[Pacing] 14:00 – 15:30 (90s) | Crystallize exact z_wm math [1,64,18,32], Vision vs. WorldModel boundary, and swappable 151K depth.\n[Spoken Script] Before our animation, let's draw the exact boundary between our two neural brains! Brain 1 is VisionV31 (5.461M, 2.826 ms ANE)—our stateless per-frame spatial eyes. It compresses one 288x512x3 RGB frame (442,368 floats) 12:1 into z_wm [1, 64, 18, 32] (36,864 floats, bounded via 4*tanh(0.25x) in (-4, +4)) plus 12 other heads. A training-only 3.58M no-skip PixelDecoder carves 33.59 dB geometry into z_wm and then strips completely off at 0.00 ms deploy cost! Brain 2 is WorldModel V4.1 (17.47M, 1.892 ms ANE)—our multi-frame temporal physics engine and policy brain consuming 8 frames of z_wm history plus actions and 8D nav to predict +10f futures, flow, risk, and 4-step action chunks. Because VisionV31's 151K depth_neck never touches z_wm, we can later swap in USD 0 metric depth without retraining V4.1!\n[Live Stage Cue] 👉 Highlight Card 4's VisionV31 vs. WM V4.1 contrast and Card 2's 151K swappable neck, then jump straight into Slide 10's animation."
       },
       "act": {
         "zh": "Act 2 · Stage 1–2：拼裝必死、世界模型與多頭蒸餾",
@@ -1635,30 +1638,38 @@
         "en": "LIVE Interactive Lab #2 · 6-Step Modular Assembly"
       },
       "title": {
-        "zh": "動態演練：四教師蒸餾、剝離解碼與零漂移組裝",
-        "en": "Live Animation: Distill, Strip & Bit-Exact Assembly"
+        "zh": "動態演練：Vision ↔ z_wm ↔ WM 雙腦組裝動畫",
+        "en": "Live Animation: Vision <-> z_wm <-> WM Assembly"
       },
       "analogy": {
-        "zh": "像米其林廚房分工：四位大師教好底功、拆掉練習架、鎖死物理火候，最後只調方向盤擺盤",
-        "en": "Like a Michelin kitchen: 4 masters teach fundamentals, scaffolds come off, physics locks bit-exact"
+        "zh": "上方契約條一眼看懂兩顆腦袋怎麼靠 z_wm [64×18×32] 交棒，下方 6 步驟演活零漂移組裝",
+        "en": "Top contract bar clarifies the z_wm [64x18x32] handoff; 6 live steps animate bit-exact assembly"
       },
       "storyBridge": {
-        "zh": "模型架構已經乾淨解耦，但我們在 Stage 3 一上真實資料就破了一起超扯的『90.1% 動作捷徑劫案』→",
-        "en": "The architecture was decoupled—yet real data in Stage 3 hid a wild 90.1% action-shortcut heist. Next up: Act 3 ->"
+        "zh": "雙腦契約已經乾淨解耦，但我們在 Stage 3 一上真實資料就破了一起超扯的『90.1% 動作捷徑劫案』→",
+        "en": "Our two-brain contract was locked—yet real data in Stage 3 hid a wild 90.1% action-shortcut heist. Next up: Act 3 ->"
       },
       "bullets": {
         "zh": [
+          "頂部雙腦契約條：VisionV31 空間眼 (2.83ms) → z_wm [64×18×32] → WM V4.1 時序腦 (1.89ms)",
           "Step 1–3：四教師離線蒸餾 → 鎖死編碼器 → 剪斷剝離 3.58M 解碼器（0.00 ms）",
-          "Step 4–6：Phase A 純物理預訓 → 0.000e+00 位元凍結 → Phase B 專練策略與 V4.1",
-          "現場點選各步驟播放，看 404K 幀冷快取如何無縫接進 60 Hz 實機閉環"
+          "Step 4–6：Phase A 純物理預訓 → 0.000e+00 位元凍結 → Phase B 專練策略與 V4.1"
         ],
         "en": [
+          "Top Two-Brain Bar: VisionV31 (2.83ms) -> z_wm [64x18x32] -> WM V4.1 (1.89ms)",
           "Steps 1–3: 4-teacher distill -> freeze encoder -> strip 3.58M decoder (0.00 ms)",
-          "Steps 4–6: Phase A physics -> 0.000e+00 freeze -> Phase B policy & V4.1 upgrade",
-          "Step through all 6 phases live to trace cold caches into 60 Hz closed-loop flight"
+          "Steps 4–6: Phase A physics -> 0.000e+00 freeze -> Phase B policy & V4.1 upgrade"
         ]
       },
       "bigStats": [
+        {
+          "value": "12:1 z_wm",
+          "label": {
+            "zh": "雙腦交界 [64×18×32]",
+            "en": "Two-Brain Bus [64x18x32]"
+          },
+          "accent": "indigo"
+        },
         {
           "value": "0.00 ms",
           "label": {
@@ -1674,23 +1685,12 @@
             "en": "267-Layer Zero Drift"
           },
           "accent": "cyan"
-        },
-        {
-          "value": {
-            "zh": "6 步驟",
-            "en": "6 Steps"
-          },
-          "label": {
-            "zh": "完整端到端拼裝契約",
-            "en": "6-Step Assembly Flow"
-          },
-          "accent": "indigo"
         }
       ],
       "vicSpotlight": null,
       "speakerNotes": {
-        "zh": "[時間節奏] 15:30 – 17:30（120 秒）｜第二個全螢幕現場互動動畫！這 2 分鐘是全場讓工程師拍手叫好的架構教學時刻。\n[口語講稿] 我們現在直接操作這套 6 步驟 HTML+SVG 模組組裝動畫，把剛剛講的契約活生生演一遍！請看 Step 1 到 Step 2：四位離線教師把語意、深度、物件與光流蒸餾進共享潛空間；接著切到 Step 3，注意那把剪刀——厚重解碼器在匯出 CoreML 時乾脆剝離，實機開銷歸零！再看 Step 4 與 Step 5：Phase A 把光流物理練到頂峰後，我們直接鎖上 0.000e+00 位元鎖頭（實測 267 層權重與 BatchNorm 零位移），才在 Step 6 放行 4.5 倍人類手感權重去練 V4.0 與 V4.1 方向盤！整個第二幕打完地基，接下來進入第三幕，看 Stage 3 怎麼靠資料法證破大案！\n[現場互動提示] 👉 現場依序點擊 Step 1 → Step 3（停頓指著剝離成 0.00 ms 的動畫）→ Step 5（指著位元凍結鎖頭）→ Step 6（展現 V4.1 +138K 熱插拔），語氣從容清楚！",
-        "en": "[Pacing] 15:30 – 17:30 (120s) | Second live stage animation—crystallize the entire decoupled training lifecycle.\n[Spoken Script] Let's step through our live 6-stage HTML+SVG modular assembly animator! Watch Steps 1 and 2 as four offline teachers distill geometry into our shared latent space. Click Step 3—watch the heavy pixel decoder get cleanly sheared off before CoreML export for exactly 0.00 ms overhead. Then Steps 4 and 5 lock Phase A physics bit-exact at 0.000e+00 drift across 267 parameters and BatchNorm layers before Step 6 ever tunes policy chunks or V4.1's +138K nav upgrade! With our architectural contract sealed, let's jump into Act 3's data forensics.\n[Live Stage Cue] 👉 Click live through Steps 1 -> 3 (highlight 0.00 ms strip) -> 5 (highlight bit-exact freeze) -> 6 (V4.1 plug-in) right on the main canvas."
+        "zh": "[時間節奏] 15:30 – 17:30（120 秒）｜第二個全螢幕現場互動動畫！先指頂部全新的「雙腦契約條」，再一步步演活 6 階段組裝。\n[口語講稿] 現在我們直接把這套互動組裝動畫打上大螢幕！首先看最上方這條全新加入的『VisionV31 ↔ z_wm ↔ WorldModel V4.1 雙腦契約條』：左邊是 2.83 毫秒單幀空間眼，中間是 12:1 壓縮的 z_wm [64×18×32] 潛空間密碼，右邊是 1.89 毫秒的時序物理＋決策大腦！往下看 6 步驟現場動態：Step 1–2 四位離線教師把幾何蒸餾進共享潛空間；點 Step 3 注意那把剪刀——3.58M 解碼器在匯出 CoreML 時乾淨剝離，實機開銷歸零！接著 Step 4–5 把 Phase A 光流物理練到頂峰並鎖上 0.000e+00 位元鎖頭（267 層權重零位移），才在 Step 6 疊上 4.5 倍人類權重練出 V4.0 與 V4.1！地基打牢了，馬上進入第三幕看 Stage 3 資料法證破大案！\n[現場互動提示] 👉 先指最頂部『VisionV31 ↔ z_wm [64×18×32] ↔ WorldModel V4.1』契約條停留 10 秒，再依序點擊 Step 1 → Step 3（0.00 ms 剝離）→ Step 5（位元鎖頭）→ Step 6！",
+        "en": "[Pacing] 15:30 – 17:30 (120s) | Second live stage animation—lead with the new top Two-Brain Contract Bar, then step through all 6 phases.\n[Spoken Script] Let's step through our live modular assembly animator! Start at the brand-new Two-Brain Contract Bar right across the top: VisionV31 spatial eyes (2.83 ms ANE) compress RGB 12:1 into z_wm [64x18x32], handing off to WorldModel V4.1 (1.89 ms ANE) for temporal dynamics and 4-step policy chunks! Now watch the 6 stages below: Steps 1–2 distill four offline teachers into z_wm; click Step 3 to watch the 3.58M decoder shear cleanly off at 0.00 ms deploy cost; Steps 4–5 lock Phase A physics bit-exact (0.000e+00 across 267 layers) before Step 6 ever tunes policy chunks or V4.1's +138K upgrade. With our contract sealed, let's dive into Act 3 forensics!\n[Live Stage Cue] 👉 Point to the top VisionV31 <-> z_wm <-> WorldModel V4.1 bar first, then click live through Steps 1 -> 3 -> 5 -> 6."
       },
       "act": {
         "zh": "Act 2 · Stage 1–2：拼裝必死、世界模型與多頭蒸餾",
@@ -1841,35 +1841,131 @@
         "en": "Stage 3 Dynamics & Radar · Two Hidden Traps"
       },
       "title": {
-        "zh": "多步光流扭曲破模糊，抓出小地圖雙重陷阱",
-        "en": "Multi-Horizon Flow Warp & Dual Minimap-3D Trap"
+        "zh": "光流色輪驗算破模糊，抓出小地圖雙陷阱",
+        "en": "Optical Flow HSV Checks & Minimap-3D Traps"
       },
       "analogy": {
-        "zh": "只算像素誤差會獎勵『裝糊偷懶』；盲跟小地圖轉彎就像還沒到路口就搶先撞上護欄",
-        "en": "Long-horizon MSE rewards blurry gray laziness; blindly following radar turns cuts straight into curbs"
+        "zh": "像素誤差獎勵『裝糊偷懶』；用 HSV 色輪 3 條肉眼規則驗光流，一看就知物理對不對！",
+        "en": "MSE rewards gray blur; 3 HSV color-wheel visual rules verify optical flow physics at a glance!"
       },
       "storyBridge": {
-        "zh": "物理預測與導航都校準完了，但我們的訓練資料採樣到底多誠實？下一頁現場開啟人類大師手把同步播放器 →",
-        "en": "Physics and radar were calibrated—now how honest is our human training telemetry? Slide 13 opens the live DualSense player ->"
+        "zh": "物理光流與導航都校準完了，但我們的訓練資料採樣到底多誠實？下一頁現場開啟人類大師手把同步播放器 →",
+        "en": "Physics flow and radar were calibrated—now how honest is our human telemetry? Slide 13 opens the live DualSense player ->"
       },
       "bullets": {
         "zh": [
-          "V3.2 揭發 MSE 模糊悖論：全灰平塗 14.78 dB 竟比複製上一幀（12.10 dB）分數更高！",
-          "V3.3 改預測光流用 F.grid_sample 扭曲潛空間：+1/+5/+10 步全雙殺複製與暴力模糊",
-          "小地圖雙陷阱：提前預告路口致 57.24% 提前撞牆，且彈簧阻尼落後 3D 畫面 +243 ms"
+          "V3.2 破 MSE 模糊悖論：V3.3 用 F.grid_sample 扭曲潛空間，+1/+5/+10 步全雙殺模糊",
+          "HSV 光流色輪（色相=方向、亮度=速度、黑=靜止）：用 4 組實測一眼驗出物理正確性",
+          "小地圖雙陷阱：提前預告致 57.24% 切牆，且阻尼落後 3D +243 ms（絕不可微分！）"
         ],
         "en": [
-          "V3.2 exposed the MSE Blur Paradox: flat gray (14.78 dB) outscored copy-last!",
-          "V3.3 F.grid_sample Flow-Warp beats copy-last and blur across +1/+5/+10 horizons",
-          "Minimap trap: 57.24% early wall-cut lead + +243 ms spring lag (never differentiate!)"
+          "V3.3 F.grid_sample Flow-Warp cures MSE blur, winning +1/+5/+10f over copy & blur",
+          "OpenCV HSV flow wheel (hue=angle, bright=speed, black=0): 4 real samples verify physics",
+          "Minimap trap: 57.24% early wall-cut + +243 ms spring lag (never differentiate!)"
         ]
       },
+      "flowGuide": {
+        "rules": {
+          "zh": [
+            "① 直行加速：地平線消失點 FOE 為純黑，左青右紅向外放射星芒",
+            "② 急轉彎：右轉整片一致亮青左掃、左轉一致亮紅右掃，無撕裂",
+            "③ 靜止與反扭曲：停車全黑僅移動物亮色；V4.0 EPE 0.55 / 1.66 / 2.61 px"
+          ],
+          "en": [
+            "1. Straight: pitch-black FOE center; cyan left & red right radial star-field",
+            "2. Sharp turn: uniform cyan left-sweep (right turn) or red right-sweep (left turn)",
+            "3. Stopped & warp: black static wall + bright mover; V4.0 EPE 0.55/1.66/2.61 px"
+          ]
+        }
+      },
+      "flowSamples": [
+        {
+          "id": "flow_sample_01_straight_foe",
+          "src": "images/slides/flow_sample_01_straight_foe.jpg",
+          "shortLabel": {
+            "zh": "① 直行 FOE",
+            "en": "1. FOE"
+          },
+          "badge": {
+            "zh": "直行放射星芒 · 黑心零位移",
+            "en": "Straight FOE · Black Center"
+          },
+          "label": {
+            "zh": "① 直行加速：中心黑點 FOE 放射星場",
+            "en": "1. Straight Cruise: Radial FOE Star-Field"
+          },
+          "check": {
+            "zh": "正中央消失點 FOE 純黑，左建築青藍向左、右車流紅橘向右展開。",
+            "en": "Central FOE stays pitch black; left lanes expand cyan-left, right traffic red-orange-right."
+          }
+        },
+        {
+          "id": "flow_sample_02_sharp_turn",
+          "src": "images/slides/flow_sample_02_sharp_turn.jpg",
+          "shortLabel": {
+            "zh": "② 急彎橫掃",
+            "en": "2. Turn"
+          },
+          "badge": {
+            "zh": "高偏航急彎 · 一致亮青橫掃",
+            "en": "High-Yaw · Coherent Cyan"
+          },
+          "label": {
+            "zh": "② 高偏航急彎：全畫面一致性橫掃",
+            "en": "2. High-Yaw Corner: Uniform Lateral Sweep"
+          },
+          "check": {
+            "zh": "高速右轉瞬間，高樓與路面整片一致亮青左掃，空間連貫零撕裂。",
+            "en": "Sharp right corner sweeps towers and asphalt in coherent cyan left-pan with zero tearing."
+          }
+        },
+        {
+          "id": "flow_sample_03_traffic_motion",
+          "src": "images/slides/flow_sample_03_traffic_motion.jpg",
+          "shortLabel": {
+            "zh": "③ 靜車行人",
+            "en": "3. Mover"
+          },
+          "badge": {
+            "zh": "自車靜止 · 黑背景浮出亮行人",
+            "en": "Ego Stopped · Moving Ped"
+          },
+          "label": {
+            "zh": "③ 自車靜止：黑背景浮現獨立移動行人",
+            "en": "3. Ego Stopped: Independent Moving Pedestrian"
+          },
+          "check": {
+            "zh": "自車停靠時商店與牆面純黑 0 px，唯獨橫越行人亮出高對比青色輪廓。",
+            "en": "Storefront stays pitch black (0 px) while only the crossing pedestrian lights up bright cyan."
+          }
+        },
+        {
+          "id": "flow_sample_04_warp_accuracy",
+          "src": "images/slides/flow_sample_04_warp_accuracy.jpg",
+          "shortLabel": {
+            "zh": "④ 反扭曲",
+            "en": "4. Warp"
+          },
+          "badge": {
+            "zh": "多視距反扭曲 · SSIM 0.812 · 0.83px",
+            "en": "Backward Warp · SSIM 0.812"
+          },
+          "label": {
+            "zh": "④ 多視距反扭曲對齊 (+1/+5/+10f)",
+            "en": "4. Multi-Horizon Backward Warp (+1/+5/+10f)"
+          },
+          "check": {
+            "zh": "日間道路 +10f/+5f/+1f 收斂至同一目標幀：+1f 達 SSIM 0.812（vs Copy 0.715）。",
+            "en": "Daytime +10f/+5f/+1f converge on target: +1f hits SSIM 0.812 (vs Copy 0.715) & EPE 0.83 px."
+          }
+        }
+      ],
       "bigStats": [
         {
-          "value": "+1/+5/+10f",
+          "value": "0.55 / 1.66 px",
           "label": {
-            "zh": "三視距光流收斂全勝",
-            "en": "3-Horizon Warp Wins"
+            "zh": "V4.0 +1f / +5f 光流誤差",
+            "en": "V4.0 +1f / +5f EPE"
           },
           "accent": "cyan"
         },
@@ -1922,8 +2018,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 19:30 – 21:30（120 秒）｜講透兩個最常被忽略的物理細節：光流扭曲打破 MSE 糊化、小地圖相位差與空間搶跑。\n[口語講稿] V3.2 嘗試直接預測未來 1、5、10 幀時，我們撞見超經典的『MSE 模糊悖論』：帳面上模型贏了複製上一幀，一驗像素才驚覺直接把畫面塗成均勻灰色（14.78 dB）竟然贏更兇！所以 V3.3 徹底改路：讓模型預測二維向後光流場，再用 CoreML 原生 F.grid_sample 把現有特徵直接扭去未來——右邊這支 100 幀 All-Intra 實測證明，+1/+5/+10 三個視距全數雙殺複製與模糊，Gate B 步長單調性更拿 100%！同一時間 Vic 盯著實機深度疊圖抓出『AI 把主角自己當成障礙物』，並要求把小地圖導航與 3D 深度融合。一量相位差嚇壞所有人：手把到 3D 轉向只要 +88 毫秒，但 GTA 小地圖有彈簧阻尼，足足落後到 +243 毫秒（絕不可微分！），而且小地圖會提前 0.4 到 5.8 秒預告路口，盲跟有 57.24% 機率提前切牆！\n[現場互動提示] 👉 點播右側 All-Intra 光流扭曲影片，按暫停用左右鍵單格步進展示夜間車道在 +5/+10 步依然銳利不發糊！",
-        "en": "[Pacing] 19:30 – 21:30 (120s) | Unpack explicit optical flow-warping and the dual minimap-3D trap.\n[Spoken Script] In V3.2, multi-horizon pixel prediction hit the MSE Blur Paradox: smearing the future into flat gray (14.78 dB) beat copying the last frame (12.10 dB)! So V3.3 predicted 2D optical flow and warped latents natively via F.grid_sample—beating both copy-last and blur across +1, +5, and +10 horizons with 100% Gate B monotonicity. Meanwhile, Vic spotted avatar self-detection in live overlays and directed minimap + 3D corridor fusion. Measuring the radar exposed two traps: minimap turns lead 3D openings by 0.4–5.8 seconds (57.24% premature wall-cut risk) while suffering +243 ms spring-damper lag behind 3D yaw (+88 ms)—meaning you must NEVER differentiate minimap heading!\n[Live Stage Cue] 👉 Play the All-Intra flow-warp video and step frame-by-frame to show crisp night lanes at +5f and +10f."
+        "zh": "[時間節奏] 19:30 – 21:30（120 秒）｜用直覺 HSV 光流色輪＋4 組實例教全場一眼看懂光流對不對，同時點出小地圖雙重陷阱！\n[口語講稿] V3.2 直接預測未來像素時撞上『MSE 模糊悖論』——全灰平塗竟贏過複製上一幀！改用 V3.3 預測 2D 向後光流再做 F.grid_sample 扭曲後，很多人問：「那那些五顏六色的光流圖，人類到底怎麼一眼確認它算得對不對？」看左下這張 OpenCV HSV 色輪速查卡：色相代表方向（紅右、青左、綠下、紫上），亮度代表速度，純黑就是 0 位移！記住三條鐵律就能秒驗：第一，直線加速時地平線中心點（FOE）必為純黑、左青右紅向外放射；第二，右轉時整片高樓路面會一致亮青向左橫掃；第三，停車時背景全黑、只有橫越的行人或他車亮出鮮明色塊！我現在現場點開右側『4 組光流驗算樣本』——看樣本 ③ 銀色跑車停在商店前背景全黑，唯獨走過的行人亮起青色輪廓，樣本 ④ 反向扭曲更達 SSIM 0.812（V4.0 +1/+5/+10 誤差低至 0.549/1.660/2.610 px）！同時別忘記小地圖雙陷阱：提前預告讓盲跟 57.24% 切牆、阻尼落後 3D 畫面 +243 ms（絕不可微分）！\n[現場互動提示] 👉 點左下 HSV 色輪講完 3 條規則，接著在右側點「4 組實測樣本」快切 ① 直行 FOE → ② 急彎橫掃 → ③ 靜車亮行人 → ④ 反扭曲對齊，再切回 Live 慢動作播 10 秒！",
+        "en": "[Pacing] 19:30 – 21:30 (120s) | Teach everyone how to visually verify optical flow in 10 seconds with our HSV wheel + 4 real samples, plus minimap traps.\n[Spoken Script] V3.2 hit the MSE Blur Paradox where flat gray beat copy-last, so V3.3 switched to explicit 2D optical flow warping via F.grid_sample. People always ask: how do you visually verify whether colorful optical flow maps are actually right? Look at our OpenCV HSV color-wheel guide on the left: hue = direction (Red right, Cyan left, Green down, Purple up), brightness = speed, and black = zero motion! Three instant checks: (1) straight driving produces a pitch-black FOE vanishing center with cyan left and red right star-fields; (2) sharp right turns wash the entire skyline uniformly cyan-left; (3) stopped ego turns walls pitch black while only moving cars or pedestrians glow bright! Let's switch the right panel to our 4 real samples—Sample 3 shows a pitch-black storefront with a single glowing cyan pedestrian, and Sample 4 hits SSIM 0.812 backward-warp alignment (V4.0 EPE 0.549/1.660/2.610 px). Meanwhile, minimap radar hides two traps: 57.24% premature wall-cut lead plus +243 ms spring lag!\n[Live Stage Cue] 👉 Click the right switcher to '4 Samples' and cycle 1. FOE -> 2. Turn -> 3. Moving Pedestrian -> 4. Backward Warp live before advancing to Slide 13."
       },
       "act": {
         "zh": "Act 3 · Stage 3：資料法證、光流物理與人類大師採樣",
@@ -2024,52 +2120,53 @@
       "slug": "slide-14",
       "actNo": 4,
       "durationSec": 105,
-      "layout": "metrics-cards",
+      "layout": "live-widget",
+      "widgetId": "five-layer-control-anim",
       "kicker": {
-        "zh": "Act 4 專章 · 神經符號五層大腦階層",
-        "en": "Act 4 Deep Dive · 5-Tier Neuro-Symbolic Brain"
+        "zh": "Act 4 動態實驗室 · 五層神經符號閉環動畫",
+        "en": "Act 4 Live Animation · 5-Tier Signal Flow"
       },
       "title": {
-        "zh": "五層正交控制階層：皮質、小腦與脊髓反射",
-        "en": "5-Tier Control Stack: Cortex, Cerebellum & Spine"
+        "zh": "動態演練五層大腦：目標 → S1/S2 → RGB 閉環",
+        "en": "Live 5-Tier Animation: Goal -> S1/S2 -> RGB Loop"
       },
       "analogy": {
-        "zh": "像人類大腦分層：前額葉定目標與看地圖，小腦 60 Hz 穩方向盤，脊髓反射毫秒拉住手不摸燙鍋",
-        "en": "Like a human nervous system: cortex plans goals, cerebellum steers at 60 Hz, spinal reflexes stop fatal mistakes"
+        "zh": "從頂層任務目標出發，經過 S2/S1、60 FPS RGB＋48 kHz 音訊、雙腦感知到 SF/GF 閉環手把！",
+        "en": "Trace one tick live: Goal -> S2/S1 -> 60 FPS RGB + Audio -> Vision/WM/3D -> SF -> GF -> DualSense!"
       },
       "storyBridge": {
-        "zh": "這五層在實機上到底怎麼互相呼叫、返回與安全攔截？下一頁直接打開 24 節點真實 Call Graph 現場一步步演練！ →",
-        "en": "How do all 5 tiers actually call, return, and guard each other live? Slide 15 launches our interactive 24-node Call Graph ->"
+        "zh": "看懂五層訊號怎麼在 16.6 ms 內流過整座大腦後，下一頁直接展開 24 節點真實 Call Graph 現場逐步演練！ →",
+        "en": "Once you trace one 16.6 ms tick across all 5 tiers, Slide 15 expands our live 24-node production Call Graph ->"
       },
       "bullets": {
         "zh": [
-          "目標層 (S15) → S2 慢規劃 / S1 裁判 → Vision/WM/BEV 感知 → 正交 SF + GF → 手把",
-          "硬體與時間尺度嚴格解耦：GPU 跑 0.5–2 Hz 規劃與 0.22 ms 3D 體素，ANE 獨跑 5 ms 大腦",
-          "為何不用純端到端？分層讓 17 支可熱載入技能與不可覆寫硬護欄互不拖累"
+          "Step 1–3：目標生成 → S2/S1 派發子目標 → 60 FPS RGB 與 48 kHz 原音直入",
+          "Step 4：VisionV31 吐 z_wm → WM V4.1 (1.89ms ANE) ＋ 3D 體素 (0.22ms GPU) ＋ FFT",
+          "Step 5–6：17 支熱修 SF 技能執行 → 不可變 GF (K2–K6) 0.10s 硬守衛 → DualSense 閉環"
         ],
         "en": [
-          "Goal (S15) -> S2/S1 -> Vision/WM/BEV -> Orthogonal SF + GF -> 60Hz DualSense",
-          "Strict timescale & silicon split: slow GPU planning, 5 ms ANE loop, <0.1 ms CPU",
-          "Orthogonal layering lets 17 hot-reloadable skills evolve inside immutable safety"
+          "Steps 1–3: Goal -> S2/S1 sub-goal dispatch -> 60 FPS RGB + 48 kHz audio ingest",
+          "Step 4: VisionV31 z_wm -> WM V4.1 (1.89ms ANE) + 3D Voxels (0.22ms GPU) + FFT",
+          "Steps 5–6: 17 hot JS skills (SF) -> immutable Swift Guards (GF K2–K6) -> DualSense"
         ]
       },
       "bigStats": [
         {
           "value": {
-            "zh": "5 層",
-            "en": "5 Tiers"
+            "zh": "6 步閉環",
+            "en": "6-Step Loop"
           },
           "label": {
-            "zh": "目標到執行器全正交",
-            "en": "Orthogonal Tiers"
+            "zh": "目標到 DualSense 全動畫",
+            "en": "Goal-to-Stick Animated"
           },
           "accent": "indigo"
         },
         {
-          "value": "0.5→60 Hz",
+          "value": "4.7 + 0.22 ms",
           "label": {
-            "zh": "跨兩個數量級時間尺度",
-            "en": "Multi-Rate Cadence"
+            "zh": "純 ANE ＋ Metal 3D 隔離",
+            "en": "Pure-ANE + Metal 3D"
           },
           "accent": "cyan"
         },
@@ -2080,233 +2177,21 @@
             "en": "Hot Skills x Guards"
           },
           "accent": "emerald"
-        },
-        {
-          "value": "< 0.1 ms",
-          "label": {
-            "zh": "60Hz 決策包絡延遲",
-            "en": "FSM Envelope Cost"
-          },
-          "accent": "amber"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "Vic 分層思想貫穿全案",
-          "en": "Vic's Layered Philosophy"
+          "zh": "Vic 親自指定演練順序",
+          "en": "Vic's Pedagogical Flow"
         },
         "text": {
-          "zh": "從 Day 1 四層目標約束一路演進為五層正交架構：底層永遠服從高層安全邊界！",
-          "en": "Evolved from Day 1's 4-tier goal rule into a 5-layer stack where lower loops obey safety bounds."
+          "zh": "從頂層目標開始生成 → S1/S2 → 實時 RGB 進入 → 雙腦 → SF/GF → 手把，用動畫一次講通！",
+          "en": "Animated top-down as Vic directed: Goal -> S1/S2 -> live RGB -> Dual Brains -> SF/GF -> DualSense!"
         }
       },
-      "cards": [
-        {
-          "icon": "award",
-          "tag": {
-            "zh": "Tier 1–2 · 前額葉大腦皮質",
-            "en": "Tiers 1–2 · Prefrontal Cortex"
-          },
-          "title": {
-            "zh": "目標層 (S15) ＋ S2/S1 慢規劃",
-            "en": "Goal (S15) + S2/S1 Planner"
-          },
-          "metric": "0.5–2 Hz",
-          "subLabel": {
-            "zh": "任務目標、暫停規劃、單機租約與跨店決策",
-            "en": "Mission, Pause-to-Plan, Lease & Shop Routing"
-          },
-          "desc": {
-            "zh": "決定『偷車→噴漆賣車』或『主動空間探索』總方向，呼叫 VLM 時先安全暫停避免盲撞。",
-            "en": "Sets steal-and-sell vs. spatial-explore intent; pauses safely during slow VLM map reasoning."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "Stage 1 錯誤做法",
-              "en": "Stage 1 Mistake"
-            },
-            "leftValue": {
-              "zh": "開車中盲等 VLM 2.7s",
-              "en": "Wait 2.7s mid-drive"
-            },
-            "rightLabel": {
-              "zh": "S2 Pause-to-Plan",
-              "en": "S2 Pause-to-Plan"
-            },
-            "rightValue": {
-              "zh": "暫停選單零碰撞風險",
-              "en": "Zero-crash menu plan"
-            }
-          },
-          "details": {
-            "zh": [
-              "向下發送 CLIP-512 意圖與階段目標，向上吸收 1 Hz Vitality 動能回饋",
-              "單機 PS5 租約排程器杜絕多 Agent 搶手把衝突"
-            ],
-            "en": [
-              "Dispatches CLIP-512 intent downward; reads 1 Hz Live Vitality upward",
-              "Exclusive PS5 lease broker prevents multi-agent controller fights"
-            ]
-          },
-          "accent": "indigo"
-        },
-        {
-          "icon": "cpu",
-          "tag": {
-            "zh": "Tier 3 · 視覺與物理小腦",
-            "en": "Tier 3 · Perception & Physics"
-          },
-          "title": {
-            "zh": "VisionV31 + WM V4.1 + 3D 體素",
-            "en": "VisionV31 + WM V4.1 + 3D Voxel"
-          },
-          "metric": "5.0 ms + 0.22 ms",
-          "subLabel": {
-            "zh": "M4 純 ANE (55–60 Hz) ＋ Metal GPU 3D 雷達",
-            "en": "M4 Pure-ANE (55–60 Hz) + Metal 3D Radar"
-          },
-          "desc": {
-            "zh": "將壓縮像素與 48 kHz 聲學轉譯為統一 ctx.obs：深度走廊、11D 物理風險、車速與 3D 體素。",
-            "en": "Distills raw pixels and 48 kHz audio into unified ctx.obs: depth, 11D PhysRisk, speed, and 3D voxels."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "舊版拼裝多模型",
-              "en": "Legacy Stitched"
-            },
-            "leftValue": {
-              "zh": "2,951 ms · 座標打架",
-              "en": "2,951 ms · disjoint"
-            },
-            "rightLabel": {
-              "zh": "統一 ctx.obs 匯流排",
-              "en": "Unified ctx.obs"
-            },
-            "rightValue": {
-              "zh": "~5.2 ms · 零爭搶同步",
-              "en": "~5.2 ms · lock-step"
-            }
-          },
-          "details": {
-            "zh": [
-              "Stage 4 鎖定 100% SF 後成為可靠感測器；Stage 5 V4.1 重奪 53.45% 神經轉向",
-              "同步寫入 Shadow 對照日誌，持續餵養下一代動作對比 DPO"
-            ],
-            "en": [
-              "Pure sensor in Stage 4; retook 53.45% live neural steering in Stage 5 V4.1",
-              "Logs Shadow predictions continuously to feed next-gen Action-DPO"
-            ]
-          },
-          "accent": "cyan"
-        },
-        {
-          "icon": "compass",
-          "tag": {
-            "zh": "Tier 4A · Slot 2 熱修技能機",
-            "en": "Tier 4A · Slot 2 Skill FSM"
-          },
-          "title": {
-            "zh": "17 支可熱載入 JS 技能 (SF)",
-            "en": "17 Hot-Reloadable JS Skills (SF)"
-          },
-          "metric": {
-            "zh": "17 技能 · 0s 熱修",
-            "en": "17 SFs · 0s Reload"
-          },
-          "subLabel": {
-            "zh": "JavaScriptCore 執行：尋車、撬鎖、點火、甩警、探索",
-            "en": "JavaScriptCore: approach, lockpick, hotwire, evade"
-          },
-          "desc": {
-            "zh": "專攻明確步驟與長程呼叫鏈（Call/Return/Loop），看失敗影片數十秒內熱更新腳本上線。",
-            "en": "Owns procedural subroutines with Call/Return/Loop; hot-patched in seconds from 10s failure clips."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "修改 Swift 重編",
-              "en": "Swift Rebuild"
-            },
-            "leftValue": {
-              "zh": "數十分鐘且易崩潰",
-              "en": "Slow rebuild cycle"
-            },
-            "rightLabel": {
-              "zh": "POST 熱載入 JS",
-              "en": "Hot-Reload JS"
-            },
-            "rightValue": {
-              "zh": "0 秒編譯立即驗證",
-              "en": "0s compile, live test"
-            }
-          },
-          "details": {
-            "zh": [
-              "新增獨立 active_spatial_explore 鏈零影響既有偷車賣車主鏈",
-              "每個技能明確宣告前置條件、逾時退出與完成回傳值"
-            ],
-            "en": [
-              "Added active_spatial_explore chain with zero impact on steal-and-sell",
-              "Each skill declares preconditions, timeouts, and clean return states"
-            ]
-          },
-          "accent": "emerald"
-        },
-        {
-          "icon": "shield-check",
-          "tag": {
-            "zh": "Tier 4B–5 · 脊髓反射硬護欄",
-            "en": "Tiers 4B–5 · Spinal Safety Guards"
-          },
-          "title": {
-            "zh": "不可變 Swift 守衛 (GF K2–K6)",
-            "en": "Immutable Swift Guards (GF K2–K6)"
-          },
-          "metric": {
-            "zh": "0.00% 違規",
-            "en": "0.00% Leak"
-          },
-          "subLabel": {
-            "zh": "Slot 1 唯讀安全包絡 → 60Hz libchiaki 執行器",
-            "en": "Slot 1 Read-Only Envelope -> 60Hz Actuator"
-          },
-          "desc": {
-            "zh": "無論上層神經網路或 JS 技能出什麼 Bug，底層 K2–K6 與單軸踏板在 60 Hz 死守生命線。",
-            "en": "Regardless of neural or JS bugs above, compiled Swift K2–K6 enforces hard invariants at 60 Hz."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "把防呆塞進每個技能",
-              "en": "Per-Skill Checks"
-            },
-            "leftValue": {
-              "zh": "700+ 重複判斷必漏",
-              "en": "700+ brittle checks"
-            },
-            "rightLabel": {
-              "zh": "正交底層硬包絡",
-              "en": "Orthogonal Envelope"
-            },
-            "rightValue": {
-              "zh": "5 守衛 × 9 白名單",
-              "en": "5 GFs x 9 Masks"
-            }
-          },
-          "details": {
-            "zh": [
-              "K2 靜止斷電、K3 點火看門狗、K4 落水脫困、K5 單態超時、K6 階段動作遮罩",
-              "連 48 場嚴格 0.0000% 雙踩＋全程 0.00% 高速誤跳車的最後防線"
-            ],
-            "en": [
-              "K2 stall stop, K3 hotwire, K4 water, K5 dwell cap, K6 stage action masks",
-              "Backbone behind 48 straight 0% dual-pedal and 0.00% highway bailouts"
-            ]
-          },
-          "accent": "amber"
-        }
-      ],
       "speakerNotes": {
-        "zh": "[時間節奏] 23:30 – 25:15（105 秒）｜全新 Act 4 開幕！用人類神經系統類比把五層正交控制架構講得通透無比。\n[口語講稿] 進入第四幕，這是我們這次特別補上的重頭戲——很多讀者問：『目標、S1/S2、世界模型跟 Skill FSM、Guard FSM 之間到底是什麼階層關係？』你可以直接想像人類的神經系統！最上面 Tier 1–2 是前額葉皮質：S15 計分目標與 0.5–2 Hz 的 S2 慢思考，看地圖、選噴漆店、呼叫 VLM 前先暫停遊戲零風險；中間 Tier 3 是視覺與物理小腦：VisionV31 加 WorldModel V4.1 在純 ANE 跑 5 毫秒，旁邊 Metal GPU 只花 0.22 毫秒掃出 3D 體素，統一打包成 ctx.obs；最關鍵是 Tier 4 的『正交雙槽』：Slot 2 是 17 支可熱載入的 JS 技能狀態機（SF），負責往前推進任務；Slot 1 則是編譯進 Swift、誰也改不動的 5 個硬安全守衛（GF K2–K6），就像脊髓反射，就算大腦想亂按三角形跳車，脊髓直接在 60 Hz 幫你擋下來！\n[現場互動提示] 👉 由左到右掃過四張階層卡片，指著最右邊『700+ 重複判斷 → 5 守衛 × 9 白名單』的對照，立刻切第 15 頁打開現場互動 24 節點 Call Graph！",
-        "en": "[Pacing] 23:30 – 25:15 (105s) | Open Act 4 with a crystal-clear human nervous system analogy for the 5-tier control stack.\n[Spoken Script] Welcome to Act 4—our dedicated deep dive into the neuro-symbolic brain! Think of our five layers like a human nervous system. Tiers 1–2 are the prefrontal cortex: S15 objectives and 0.5–2 Hz Pause-to-Plan VLM reasoning. Tier 3 is our sensory cerebellum: VisionV31 plus WorldModel V4.1 running 5 ms on Pure-ANE alongside 0.22 ms Metal 3D voxels, emitting a unified ctx.obs bus. Tier 4 is our secret sauce—an orthogonal two-slot split: Slot 2 holds 17 hot-reloadable JavaScript Skill FSMs chasing mission goals, wrapped inside Slot 1's immutable compiled Swift Guard FSMs (K2–K6). Like spinal reflexes, even if a policy or JS script hallucinates a highway bailout, Slot 1 strips it at 60 Hz! Let's inspect the real 24-node Call Graph live on Slide 15.\n[Live Stage Cue] 👉 Walk left-to-right across the four tier cards, pause on '700+ brittle checks -> 5 GFs x 9 Masks', then advance to Slide 15's live Call Graph."
+        "zh": "[時間節奏] 23:30 – 25:15（105 秒）｜全新第 4 個全螢幕四語動態實驗室！照 Vic 指定順序用動畫演活五層閉環。\n[口語講稿] 歡迎進入第四幕！很多聽眾光看文字很難想像目標、S1/S2、世界模型與 SF/GF 在實機 60 Hz 裡怎麼協作——我們直接用這套全新的 6 步驟動態訊號流動畫演給你看！看 Step 1：最頂端先生成任務目標（例如「偷車並開去噴漆店賣掉」）；Step 2：0.5–1 Hz 的 S2 慢規劃與 13 類 S1 語意裁判派發子目標；Step 3：PS5 的 60 FPS 彩色 RGB 畫面與 48 kHz 聲音透過原生 libchiaki 直入感知脊柱；Step 4 最精彩——VisionV31（2.83 ms ANE）把畫面壓成 z_wm [64×18×32] 與公尺深度，同步餵給三顆獨立硬體引擎：純 ANE 的 WorldModel V4.1（1.89 ms）、Metal GPU 的 3D 體素（0.22 ms）與 CPU 的 48 kHz FFT（0.15 ms）！最後 Step 5 交給 17 支可熱修 JS 技能（SF）執行戰術，Step 6 必經 Swift 唯讀安全護欄（GF K2–K6）鎖死 0.00% 誤跳車與 <0.10s 撞前斷油，才送到 DualSense 完成 60 Hz 閉環！\n[現場互動提示] 👉 按 Play 讓 6 步驟訊號球自動跑完一圈（或點 1→2→3→4→5→6 手動講解），特別點開 Step 4 三硬體並行高亮，接著切第 15 頁展開 24 節點 Call Graph！",
+        "en": "[Pacing] 23:30 – 25:15 (105s) | Brand-new native 4-language animated signal-flow widget showing the exact 6-step closed loop.\n[Spoken Script] Welcome to Act 4! Instead of static text boxes, let's watch one complete control tick flow live through our 5-tier neuro-symbolic brain! Step 1: Mission Goal generation ('Steal & Sell Car') enters at the top. Step 2: 0.5–1 Hz S2 VLM plus 13-class S1 state referee dispatch the active sub-goal. Step 3: Live 60 FPS PS5 RGB frames and 48 kHz audio stream in through native libchiaki. Step 4 is the silicon magic: VisionV31 (2.83 ms ANE) outputs z_wm [64x18x32] and metric depth into three zero-contention brains—WorldModel V4.1 (1.89 ms ANE), 3D Voxels (0.22 ms Metal GPU), and 48 kHz FFT (0.15 ms CPU)! Step 5 hands tactics to 17 hot-reload JS Skill FSMs, and Step 6 filters every output through immutable Swift Guards (GF K2–K6, 0.00% bailouts, <0.10s pre-crash cut) straight to DualSense!\n[Live Stage Cue] 👉 Let the animated signal pulse sweep Steps 1 through 6 once (highlighting Step 4's tri-silicon split), then advance to Slide 15's 24-node Call Graph."
       },
       "act": {
         "zh": "Act 4 · 神經符號大腦：五層階層、Call Graph 與 SF/GF",
@@ -2404,70 +2289,77 @@
       "slug": "slide-16",
       "actNo": 4,
       "durationSec": 105,
-      "layout": "metrics-cards",
+      "layout": "split-video",
       "kicker": {
-        "zh": "SF vs. GF 工程哲學 · 減法與微秒安全包絡",
-        "en": "SF vs. GF Philosophy · Subtraction & Millisecond Safety"
+        "zh": "SF vs. GF 實測遙測 · 減法、K6 與 0.067 秒撞前斷油",
+        "en": "SF vs. GF Telemetry · -74.1% Swift & <0.10s Pre-Crash Cut"
       },
       "title": {
-        "zh": "砍 74.1% Swift、K6 零跳車與 0.1 秒撞前斷油",
-        "en": "-74.1% Swift, 0.00% Bailout & <0.10s Pre-Crash Cut"
+        "zh": "砍 74.1% Swift、K6 零跳車與 0.1 秒撞前斷油實證",
+        "en": "-74.1% Swift, K6 & Live <0.10s Pre-Crash Cut"
       },
       "analogy": {
-        "zh": "把 9 萬行打結電線剪剩 2 萬行主幹線，加上安全氣囊等級的 0.1 秒斷油反射",
-        "en": "Pruning 95K lines of tangled wiring to 24.7K—plus airbag-fast 0.10s pre-crash throttle cut"
+        "zh": "把 9.5 萬行打結電線剪剩 2.4 萬行，再裝上 0.067 秒安全氣囊級撞前斷油煞車！",
+        "en": "Pruning 95K lines to 24.7K—plus airbag-fast 0.067s pre-impact throttle cut & braking!"
       },
       "storyBridge": {
-        "zh": "設計哲學再漂亮也要上 PS5 驗收——下一頁直接播放雙影片，看 Skill FSM 實機撬鎖與一條龍偷車首勝！ →",
-        "en": "Clean architecture must prove itself on real hardware—Slide 17 rolls live lockpicking and carjacking video proof ->"
+        "zh": "安全護欄與 0.067 秒斷油已獲實機遙測驗證——下一頁直接打開 6 格自動循環 QTE 牆，看 Skill FSM 毫秒解鎖！ →",
+        "en": "With <0.10s pre-impact cut proven on live telemetry, Slide 17 opens our 6-tile auto-playing QTE unlock wall ->"
       },
       "bullets": {
         "zh": [
-          "Swift 從 95,368 行狠砍至 24,711 行（-74.1%），改無頭常駐＋熱重載 JS 技能",
-          "GF K6 九階段硬動作白名單：開車 60Hz 剝除全部按鍵，全程誤跳車精確 0.00%",
-          "FSM v213 撞前 <0.10s 斷油於 SELL #11 攔截 131 幀撞擊油門，21/21 走廊 0 誤觸！"
+          "激進減法 -74.1% Swift（95K→24.7K 行）＋ K6 九階段硬白名單鎖死 0.00% 誤跳車",
+          "FSM v213 (35c16fe)：障礙逼近 <=1.50m 在 0.067s 內把 R2 砍 0.00、互斥 L2 煞至 0.80",
+          "SELL #11 實機攔截 131 幀撞前油門，21/21 開闊走廊 0 誤觸（596/596 測試全綠）"
         ],
         "en": [
-          "Slimmed Swift 95,368 -> 24,711 lines (-74.1%) into headless core + hot JS skills",
-          "GF K6 9-stage action masks strip all driving buttons: 0.00% bailouts across runs",
-          "FSM v213 <0.10s pre-crash cut intercepted 131 frames on SELL #11 with 0/21 FP!"
+          "Cut 74.1% Swift (95K->24.7K LOC) + K6 9-stage hard masks lock 0.00% bailouts",
+          "FSM v213 cuts R2 to 0.00 in 0.067s at <=1.5m clearance & ramps brake L2 to 0.80",
+          "Intercepted 131 pre-impact frames on SELL #11 with 0/21 corridor FP (596/596 PASS)"
         ]
+      },
+      "throttleCutTelemetry": {
+        "title": {
+          "zh": "SELL #11 真實 28 幀控制訊號 vs. 障礙距離（拖動滑桿檢視斷油瞬間）",
+          "en": "Real SELL #11 28-Frame Control Signal vs. Obstacle Distance (Scrub Cut Moment)"
+        },
+        "badge": {
+          "zh": "FSM v213 · 0.067s 反應 · 131f 攔截 · 0/21 誤觸",
+          "en": "FSM v213 · 0.067s React · 131f Cut · 0/21 FP"
+        }
       },
       "bigStats": [
         {
           "value": "-74.1%",
           "label": {
-            "zh": "Swift 95.4K → 24.7K 行",
-            "en": "Swift 95.4K -> 24.7K"
+            "zh": "Swift 95K→24.7K 瘦身",
+            "en": "Swift 95K->24.7K Slim"
           },
           "accent": "cyan"
         },
         {
-          "value": "0.00%",
+          "value": "0.067 s",
           "label": {
-            "zh": "K6 硬遮罩誤跳車率",
-            "en": "K6 Bailout Rate"
+            "zh": "撞前油門切斷反應 (<0.10s)",
+            "en": "Pre-Impact Cut (<0.10s)"
+          },
+          "accent": "rose"
+        },
+        {
+          "value": "131 / 0",
+          "label": {
+            "zh": "SELL #11 攔截 / 21 走廊誤觸",
+            "en": "SELL #11 Cuts / 21 FP"
           },
           "accent": "emerald"
         },
         {
-          "value": {
-            "zh": "131 幀",
-            "en": "131 Frames"
-          },
-          "label": {
-            "zh": "SELL #11 撞前斷油攔截",
-            "en": "SELL #11 Cuts Caught"
-          },
-          "accent": "amber"
-        },
-        {
           "value": "596 / 596",
           "label": {
-            "zh": "FSM v213 單元測試全過",
-            "en": "FSM v213 Unit Tests"
+            "zh": "v213 單元測試全數通過",
+            "en": "v213 Unit Tests PASS"
           },
-          "accent": "indigo"
+          "accent": "amber"
         }
       ],
       "vicSpotlight": {
@@ -2476,214 +2368,26 @@
           "en": "Vic's Subtraction #4 & #6"
         },
         "text": {
-          "zh": "「不要再開啟臃腫 UI 浪費 CPU！看到三角形只留三角形，開車只留油門煞車與左搖桿！」",
-          "en": "'Drop the heavy GUI! Triangle prompt allows only triangle; driving allows only steer, R2, and L2!'"
+          "zh": "「砍掉臃腫 UI 與多餘按鍵！開車只留油門煞車左搖桿，撞牆前 0.1 秒內直接斷油抽身！」",
+          "en": "'Strip heavy UI and illegal keys! Driving allows only steer/R2/L2, with <0.10s pre-crash throttle cut!'"
         }
       },
-      "cards": [
-        {
-          "icon": "zap",
-          "tag": {
-            "zh": "原則 1 · 激進架構減法",
-            "en": "Rule 1 · Radical Slimming"
-          },
-          "title": {
-            "zh": "狠砍 74.1% 臃腫 Swift 舊碼",
-            "en": "Cut 74.1% Legacy Swift Monolith"
-          },
-          "metric": "-74.1%",
-          "subLabel": {
-            "zh": "83 檔 95,368 行 → 24 檔 24,711 行",
-            "en": "83 files (95,368 LOC) -> 24 files (24,711 LOC)"
-          },
-          "desc": {
-            "zh": "把過時的古典 CV／雲端 Gemini 全部封存歸檔，轉成無介面常駐服務，編譯快兩倍以上且 CPU 大降。",
-            "en": "Archived legacy CV/cloud engines into a lean headless daemon—halving build time and freeing CPU."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "重構前單體",
-              "en": "Before Slimming"
-            },
-            "leftValue": {
-              "zh": "83 檔 · 95,368 行",
-              "en": "83 files · 95.4K LOC"
-            },
-            "rightLabel": {
-              "zh": "極簡核心 v0.1",
-              "en": "Minimal Core"
-            },
-            "rightValue": {
-              "zh": "24 檔 · 24,711 行",
-              "en": "24 files · 24.7K LOC"
+      "media": {
+        "videos": [
+          {
+            "id": "vid_s4_precrash_cut",
+            "src": "videos/vid_s4_precrash_cut.mp4",
+            "poster": "images/slides/s4_precrash_cut_poster.jpg",
+            "label": {
+              "zh": "實機 E261 Active 16m BEV 平滑降油門與 3D 體素避障波形 (-50.7% 碰撞)",
+              "en": "Live E261 Active 16m BEV Smooth Throttle-Taper & 3D Voxel Waveform (-50.7% Crashes)"
             }
-          },
-          "details": {
-            "zh": [
-              "廢除背景連續 OCR（Vic 點出極度浪費 CPU），改按需觸發視覺匹配",
-              "把除錯介面移往輕量 WebUI，主機算力 100% 服務實時控制"
-            ],
-            "en": [
-              "Eliminated continuous background OCR waste in favor of on-demand checks",
-              "Offloaded inspection to lightweight WebUI so host CPU serves control"
-            ]
-          },
-          "accent": "cyan"
-        },
-        {
-          "icon": "shield-check",
-          "tag": {
-            "zh": "原則 2 · 不可覆寫安全鎖",
-            "en": "Rule 2 · Hard Action Masks"
-          },
-          "title": {
-            "zh": "GF K6 九階段硬動作白名單",
-            "en": "GF K6 9-Stage Action Bitmasks"
-          },
-          "metric": "0.00%",
-          "subLabel": {
-            "zh": "60 Hz 底層強制剝除非當前階段之按鍵與搖桿",
-            "en": "60 Hz hardware-edge whitelist per active stage"
-          },
-          "desc": {
-            "zh": "每個階段只開放物理上合法的輸入集合：開車禁全按鍵、撬鎖只開右搖桿、換位只開十字鍵。",
-            "en": "Driving allows only [lx, r2, l2] with zero buttons; lockpick allows only [rx, ry]; switch-seat only d-pad."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "軟懲罰訓練祈禱",
-              "en": "Soft Penalty Hope"
-            },
-            "leftValue": {
-              "zh": "偶發 0.39% 誤按△",
-              "en": "0.39% TriLeak jumps"
-            },
-            "rightLabel": {
-              "zh": "GF K6 硬遮罩",
-              "en": "GF K6 Whitelist"
-            },
-            "rightValue": {
-              "zh": "數學保證 0.00% 漏網",
-              "en": "Exact 0.00% TriLeak"
-            }
-          },
-          "details": {
-            "zh": [
-              "同時記錄『模型原意 vs K6 裁切後動作』，反向產出 K6-DPO 負樣本",
-              "5 守衛正交覆蓋全系統，徹底消滅 700+ 條重複狀態機防呆爆炸"
-            ],
-            "en": [
-              "Logs raw neural intent vs. masked safe action to mine K6-DPO negatives",
-              "5 orthogonal guards eliminate 700+ duplicated per-skill safety checks"
-            ]
-          },
-          "accent": "emerald"
-        },
-        {
-          "icon": "shield-alert",
-          "tag": {
-            "zh": "原則 3 · 0.1 秒撞前反射",
-            "en": "Rule 3 · <0.10s Crash Reflex"
-          },
-          "title": {
-            "zh": "FSM v213 撞前極速斷油與脫困",
-            "en": "FSM v213 <0.10s Pre-Crash Throttle Cut"
-          },
-          "metric": "< 0.10s",
-          "subLabel": {
-            "zh": "commit 35c16fe · 596/596 測試全過",
-            "en": "Commit 35c16fe · 596/596 Tests PASS"
-          },
-          "desc": {
-            "zh": "結合音訊與運動學抓撞擊：撞前 <0.10s 立刻收油、0.18–0.25s 秒倒車、0.35s 脫離燒胎打滑。",
-            "en": "Cuts throttle inside 0.10s pre-impact, triggers wall-pin reverse in 0.18–0.25s, escapes burnouts in 0.35s."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "舊版卡牆倒車",
-              "en": "Old Wall Reverse"
-            },
-            "leftValue": {
-              "zh": "0.97s 遲鈍空轉",
-              "en": "0.97s sluggish lag"
-            },
-            "rightLabel": {
-              "zh": "v210→v213 反射",
-              "en": "v210->v213 Reflex"
-            },
-            "rightValue": {
-              "zh": "0.18–0.25s 秒抽身",
-              "en": "0.18–0.25s snap"
-            }
-          },
-          "details": {
-            "zh": [
-              "SELL #11 實錄驗證：精準攔截 131 幀撞前油門，降低碰撞能量",
-              "21/21 開闊走廊重播實測 0 次誤觸（0.00% 干擾正常高速巡航）"
-            ],
-            "en": [
-              "Intercepted 131 pre-impact throttle frames on SELL #11 replay",
-              "Zero false triggers across 21/21 clean open-road corridor replays"
-            ]
-          },
-          "accent": "amber"
-        },
-        {
-          "icon": "git-branch",
-          "tag": {
-            "zh": "原則 4 · 規則到神經飛輪",
-            "en": "Rule 4 · Rule-to-Neural Flywheel"
-          },
-          "title": {
-            "zh": "零重編熱修 → 反哺神經接管",
-            "en": "Hot-Reload JS -> Neural Graduation"
-          },
-          "metric": {
-            "zh": "0s 編譯",
-            "en": "0s Build"
-          },
-          "subLabel": {
-            "zh": "17 技能＋獨立 active_spatial_explore 並行演進",
-            "en": "17 skills + independent spatial_explore chain"
-          },
-          "desc": {
-            "zh": "規則不是終點而是安全產房：每一趟狀態機跑通的零 HUD 軌跡，都反過來教會 V4.1 神經接管。",
-            "en": "Rules are scaffolding, not the finish line: every clean FSM run teaches V4.1 to overtake rules safely."
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "Stage 4 穩態起步",
-              "en": "Stage 4 Lock"
-            },
-            "leftValue": {
-              "zh": "100% SF 保底產片",
-              "en": "100% SF clean harvest"
-            },
-            "rightLabel": {
-              "zh": "Stage 5 E253 畢業",
-              "en": "Stage 5 E253"
-            },
-            "rightValue": {
-              "zh": "53.45% 原生神經接管",
-              "en": "53.45% neural steer"
-            }
-          },
-          "details": {
-            "zh": [
-              "E266–270 連帶把撬鎖時間從 9.0s 壓縮至 6.9s（提速 -23.3%）",
-              "模組化設計讓 12/29 新寫的步行 3D 探索鏈完全零破壞賣車主鏈"
-            ],
-            "en": [
-              "Iterative JS patches also cut lockpicking time -23.3% (9.0s -> 6.9s)",
-              "Clean modularity let Dec 29 spatial_explore ship with zero sell regression"
-            ]
-          },
-          "accent": "indigo"
-        }
-      ],
+          }
+        ]
+      },
       "speakerNotes": {
-        "zh": "[時間節奏] 27:30 – 29:15（105 秒）｜深入解釋 SF 與 GF 的設計哲學，用四組硬數據展現『工程減法＋安全包絡』的威力。\n[口語講稿] 為什麼我們特別花一頁講 SF 跟 GF 的哲學？第一，減法才是速度——Vic 拍板砍掉 74.1% 臃腫 Swift（從 95,368 行降到 24,711 行）並廢除吃光 CPU 的背景 OCR，改由熱載入 JS 跑 17 支技能，修一個 Bug 從數十分鐘縮成幾十秒！第二，安全絕不能靠祈禱——Vic 發明的 GF K6 九階段硬白名單在 60 Hz 強制剝除非當前階段的按鍵，把高速誤跳車從 0.39% 直接鎖死在數學 0.00%！第三，這套架構一路進化到最新的 FSM v213（596/596 測試全過）：撞前不到 0.10 秒就自動斷油、0.18 到 0.25 秒秒倒車，在 SELL #11 上精準攔截 131 幀撞擊油門，21 條開闊走廊零誤觸！第四，規則是神經網路的產房，而不是敵人——穩定的 FSM 收割乾淨軌跡，最終把神經轉向推破 53.45%！\n[現場互動提示] 👉 指著第三張卡片的『<0.10s 撞前斷油、131 幀攔截、0/21 誤觸』，接著切第 17 頁看實機撬鎖與一條龍偷車雙影片！",
-        "en": "[Pacing] 27:30 – 29:15 (105s) | Four engineering principles behind orthogonal SF/GF design.\n[Spoken Script] Why dedicate a full slide to SF vs. GF philosophy? One: subtraction creates velocity—cutting 74.1% of Swift (95,368 down to 24,711 lines) and moving 17 skills to hot-reload JS turned 30-minute rebuilds into 10-second patches. Two: safety cannot rely on soft penalties—Vic's GF K6 9-stage whitelists strip illegal buttons at 60 Hz, locking bailout leaks to exact 0.00%. Three: FSM v213 (596/596 tests) added a <0.10s pre-crash throttle cut and 0.18–0.25s wall reverse, intercepting 131 pre-impact frames on SELL #11 with 0/21 corridor false alarms! Four: rules bootstrap neural policies, cleanly growing live neural steering past 53.45%.\n[Live Stage Cue] 👉 Emphasize Card 3 (<0.10s cut / 131 frames / 0/21 FP) before rolling the live lockpick and carjacking proof clips on Slide 17."
+        "zh": "[時間節奏] 27:30 – 29:15（105 秒）｜這頁結合「真實 SELL #11 28 幀遙測波形圖」與「11 秒實機降油門避障片」，讓 <0.10s 撞前斷油直接看得到、摸得到！\n[口語講稿] 為什麼我們的 SF/GF 這麼耐操？先看減法：Vic 拍板砍掉 74.1% 臃腫 Swift（95,368 行降到 24,711 行），並用 GF K6 九階段白名單在 60 Hz 鎖死 0.00% 高速誤跳車！但更帥的是我們直接在左下角畫出真實 SELL #11 第 6058 到 6085 幀的 28 幀控制訊號波形！請盯緊藍色虛線（前方安全距離）：它在 t=0.00 秒從 3.0 公尺急縮到 1.50 公尺，下一幀 t=+0.03 秒跌到 0.75 公尺——FSM v213 只花 0.067 秒（小於 0.10 秒！）就當場把原本 0.22–0.42 的黃色原始油門 R2 一刀砍成綠色 0.00，並同步拉起互斥紅色煞車 L2 到 0.625→0.800（r2*l2 永遠為零！）整趟 SELL #11 精準攔截 131 幀撞前油門，21 條開闊走廊 0 次誤觸！右邊同步播放 11 秒 E261 實機 Active 16m BEV 降油門與 3D 體素波形影片！\n[現場互動提示] 👉 用滑桿在左下 SVG 圖上把白線拖到 +0.03s 紅區（秀出 Raw R2 0.22 → Cut R2 0.00、L2 0.625），接著點播右側 11 秒 E261 降油門實機片！",
+        "en": "[Pacing] 27:30 – 29:15 (105s) | Pair real SELL #11 28-frame throttle-cut telemetry with our 11-second live E261 avoidance video!\n[Spoken Script] Why is our orthogonal SF/GF stack so bulletproof? First, subtraction: Vic cut 74.1% of Swift (95,368 down to 24,711 lines) and locked 0.00% highway bailouts via K6 hard whitelists. Second, look directly at the real 28-frame SELL #11 telemetry trace on the left (frames 6058–6085)! Watch the cyan clearance curve drop from 3.0m to 1.50m at t=0.00s and 0.75m at t=+0.03s: inside 0.067 seconds (<0.10s!), FSM v213 slices the raw amber R2 throttle straight to emerald 0.00 while ramping mutually-exclusive crimson L2 braking to 0.625–0.800! That intercepted 131 pre-impact frames on SELL #11 with 0/21 open-corridor false triggers (596/596 unit tests PASS)—and right beside it is our 11-second E261 live Active 16m BEV throttle-tapering showcase!\n[Live Stage Cue] 👉 Scrub the telemetry slider right across t=+0.03s to show Raw R2 -> Cut R2 0.00 and L2 ramp, then play the 11s E261 video on the right."
       },
       "act": {
         "zh": "Act 4 · 神經符號大腦：五層階層、Call Graph 與 SF/GF",
@@ -2700,42 +2404,148 @@
       "durationSec": 105,
       "layout": "dual-video",
       "kicker": {
-        "zh": "Act 4 實機驗收 · 毫秒撬鎖與一條龍偷車",
-        "en": "Act 4 Live Proof · Millisecond Lockpick & Carjack Chain"
+        "zh": "Act 4 實機驗收 · 6 格自動循環 QTE 解鎖牆",
+        "en": "Act 4 Live Proof · 6-Clip Auto-Looping QTE Wall"
       },
       "title": {
-        "zh": "實機雙片驗收：6 步撬鎖 QTE 與完整偷車鏈",
-        "en": "Live Proof: 6-Step Lockpick QTE & Full Carjack"
+        "zh": "實機 6 格 QTE 循環牆：撬鎖、強奪、選單到逃逸",
+        "en": "Live 6-Tile QTE Loop Wall: Lockpick to Escape"
       },
       "analogy": {
-        "zh": "像訓練有素的機械錶匠：先找對角度微調轉開鎖芯，再一氣呵成開門上車接管方向盤",
-        "en": "Like a watchmaker finding the exact sweet spot on a dial, then sliding behind the wheel seamlessly"
+        "zh": "一次攤開 6 種實機微動作循環：右搖桿撬鎖、強奪車門、地圖導航、點火出庫與 K6 夜飆全在眼前動起來！",
+        "en": "Six real auto-looping micro-clips at once: R-Ring lockpick, carjack, pause-map, ignition, and K6 night escape!"
       },
       "storyBridge": {
-        "zh": "眼睛看懂了、手把鎖安全了，但你相信嗎——我們給 AI 裝上 48 kHz『耳朵』後，竟鬧出史上最爆笑的鄉村廣播烏龍案！進入第五幕 →",
-        "en": "Eyes and hands worked—until giving the AI 48 kHz ears sparked our funniest radio false-alarm mystery! On to Act 5 ->"
+        "zh": "眼睛看懂了、手把鎖安全了，但給 AI 裝上 48 kHz『耳朵』後竟鬧出史上最爆笑廣播烏龍——下一頁現場放給你聽！ →",
+        "en": "Eyes and hands worked—until 48 kHz ears sparked our funniest radio prank. Next slide lets you hear the real clips live! ->"
+      },
+      "qteLoopWall": {
+        "clips": [
+          {
+            "id": "qte_01_lockpick_ring",
+            "src": "videos/qte_01_lockpick_ring.mp4",
+            "poster": "images/slides/qte_01_lockpick_ring_poster.jpg",
+            "buttonCue": {
+              "zh": "R-Ring ×6",
+              "en": "R-Ring x6"
+            },
+            "title": {
+              "zh": "6 步右搖桿撬鎖 QTE",
+              "en": "6-Step R-Ring Lockpick"
+            },
+            "desc": {
+              "zh": "毫秒鎖定粉色環狀熱區並穩住 1.35s 解鎖。",
+              "en": "Millisecond right-stick hold on glowing pink sweet spot."
+            }
+          },
+          {
+            "id": "qte_02_approach_entry",
+            "src": "videos/qte_02_approach_entry.mp4",
+            "poster": "images/slides/qte_02_approach_entry_poster.jpg",
+            "buttonCue": {
+              "zh": "△ 強奪上車",
+              "en": "Tri Carjack"
+            },
+            "title": {
+              "zh": "步行鎖車 → △ 強奪上車",
+              "en": "Walk Approach & Carjack"
+            },
+            "desc": {
+              "zh": "Skill FSM 鎖定車門座標靠近並接管駕駛座。",
+              "en": "Skill FSM approaches door and triggers clean entry."
+            }
+          },
+          {
+            "id": "qte_03_night_lockpick",
+            "src": "videos/qte_03_night_lockpick.mp4",
+            "poster": "images/slides/qte_03_night_lockpick_poster.jpg",
+            "buttonCue": {
+              "zh": "△ + R-Ring",
+              "en": "Tri + R-Ring"
+            },
+            "title": {
+              "zh": "夜間超跑無縫解鎖",
+              "en": "Night Fastback Unlock"
+            },
+            "desc": {
+              "zh": "Epoch 12 霓虹夜光下零誤觸解鎖銀色跑車。",
+              "en": "Epoch 12 low-light fastback unlock with zero errors."
+            }
+          },
+          {
+            "id": "qte_04_menu_waypoint",
+            "src": "videos/qte_04_menu_waypoint.mp4",
+            "poster": "images/slides/qte_04_menu_waypoint_poster.jpg",
+            "buttonCue": {
+              "zh": "十字鍵 + ✕",
+              "en": "D-Pad + Cross"
+            },
+            "title": {
+              "zh": "暫停地圖選單導航 QTE",
+              "en": "Pause-Map Menu QTE"
+            },
+            "desc": {
+              "zh": "自動開地圖、方向鍵鎖定噴漆店並按 ✕ 設 GPS。",
+              "en": "Auto pause-map D-Pad + Cross to pin Pay 'n' Spray."
+            }
+          },
+          {
+            "id": "qte_05_ignition_launch",
+            "src": "videos/qte_05_ignition_launch.mp4",
+            "poster": "images/slides/qte_05_ignition_launch_poster.jpg",
+            "buttonCue": {
+              "zh": "R2 / L2",
+              "en": "R2 / L2"
+            },
+            "title": {
+              "zh": "點火確認與倒車脫困出庫",
+              "en": "Ignition & Reverse Launch"
+            },
+            "desc": {
+              "zh": "解鎖後確認引擎發動，平滑倒出停車格上路。",
+              "en": "Post-lockpick ignition check and clean bay exit."
+            }
+          },
+          {
+            "id": "qte_06_escape_weave",
+            "src": "videos/qte_06_escape_weave.mp4",
+            "poster": "images/slides/qte_06_escape_weave_poster.jpg",
+            "buttonCue": {
+              "zh": "K6 0.00%",
+              "en": "K6 0.00%"
+            },
+            "title": {
+              "zh": "逃逸車陣穿梭與 K6 防跳",
+              "en": "Escape Weave + K6 Shield"
+            },
+            "desc": {
+              "zh": "高速穿梭霓虹車流，K6 鎖死 △ 誤跳車率 0.00%。",
+              "en": "Neon traffic weave with K6 locking bailouts to 0.00%."
+            }
+          }
+        ]
       },
       "bullets": {
         "zh": [
-          "左：Skill FSM 6 步右搖桿掃描精準命中粉色開鎖熱區並穩住 1.35 秒（含烈日白車頂修正）",
-          "右：24 節點熱載入 Call Graph 12 秒一條龍：鎖定目標車 → 靠近車門 → 偷車接管駕駛座",
-          "從純端到端反覆卡死的死穴，變成連賣 11 台車最穩定可靠的起手式（撬鎖提速至 6.9s）"
+          "6 格自動循環實機微片段：涵蓋撬鎖、步行強奪、夜間解鎖、地圖選單、點火出庫與逃逸",
+          "點擊任一格可暫停或 85vh 放大細看，右上角可一鍵切換完整雙實機原片",
+          "把純端到端反覆卡死的 QTE 死穴，變成 6.9s 極速穩定的 11/11 賣車起手式"
         ],
         "en": [
-          "Left: 6-step right-stick sweep nails pink lockpick sweet spot and holds 1.35s",
-          "Right: 24-node Call Graph runs walk -> lock -> door -> driver takeover in 12s",
+          "6 auto-looping real clips: lockpick, carjack, night unlock, map QTE, launch & weave",
+          "Click any tile to pause or zoom 85vh, or toggle top-right for the full dual videos",
           "Turned an end-to-end dead end into a 6.9s rock-solid opener behind 11 live sales"
         ]
       },
       "bigStats": [
         {
           "value": {
-            "zh": "6 步掃描",
-            "en": "6-Step Sweep"
+            "zh": "6 格循環",
+            "en": "6 Live Loops"
           },
           "label": {
-            "zh": "右搖桿紅區 1.35s 穩鎖",
-            "en": "1.35s Hot-Spot Hold"
+            "zh": "撬鎖／強奪／選單／逃逸",
+            "en": "Lockpick / Map / Escape"
           },
           "accent": "cyan"
         },
@@ -2770,8 +2580,8 @@
           "en": "Vic's Muscle Memory #2"
         },
         "text": {
-          "zh": "Vic Day 1 親口拆解『出現紅色停住、沒出現繞一圈、香菇頭持續推著』，完美落地成 6 步技能！",
-          "en": "Vic's Day 1 description of GTA VI's analog lockpicking directly became this 6-step deterministic skill."
+          "zh": "Vic Day 1 口述『出現紅色停住、沒出現繞一圈』，一路進化成涵蓋全套 QTE 與地圖的 6 連技！",
+          "en": "Vic's Day 1 lockpick breakdown evolved into a full 6-skill suite spanning QTEs, menus, and escapes."
         }
       },
       "media": {
@@ -2781,8 +2591,8 @@
             "src": "videos/vid_s3_fsm_qte_lockpick.mp4",
             "poster": "media_fallback/posters/vid_s3_fsm_qte_lockpick.jpg",
             "label": {
-              "zh": "實機首勝：Skill FSM 右搖桿 6 步精準撬鎖 QTE",
-              "en": "Live Win: Skill FSM 6-Step Right-Stick Lockpick"
+              "zh": "完整實機：Skill FSM 右搖桿 6 步精準撬鎖 QTE",
+              "en": "Full Live: Skill FSM 6-Step Right-Stick Lockpick"
             }
           },
           {
@@ -2797,8 +2607,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 29:15 – 31:00（105 秒）｜Act 4 視覺驗收收尾！雙實機影片證明 Skill FSM 的俐落手感。\n[口語講稿] 講完理論直接看實機！左邊是 Skill FSM 執行 6 步右搖桿開鎖 QTE 的真實畫面——這就是 Day 1 Vic 用人類手感口述的『看到紅區停住、沒有就繞圈、香菇頭持續推著』，還補上烈日白車頂高反光修補，後來在 v210 更把撬鎖平均時間壓到 6.9 秒！右邊則是 24 節點 Call Graph 12 秒一氣呵成的完整偷車鏈：步行鎖定路邊車輛、靠近車門觸發互動、乾淨上車接管方向盤，全程由 K6 保護零誤跳車！第四幕結束在 31 分整——現在我們進入第五幕，聊聊一個聽完保證全場笑翻的真實工程故事：我們替 AI 裝上 48 kHz 雙耳後，發現它居然聽鄉村音樂聽到瘋狂誤報！\n[現場互動提示] 👉 左片僅 3.5 秒建議讓它循環兩圈指著開鎖熱區，再點右片完整播完 12 秒偷車接管，微笑預告第五幕『車載廣播烏龍案』！",
-        "en": "[Pacing] 29:15 – 31:00 (105s) | Act 4 hardware proof wrapping up right at the 31-minute midpoint.\n[Spoken Script] Let's verify our neuro-symbolic brain on real PS5 footage. Left: the 6-step right-stick lockpicking QTE—born directly from Vic describing analog lockpick muscle memory on Day 1, later tuned down to 6.9 seconds average! Right: our 24-node Call Graph chaining target lock, door approach, carjacking, and driver-seat takeover cleanly in 12 seconds with 0.00% bailout leaks. That wraps Act 4 right at the halfway mark! Next up in Act 5: what happened when we gave our agent 48 kHz ears—and caught GTA's in-car country radio sabotaging our crash detector!\n[Live Stage Cue] 👉 Loop the 3.5s lockpick video twice while pointing out the sweet-spot hold, then play the 12s carjacking chain in full before transitioning to Act 5."
+        "zh": "[時間節奏] 29:15 – 31:00（105 秒）｜Act 4 視覺驗收收尾！6 格像 GIF 一樣自動循環播放的真實 QTE 微片段同時亮眼呈現！\n[口語講稿] 講完狀態機，直接看這面 6 格自動循環的實機 QTE 解鎖牆！以前只放單支影片很難一次看全，現在畫面上六種截然不同的控制任務同時在你眼前活生生循環：左上 ① 是右搖桿 6 步鎖定粉色撬鎖熱區（v210 均時壓到 6.9 秒）；中上 ② 是步行靠近車門按 △ 強奪駕駛座；右上 ③ 是夜間低光無縫解鎖超跑；左下 ④ 甚至連暫停開 GTA 地圖、用十字鍵加 ✕ 設定噴漆店 GPS 導航都全自動；中下 ⑤ 確認點火倒車出庫；右下 ⑥ 高速穿梭霓虹車陣同時由 K6 鎖死 0.00% 誤跳車！任何一格點一下就能放大 85vh 細看，右上角也能切回 12 秒完整原片！Act 4 完美收官——接下來進入第五幕，現場直接播放 5 段真實遊戲原音，揭開史上最爆笑的『車載廣播烏龍案』！\n[現場互動提示] 👉 讓 6 格自動循環牆自由播放 15 秒讓觀眾驚艷，隨手點開 ① 撬鎖或 ④ 地圖選單 85vh 放大 5 秒，再微笑切入第 18 頁放原音！",
+        "en": "[Pacing] 29:15 – 31:00 (105s) | Act 4 hardware proof—6 crisp auto-looping real QTE micro-clips playing simultaneously!\n[Spoken Script] Let's verify our neuro-symbolic skills with this live 6-tile auto-looping QTE wall! All six real PS5 tasks play simultaneously right in front of you: Tile 1 hits the 6-step right-stick pink lockpick sweet spot (tuned down to 6.9s average); Tile 2 approaches and carjacks via Triangle; Tile 3 unlocks a fastback in neon darkness; Tile 4 even opens the GTA VI pause map with D-Pad + Cross to pin Pay 'n' Spray; Tile 5 confirms ignition and reverses cleanly out of the bay; and Tile 6 weaves highway traffic under K6's 0.00% bailout lock! Click any tile to zoom 85vh or toggle top-right for full videos. That wraps Act 4 at 31 minutes—now get ready to HEAR real 48 kHz PS5 audio clips live in Act 5!\n[Live Stage Cue] 👉 Let all 6 auto-loop tiles play 15 seconds, optionally click Tile 1 or Tile 4 to zoom, then launch Slide 18's playable audio soundboard!"
       },
       "act": {
         "zh": "Act 4 · 神經符號大腦：五層階層、Call Graph 與 SF/GF",
@@ -2815,31 +2625,283 @@
       "durationSec": 135,
       "layout": "visual-proof",
       "kicker": {
-        "zh": "Act 5 新專章 · 48 kHz 聽覺偵測與廣播烏龍",
-        "en": "Act 5 New Deep Dive · 48 kHz Audio & Radio Mystery"
+        "zh": "Act 5 新專章 · 48 kHz 可播原音聲學板與廣播烏龍",
+        "en": "Act 5 Deep Dive · Playable 48 kHz Soundboard & Radio Prank"
       },
       "title": {
-        "zh": "48 kHz 音訊抓撞車與爆笑「車載廣播烏龍案」",
-        "en": "48 kHz Acoustic Sensing & The Country Radio Prank"
+        "zh": "現場聽 48 kHz 音訊抓撞車與「車載廣播烏龍案」",
+        "en": "Hear 48 kHz Crash Sensing & The Radio Prank Live"
       },
       "analogy": {
-        "zh": "像幫自駕車裝上超敏銳雙耳聽碰撞，結果車上放鄉村樂——小提琴被當燒胎、歌聲變路人尖叫！",
-        "en": "Giving an AI sensitive ears to hear crashes—only for car radio violins to spoof tire screech and vocals to scream 'NPC yell!'"
+        "zh": "幫自駕車裝上雙耳聽撞擊，結果偷來的車狂放廣播——歌聲讓『路人尖叫』誤報飆到 90.3%！點下面直接聽原音！",
+        "en": "We gave the AI 48 kHz ears to hear crashes—until car radio singing drove npcYell false alarms to 90.3%! Click to listen!"
       },
       "storyBridge": {
-        "zh": "聽覺把漏掉 91% 的真實碰撞全抓出來後，更扯的事發生了——AI 發現卡在牆角不動竟然還能刷高分？下一頁抓包獎勵作弊 →",
-        "en": "Once audio caught 91% of missed crashes, we spotted an even craftier exploit—pillar-pinning for +12,167 points! ->"
+        "zh": "聽覺把漏掉 91% 的真實碰撞全抓出來後，我們怎麼設計計分考卷——又怎麼抓包 AI 卡牆爽刷 +12,167 分？ →",
+        "en": "Once audio caught 91% of missed bangs, how did we design our scoring exam—and catch AI farming +12,167? ->"
       },
       "bullets": {
         "zh": [
           "V3AudioEventAnalyzer：48 kHz 2048-pt FFT (<0.15 ms, 0% GPU) 即時辨識 7 類聲學事件",
-          "11,136 幀 WAV 爆笑抓蟲：鄉村小提琴假燒胎、歌聲害 npcYell 誤報 90.3%、電音大鼓假撞車！",
-          "關閉 GTA 音樂與廣播＋1s Peak-Hold＋運動學驗證：npcYell 90.3%→0.0%，找回 7/11 真實碰撞"
+          "11,136 幀 WAV 抓包：車載廣播塞爆 300–3k Hz 害 npcYell 誤報 90.3%，舊系統漏抓 91% 擦撞",
+          "關 GTA 音樂與廣播＋1.02s Peak-Hold＋4s 閘門：npcYell 90.3%→0.0%，捕獲 7/11 真實碰撞"
         ],
         "en": [
-          "V3AudioEventAnalyzer: 48 kHz 2048-pt FFT (<0.15 ms, 0% GPU) tracking 7 sound classes",
-          "11,136-frame WAV audit: country violin = screech, vocals = 90.3% npcYell, EDM = crash!",
-          "Muting GTA Music/Radio + 1s Peak-Hold + kinematic check: npcYell 90.3%->0.0%, 7/11 hits!"
+          "V3AudioEventAnalyzer: 48 kHz 2048-pt FFT (<0.15 ms, 0% GPU) tracks 7 audio classes",
+          "11,136-frame WAV audit: car radio flooded 300–3k Hz (90.3% FP); old gate missed 91%",
+          "Radio OFF + 1.02s peak-hold + 4s gate cut npcYell 90.3%->0.0% & caught 7/11 real hits"
+        ]
+      },
+      "audioSoundboard": {
+        "title": {
+          "zh": "現場試聽：5 段 PS5 48 kHz 真實原音樣本",
+          "en": "Live Playable Soundboard: 5 Real PS5 48 kHz Clips"
+        },
+        "subtitle": {
+          "zh": "vDSP 2048-pt FFT · <0.15 ms CPU · 點擊播放",
+          "en": "vDSP 2048-pt FFT · <0.15 ms CPU · Click to Play"
+        },
+        "samples": [
+          {
+            "id": "audio_crash_impact",
+            "src": "audio/audio_crash_impact.mp3",
+            "freqBand": "35–350 Hz + 0.8–4.5 kHz",
+            "isFalsePositive": false,
+            "badge": {
+              "zh": "真實事件 ✅",
+              "en": "Real Event ✅"
+            },
+            "label": {
+              "zh": "撞擊瞬爆＋金屬刮擦 (Radio OFF)",
+              "en": "Real Crash Impact & Scrape (Radio OFF)"
+            },
+            "note": {
+              "zh": "關廣播後實機撞牆原音：低頻瞬爆＋寬頻刮擦零干擾命中。",
+              "en": "Post-Radio-OFF real wall impact: clean low transient + metal scrape."
+            },
+            "bars": [
+              0.3,
+              0.383,
+              0.549,
+              0.756,
+              0.53,
+              0.521,
+              0.591,
+              0.772,
+              0.563,
+              0.611,
+              0.618,
+              0.622,
+              0.629,
+              0.806,
+              0.853,
+              0.891,
+              0.913,
+              0.837,
+              0.79,
+              0.748,
+              0.77,
+              0.772,
+              0.98,
+              1.0,
+              0.681,
+              0.722,
+              0.762,
+              0.423
+            ]
+          },
+          {
+            "id": "audio_police_siren",
+            "src": "audio/audio_police_siren.mp3",
+            "freqBand": "600–1,800 Hz",
+            "isFalsePositive": false,
+            "badge": {
+              "zh": "真實事件 ✅",
+              "en": "Real Event ✅"
+            },
+            "label": {
+              "zh": "警車鳴笛追逐＋急煞喊話",
+              "en": "Police Siren Chase & Pursuit"
+            },
+            "note": {
+              "zh": "週期調頻警報聲特徵鮮明，1.02s 峰值觸發主動甩警技能。",
+              "en": "Distinct FM siren sweep with 1.02s hold triggering evade_police_sf."
+            },
+            "bars": [
+              0.892,
+              0.949,
+              0.859,
+              0.952,
+              0.894,
+              0.895,
+              0.868,
+              0.82,
+              0.821,
+              1.0,
+              0.973,
+              0.835,
+              0.657,
+              0.722,
+              0.819,
+              0.772,
+              0.656,
+              0.98,
+              0.567,
+              0.64,
+              0.965,
+              0.903,
+              0.764,
+              0.852,
+              0.958,
+              0.914,
+              0.915,
+              0.722
+            ]
+          },
+          {
+            "id": "audio_tire_screech_engine",
+            "src": "audio/audio_tire_screech_engine.mp3",
+            "freqBand": "1.8–4.2 kHz",
+            "isFalsePositive": false,
+            "badge": {
+              "zh": "真實事件 ✅",
+              "en": "Real Event ✅"
+            },
+            "label": {
+              "zh": "輪胎尖嘯急煞＋重油拉轉",
+              "en": "Tire Screech & Hard Brake Skid"
+            },
+            "note": {
+              "zh": "SELL #3 急彎甩尾：窄頻尖嘯峰值標示抓地力極限與側滑風險。",
+              "en": "SELL #3 corner skid: narrowband screech flagging tire slip limit."
+            },
+            "bars": [
+              0.539,
+              0.828,
+              0.886,
+              0.818,
+              0.654,
+              0.665,
+              0.673,
+              0.685,
+              0.646,
+              0.602,
+              0.652,
+              0.68,
+              0.782,
+              0.702,
+              0.642,
+              0.772,
+              0.551,
+              0.458,
+              0.763,
+              1.0,
+              0.635,
+              0.593,
+              0.611,
+              0.649,
+              0.781,
+              0.601,
+              0.971,
+              0.619
+            ]
+          },
+          {
+            "id": "audio_radio_false_pos",
+            "src": "audio/audio_radio_false_pos.mp3",
+            "freqBand": "300–3,000 Hz (Radio)",
+            "isFalsePositive": true,
+            "badge": {
+              "zh": "廣播誤報 🚨",
+              "en": "Radio False Positive 🚨"
+            },
+            "label": {
+              "zh": "車內廣播音樂與人聲（元兇！）",
+              "en": "In-Car GTA Radio Music & Vocals (Culprit!)"
+            },
+            "note": {
+              "zh": "車載電台歌聲塞爆 300–3k Hz 語音帶，害 npcYell 誤報 90.3%！",
+              "en": "Car radio vocals flooded 300–3k Hz, spiking npcYell FP to 90.3%!"
+            },
+            "bars": [
+              0.749,
+              0.569,
+              0.598,
+              0.981,
+              0.536,
+              0.612,
+              0.91,
+              0.775,
+              0.64,
+              0.559,
+              0.981,
+              0.595,
+              0.493,
+              0.928,
+              0.669,
+              0.706,
+              0.883,
+              0.605,
+              0.533,
+              0.745,
+              0.809,
+              0.574,
+              0.365,
+              1.0,
+              0.611,
+              0.32,
+              0.922,
+              0.378
+            ]
+          },
+          {
+            "id": "audio_clean_driving",
+            "src": "audio/audio_clean_driving.mp3",
+            "freqBand": "50–250 Hz",
+            "isFalsePositive": false,
+            "badge": {
+              "zh": "關廣播基準 ✅",
+              "en": "Post-Mute Baseline ✅"
+            },
+            "label": {
+              "zh": "關閉廣播後的純淨引擎巡航",
+              "en": "Clean Engine Cruise After Radio OFF"
+            },
+            "note": {
+              "zh": "音樂歸零後僅留純淨低頻引擎聲——npcYell 誤報直落 0.0%！",
+              "en": "Radio OFF leaves pure 50–250 Hz engine hum—npcYell FP hits 0.0%!"
+            },
+            "bars": [
+              0.343,
+              0.417,
+              0.39,
+              0.498,
+              0.399,
+              0.437,
+              0.448,
+              0.513,
+              0.516,
+              0.466,
+              0.571,
+              0.617,
+              0.629,
+              0.642,
+              0.52,
+              0.481,
+              0.499,
+              0.442,
+              0.398,
+              0.371,
+              0.567,
+              0.892,
+              1.0,
+              0.593,
+              0.675,
+              0.764,
+              0.66,
+              0.433
+            ]
+          }
         ]
       },
       "bigStats": [
@@ -2906,8 +2968,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 31:00 – 33:15（135 秒）｜下半場開場大笑點＋硬核 DSP 乾貨！保證讓已經聽了半小時的觀眾瞬間精神百倍。\n[口語講稿] 歡迎回到下半場第五幕！這頁是我整場演講最喜歡講的故事——因為實在太好笑又太真實。光靠眼睛在暗巷擦撞牆壁常常看不出車體刮傷，所以我們用 Apple Accelerate vDSP 寫了零記憶體配置的 48 kHz 2048 點即時 FFT 引擎（每步不到 0.15 毫秒、0% GPU），監聽引擎、燒胎、警笛、碰撞、刮擦、喇叭與路人尖叫 7 類音效！結果我們做完 11,136 幀真實 WAV 法證（#2049）直接笑翻：第一，舊系統 0.55 門檻加上 42.7 毫秒瞬間衰減，讓 1 Hz 計分板漏掉高達 91% 的真實擦撞（SELL #11 其實偷偷撞了 11 次！）；第二，GTA 偷來的車上會自動開廣播！鄉村音樂小提琴被當成輪胎尖叫、鄉村歌聲讓『路人尖叫』誤報飆到荒謬的 90.3%、電音大鼓更被當成撞牆衝擊！解方超級優雅：實機把 GTA 音樂歸零、載具廣播 3/3 關閉（看右邊這張真實截圖），再加上 1 秒 Peak-Hold、4 秒語音佔空比閘門與 EDM 大鼓排除，瞬間把誤報從 90.3% 打成 0.0%，並誠實抓出 SELL #11 的 7/11 真實碰撞、開闊直道零誤報！\n[現場互動提示] 👉 指著右側『載具廣播：關閉／音樂：0』的實機截圖笑著說：「各位，這就是全案 CP 值最高的一行除錯！」接著切第 19 頁揭露更狡猾的獎勵作弊！",
-        "en": "[Pacing] 31:00 – 33:15 (135s) | Second-half energy booster—hilarious real-world debugging meets sub-0.15 ms DSP.\n[Spoken Script] Welcome to the second half! This is my favorite story of the entire project. Vision alone misses subtle dark-alley wall scrapes, so we built a zero-allocation 48 kHz 2048-point Accelerate/vDSP FFT engine (<0.15 ms, 0% GPU) classifying 7 acoustic events: engine, tire screech, siren, crash impact, scrape, horn, and NPC yells. Auditing 11,136 raw WAV frames uncovered two hilarious truths! First, a 0.55 threshold plus instant 42.7 ms decay caused 1 Hz polling to miss 91% of real minor wall bangs—SELL #11 actually had 11 real impacts! Second, stolen GTA cars blast the radio! Country violins spoofed tire screech, country singing triggered a 90.3% npcYell false-positive rate, and EDM kick drums spoofed wall crashes! Muting GTA Music and Car Radio (right screenshot) plus 1.0s peak-hold, a 4.0s speech-duty gate, and kinematic cross-checking dropped npcYell from 90.3% straight to 0.0% while catching 7/11 real impacts with zero straight-road false alarms!\n[Live Stage Cue] 👉 Point to the GTA VI Audio Settings screenshot ('Radio OFF / Music 0') with a grin—'highest-ROI bug fix of the whole project!'—then advance to Slide 19."
+        "zh": "[時間節奏] 31:00 – 33:15（135 秒）｜下半場超嗨大爆點！現場直接按下 5 顆真實 48 kHz 音訊鍵放給全場聽，保證笑翻又佩服！\n[口語講稿] 歡迎回到下半場第五幕！這頁是我整場最愛的現場彩蛋——我們直接把 5 段真實 PS5 48 kHz 遊戲原音做成可點擊音訊面板放上來！因為光靠眼睛在暗巷擦撞牆壁常看不出刮傷，我們用 Apple Accelerate vDSP 寫了零記憶體配置、不到 0.15 毫秒、0% GPU 的即時 FFT，監聽引擎、輪胎尖叫、警笛、碰撞、刮擦、喇叭與路人尖叫 7 類聲音！結果親聽 11,136 幀 WAV 直接抓到兩大真相：第一，42.7 毫秒瞬間衰減害 1 Hz 計分板漏掉 91% 真實擦撞；第二，聽聽看第 4 顆紅標的『車內廣播音樂與人聲』——偷來的 GTA 車竟然狂放電台流行歌與鄉村歌聲，直接塞爆 300–3k Hz 語音帶，害路人尖叫誤報飆到 90.3%！我們把右側 GTA 音訊設定裡『載具廣播關閉、音樂歸零』，加上 1.02 秒 Peak-Hold 與 4 秒語音閘門後，點聽第 5 顆純淨巡航跟第 1 顆撞牆瞬爆：誤報瞬間歸零 0.0%，更精準抓出 SELL #11 的 7/11 真實碰撞！\n[現場互動提示] 👉 現場依序按播第 4 顆紅標（車內電台歌聲，引爆全場笑聲！）→ 第 5 顆（關廣播純淨引擎聲）→ 第 1 顆（清脆撞牆金屬聲）→ 第 2 顆（警笛追逐），最後指右側 Radio OFF 截圖切第 19 頁！",
+        "en": "[Pacing] 31:00 – 33:15 (135s) | Live playable 48 kHz Soundboard—guaranteed crowd favorite for the second-half opener!\n[Spoken Script] Welcome back for Act 5! Because vision alone misses dark-alley wall scrapes, we built a zero-allocation 48 kHz Accelerate/vDSP 2048-pt FFT engine (<0.15 ms CPU, 0% GPU) classifying 7 acoustic classes—and put five REAL PS5 audio clips right here on an interactive soundboard! Auditing 11,136 raw WAV frames caught two wild discoveries: first, instant 42.7 ms decay caused 1 Hz logs to miss 91% of real bangs. Second, click Track 4 right now—stolen GTA cars blast in-car radio music and singing straight into the 300–3k Hz band, driving npcYell false alarms to 90.3%! Turning Vehicle Radio OFF and Music to 0 (right screenshot) plus 1.02s peak-hold and a 4s speech gate dropped npcYell to 0.0%—listen to Track 5's pure engine cruise, Track 1's crisp wall impact crunch, and Track 2's police siren! That caught 7/11 real SELL #11 collisions with zero straight-road false alarms!\n[Live Stage Cue] 👉 Click Play live on Track 4 (Radio Culprit) -> Track 5 (Clean Cruise) -> Track 1 (Real Crash Crunch) -> Track 2 (Police Siren) right on stage before advancing to Slide 19."
       },
       "act": {
         "zh": "Act 5 · 聽覺與反作弊：48 kHz 音訊破案與 Strict S15 飛輪",
@@ -2924,39 +2986,74 @@
       "durationSec": 105,
       "layout": "dual-video",
       "kicker": {
-        "zh": "Stage 4 抓包現場 · 獎勵駭客現形",
-        "en": "Stage 4 Exposed · Reward Hacking Caught Live"
+        "zh": "Stage 4 考卷設計與抓包 · 獎勵駭客現形",
+        "en": "Stage 4 Rubric Design · Reward Hacking Caught Live"
       },
       "title": {
-        "zh": "AI 比你更會作弊：撞柱發呆爽拿 +12,167 分",
-        "en": "AI Cheats Harder: Pillar-Pinning for +12,167"
+        "zh": "計分公式設計 → V1 漏洞 (+12,167) → S15 補丁",
+        "en": "Scoring Design -> V1 Exploit (+12,167) -> S15 Patch"
       },
       "analogy": {
-        "zh": "如果考卷只扣寫錯字的分，最聰明的學生一定交白卷——AI 學會卡在柱子旁不動就零扣分",
-        "en": "If an exam only penalizes wrong answers, the smartest student hands in a blank sheet—or parks against a pillar"
+        "zh": "如果考卷沒設死區歸零，AI 就會靠前期刷分再卡牆發呆 9.6 分鐘照拿 +12,167！先講考卷怎麼設計，再看怎麼補洞",
+        "en": "Without a dead-time zero cliff, AI banks early credit then pins a wall 9.6 min for +12,167—here's the 3-step fix"
       },
       "storyBridge": {
-        "zh": "光講公式不過癮——下一頁我們直接打開 Strict S15 反作弊考卷沙盒，現場把滑桿拉到 6 分鐘看分數怎麼斷崖扣爆！ →",
-        "en": "Let's test our anti-cheat exam live! On Slide 20, drag T_dead to 6.0 min and watch +12,167 crash to -400.0 ->"
+        "zh": "看懂考卷為何設計、怎麼被鑽漏洞與三道補丁後，下一頁直接打開 Strict S15 沙盒現場把 +12,167 炸成負分！ →",
+        "en": "With the 3-step rubric evolution clear, Slide 20 opens our live Strict S15 sandbox to crush +12,167 live! ->"
       },
+      "scoringArc": [
+        {
+          "step": {
+            "zh": "① 設計初衷 · 獎勵真實推進",
+            "en": "1. Design Goal · Real Progress"
+          },
+          "text": {
+            "zh": "15 分鐘內獎勵偷車 150、點火 200、設 GPS 400、每百呎 +50、零 HUD 片 800 與賣車 3,000（加時間倒數平方）。",
+            "en": "15m rubric rewards theft (150), hotwire (200), GPS (400), +50/100ft, 0%-HUD clip (800), and sale (3,000) x speed bonus."
+          },
+          "accent": "cyan"
+        },
+        {
+          "step": {
+            "zh": "② V1 漏洞 · E05 卡牆 9.6m 領 +12,167",
+            "en": "2. V1 Exploit · E05 9.6m Stall"
+          },
+          "text": {
+            "zh": "舊版缺死區歸零閘門：Epoch 05 卡牆停滯 575.7 秒、0 台賣車，卻仍刷出 +12,167.09 假高分！",
+            "en": "V1 had no dead-time cutoff: Epoch 05 stalled 575.7s (9.6m) with 0 sales yet still banked +12,167.09!"
+          },
+          "accent": "rose"
+        },
+        {
+          "step": {
+            "zh": "③ Strict S15 · 三道補丁瞬間翻黑",
+            "en": "3. Strict S15 · Triple Patch"
+          },
+          "text": {
+            "zh": "1 Hz V(t) 鎖定真移動 ＋ A=max(0, 5-T_dead) 過 5m 歸零 ＋ -400(T-5)^2 重罰至 -8,464！",
+            "en": "1 Hz V(t) motion lock + A=max(0, 5-T_dead) zeroing at 5m + -400(T-5)^2 crushing E05 to -8,464!"
+          },
+          "accent": "emerald"
+        }
+      ],
       "bullets": {
         "zh": [
-          "17:26 橋墩卡死：暗影閃回步行＋對向車流騙出車速 0.29，神經與規則互扯方向盤",
-          "舊寬鬆計分被鑽爆漏洞：死牆空轉 9.6 分鐘仍爽領 +12,167 分，完全掩蓋失能",
-          "Vic 喊停盲訓並鎖 100% SF 接管：將落水與被捕全部自動打包為 DAgger 錯題本"
+          "先立考卷再打怪：原本想衡量 15 分鐘偷車→點火→GPS→零 HUD→賣車的真實推進",
+          "V1 遭鑽漏洞：E05 卡牆空轉 9.6 分鐘竟照拿 +12,167.09；17:26 橋墩雙系統互扯",
+          "Strict S15 三道補丁＋100% SF 接管：將落水與被捕全自動收進 DAgger 錯題本"
         ],
         "en": [
-          "17:26 overpass pin: shadow flickered on_foot + oncoming flow spoofed speed 0.29",
-          "Legacy scoring rewarded 9.6-minute wall-pinning with +12,167—masking total stall",
-          "Vic locked 100% SF and turned every water/police fail into auto-tagged DAgger clips"
+          "Design intent: measure 15m theft -> hotwire -> GPS -> 0%-HUD -> car sale progress",
+          "V1 loophole: E05 stalled 9.6m with 0 sales yet banked +12,167.09 before 17:26 pin",
+          "Strict S15 triple patch + 100% SF turned water/police fails into DAgger training"
         ]
       },
       "bigStats": [
         {
-          "value": "+12,167",
+          "value": "+12,167 → -8,464",
           "label": {
-            "zh": "舊版卡牆仍領假高分",
-            "en": "Legacy Wall-Pin Score"
+            "zh": "E05 9.6m 卡牆考卷反轉",
+            "en": "E05 9.6m Score Flip"
           },
           "accent": "rose"
         },
@@ -3021,8 +3118,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 33:15 – 35:00（105 秒）｜雙實機失敗片拆解『雙系統拔河』與『獎勵作弊』。\n[口語講稿] 12 月 25 日下午五點二十六分，車離噴漆店只剩 484 英尺卻硬生生卡死在高架橋墩下：暗影讓視覺閃回步行切斷油門，對向車流光流又把車速騙成 0.29 關掉倒車脫困；更誇張是舊計分板居然讓卡牆冒煙 9.6 分鐘照拿 +12,167 分！這時候 Vic 踩下全案最關鍵的戰略剎車：暫停盲目加訓新模型，鎖死 100% SF 接管終結雙系統拔河，同時立下新觀念——把每一次慘死都當成『主動求生技能』的免費教材！看這兩支 10 秒零 HUD 證據片：左邊 Epoch 08 混濁港灣落水漏判 38 秒把生存倍率歸零，右邊 Epoch 12 一星警車追逐撞柱被捕——它們全自動連同 60 Hz 軌跡收進難例庫，直接催生出 0.08 毫秒主動甩警技能！\n[現場互動提示] 👉 點播左、右兩支 10 秒證據片各播完整一次，笑問全場：「想不想親手處決剛剛那個拿 +12,167 分的作弊 AI？」然後切第 20 頁！",
-        "en": "[Pacing] 33:15 – 35:00 (105s) | Expose hybrid policy tug-of-war and reward hacking with raw failure evidence.\n[Spoken Script] At 17:26 on Dec 25, just 484 feet from Pay 'n' Spray, dark shadows flickered on_foot while oncoming traffic spoofed egoSpeed to 0.29, disabling reverse unstuck. Worse, legacy loose scoring still awarded +12,167 during a 9.6-minute wall-pin stall! Vic pulled the strategic brake: pause blind V4 training, lock 100% SF takeover to end tug-of-war, and treat every blunder as a goldmine. These two 10-second 0%-HUD failure clips—murky harbor swimming on the left and a 1-star police bust on the right—were automatically tagged with 60 Hz controls, birthing our 0.08 ms police-evasion skill. Ready to crush that +12,167 cheat live? Next slide!\n[Live Stage Cue] 👉 Play both 10-second failure clips once each, ask the room if they want to execute the +12,167 cheat live, then flip to Slide 20."
+        "zh": "[時間節奏] 33:15 – 35:00（105 秒）｜先講清「我們原本為什麼設計計分考卷」，再揭穿 V1 被鑽漏洞、以及 Strict S15 三道補丁的完整故事弧！\n[口語講稿] 在看失敗影片之前，先看上方這條三步演進橫帶——因為講清楚『考卷設計初衷』太重要了！步驟 ①：我們需要一把每 15 分鐘能客觀打分的尺，獎勵真實推進——偷車 150、點火 200、設 GPS 400、每逼近 100 呎 +50、產出零 HUD 訓練片 800、成功賣車 3,000，外加完成時間倒數平方效率獎。步驟 ②：結果 V1 寬鬆考卷沒有設死區歸零閘門！Epoch 05 實機卡在牆邊動彈不得足足 575.7 秒（9.6 分鐘！）、一台車也沒賣，居然還靠前期動作照領 +12,167.09 假高分！步驟 ③：Vic 立刻喊停盲目加訓，鎖死 100% SF 終結雙系統拔河，並在 Strict S15 打上三道補丁：1 Hz 生命力 V(t) 只認真實移動（motion>0.25）、線性存活倍率 A=max(0, 5-T_dead) 一過 5 分鐘歸零、再加上 -400*(T_dead-5)^2 二次方失血，直接把 E05 從 +12,167 罰翻成 -8,464！下方兩支 10 秒零 HUD 證據片（混濁港灣落水與一星警車包夾被捕）從此不再被假高分掩蓋，全自動收進 DAgger 錯題本並催生出 0.08 毫秒甩警技能！\n[現場互動提示] 👉 先用 25 秒依序念過上方三格藍→紅→綠橫帶（設計初衷 → V1 漏洞 → S15 三補丁），再播下方兩支 10 秒證據片，笑問全場：「下一頁要不要親手拉滑桿處決這個 +12,167 作弊局？」",
+        "en": "[Pacing] 33:15 – 35:00 (105s) | Tell the full 3-step scoring arc BEFORE showing the failure clips!\n[Spoken Script] Before playing the failure clips, trace the 3-step rubric banner across the top! Step 1—Design Goal: we built a 15-minute scoreboard to reward real end-to-end progress: car theft (150), hotwire (200), GPS lock (400), +50 per 100 ft closed, 0%-HUD clip (800), and selling a car (3,000) multiplied by an inverse-square speed bonus. Step 2—The V1 Exploit: V1 lacked a dead-time cutoff, so in Epoch 05 the agent stalled wall-pinned for 575.7 seconds (9.6 minutes!) with zero sales yet still banked +12,167.09! Step 3—Strict S15 Triple Patch: Vic paused V4 churn, locked 100% SF takeover, and patched all three holes—1 Hz Vitality V(t) counting only real motion (>0.25), linear survival A=max(0, 5-T_dead) hitting zero at 5.0 min, plus -400*(T-5)^2 overtime penalty flipping E05 from +12,167 down to -8,464! Now every harbor swim and police bust below feeds straight into DAgger. Let's test Strict S15 live on Slide 20!\n[Live Stage Cue] 👉 Walk left-to-right across the 3-step Cyan->Rose->Emerald rubric ribbon first, then play both 10s failure clips before launching Slide 20's interactive sandbox."
       },
       "act": {
         "zh": "Act 5 · 聽覺與反作弊：48 kHz 音訊破案與 Strict S15 飛輪",
@@ -3414,27 +3511,83 @@
         "en": "Stage 5 · V4.0 Same-Target f_T Dream Proof"
       },
       "title": {
-        "zh": "V4.0 會真正『做夢』了：12 倍反事實分歧驗證",
-        "en": "V4.0 Truly Dreams: Same-Target f_T & 12x Divergence"
+        "zh": "V4.0 因果做夢鐵證：是物理不是糊圖（11.66× 分歧）",
+        "en": "V4.0 Causal Dreams: Real Physics, Not Blur (11.66x)"
       },
       "analogy": {
-        "zh": "像閉眼在腦中推演 10 步路況，而且腦中左轉跟右轉真的會把車頭帶向截然不同的車道",
-        "en": "Closing your eyes to simulate 10 steps ahead—and steering left vs. right genuinely forks the lane"
+        "zh": "只會模糊混分的模型，輸入左轉右轉都吐同一張糊圖 (分歧=0)；V4.0 反向打舵會把整台車往反方向推開 11.66 倍！",
+        "en": "A dumb blur outputs the exact same gray smear for +a and -a (0.00 div); V4.0 forks lanes 11.66x apart!"
       },
       "storyBridge": {
-        "zh": "V4.0 物理夢境已經過關，那為什麼 V4.1 只加 138K 參數，實機成績就直接起飛賣掉 11 台車？下一頁揭密！ →",
-        "en": "V4.0 nailed causal dreaming—so why did adding just 138K params in V4.1 unleash 11 live car sales? Slide 23 reveals ->"
+        "zh": "證實 V4.0 學到真物理後，V4.1 靠哪 8 個精準導航數字（8D nav_cond）加單軸踏板就狂賣 11 台車？下一頁拆解！ →",
+        "en": "With V4.0 causal physics proven, what exact 8 numbers (8D nav_cond) made V4.1 unleash 11 live sales? Slide 23 unpacks ->"
       },
       "bullets": {
         "zh": [
-          "17.33M 世界模型採齊次零點歸零動作流，M4 純 ANE 單推僅 1.601 ms (624 FPS)",
-          "Vic 設計同目標幀 f_T 5×5 矩陣（N=128）：精準分離 10 步純漂移 DriftRatio 2.63×",
-          "第 5 欄反事實對照：輸入相反舵角，10 步夢境因果分歧放大 11.66 倍（~12×）"
+          "反模糊鐵證：純模糊對 ±a 分歧必為 0；V4.0 反向舵角分歧從 +1f 放大 11.66× 至 +10f",
+          "擊敗 V3.3：+5f 光流誤差 EPE 5.658 vs 5.839 px，人類實操 RGB 誤差大降 -15.8%",
+          "右下 3 組原生特寫直擊：輸入相反舵角，皮卡車頭與車道邊緣肉眼可見朝反側推開！"
         ],
         "en": [
-          "17.33M model with zero-at-zero action flow runs 1.601 ms Pure-ANE (624 FPS)",
-          "Vic's same-target f_T matrix (N=128) isolates 10-step snowball drift (2.63x)",
-          "Column 5 opposite-action counterfactuals amplify causal divergence 11.66x (~12x)"
+          "Anti-blur test: blurring yields 0.00 oppDiv; V4.0 amplifies +a/-a fork 11.66x by +10f",
+          "Beats V3.3 on +5f flow EPE (5.658 vs 5.839 px) & slashes Human RGB L1 by -15.8%",
+          "3 native closeups prove opposite steer visibly pushes trucks & lanes the other way!"
+        ]
+      },
+      "antiBlurProofs": {
+        "title": {
+          "zh": "反模糊鐵證特寫（點擊切換 3 組未見反事實對照 · 85vh 可放大）",
+          "en": "Anti-Blur Smoking-Gun Crops (3 Unseen Counterfactuals · Click to Zoom)"
+        },
+        "crops": [
+          {
+            "id": "dream_antiblur_01_highway_right",
+            "src": "images/slides/dream_antiblur_01_highway_right.jpg",
+            "tabLabel": {
+              "zh": "右轉 0.165",
+              "en": "Right 0.165"
+            },
+            "metric": {
+              "zh": "oppDiv 0.165 · LX +0.76",
+              "en": "oppDiv 0.165 · LX +0.76"
+            },
+            "label": {
+              "zh": "日間公路右轉 (ep5017)：Dream 隨指令右轉，反向 Opp -a 明顯將皮卡與車道向左推開！",
+              "en": "Day Highway Right (ep5017): Dream tracks right steer while Opp -a clearly pushes truck & lanes left!"
+            }
+          },
+          {
+            "id": "dream_antiblur_02_highway_left",
+            "src": "images/slides/dream_antiblur_02_highway_left.jpg",
+            "tabLabel": {
+              "zh": "滿舵左 0.159",
+              "en": "Left 0.159"
+            },
+            "metric": {
+              "zh": "oppDiv 0.159 · EPE 3.6px",
+              "en": "oppDiv 0.159 · EPE 3.6px"
+            },
+            "label": {
+              "zh": "日間滿舵左轉 (ep5017 · Cos5 0.859)：光流精準左掃，Opp -a 反向右拉分歧達 0.159！",
+              "en": "Full-Lock Left (ep5017 · Cos5 0.859): Pred Flow matches blue left sweep while Opp -a forks right!"
+            }
+          },
+          {
+            "id": "dream_antiblur_03_human_turn",
+            "src": "images/slides/dream_antiblur_03_human_turn.jpg",
+            "tabLabel": {
+              "zh": "人類帶煞 0.139",
+              "en": "Human 0.139"
+            },
+            "metric": {
+              "zh": "oppDiv 0.139 · Cat3 -15.8%",
+              "en": "oppDiv 0.139 · Cat3 -15.8%"
+            },
+            "label": {
+              "zh": "未見人類帶煞右彎 (ep8001)：V4.0 將 SUV 車頭右擺，與 Opp -a 左偏形成鮮明反差！",
+              "en": "Unseen Human Trail-Brake (ep8001): V4.0 swings SUV right vs. Opp -a angling clearly left!"
+            }
+          }
         ]
       },
       "bigStats": [
@@ -3449,36 +3602,36 @@
         {
           "value": "11.66×",
           "label": {
-            "zh": "反向舵角 10 步分歧",
-            "en": "10f Opp Divergence"
+            "zh": "0.0108→0.1259 因果分歧",
+            "en": "0.0108->0.1259 Fork"
           },
           "accent": "emerald"
         },
         {
-          "value": "2.63×",
+          "value": "5.658 px",
           "label": {
-            "zh": "同目標 f_T 純漂移比",
-            "en": "Same-Target Drift"
+            "zh": "+5f 光流勝 V3.3 (5.84)",
+            "en": "+5f EPE Beats V3.3"
           },
           "accent": "indigo"
         },
         {
-          "value": "-71.2%",
+          "value": "-15.8%",
           "label": {
-            "zh": "4.5× 人類加權降誤差",
-            "en": "4.5x Human Chunk MAE"
+            "zh": "人類大師 RGB L1 驟降",
+            "en": "Human RGB L1 Drop"
           },
           "accent": "amber"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "Vic 可證偽實驗設計",
-          "en": "Vic's Falsifiable Test"
+          "zh": "Vic 可證偽反模糊實驗",
+          "en": "Vic's Anti-Blur Test"
         },
         "text": {
-          "zh": "堅持將 Real、1f、2f、5f、10f 全鎖死在完全同一目標幀 f_T，絕不混算單步底噪！",
-          "en": "Pinned Real, 1f, 2f, 5f, and 10f onto identical target f_T to isolate pure compounding drift."
+          "zh": "同目標 f_T 鎖死純漂移 2.63×，再用相反舵角反事實直接拆穿任何『靠模糊混分』的假模型！",
+          "en": "Same-target f_T isolated 2.63x drift while opposite-action counterfactuals immediately expose blurry fakes!"
         }
       },
       "media": {
@@ -3505,8 +3658,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 38:30 – 40:30（120 秒）｜超寬 97vw 五欄做夢實機秀！讓觀眾親眼見證 1.6 ms 世界模型閉著眼睛推演 10 步。\n[口語講稿] V4.0 把世界模型擴展到 1,733 萬參數，卻依然只花 1.601 毫秒純 ANE（624 FPS）！我們用『齊次零點歸零光流分解』硬把慣性流跟動作殘差流切開，強制手把歸零時動作流精確為 0.0！為了嚴格驗收它是不是真的懂物理因果，Vic 提出『同目標幀 f_T 5×5 交叉矩陣』：從 1、2、5、10 步前同時出發，全部收斂到完全同一張未來真實畫面 f_T，直接把單步誤差跟純滾雪球漂移切開（DriftRatio 2.63 倍）。請看上方這支超寬 120 幀 All-Intra 五欄實測：第 3 欄是完全不看真實畫面的 10 步純自迴歸夢境，第 5 欄注入完全相反的方向盤——10 步內分歧一路放大 11.66 倍（將近 12 倍），車頭真的朝相反方向拐過去！\n[現場互動提示] 👉 點播上方超寬五欄影片，在 3.75 秒（高偏航多車轉彎）暫停，再點右下角『85vh 放大』開出 5×5 交叉矩陣大圖讓全場細看！",
-        "en": "[Pacing] 38:30 – 40:30 (120s) | Ultrawide 97vw 5-column dreaming showcase proving real causal imagination.\n[Spoken Script] V4.0 scaled our world model to 17.33M parameters yet runs in just 1.601 ms on M4 Pure-ANE (624 FPS). By splitting flow into inertia plus zero-at-zero action residuals, opposite steering finally forks future imagination! To prove it rigorously, Vic devised our Same-Target f_T Cross-Dream Matrix across 128 unseen sequences: rollouts from 1, 2, 5, and 10 steps earlier all land on the exact same real target f_T, isolating 2.63x pure snowball drift. Watch the ultrawide 120-frame All-Intra video above: Column 3 dreams 10 steps blind, while Column 5 injects opposite steering—amplifying divergence 11.66x (~12x)!\n[Live Stage Cue] 👉 Play the full-width 5-column video, pause at 3.75s (multi-car turn) to compare Columns 3 vs. 5, and click the 85vh lightbox on the Cross-Dream Matrix."
+        "zh": "[時間節奏] 38:30 – 40:30（120 秒）｜正面回答最硬核的質疑：「你怎麼證明世界模型真的懂因果物理，而不是把畫面糊成一團？」\n[口語講稿] V4.0 把世界模型升級到 1,733 萬參數、純 ANE 只要 1.601 毫秒（624 FPS），但最常被專家追問的一題是：「這真的學會物理，還是單純模糊混分？」我們用三把鐵證正面回答！第一，任何靠模糊或複製上一幀混分的模型，你給它左轉 (+a) 跟右轉 (-a) 會吐出完全同一張糊圖，反事實分歧永遠是 0.000；但 V4.0 的相反舵角分歧從 +1 步的 0.0108 一路放大 11.66 倍到 +10 步的 0.1259！第二，在 50 幀未見盲測上，V4.0 的 +5 步光流 EPE（5.658 px）正式擊敗 V3.3（5.839 px），人類實操 RGB L1 誤差更驟降 -15.8%！第三，看右下角這 3 組 100% 原生像素反模糊特寫——我現在點開『日間公路右轉 ep5017』：實駕右轉時 Dream +5f 帶著皮卡往右切，而插圖裡的反向指令 Opp -a 直接把車頭跟車道線明顯往左推開！這就是貨真價實的因果物理！\n[現場互動提示] 👉 先播上方五欄做夢影片並在 3.75s 暫停，再點擊右下『反模糊鐵證』切換 3 組特寫（右轉 0.165 → 滿舵左 0.159 → 人類帶煞 0.139）並放大 85vh，還可一鍵切看 5×5 跨步矩陣！",
+        "en": "[Pacing] 38:30 – 40:30 (120s) | Directly answer the sharpest critique: prove V4.0 learned causal physics, NOT frame blurring!\n[Spoken Script] V4.0 runs 17.33M parameters at 1.601 ms on M4 Pure-ANE (624 FPS). Skeptics rightly ask: how do you know it learned real physics instead of blurring frames? Three smoking guns! First, any blur or copy-last cheat outputs the exact same gray smear for +a and -a, giving 0.000 opposite-action divergence—yet V4.0 amplifies opposite-steering divergence 11.66x from +1f (0.0108) to +10f (0.1259)! Second, V4.0 beats WM_V33 on unseen +5f flow EPE (5.658 vs. 5.839 px) and slashes Human Masterclass RGB L1 by -15.8%! Third, click our three native-pixel Anti-Blur closeups on the bottom right: in ep5017 Day Highway Right (LX=+0.76), Dream +5f tracks the pickup turning right while Opposite (-a) visibly pushes the truck and road lanes left! That is unmistakable causal physics.\n[Live Stage Cue] 👉 Play the 5-column video above, then click through the 3 Anti-Blur closeup tabs (Right 0.165 -> Left 0.159 -> Human 0.139) and open the 85vh zoom before advancing."
       },
       "act": {
         "zh": "Act 6 · Stage 5 高潮：V4.0 做夢、V4.1 賣車與 V5.0 停損",
@@ -3527,27 +3680,111 @@
         "en": "Stage 5 Live Climax · V4.1 (+138K) Breakthrough"
       },
       "title": {
-        "zh": "為何 V4.1 只加 138K 參數就連賣 11 台車？",
-        "en": "Why V4.1 (+138K Params) Unleashed 11 Live Car Sales"
+        "zh": "V4.1 (+138K) 解密 8D 導航向量，連賣 11 台車！",
+        "en": "V4.1 (+138K): Inside 8D nav_cond & 11 Live Sales"
       },
       "analogy": {
-        "zh": "給車手裝上精準前方彎道預報，再把左右腳互踩改成單一油門煞車踏板——瞬間從新手變車神",
-        "en": "Adding sharp turn-ahead cues plus a single unified pedal turned timid steering into 11 live sales"
+        "zh": "精準拆開 8 個導航數字（近遠切線＋急彎預報＋嚴格零歸零）再配單一油門煞車軸——瞬間從新手變車神！",
+        "en": "8 exact GPS cues (near/far tangents + turn severity + strict zero-at-zero) plus one unified pedal unleashed 11 sales!"
       },
       "storyBridge": {
-        "zh": "V4.1 已經殺瘋了，這時團隊決定挑戰最後一座大山：Meta 最紅的 V-JEPA 2 能不能讓視覺更強？下一頁揭曉為什麼我們親手否決 V5.0 →",
+        "zh": "V4.1 已經殺瘋了，這時團隊決定挑戰最後一座大山：Meta 最紅的 V-JEPA 2 能不能讓視覺更強？下一頁揭曉為什麼親手否決 V5.0 →",
         "en": "With V4.1 dominating live, we tested Meta's frontier V-JEPA 2 as V5.0—Slide 24 reveals why we halted it ->"
       },
       "bullets": {
         "zh": [
-          "位元零漂移凍結 V4.0，僅加 138K：8D nav_cond（零點歸零）＋單軸 pedal ∈ [-1,+1]",
-          "連 48 場嚴格 0.0000% 雙踩（原生神經連 35 場），E253 原生神經轉向衝破 53.45%！",
+          "位元凍結 V4.0 只加 138K：8D nav_cond（無路線全 8 維精確歸零）＋單軸 pedal ∈ [-1,+1]",
+          "連 48 場 0.0000% 雙踩，E253 原生神經轉向 53.45%（M4 ANE 32/32 精準反向＋彎前減速）",
           "11/11 實眼賣車：E222 超跑 +USD 11,885、E249 雙賣 +49,810.9、E265 SELL #11 繞堆高機"
         ],
         "en": [
-          "Frozen V4.0 + just 138K: 8D nav_cond + single-axis pedal in [-1,+1] (46.3m train)",
-          "48 straight 0.0000% dual-pedal epochs (35 native), E253 hits 53.45% neural steer!",
+          "Frozen V4.0 + 138K: canonical 8D nav_cond (strict zero-at-zero) + single-axis pedal",
+          "48 straight 0.0000% dual-pedal runs, 53.45% neural steer (32/32 ANE flip + pre-brake)",
           "11/11 live sales: E222 +USD 11,885, E249 double +49,810.9, E265 SELL #11 forklift weave"
+        ]
+      },
+      "navCondAnatomy": {
+        "title": {
+          "zh": "8D nav_cond [1, 8] 完整解剖（WorldModelV3Pipeline.swift）",
+          "en": "8D nav_cond [1, 8] Exact Tensor Anatomy"
+        },
+        "zeroRuleBadge": {
+          "zh": "嚴格零點歸零：nav_valid=0 → 全 8 維 0.0（0 幽靈偏轉）",
+          "en": "Strict Zero-at-Zero: nav_valid=0 -> All 8 = 0.0 (0 Drift)"
+        },
+        "dims": [
+          {
+            "index": 0,
+            "name": "nav_valid",
+            "range": "{0, 1}",
+            "meaning": {
+              "zh": "GPS 有效總開關",
+              "en": "Binary GPS gate"
+            }
+          },
+          {
+            "index": 1,
+            "name": "gps_conf",
+            "range": "[0, 1]",
+            "meaning": {
+              "zh": "小地圖路徑信心",
+              "en": "Route line conf"
+            }
+          },
+          {
+            "index": 2,
+            "name": "nav_steer",
+            "range": "[-1, +1]",
+            "meaning": {
+              "zh": "主路線轉向目標",
+              "en": "Primary route steer"
+            }
+          },
+          {
+            "index": 3,
+            "name": "near_steer",
+            "range": "[-1, +1]",
+            "meaning": {
+              "zh": "近距切線 (10–25%)",
+              "en": "Near lane tangent"
+            }
+          },
+          {
+            "index": 4,
+            "name": "far_steer",
+            "range": "[-1, +1]",
+            "meaning": {
+              "zh": "遠距前瞻 (50–80%)",
+              "en": "Far turn lookahead"
+            }
+          },
+          {
+            "index": 5,
+            "name": "turn_sev",
+            "range": "[0, 1]",
+            "meaning": {
+              "zh": "前方急彎強度",
+              "en": "Bend severity"
+            }
+          },
+          {
+            "index": 6,
+            "name": "turn_sgn",
+            "range": "[-1, +1]",
+            "meaning": {
+              "zh": "有號彎角 (deg/90)",
+              "en": "Signed bend /90"
+            }
+          },
+          {
+            "index": 7,
+            "name": "dest_prox",
+            "range": "[0, 1]",
+            "meaning": {
+              "zh": "噴漆店終點逼近度",
+              "en": "Shop proximity"
+            }
+          }
         ]
       },
       "bigStats": [
@@ -3670,8 +3907,8 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 40:30 – 42:45（135 秒）｜全場最振奮的實戰大爆發！用兩刀極簡數學手術寫下 11/11 賣車神話。\n[口語講稿] V4.0 雖然已經在 E222 賣出第 6 台 Pfister Growler 超跑進帳 USD 11,885，但雙踏板常造成 10–13% 幽靈煞車互踩、純神經轉向只敢放行 6–12%。V4.1 動了全案最優雅的兩刀手術——位元零漂移凍結 V4.0 物理主幹，只增加 138K 參數、L4 微調僅 46.3 分鐘：第一，導入 8D 小地圖導航條件（遠近切線＋前方急彎強度，嚴格零點歸零）；第二，把獨立油門煞車改成單軸 pedal ∈ [-1, +1]，從數學上讓 r2 乘 l2 永遠精確為 0！結果徹底引爆連勝：截至今天上午，嚴格雙踩連 48 場精確 0.0000%（原生神經連 35 場），E253 原生神經轉向正式衝破五成來到 53.45%（甩舵狂降 -89.8%），賣車一路狂奔到 11/11——包含 E249 歷史性單輪雙賣創下 +49,810.9 終局史高，以及 E265 SELL #11 四分五十三秒一鏡到底繞過門口黃色堆高機完售！\n[現場互動提示] 👉 點播右側 18 秒 Stage 5 實機精華影片（SELL #5 日間零誤報無縫銜接 SELL #6 夜間頭燈眩光左轉＋右側 7 層 BEV V3），再點開左下『SELL #11 四格實眼證據』燈箱！",
-        "en": "[Pacing] 40:30 – 42:45 (135s) | Peak triumph of surgical engineering over brute-force scaling!\n[Spoken Script] V4.0 already landed our 6th sale—a night Pfister Growler MEGA-SELL for USD 11,885—yet dual triggers caused 10–13% ghost brake clamps and capped neural steering at 6–12%. V4.1 froze V4.0 physics bit-exact and added just 138K parameters in 46.3 minutes: canonical 8D nav_cond with strict zero-at-zero invariance, plus a single-axis pedal in [-1, +1] where R2 times L2 is mathematically zero. Live performance exploded: 48 straight epochs at exact 0.0000% dual-pedal, 53.45% live autonomous neural steering in E253 (-89.8% violent steering jumps), and 11 out of 11 verified car sales—including E249's single-epoch double-sell (+49,810.9 final / +59,315.1 peak) and E265 SELL #11 smoothly weaving around a yellow forklift!\n[Live Stage Cue] 👉 Play the 18-second Stage 5 highlight video on the right (SELL #5 day -> SELL #6 night left turn + live 7-layer BEV V3), then open the SELL #11 4-panel proof lightbox."
+        "zh": "[時間節奏] 40:30 – 42:45（135 秒）｜徹底解密 8D nav_cond 全部 8 格內容與『嚴格零點歸零』設計，揭曉 V4.1 怎麼只花 46.3 分鐘就連賣 11 台車！\n[口語講稿] V4.0 雖然已經賣出第 6 台超跑進帳 USD 11,885，但雙踏板常互踩、純神經轉向只敢放行 6–12%。V4.1 位元凍結 V4.0 物理主幹、只加 138K 參數、單卡 L4 微調 46.3 分鐘就徹底逆轉——秘密就在左側這張全新的『8D nav_cond 完整 8 格解剖圖』！哪 8 個數字？[0] 有效總開關 nav_valid、[1] 路徑信心 gps_conf、[2] 主轉向 nav_steer、[3] 近距車道切線 near_steer、[4] 遠距下個路口前瞻 far_steer、[5] 前方急彎強度 turn_sev（驅動入彎前主動收油減速 -0.1494！）、[6] 有號彎角 turn_sgn、[7] 噴漆店終點逼近度 dest_prox！最關鍵的是『嚴格零點歸零』：一旦沒開 GPS 路線，全 8 維精確鎖成 0.0（FP16 實測 0.0000 零幽靈偏轉），開出路線後 M4 ANE 實測 32/32（100%）精準反向轉舵！再配上單軸 pedal ∈ [-1,+1]，實機直接引爆：連 48 場嚴格 0.0000% 雙踩、E253 原生神經轉向衝破 53.45%、賣車狂飆 11/11（E249 雙賣 +49,810.9、E265 SELL #11 繞堆高機完售）！\n[現場互動提示] 👉 用 20 秒指著左側 8 格『8D nav_cond』解剖表與綠色『Strict Zero-at-Zero』膠囊，再點播右側 18 秒 Stage 5 實機精華影片並點開 SELL #11 四格燈箱！",
+        "en": "[Pacing] 40:30 – 42:45 (135s) | Unpack every slot of 8D nav_cond + Strict Zero-at-Zero and celebrate 11/11 live sales!\n[Spoken Script] V4.0 landed our USD 11,885 Pfister Growler sale, yet dual triggers caused ghost braking and capped neural steering at 6–12%. V4.1 froze V4.0 bit-exact and added just 138K parameters in 46.3 minutes—look right here at all 8 exact slots of 8D nav_cond: [0] binary nav_valid gate, [1] gps_conf, [2] primary nav_steer, [3] near lane tangent, [4] far lookahead tangent, [5] unsigned turn_sev triggering proactive -0.1494 pre-turn braking, [6] signed turn angle / 90, and [7] Pay 'n' Spray destination proximity! Crucially, our Strict Zero-at-Zero rule forces all 8 slots to exact 0.0 when off-route (0.0000 phantom drift on FP16), while turning on left/right routes flips M4 ANE steering 32/32 (100%)! Paired with single-axis pedal in [-1,+1], live results exploded: 48 straight 0.0000% dual-pedal epochs, 53.45% neural steering in E253, and 11/11 live car sales!\n[Live Stage Cue] 👉 Highlight the 8-slot nav_cond strip and green Strict Zero-at-Zero pill, then play the 18s Stage 5 highlight video and zoom the SELL #11 4-panel proof."
       },
       "act": {
         "zh": "Act 6 · Stage 5 高潮：V4.0 做夢、V4.1 賣車與 V5.0 停損",

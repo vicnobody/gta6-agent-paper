@@ -1,0 +1,546 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-29",
+  "phase": "Phase 18 — 10-Point Pedagogical & Multimedia Evidence Pack",
+  "author": "Vic Hsu",
+  "pathConvention": "Base-agnostic relative paths under public/ without leading slash (resolve cleanly via import.meta.env.BASE_URL)",
+  "allAssetsAurallyAndVisuallyVerified": true,
+  "slide18_audioSoundboard": {
+    "count": 5,
+    "samples": [
+      {
+        "id": "audio_crash_impact",
+        "src": "audio/audio_crash_impact.mp3",
+        "durationSec": 3.6,
+        "sizeKB": 43.0,
+        "meanDb": -26.1,
+        "maxDb": -8.9,
+        "audioClass": "crashImpact + scrape",
+        "freqBand": "35–350 Hz + 0.8–4.5 kHz",
+        "isFalsePositive": false,
+        "badge": {
+          "zh": "真實事件 ✅",
+          "en": "Real Event ✅"
+        },
+        "label": {
+          "zh": "撞擊瞬爆＋金屬刮擦 (Radio OFF)",
+          "en": "Real Crash Impact & Scrape (Radio OFF)"
+        },
+        "note": {
+          "zh": "Dec 29 關廣播後實機撞牆原音：低頻瞬爆脈衝＋寬頻金屬刮擦，無音樂干擾，碰撞即時命中！",
+          "en": "Dec 29 post-Radio-OFF real wall impact: clean low-band transient + broadband metal scrape with zero music clutter."
+        },
+        "bars": [
+          0.3,
+          0.383,
+          0.549,
+          0.756,
+          0.53,
+          0.521,
+          0.591,
+          0.772,
+          0.563,
+          0.611,
+          0.618,
+          0.622,
+          0.629,
+          0.806,
+          0.853,
+          0.891,
+          0.913,
+          0.837,
+          0.79,
+          0.748,
+          0.77,
+          0.772,
+          0.98,
+          1.0,
+          0.681,
+          0.722,
+          0.762,
+          0.423
+        ]
+      },
+      {
+        "id": "audio_police_siren",
+        "src": "audio/audio_police_siren.mp3",
+        "durationSec": 4.0,
+        "sizeKB": 47.9,
+        "meanDb": -22.2,
+        "maxDb": -8.7,
+        "audioClass": "siren",
+        "freqBand": "600–1,800 Hz",
+        "isFalsePositive": false,
+        "badge": {
+          "zh": "真實事件 ✅",
+          "en": "Real Event ✅"
+        },
+        "label": {
+          "zh": "警車鳴笛追逐＋急煞喊話",
+          "en": "Police Siren Chase & Pursuit"
+        },
+        "note": {
+          "zh": "600–1,800 Hz 週期調頻警報聲特徵鮮明，1.02s 峰值保持讓主動甩警技能毫秒接管。",
+          "en": "Distinct 600–1,800 Hz wailing siren modulation with 1.02s peak-hold triggering active evade_police_sf."
+        },
+        "bars": [
+          0.892,
+          0.949,
+          0.859,
+          0.952,
+          0.894,
+          0.895,
+          0.868,
+          0.82,
+          0.821,
+          1.0,
+          0.973,
+          0.835,
+          0.657,
+          0.722,
+          0.819,
+          0.772,
+          0.656,
+          0.98,
+          0.567,
+          0.64,
+          0.965,
+          0.903,
+          0.764,
+          0.852,
+          0.958,
+          0.914,
+          0.915,
+          0.722
+        ]
+      },
+      {
+        "id": "audio_tire_screech_engine",
+        "src": "audio/audio_tire_screech_engine.mp3",
+        "durationSec": 3.8,
+        "sizeKB": 45.5,
+        "meanDb": -24.2,
+        "maxDb": -6.5,
+        "audioClass": "tireScreech",
+        "freqBand": "1.8–4.2 kHz",
+        "isFalsePositive": false,
+        "badge": {
+          "zh": "真實事件 ✅",
+          "en": "Real Event ✅"
+        },
+        "label": {
+          "zh": "輪胎尖嘯急煞＋重油拉轉",
+          "en": "Tire Screech & Hard Brake Skid"
+        },
+        "note": {
+          "zh": "SELL #3 實機急彎甩尾：1.8–4.2 kHz 窄頻尖嘯峰值標示輪胎抓地力極限與高側滑風險。",
+          "en": "SELL #3 hard corner skid: 1.8–4.2 kHz tonal screech peak flagging grip saturation and slip risk."
+        },
+        "bars": [
+          0.539,
+          0.828,
+          0.886,
+          0.818,
+          0.654,
+          0.665,
+          0.673,
+          0.685,
+          0.646,
+          0.602,
+          0.652,
+          0.68,
+          0.782,
+          0.702,
+          0.642,
+          0.772,
+          0.551,
+          0.458,
+          0.763,
+          1.0,
+          0.635,
+          0.593,
+          0.611,
+          0.649,
+          0.781,
+          0.601,
+          0.971,
+          0.619
+        ]
+      },
+      {
+        "id": "audio_radio_false_pos",
+        "src": "audio/audio_radio_false_pos.mp3",
+        "durationSec": 4.0,
+        "sizeKB": 47.9,
+        "meanDb": -24.1,
+        "maxDb": -8.1,
+        "audioClass": "npcYell / tireScreech (FP)",
+        "freqBand": "300–3,000 Hz (Radio Vocals)",
+        "isFalsePositive": true,
+        "badge": {
+          "zh": "廣播誤報 🚨",
+          "en": "Radio False Positive 🚨"
+        },
+        "label": {
+          "zh": "車內廣播流行樂與人聲（元兇！）",
+          "en": "In-Car GTA Radio Music & Vocals (Culprit!)"
+        },
+        "note": {
+          "zh": "實機原音抓包：車內電台歌聲與鼓點直接塞爆 300–3k Hz 語音帶，造成 npcYell 誤報率高達 90.3%！",
+          "en": "Caught red-handed: in-car radio singing & beats flooded the 300–3k Hz band, driving npcYell false positives to 90.3%!"
+        },
+        "bars": [
+          0.749,
+          0.569,
+          0.598,
+          0.981,
+          0.536,
+          0.612,
+          0.91,
+          0.775,
+          0.64,
+          0.559,
+          0.981,
+          0.595,
+          0.493,
+          0.928,
+          0.669,
+          0.706,
+          0.883,
+          0.605,
+          0.533,
+          0.745,
+          0.809,
+          0.574,
+          0.365,
+          1.0,
+          0.611,
+          0.32,
+          0.922,
+          0.378
+        ]
+      },
+      {
+        "id": "audio_clean_driving",
+        "src": "audio/audio_clean_driving.mp3",
+        "durationSec": 3.6,
+        "sizeKB": 43.0,
+        "meanDb": -30.5,
+        "maxDb": -12.3,
+        "audioClass": "engineRpm (Clean Baseline)",
+        "freqBand": "50–250 Hz",
+        "isFalsePositive": false,
+        "badge": {
+          "zh": "關廣播基準 ✅",
+          "en": "Post-Mute Baseline ✅"
+        },
+        "label": {
+          "zh": "關閉廣播後的純淨引擎巡航",
+          "en": "Clean Engine Cruise After Radio OFF"
+        },
+        "note": {
+          "zh": "關閉 GTA 廣播與音樂歸零後，只留純淨 50–250 Hz 引擎聲與胎噪——npcYell 誤報瞬間由 90.3% 降至 0.0%！",
+          "en": "After muting GTA Radio & Music=0, only clean 50–250 Hz engine & road hum remain—dropping npcYell FP from 90.3% to 0.0%!"
+        },
+        "bars": [
+          0.343,
+          0.417,
+          0.39,
+          0.498,
+          0.399,
+          0.437,
+          0.448,
+          0.513,
+          0.516,
+          0.466,
+          0.571,
+          0.617,
+          0.629,
+          0.642,
+          0.52,
+          0.481,
+          0.499,
+          0.442,
+          0.398,
+          0.371,
+          0.567,
+          0.892,
+          1.0,
+          0.593,
+          0.675,
+          0.764,
+          0.66,
+          0.433
+        ]
+      }
+    ]
+  },
+  "slide17_qteLoopWall": {
+    "count": 6,
+    "clips": [
+      {
+        "id": "qte_01_lockpick_ring",
+        "src": "videos/qte_01_lockpick_ring.mp4",
+        "poster": "images/slides/qte_01_lockpick_ring_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.5,
+        "sizeKB": 24.2,
+        "buttonCue": "R-Ring ×6",
+        "title": {
+          "zh": "6 步右搖桿撬鎖 QTE",
+          "en": "6-Step R-Ring Lockpick"
+        },
+        "desc": {
+          "zh": "Vapid Rumpo 實機撬鎖：毫秒鎖定粉色環狀熱區完成解鎖。",
+          "en": "Live Vapid Rumpo lockpick: millisecond right-stick lock onto glowing pink sweet spot."
+        }
+      },
+      {
+        "id": "qte_02_approach_entry",
+        "src": "videos/qte_02_approach_entry.mp4",
+        "poster": "images/slides/qte_02_approach_entry_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.5,
+        "sizeKB": 98.6,
+        "buttonCue": "△ Carjack",
+        "title": {
+          "zh": "步行鎖車 → △ 強奪上車",
+          "en": "Walk Approach & Carjack"
+        },
+        "desc": {
+          "zh": "Skill FSM 鎖定車門座標靠近並觸發 △ 進入駕駛座。",
+          "en": "Skill FSM approaches vehicle door and executes Triangle entry takeover."
+        }
+      },
+      {
+        "id": "qte_03_night_lockpick",
+        "src": "videos/qte_03_night_lockpick.mp4",
+        "poster": "images/slides/qte_03_night_lockpick_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.5,
+        "sizeKB": 120.1,
+        "buttonCue": "△ + R-Ring",
+        "title": {
+          "zh": "夜間超跑無縫解鎖",
+          "en": "Night Fastback Unlock"
+        },
+        "desc": {
+          "zh": "Epoch 12 夜間低光下切入銀色超跑並零誤觸完成解鎖。",
+          "en": "Epoch 12 low-light fastback approach and clean zero-error boarding."
+        }
+      },
+      {
+        "id": "qte_04_menu_waypoint",
+        "src": "videos/qte_04_menu_waypoint.mp4",
+        "poster": "images/slides/qte_04_menu_waypoint_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.83,
+        "sizeKB": 33.2,
+        "buttonCue": "D-Pad + ✕",
+        "title": {
+          "zh": "暫停地圖選單導航 QTE",
+          "en": "Pause-Map Menu QTE"
+        },
+        "desc": {
+          "zh": "自動開啟 GTA VI 地圖、方向鍵定位噴漆店並按 ✕ 設定導航。",
+          "en": "Automated GTA VI pause-map navigation via D-Pad + Cross to set Pay 'n' Spray GPS."
+        }
+      },
+      {
+        "id": "qte_05_ignition_launch",
+        "src": "videos/qte_05_ignition_launch.mp4",
+        "poster": "images/slides/qte_05_ignition_launch_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.5,
+        "sizeKB": 102.4,
+        "buttonCue": "R2 / L2",
+        "title": {
+          "zh": "點火確認與倒車脫困出庫",
+          "en": "Ignition & Reverse Launch"
+        },
+        "desc": {
+          "zh": "解鎖後感測引擎發動並平滑倒出停車格進入主幹道。",
+          "en": "Post-lockpick ignition confirm and clean reverse launch out of garage bay."
+        }
+      },
+      {
+        "id": "qte_06_escape_weave",
+        "src": "videos/qte_06_escape_weave.mp4",
+        "poster": "images/slides/qte_06_escape_weave_poster.jpg",
+        "width": 480,
+        "height": 270,
+        "durationSec": 3.5,
+        "sizeKB": 73.7,
+        "buttonCue": "K6 0.00%",
+        "title": {
+          "zh": "逃逸車陣穿梭與 K6 防跳",
+          "en": "Escape Weave + K6 Shield"
+        },
+        "desc": {
+          "zh": "高速霓虹夜駕穿梭車陣，K6 硬白名單鎖死 △ 誤跳車率 0.00%。",
+          "en": "High-speed neon traffic weave with K6 hard mask locking Triangle bailout to 0.00%."
+        }
+      }
+    ]
+  },
+  "slide16_precrashCutVideo": {
+    "id": "vid_s4_precrash_cut",
+    "src": "videos/vid_s4_precrash_cut.mp4",
+    "poster": "images/slides/s4_precrash_cut_poster.jpg",
+    "width": 1280,
+    "height": 720,
+    "durationSec": 11.0,
+    "sizeKB": 1445.8,
+    "sizeMB": 1.41,
+    "caption": {
+      "zh": "實機 Active 16m BEV 平滑降油門與避障實錄 (E261 Canary #2)：同步呈現 0%-HUD PS5 視角、雙解析度 3D 體素與即時 R2/L2 油門收斂波形（-50.7% 碰撞 · 0.00% 誤煞）。",
+      "en": "Live Active 16m BEV smooth throttle-taper & obstacle avoidance (E261 Canary #2): synced 0%-HUD PS5 camera, dual-res 3D voxels, and live R2/L2 waveform (-50.7% crashes · 0.00% FP)."
+    }
+  },
+  "slide22_antiBlurDreamProofs": {
+    "count": 3,
+    "layoutNote": "Each 1024x576 (16:9) 2x2 grid preserves 100% native 512x288 val50 pixels: TL Input+Action | TR Real +5f & DIS Flow GT | BL V4.0 Dream +5f, Pred Flow & Opposite (-a) Inset | BR Diff Heatmap.",
+    "crops": [
+      {
+        "id": "dream_antiblur_01_highway_right",
+        "src": "images/slides/dream_antiblur_01_highway_right.jpg",
+        "width": 1024,
+        "height": 576,
+        "sizeKB": 151.9,
+        "category": "cat1_day_highway",
+        "row": 5,
+        "episodeId": 5017,
+        "actionLabel": "LX:+0.76, R2:1.00",
+        "oppDiv5f": 0.1648,
+        "cos5f": 0.7845,
+        "flowEpe5fPx": 7.56,
+        "label": {
+          "zh": "日間公路右轉 (ep5017 · oppDiv 0.165)",
+          "en": "Day Highway Right Turn (ep5017 · oppDiv 0.165)"
+        },
+        "caption": {
+          "zh": "實駕指令右轉 (LX=+0.76)：Dream (+5f) 隨真實右轉並輸出一致右向光流，而反向指令 Opp -a 將皮卡與車道明顯向左推開。",
+          "en": "Commanded right steer (LX=+0.76): Dream (+5f) tracks real right turn with matching flow, while Opposite (-a) clearly forks truck & lanes left."
+        }
+      },
+      {
+        "id": "dream_antiblur_02_highway_left",
+        "src": "images/slides/dream_antiblur_02_highway_left.jpg",
+        "width": 1024,
+        "height": 576,
+        "sizeKB": 147.2,
+        "category": "cat1_day_highway",
+        "row": 10,
+        "episodeId": 5017,
+        "actionLabel": "LX:-1.00, R2:1.00",
+        "oppDiv5f": 0.1585,
+        "cos5f": 0.8589,
+        "flowEpe5fPx": 3.59,
+        "label": {
+          "zh": "日間滿舵左轉 (ep5017 · oppDiv 0.159)",
+          "en": "Full-Lock Left Steer (ep5017 · oppDiv 0.159)"
+        },
+        "caption": {
+          "zh": "實駕滿舵左轉 (LX=-1.00 · Cos5 0.859 · EPE 3.6px)：Pred Flow 精準複製深藍左掃光流，Opp -a 反向右拉分歧高達 0.16。",
+          "en": "Full-lock left steer (LX=-1.00 · Cos5 0.859 · EPE 3.6px): Pred Flow replicates blue left sweep while Opp -a forks right with 0.16 divergence."
+        }
+      },
+      {
+        "id": "dream_antiblur_03_human_turn",
+        "src": "images/slides/dream_antiblur_03_human_turn.jpg",
+        "width": 1024,
+        "height": 576,
+        "sizeKB": 159.5,
+        "category": "cat3_human_masterclass",
+        "row": 6,
+        "episodeId": 8001,
+        "actionLabel": "LX:+1.00, L2:1.00",
+        "oppDiv5f": 0.1388,
+        "cos5f": 0.7636,
+        "flowEpe5fPx": 6.05,
+        "label": {
+          "zh": "人類大師帶煞右彎 (ep8001 · oppDiv 0.139)",
+          "en": "Human Trail-Brake Turn (ep8001 · oppDiv 0.139)"
+        },
+        "caption": {
+          "zh": "未見人類示範十字路口帶煞急右轉：V4.0 精準預測洋紅/綠交界光流並將 SUV 車頭右擺，與 Opp -a 形成鮮明方向反差。",
+          "en": "Unseen human trail-braking right turn at intersection: V4.0 matches magenta/green flow and swings SUV right vs. Opp -a angling left."
+        }
+      }
+    ]
+  },
+  "slide12_opticalFlowSamples": {
+    "count": 4,
+    "samples": [
+      {
+        "id": "flow_sample_01_straight_foe",
+        "regime": "straight_foe",
+        "src": "images/slides/flow_sample_01_straight_foe.jpg",
+        "width": 1280,
+        "height": 400,
+        "sizeKB": 100.5,
+        "label": {
+          "zh": "① 直行加速：中心黑點 FOE 放射星場",
+          "en": "1. Straight Cruise: Radial FOE Star-Field"
+        },
+        "caption": {
+          "zh": "視線正中央焦點擴張點 (FOE) 為黑點零光流，左側車道與柱體呈青藍色向左展開、右側車流呈紅橘色向右展開。",
+          "en": "Central Focus-of-Expansion (FOE) stays pitch black (zero flow), while left lanes expand cyan-left and right traffic expands red-orange-right."
+        }
+      },
+      {
+        "id": "flow_sample_02_sharp_turn",
+        "regime": "sharp_turn",
+        "src": "images/slides/flow_sample_02_sharp_turn.jpg",
+        "width": 1280,
+        "height": 400,
+        "sizeKB": 102.8,
+        "label": {
+          "zh": "② 高偏航急彎：全畫面一致性橫掃",
+          "en": "2. High-Yaw Corner: Uniform Lateral Sweep"
+        },
+        "caption": {
+          "zh": "高速右轉瞬間，天空、高樓與路面整片呈現一致的青色橫向平移色塊，代表旋轉光流場空間連貫無撕裂。",
+          "en": "During a sharp right corner, skyline, towers, and asphalt sweep uniformly in coherent cyan across the frame with zero tearing."
+        }
+      },
+      {
+        "id": "flow_sample_03_traffic_motion",
+        "regime": "independent_object",
+        "src": "images/slides/flow_sample_03_traffic_motion.jpg",
+        "width": 1280,
+        "height": 400,
+        "sizeKB": 65.8,
+        "label": {
+          "zh": "③ 自車靜止：黑背景浮現獨立移動行人",
+          "en": "3. Ego Stopped: Independent Moving Pedestrian"
+        },
+        "caption": {
+          "zh": "銀色跑車靜止停靠路邊時，整座商店與車庫牆面呈現純黑零光流，唯獨前方橫越行人亮出高對比青色輪廓。",
+          "en": "With the ego fastback stationary, the entire storefront and garage stay pitch black (0 px) while only the walking pedestrian lights up bright cyan."
+        }
+      },
+      {
+        "id": "flow_sample_04_warp_accuracy",
+        "regime": "warp_convergence",
+        "src": "images/slides/flow_sample_04_warp_accuracy.jpg",
+        "width": 1280,
+        "height": 720,
+        "sizeKB": 118.7,
+        "label": {
+          "zh": "④ 多視距反扭曲對齊 (+1/+5/+10f)",
+          "en": "4. Multi-Horizon Backward Warp (+1/+5/+10f)"
+        },
+        "caption": {
+          "zh": "實機白天道路 +10f/+5f/+1f 三條出發視距同步收斂至同一目標幀：+1f 達 SSIM 0.812 (vs Copy 0.715)、EPE 0.83px。",
+          "en": "Daytime road rollouts from +10f/+5f/+1f converge onto the same target frame: +1f hits SSIM 0.812 (vs Copy 0.715) and EPE 0.83 px."
+        }
+      }
+    ]
+  }
+}

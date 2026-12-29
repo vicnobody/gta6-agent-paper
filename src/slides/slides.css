@@ -403,6 +403,7 @@ body.slides-body {
   flex-wrap: wrap;
   gap: 2px 10px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .sl-stat-chip[data-accent='emerald'] { border-top-color: var(--sl-emerald); }
@@ -412,11 +413,14 @@ body.slides-body {
 
 .sl-stat-val {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(1.12rem, 1.65vw, 2.15rem);
+  font-size: clamp(1.06rem, 1.55vw, 2.0rem);
   font-weight: 800;
   line-height: 1.12;
   color: var(--sl-cyan);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sl-stat-chip[data-accent='emerald'] .sl-stat-val { color: var(--sl-emerald); }
@@ -732,6 +736,18 @@ body.slides-body {
   align-items: stretch;
 }
 
+.sl-dual-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.sl-dual-bottom .sl-stat-val {
+  font-size: clamp(0.92rem, 1.22vw, 1.48rem);
+}
+
 /* =========================================================
    Layout 4: Live Interactive Widget Stage (`live-widget`)
    Single-Row Ultra-Compact Header + Keynote Full-Stage Host!
@@ -805,7 +821,8 @@ body.slides-body {
   font-size: 0.72rem !important;
 }
 
-.sl-widget-host #widget-hierarchy-fsm-callgraph svg:not(.lucide) {
+.sl-widget-host #widget-hierarchy-fsm-callgraph svg:not(.lucide),
+.sl-widget-host #widget-five-layer-anim svg:not(.lucide) {
   width: 100%;
   height: auto;
 }
@@ -1691,6 +1708,632 @@ body.slides-body {
 }
 
 /* =========================================================
+   Phase 18 Evidence Panels (Audio Soundboard, QTE Wall, Telemetry,
+   8D nav_cond Anatomy, Anti-Blur Switcher, HSV Flow Inspector)
+   ========================================================= */
+.sl-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sl-panel-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.68rem, 0.8vw, 0.86rem);
+  font-weight: 800;
+  color: var(--sl-cyan);
+}
+
+.sl-panel-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.62rem, 0.72vw, 0.78rem);
+  color: var(--sl-ink-muted);
+}
+
+.sl-mini-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sl-mini-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--sl-border-strong);
+  background: var(--sl-card-solid);
+  color: var(--sl-ink-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.64rem, 0.74vw, 0.78rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sl-mini-tab.active {
+  background: var(--sl-cyan);
+  border-color: var(--sl-cyan);
+  color: #04101d;
+}
+
+/* 1. Slide 18: 48 kHz Playable Audio Soundboard */
+.sl-soundboard {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.8vh, 10px);
+  padding: clamp(9px, 1.1vh, 14px);
+  border-radius: 13px;
+  background: var(--sl-card);
+  border: 1px solid var(--sl-border-strong);
+}
+
+.sl-soundboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.65vh, 8px);
+}
+
+.sl-audio-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1.35fr) minmax(90px, 0.75fr);
+  align-items: center;
+  gap: 10px;
+  padding: clamp(5px, 0.65vh, 9px) 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sl-bg-0) 58%, transparent);
+  border: 1px solid var(--sl-border);
+  border-left: 3px solid var(--sl-emerald);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.sl-audio-row.is-fp {
+  border-left-color: var(--sl-rose);
+}
+
+.sl-audio-row.playing {
+  border-color: var(--sl-cyan);
+  background: color-mix(in srgb, var(--sl-cyan) 12%, var(--sl-card-solid));
+}
+
+.sl-audio-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--sl-border-strong);
+  background: var(--sl-card-solid);
+  color: var(--sl-cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sl-audio-play-btn.active {
+  background: var(--sl-cyan);
+  border-color: var(--sl-cyan);
+  color: #04101d;
+}
+
+.sl-audio-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sl-audio-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sl-audio-title {
+  font-size: clamp(0.76rem, 0.88vw, 0.98rem);
+  color: var(--sl-ink);
+  line-height: 1.25;
+}
+
+.sl-audio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.sl-audio-badge.real {
+  background: color-mix(in srgb, var(--sl-emerald) 16%, transparent);
+  color: var(--sl-emerald);
+}
+
+.sl-audio-badge.fp {
+  background: color-mix(in srgb, var(--sl-rose) 18%, transparent);
+  color: var(--sl-rose);
+}
+
+.sl-audio-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(0.66rem, 0.76vw, 0.84rem);
+  color: var(--sl-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-audio-freq {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--sl-amber);
+  flex-shrink: 0;
+}
+
+.sl-audio-wave {
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.sl-wave-bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.36);
+  transition: background 0.12s ease;
+}
+
+.sl-audio-row.is-fp .sl-wave-bar.lit {
+  background: var(--sl-rose);
+}
+
+.sl-audio-row.is-real .sl-wave-bar.lit {
+  background: var(--sl-emerald);
+}
+
+@keyframes slWaveBounce {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.76); }
+}
+
+.sl-wave-bar.anim {
+  animation: slWaveBounce 0.45s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* 2. Slide 17: Auto-Playing Muted QTE Loop Wall */
+.sl-qte-wall {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  gap: clamp(8px, 1.1vw, 16px);
+  align-items: stretch;
+}
+
+.sl-qte-wall.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.sl-qte-wall.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.sl-qte-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: clamp(7px, 0.85vh, 11px);
+  border-radius: 13px;
+  background: var(--sl-card);
+  border: 1px solid var(--sl-border-strong);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.sl-qte-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sl-qte-title {
+  font-size: clamp(0.75rem, 0.88vw, 0.98rem);
+  color: var(--sl-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-qte-cue {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.64rem, 0.74vw, 0.8rem);
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sl-amber) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sl-amber) 42%, transparent);
+  color: var(--sl-amber);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sl-qte-video-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #020617;
+  cursor: pointer;
+}
+
+.sl-qte-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sl-qte-overlay-btns {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sl-qte-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.78);
+  color: #34d399;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.sl-qte-expand-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(2, 6, 23, 0.8);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sl-qte-desc {
+  flex-shrink: 0;
+  font-size: clamp(0.68rem, 0.78vw, 0.88rem);
+  color: var(--sl-ink-2);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Slide 16: Pre-Impact Throttle Cut Telemetry Card */
+.sl-telemetry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(8px, 1vh, 13px);
+  border-radius: 13px;
+  background: var(--sl-card);
+  border: 1px solid color-mix(in srgb, var(--sl-rose) 38%, var(--sl-border));
+}
+
+.sl-telemetry-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sl-telemetry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sl-telemetry-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.64rem, 0.74vw, 0.8rem);
+  font-weight: 700;
+}
+
+/* 4. Slide 23: 8D nav_cond Tensor Anatomy Strip */
+.sl-navcond-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(7px, 0.85vh, 11px) clamp(9px, 1vw, 13px);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sl-emerald) 7%, var(--sl-card));
+  border: 1px solid color-mix(in srgb, var(--sl-emerald) 32%, var(--sl-border));
+}
+
+.sl-zero-guard-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.6rem, 0.7vw, 0.75rem);
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sl-amber) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sl-amber) 42%, transparent);
+  color: var(--sl-amber);
+}
+
+.sl-navcond-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sl-navcond-cell {
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sl-bg-0) 60%, transparent);
+  border: 1px solid var(--sl-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sl-navcond-idx {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.6rem, 0.68vw, 0.74rem);
+  font-weight: 800;
+  color: var(--sl-cyan);
+}
+
+.sl-navcond-name {
+  color: var(--sl-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-navcond-desc {
+  font-size: clamp(0.62rem, 0.72vw, 0.8rem);
+  color: var(--sl-ink-2);
+  line-height: 1.24;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-navcond-range {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--sl-emerald);
+}
+
+/* 5. Slide 22: Anti-Blur Causal Dream Proof Switcher */
+.sl-antiblur-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(8px, 0.9vh, 12px);
+  border-radius: 13px;
+  background: var(--sl-card);
+  border: 1px solid color-mix(in srgb, var(--sl-emerald) 38%, var(--sl-border));
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.sl-antiblur-img-well {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #020617;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+
+.sl-antiblur-zoom-pill {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.82);
+  color: var(--sl-cyan);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.sl-antiblur-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: clamp(0.72rem, 0.84vw, 0.94rem);
+  color: var(--sl-ink-2);
+  line-height: 1.32;
+}
+
+/* 6. Slide 12: HSV Optical Flow Color-Wheel Guide + Switcher */
+.sl-flow-guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(8px, 0.95vh, 12px);
+  border-radius: 12px;
+  background: var(--sl-card);
+  border: 1px solid var(--sl-border-strong);
+}
+
+.sl-flow-wheel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sl-hsv-wheel {
+  width: clamp(54px, 4.6vw, 72px);
+  height: clamp(54px, 4.6vw, 72px);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 90deg,
+    #ef4444 0deg,
+    #facc15 60deg,
+    #22c55e 120deg,
+    #22d3ee 180deg,
+    #3b82f6 240deg,
+    #a855f7 300deg,
+    #ef4444 360deg
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--sl-border-strong);
+}
+
+.sl-hsv-center {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sl-flow-legend-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.sl-flow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.62rem, 0.72vw, 0.78rem);
+  font-weight: 700;
+  color: var(--sl-ink);
+}
+
+.sl-flow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sl-flow-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sl-flow-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: clamp(0.7rem, 0.82vw, 0.92rem);
+  line-height: 1.32;
+  color: var(--sl-ink-2);
+}
+
+.sl-flow-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+  min-height: 0;
+}
+
+.sl-flow-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* Slide 19 Scoring Design -> Exploit -> S15 Patch Arc */
+.sl-scoring-arc {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 14px);
+}
+
+.sl-arc-step {
+  padding: clamp(6px, 0.8vh, 10px) clamp(10px, 1vw, 14px);
+  border-radius: 10px;
+  background: var(--sl-card);
+  border: 1px solid var(--sl-border);
+  border-left: 3px solid var(--sl-cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sl-arc-step[data-accent='rose'] { border-left-color: var(--sl-rose); }
+.sl-arc-step[data-accent='emerald'] { border-left-color: var(--sl-emerald); }
+.sl-arc-step[data-accent='amber'] { border-left-color: var(--sl-amber); }
+
+/* =========================================================
    Compact Laptop Height Tuning (<= 860px height, e.g. 1280x800)
    Guarantees 0px vertical clipping on dense 32-slide cards/timelines
    while leaving 1920x1080 & 2560x1440 huge & untouched!
@@ -1850,6 +2493,89 @@ body.slides-body {
   .sl-stat-lbl {
     font-size: 0.64rem;
   }
+  .sl-story-col {
+    gap: 5px;
+  }
+  .sl-bullets {
+    gap: 4px;
+  }
+  .sl-bullets li {
+    font-size: 0.75rem !important;
+    line-height: 1.3;
+    gap: 8px;
+  }
+  .sl-split-table .paper-table th,
+  .sl-split-table .paper-table td {
+    padding: 3px 6px;
+    font-size: 0.68rem;
+  }
+  .sl-soundboard {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .sl-soundboard-list {
+    gap: 3px;
+  }
+  .sl-audio-row {
+    padding: 3px 7px;
+    gap: 7px;
+    grid-template-columns: 26px minmax(0, 1.4fr) minmax(76px, 0.7fr);
+  }
+  .sl-audio-play-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .sl-audio-title {
+    font-size: 0.7rem;
+  }
+  .sl-audio-sub {
+    font-size: 0.6rem;
+  }
+  .sl-audio-wave {
+    height: 18px;
+  }
+  .sl-navcond-box {
+    padding: 4px 7px;
+    gap: 3px;
+  }
+  .sl-navcond-grid {
+    gap: 3px;
+  }
+  .sl-navcond-cell {
+    padding: 2px 5px;
+  }
+  .sl-navcond-desc {
+    font-size: 0.59rem;
+  }
+  .sl-navcond-range {
+    font-size: 0.54rem;
+  }
+  .sl-flow-guide {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+  .sl-flow-rules li {
+    font-size: 0.66rem;
+    line-height: 1.24;
+  }
+  .sl-hsv-wheel {
+    width: 44px;
+    height: 44px;
+  }
+  .sl-telemetry-card {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .sl-telemetry-svg {
+    max-height: 138px;
+  }
+  .sl-qte-tile {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+  .sl-arc-step {
+    padding: 4px 8px;
+  }
 }
 
 /* =========================================================
@@ -1867,6 +2593,7 @@ body.slides-body {
   .sl-split-grid,
   .sl-split-grid.sl-split-table,
   .sl-dual-grid,
+  .sl-dual-bottom,
   .sl-quadrant-grid,
   .sl-ultrawide-bottom,
   .sl-proof-grid-3,
@@ -1879,6 +2606,10 @@ body.slides-body {
   .sl-bento-grid.sl-bento-6,
   .sl-inline-proof-strip,
   .sl-story-bridge,
+  .sl-scoring-arc,
+  .sl-navcond-grid,
+  .sl-qte-wall.cols-2,
+  .sl-qte-wall.cols-3,
   .sl-timeline-track {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;

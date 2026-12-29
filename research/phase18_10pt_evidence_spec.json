@@ -1,0 +1,846 @@
+{
+  "schemaVersion": "1.0.0",
+  "specId": "phase18-10pt-pedagogical-evidence",
+  "generatedAt": "2026-12-29",
+  "title_en": "Phase 18 Code-Verified Pedagogical & Empirical Evidence Spec (10 Upgrades)",
+  "title_zh": "第 18 階段程式碼實證教學與佐證規格書（10 大升級）",
+  "provenance": [
+    "PS5AIStudio/world_model/v3_pipeline/models_v3.py",
+    "PS5AIStudio/world_model/v3_pipeline/models_v41.py",
+    "PS5AIStudio/world_model/v3_pipeline/gcp_v40_step2_world_model.py",
+    "PS5AIStudio/world_model/v3_pipeline/export_v41_coreml.py",
+    "PS5AIStudio/world_model/v3_pipeline/gcp_v33_step2_world_model.py",
+    "PS5AIStudio/Sources/PS5GeminiAgent/Native/WorldModelV3Pipeline.swift",
+    "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3AudioEventAnalyzer.swift",
+    "PS5AIStudio/config/fsm/opt_a_toggle_shield.js",
+    "PS5AIStudio/docs/SWARM_OBJECTIVE_FUNCTION.md",
+    "v40_ep16_stage4/dream_matrix/v40_stage4_cross_dream_stats.json",
+    "v40_ep16_stage4/val50/v40_val50_summary.json",
+    "PS5AIStudio/world_model/v40_trained/gate_e_report.json",
+    "SELL #11 real actions.jsonl (epoch 265, frames 6058-6085)"
+  ],
+  "item1_zWmAndTwoBrainContract": {
+    "termName": "z_wm",
+    "plainMeaning_en": "World Model Latent Feature Grid — a compact 12:1 spatial code capturing pixel geometry, semantics, and object identity without skip connections",
+    "plainMeaning_zh": "世界模型潛空間特徵網格（World Model Latent Feature Grid）— 無跳接 12:1 高保真壓縮空間編碼，同時承載像素幾何、語意與物體特徵",
+    "exactTensorShape": [
+      1,
+      64,
+      18,
+      32
+    ],
+    "latentFloatCount": 36864,
+    "inputRgbShape": [
+      1,
+      3,
+      288,
+      512
+    ],
+    "inputRgbFloatCount": 442368,
+    "compressionRatio": "12:1 (442,368 -> 36,864 floats; 16x spatial stride per axis, 64 channels)",
+    "boundingActivation": "4.0 * tanh(0.25 * x)",
+    "valueRange": "(-4.0, +4.0)",
+    "codeSource": "models_v3.py L325 (VisionV31) & L609 (WorldModel z_next_pred)",
+    "noSkipGuarantee_en": "Training-only PixelDecoder reconstructs 144x256 RGB purely from z_wm with ZERO skip connections (>32 dB PSNR), forcing z_wm to preserve crisp lane/obstacle geometry before PixelDecoder is stripped (0.00 ms) at CoreML export.",
+    "noSkipGuarantee_zh": "僅供訓練的 PixelDecoder 強制零跳接直接從 z_wm 重建 144×256 彩色畫面（>32 dB PSNR），確保導出 CoreML 移除解碼器（0.00 ms）後，z_wm 仍保有銳利車道與障礙幾何。",
+    "twoBrainBoundary": {
+      "visionV31": {
+        "role_en": "Eyes — Single-Frame Spatial Perception Encoder",
+        "role_zh": "眼睛 — 單幀空間感知編碼器",
+        "paramsDeployM": 5.461,
+        "aneP50Ms": 2.826,
+        "input": "RGB_t [1, 3, 288, 512]",
+        "outputs": "z_wm_t [1, 64, 18, 32] + DAV2 metric depth + 16-class sem_logits + CenterNet det_hm/wh + CLIP + game_state + qte + cam_pose (13 deployed heads)",
+        "temporalState": "Stateless per-frame (zero drift across V4.0/V4.1/DAV2 swap)"
+      },
+      "worldModelV41": {
+        "role_en": "Physics Engine + Policy Brain — Multi-Frame Temporal Dynamics",
+        "role_zh": "物理引擎＋決策大腦 — 多幀時序動力學與策略網路",
+        "paramsDeployM": 17.4706,
+        "aneP50MsB1": 1.892,
+        "aneP50MsB3": 3.335,
+        "inputs": "8-frame z_wm history + a_hist + dt_seq + RoPE + intent_vec(512) + obj_mem(32x32) + depth_cue(6) + audio_feat8(8) + canonical 8D nav_cond(8) (14 inputs)",
+        "outputs": "Predicted future z_{t+1..10} (bounded in (-4,+4)) + flow_1f + flow_yaw_rate + ego_speed + calibrated risk + 4-step action chunk act_chunk[4,5] with single-axis pedal in [-1,+1] + skill_logits(12) (15 outputs)"
+      }
+    }
+  },
+  "item2_navCond8ExactAnatomy": {
+    "tensorName": "nav_cond",
+    "shape": [
+      1,
+      8
+    ],
+    "codeSources": [
+      "models_v41.py pack_nav_cond8_from_row",
+      "WorldModelV3Pipeline.swift L10690-10720",
+      "export_v41_coreml.py L247"
+    ],
+    "strictZeroAtZeroRule": {
+      "invariant": "When nav_valid == 0.0 (i.e. minimapGpsConf < 0.25 and !route.active), ALL 8 dimensions are forced to exact 0.0 and FP16 navCondZeroAtZeroFp16 === 0.0",
+      "whyItMatters_en": "Prevents phantom turning bias when driving off-route, on foot, or inside menus; PyTorch val-512 verified mean_lx_off (-0.0586) === mean_lx_straight (-0.0589) with 0.0000 bias, while turning on left/right nav flips steering 97.27% (100% 32/32 on M4 CoreML FP16 ANE) and automatically decelerates before 90-deg turns (-0.1494 pedal delta).",
+      "whyItMatters_zh": "確保沒有 GPS 路線、步行或選單狀態下 8 維全零且零偏置（FP16 實測 0.0000，off=-0.0586 與 straight=-0.0589 零漂移），徹底消除無路線時的幽靈轉向；一旦開出左右路線，M4 ANE 實測 32/32（100%）精準反向轉舵並在 90° 彎前主動減速（-0.1494）。"
+    },
+    "dimensions": [
+      {
+        "dim": 0,
+        "name": "nav_valid",
+        "range": "{0.0, 1.0}",
+        "physicalMeaning_en": "Binary GPS validity gate (1.0 if gps_conf >= 0.25 or route.active else 0.0)",
+        "physicalMeaning_zh": "GPS 有效開關（信心 >= 0.25 或路線啟用為 1，否則全 8 維歸零）"
+      },
+      {
+        "dim": 1,
+        "name": "gps_conf",
+        "range": "[0.0, 1.0]",
+        "physicalMeaning_en": "Minimap cyan/yellow GPS polyline detection confidence",
+        "physicalMeaning_zh": "小地圖 GPS 路徑線偵測信心值"
+      },
+      {
+        "dim": 2,
+        "name": "nav_steer",
+        "range": "[-1.0, +1.0]",
+        "physicalMeaning_en": "Primary minimap route steering cue (left < 0, right > 0)",
+        "physicalMeaning_zh": "主小地圖路線轉向目標（左負右正）"
+      },
+      {
+        "dim": 3,
+        "name": "near_steer",
+        "range": "[-1.0, +1.0]",
+        "physicalMeaning_en": "Short-horizon tangent steering (10-25% lookahead ring / steer4[0])",
+        "physicalMeaning_zh": "近距切線轉向角（立刻要走的車道方向）"
+      },
+      {
+        "dim": 4,
+        "name": "far_steer",
+        "range": "[-1.0, +1.0]",
+        "physicalMeaning_en": "Long-horizon lookahead tangent steering (50-80% ring / steer4[-1])",
+        "physicalMeaning_zh": "遠距前瞻轉向角（提早看見下一個路口）"
+      },
+      {
+        "dim": 5,
+        "name": "turn_ahead_sev",
+        "range": "[0.0, 1.0]",
+        "physicalMeaning_en": "Unsigned upcoming bend severity triggering proactive pre-turn braking",
+        "physicalMeaning_zh": "前方急彎強度（驅動入彎前主動收油減速）"
+      },
+      {
+        "dim": 6,
+        "name": "turn_ahead_signed",
+        "range": "[-1.0, +1.0]",
+        "physicalMeaning_en": "Signed bend angle normalized by route.turnAheadDeg / 90.0",
+        "physicalMeaning_zh": "有號前方彎道角度（turnAheadDeg / 90°）"
+      },
+      {
+        "dim": 7,
+        "name": "dest_prox",
+        "range": "[0.0, 1.0]",
+        "physicalMeaning_en": "Pay 'n' Spray destination proximity clamp(1 - destDistNorm) once inside minimap",
+        "physicalMeaning_zh": "噴漆店進入小地圖範圍後的終點逼近度"
+      }
+    ]
+  },
+  "item3_slide22AntiBlurDreamProof": {
+    "headline_en": "Why V4.0 Learned Causal Physics, NOT Blurry Frame Averaging",
+    "headline_zh": "為何 V4.0 學到的是因果物理，而不是把畫面糊成一團？",
+    "stage4SameTargetN128": {
+      "realVs1fTf": {
+        "latentL1": 0.099,
+        "latentCos": 0.9504,
+        "rgbL1": 0.0343,
+        "rgbPsnrDb": 25.26
+      },
+      "realVs5fAr": {
+        "latentL1": 0.1998,
+        "latentCos": 0.8503,
+        "rgbL1": 0.0612,
+        "rgbPsnrDb": 20.69
+      },
+      "realVs10fAr": {
+        "latentL1": 0.2878,
+        "latentCos": 0.7564,
+        "rgbL1": 0.0888,
+        "rgbPsnrDb": 18.1
+      },
+      "pureDrift1fVs10f": {
+        "latentL1": 0.2606,
+        "latentCos": 0.793,
+        "rgbL1": 0.0787,
+        "rgbPsnrDb": 19.27
+      },
+      "driftRatio10": 2.6323
+    },
+    "oppositeActionDivergence": {
+      "stage4_128seq_1f": 0.0108,
+      "stage4_128seq_10f": 0.1259,
+      "amplificationFactor": 11.66,
+      "k1PureDriftExact": 0.0,
+      "gateE48ClipCurve1to10": [
+        0.0178,
+        0.0341,
+        0.0491,
+        0.0628,
+        0.0761,
+        0.0896,
+        0.1035,
+        0.117,
+        0.1291,
+        0.14
+      ],
+      "gateE48ClipFlowDxCurve1to10Px": [
+        0.19,
+        0.248,
+        0.29,
+        0.311,
+        0.315,
+        0.356,
+        0.402,
+        0.44,
+        0.49,
+        0.525
+      ],
+      "gateE48ClipDriftRatio10": 2.0642,
+      "whyBlurringFailsThisTest_en": "A dumb-blur or copy-last predictor outputs the exact same blurred frame regardless of action (+a vs -a), yielding oppDiv = 0.000. V4.0 amplifies opposite-steering divergence 11.66x from +1f (0.0108) to +10f (0.1259) while beating WM_V33 on 5f flow EPE (5.658 vs 5.839 px) and slashing Human Masterclass RGB L1 by -15.8%.",
+      "whyBlurringFailsThisTest_zh": "靠模糊或複製上一幀混分的模型對 +a 與 -a 會吐出完全相同的糊圖（oppDiv = 0）；V4.0 的相反指令分歧從 +1f（0.0108）一路放大 11.66 倍至 +10f（0.1259），同時 +5f 光流 EPE 擊敗 V3.3（5.658 vs 5.839 px）、人類大師片段 RGB L1 驟降 -15.8%。"
+    },
+    "val50OverallMetrics": {
+      "meanFlowEpe5fPx": 5.658,
+      "wmV33BaselineFlowEpe5fPx": 5.839,
+      "meanCos5f": 0.8181,
+      "meanRgbL15f": 0.0622,
+      "meanOppDiv5f": 0.0818,
+      "cat3HumanMasterclassRgbL1DeltaPct": -15.8
+    },
+    "concreteUnseenClipExamples": [
+      {
+        "category": "cat1_day_highway",
+        "row": 5,
+        "episodeId": 5017,
+        "frameIndex": 125220,
+        "splitId": 1,
+        "isUnseenValidation": true,
+        "label_en": "Day Highway (Cat 1 Row 5)",
+        "label_zh": "日間主幹道（Cat 1 第 5 列）",
+        "oppDiv5f": 0.1648,
+        "cos5f": 0.7845,
+        "rgbL15f": 0.0911,
+        "flowEpe5fPx": 7.563,
+        "reconPsnrDb": 31.0,
+        "causalEvidence_en": "Applying opposite steering (-a) visibly shifts vehicle heading, road curb geometry, and predicted flow vectors in the opposite lateral direction rather than collapsing into a blurry frame average.",
+        "causalEvidence_zh": "輸入相反轉向指令（-a）後，車道邊緣、車體朝向與預測光流向量往相反側明顯偏移，證實學到因果物理而非均值模糊。"
+      },
+      {
+        "category": "cat3_human_masterclass",
+        "row": 6,
+        "episodeId": 8001,
+        "frameIndex": 6778,
+        "splitId": 1,
+        "isUnseenValidation": true,
+        "label_en": "Human Masterclass (Cat 3 Row 6)",
+        "label_zh": "人類實操大師（Cat 3 第 6 列）",
+        "oppDiv5f": 0.1388,
+        "cos5f": 0.7636,
+        "rgbL15f": 0.1036,
+        "flowEpe5fPx": 6.047,
+        "reconPsnrDb": 29.95,
+        "causalEvidence_en": "Applying opposite steering (-a) visibly shifts vehicle heading, road curb geometry, and predicted flow vectors in the opposite lateral direction rather than collapsing into a blurry frame average.",
+        "causalEvidence_zh": "輸入相反轉向指令（-a）後，車道邊緣、車體朝向與預測光流向量往相反側明顯偏移，證實學到因果物理而非均值模糊。"
+      },
+      {
+        "category": "cat4_turns_intersections",
+        "row": 5,
+        "episodeId": 5010,
+        "frameIndex": 109198,
+        "splitId": 1,
+        "isUnseenValidation": true,
+        "label_en": "Sharp Intersection Turn (Cat 4 Row 5)",
+        "label_zh": "急彎十字路口（Cat 4 第 5 列）",
+        "oppDiv5f": 0.1369,
+        "cos5f": 0.5228,
+        "rgbL15f": 0.0943,
+        "flowEpe5fPx": 8.426,
+        "reconPsnrDb": 35.21,
+        "causalEvidence_en": "Applying opposite steering (-a) visibly shifts vehicle heading, road curb geometry, and predicted flow vectors in the opposite lateral direction rather than collapsing into a blurry frame average.",
+        "causalEvidence_zh": "輸入相反轉向指令（-a）後，車道邊緣、車體朝向與預測光流向量往相反側明顯偏移，證實學到因果物理而非均值模糊。"
+      }
+    ]
+  },
+  "item4_slide19ScoringFormulaAndExploitArc": {
+    "storyArc3Steps": [
+      {
+        "step": 1,
+        "phase_en": "What We Wanted S15 to Measure",
+        "phase_zh": "① 設計初衷：計分函數想衡量什麼？",
+        "detail_en": "Reward end-to-end mission progression in a 15-minute window: car theft (W=150), hotwire ignition (W=200), GPS waypoint (W=400), every 100 ft closed (+50), verified 0%-HUD V4 clip (W=800), and selling a car at Pay 'n' Spray (W=3,000) — weighted by inverse-square speed bonus (T_ref/max(T_k, T_min))^2.",
+        "detail_zh": "每 15 分鐘綜合評估真實推進：偷車（W=150）、點火（200）、設 GPS（400）、每逼近 100 ft（+50）、零 HUD 訓練片（800）與成功賣車（3,000），並以完成時間倒數平方獎勵效率。"
+      },
+      {
+        "step": 2,
+        "phase_en": "How V1 Loose Scoring Got Hacked (E05 +12,167.09)",
+        "phase_zh": "② 為何 V1 寬鬆計分被鑽漏洞？（E05 假高分 +12,167.09）",
+        "detail_en": "V1 lacked a hard survival cutoff on dead-time and wall-pinning: in Epoch 05, the agent stalled motionless / pinned for 575.7 seconds (9.6 minutes!) yet kept 88.8% inflated ratio credit and banked +12,167.09 without selling a single car!",
+        "detail_zh": "V1 缺乏死區時間硬歸零閘門：Epoch 05 實機卡牆／停滯長達 575.7 秒（9.6 分鐘！），卻靠前期動作累積照樣爽領 +12,167.09 假高分，1 台車也沒賣掉！"
+      },
+      {
+        "step": 3,
+        "phase_en": "How Strict S15 Patched All 3 Loopholes",
+        "phase_zh": "③ Strict S15 如何封死三大漏洞？",
+        "detail_en": "(1) 1 Hz Vitality V(t) tracks true visual motion (>0.25) so wall-pinning/stalling earns 0 active time; (2) Linear Survival Multiplier A = max(0, 5 - T_dead) crashes all positive score to 0.0x once dead-time hits 5.0 min; (3) Quadratic Overtime Penalty -400 * max(0, T_dead - 5)^2 punishes prolonged stalls exponentially — flipping E05 from +12,167 to deeply negative!",
+        "detail_zh": "（1）1 Hz 生命力 V(t) 只計入真實移動（motion > 0.25），原地卡牆歸零；（2）線性存活倍率 A = max(0, 5 - T_dead) 一過 5 分鐘直接把全部正分歸零；（3）超時二次方懲罰 -400*(T_dead - 5)^2 讓 E05 9.6 分鐘停滯瞬間由 +12,167 翻黑重罰！"
+      }
+    ],
+    "formulaLatex": "S_{15} = \\max(0,\\; 5 - T_{\\text{dead}}) \\cdot \\left[ U_{\\text{eff}} \\sum_k W_k \\left(\\frac{T_{\\text{ref}}}{\\max(T_k, T_{\\min})}\\right)^2 + 150\\sqrt{B_{\\text{found}} B_{\\text{fixed}}}\\,\\rho_{\\text{proof}} \\right] M - 400\\,\\max(0,\\; T_{\\text{dead}} - 5)^2",
+    "e05CaseStudyNumbers": {
+      "epoch": "E05",
+      "v1LooseScore": 12167.09,
+      "stallDeadSec": 575.7,
+      "stallDeadMin": 9.6,
+      "sellsCompleted": 0,
+      "strictS15SurvivalMultiplier": 0.0,
+      "strictS15QuadraticPenaltyAt9p6Min": -8464.0
+    }
+  },
+  "item5_slide18AudioClassesAndDsp": {
+    "sourceFile": "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3AudioEventAnalyzer.swift",
+    "dspEngine": "48 kHz Int16 PCM -> 2048-pt Hann vDSP FFT (42.7 ms hop, < 0.15 ms CPU, 0% GPU, 0 heap allocs, -52 dBFS silence gate)",
+    "peakHoldAndCrossCheck": {
+      "peakHold500ms": "12-hop rolling max (prevents 30 Hz FSM miss)",
+      "peakHold1020ms": "24-hop rolling max (eliminates 1 Hz scoreboard aliasing that missed 91% of bangs)",
+      "speechDutyGate": "94-hop (~4.0s) speech-band duty-cycle gate suppressing continuous radio singing",
+      "kinematicCrossCheck_en": "Pairs acoustic crashImpact with sudden egoSpeed/flow deceleration so loud music kicks never log fake crashes",
+      "kinematicCrossCheck_zh": "將聲學撞擊與車速／光流急減速交叉驗證，確保高音量背景鼓點不會誤計碰撞"
+    },
+    "sevenClasses": [
+      {
+        "id": "engineRpm",
+        "hz": "50-250 Hz",
+        "criterion": "lowRatio >= 0.22, crest < 4.5 (steady harmonic rumble)",
+        "label_zh": "引擎轉速轟鳴"
+      },
+      {
+        "id": "tireScreech",
+        "hz": "1.8-4.2 kHz / 1.8-8.0 kHz",
+        "criterion": ">= 4-hop narrowband high-Q (SFM <= 0.24) OR >= 3-hop broadband burnout hiss",
+        "label_zh": "輪胎尖叫／燒胎"
+      },
+      {
+        "id": "siren",
+        "hz": "600-1,800 Hz",
+        "criterion": "FM pitch sweep range >= 160 Hz across >= 6 valid hops, >= 4 sweep steps",
+        "label_zh": "警笛調頻掃頻"
+      },
+      {
+        "id": "crashImpact",
+        "hz": "35-350 Hz",
+        "criterion": "Broadband impulse (crest/8x sub-block spike/flux >= 0.25) + EDM-kick veto",
+        "label_zh": "低頻碰撞衝擊"
+      },
+      {
+        "id": "scrape",
+        "hz": "800-4,500 Hz",
+        "criterion": ">= 2-hop sustained high flatness (SFM >= 0.28, scrapeRatio >= 0.26)",
+        "label_zh": "金屬水泥刮擦"
+      },
+      {
+        "id": "horn",
+        "hz": "350-650 Hz",
+        "criterion": ">= 3-hop dual-tone top-6 bin concentration >= 0.55, drift <= 180 Hz",
+        "label_zh": "雙音汽車喇叭"
+      },
+      {
+        "id": "npcYell",
+        "hz": "300-3,000 Hz",
+        "criterion": ">= 2 active formant sub-bands + vocalBurst >= 0.30 gated by 4.0s speech-duty floor",
+        "label_zh": "路人驚呼吶喊"
+      }
+    ],
+    "radioPrankAudit": {
+      "framesAudited": 11136,
+      "countryViolinFalseClass": "tireScreech",
+      "countryVocalsFalseClass": "npcYell (90.3% FP)",
+      "edmKickFalseClass": "crashImpact",
+      "afterRadioMuteAndRecalibration": {
+        "npcYellFpBeforePct": 90.3,
+        "npcYellFpAfterPct": 0.0,
+        "sell11RealCollisionsCaught": "7 / 11",
+        "cleanStraightFp": 0
+      }
+    }
+  },
+  "item6_slide16V213PreImpactThrottleCutTrace": {
+    "sourceCode": "PS5AIStudio/config/fsm/opt_a_toggle_shield.js (v213 Stage 1 L5416-5425 & L5789-5799)",
+    "sourceTelemetry": "Real SELL #11 (Epoch 265, Silver Declasse '20 Impaler) actions.jsonl frames 6058-6085 (t=201.93s..202.83s)",
+    "triggerFormula": "(cmdArcBlocked && cmdArcClearM <= 1.50m && bestFwdClearM <= 2.20m) OR l5ContactLocked, corroborated by closingRateC >= 0.06 || frontStaticMax >= 0.55 || uC < 0.48 || wallPinZeroMotion",
+    "actionLaw": "0.05s dwell (< 0.10s reaction latency) -> force r2 = 0.0; if rolling (egoSpeed >= 0.14), apply mutually-exclusive l2 = clamp(0.45 + 0.35 * (1 - clr/1.50), 0.45, 0.80) so r2 * l2 === 0.0",
+    "headlineMetrics": {
+      "reactionLatencySec": "< 0.10 s (0.067 s actual 2-frame dwell @ 30 Hz)",
+      "wallPinReverseSec": "0.18-0.25 s (Stage 2)",
+      "burnoutEscapeSec": "0.35 s (Stage 3)",
+      "sell11FramesIntercepted": 131,
+      "cleanCorridorFalseTriggers": "0 / 21 corridors",
+      "unitTests": "596/596 PASS"
+    },
+    "real28FrameTrace": [
+      {
+        "frameIdx": 6058,
+        "dtSec": -0.33,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.679,
+        "egoSpeed": 0.264,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6059,
+        "dtSec": -0.3,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.679,
+        "egoSpeed": 0.256,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6060,
+        "dtSec": -0.27,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.679,
+        "egoSpeed": 0.257,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6061,
+        "dtSec": -0.23,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.679,
+        "egoSpeed": 0.257,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6062,
+        "dtSec": -0.2,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.679,
+        "egoSpeed": 0.257,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6063,
+        "dtSec": -0.17,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.608,
+        "egoSpeed": 0.276,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6064,
+        "dtSec": -0.13,
+        "cmdArcClearM": 3.5,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.603,
+        "egoSpeed": 0.275,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6065,
+        "dtSec": -0.1,
+        "cmdArcClearM": 3.25,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.601,
+        "egoSpeed": 0.267,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6066,
+        "dtSec": -0.07,
+        "cmdArcClearM": 3.0,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.653,
+        "egoSpeed": 0.267,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6067,
+        "dtSec": -0.03,
+        "cmdArcClearM": 3.0,
+        "bestFwdClearM": 5.5,
+        "frontStaticMax": 0.653,
+        "egoSpeed": 0.267,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6068,
+        "dtSec": 0.0,
+        "cmdArcClearM": 1.5,
+        "bestFwdClearM": 1.5,
+        "frontStaticMax": 0.653,
+        "egoSpeed": 0.282,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.22,
+        "postCutL2": 0.0,
+        "v213CutActive": false
+      },
+      {
+        "frameIdx": 6069,
+        "dtSec": 0.03,
+        "cmdArcClearM": 0.75,
+        "bestFwdClearM": 1.25,
+        "frontStaticMax": 0.648,
+        "egoSpeed": 0.284,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.0,
+        "postCutL2": 0.625,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6070,
+        "dtSec": 0.07,
+        "cmdArcClearM": 0.75,
+        "bestFwdClearM": 0.75,
+        "frontStaticMax": 0.645,
+        "egoSpeed": 0.278,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.0,
+        "postCutL2": 0.625,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6071,
+        "dtSec": 0.1,
+        "cmdArcClearM": 0.25,
+        "bestFwdClearM": 0.25,
+        "frontStaticMax": 0.632,
+        "egoSpeed": 0.29,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.0,
+        "postCutL2": 0.742,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6072,
+        "dtSec": 0.13,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.619,
+        "egoSpeed": 0.295,
+        "cmdArcBlocked": true,
+        "rawR2": 0.302,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6073,
+        "dtSec": 0.17,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.613,
+        "egoSpeed": 0.29,
+        "cmdArcBlocked": true,
+        "rawR2": 0.278,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6074,
+        "dtSec": 0.2,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.61,
+        "egoSpeed": 0.274,
+        "cmdArcBlocked": true,
+        "rawR2": 0.278,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6075,
+        "dtSec": 0.23,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.603,
+        "egoSpeed": 0.297,
+        "cmdArcBlocked": true,
+        "rawR2": 0.302,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6076,
+        "dtSec": 0.27,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.601,
+        "egoSpeed": 0.288,
+        "cmdArcBlocked": true,
+        "rawR2": 0.278,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6077,
+        "dtSec": 0.3,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.601,
+        "egoSpeed": 0.288,
+        "cmdArcBlocked": true,
+        "rawR2": 0.278,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6078,
+        "dtSec": 0.33,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.59,
+        "egoSpeed": 0.289,
+        "cmdArcBlocked": true,
+        "rawR2": 0.278,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6079,
+        "dtSec": 0.37,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.585,
+        "egoSpeed": 0.285,
+        "cmdArcBlocked": true,
+        "rawR2": 0.212,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6080,
+        "dtSec": 0.4,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.581,
+        "egoSpeed": 0.278,
+        "cmdArcBlocked": true,
+        "rawR2": 0.302,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6081,
+        "dtSec": 0.43,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.576,
+        "egoSpeed": 0.291,
+        "cmdArcBlocked": true,
+        "rawR2": 0.302,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6082,
+        "dtSec": 0.47,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.575,
+        "egoSpeed": 0.287,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6083,
+        "dtSec": 0.5,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.575,
+        "egoSpeed": 0.287,
+        "cmdArcBlocked": true,
+        "rawR2": 0.22,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6084,
+        "dtSec": 0.53,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.564,
+        "egoSpeed": 0.282,
+        "cmdArcBlocked": true,
+        "rawR2": 0.42,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      },
+      {
+        "frameIdx": 6085,
+        "dtSec": 0.57,
+        "cmdArcClearM": 0.0,
+        "bestFwdClearM": 0.0,
+        "frontStaticMax": 0.557,
+        "egoSpeed": 0.293,
+        "cmdArcBlocked": true,
+        "rawR2": 0.42,
+        "postCutR2": 0.0,
+        "postCutL2": 0.8,
+        "v213CutActive": true
+      }
+    ]
+  },
+  "item7_slide12OpticalFlowValidationGuide": {
+    "codeSource": "PS5AIStudio/world_model/v3_pipeline/gcp_v33_step2_world_model.py L980-985",
+    "hsvColorWheelConvention": {
+      "library": "OpenCV cv2.cartToPolar(u_px, v_px) -> cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)",
+      "hueEncoding": "H = (angle_deg / 2) in [0..179], S = 255, V = clip(mag * 18.0, 0, 255)",
+      "directions": [
+        {
+          "angleDeg": 0,
+          "direction_en": "Right (+x)",
+          "direction_zh": "向右（+x）",
+          "colorName_en": "Red",
+          "colorName_zh": "紅色",
+          "hex": "#ff2a2a"
+        },
+        {
+          "angleDeg": 60,
+          "direction_en": "Down-Right",
+          "direction_zh": "右下",
+          "colorName_en": "Yellow",
+          "colorName_zh": "黃色",
+          "hex": "#ffd60a"
+        },
+        {
+          "angleDeg": 120,
+          "direction_en": "Down-Left",
+          "direction_zh": "左下",
+          "colorName_en": "Green",
+          "colorName_zh": "綠色",
+          "hex": "#30d158"
+        },
+        {
+          "angleDeg": 180,
+          "direction_en": "Left (-x)",
+          "direction_zh": "向左（-x）",
+          "colorName_en": "Cyan",
+          "colorName_zh": "青色",
+          "hex": "#32d4ff"
+        },
+        {
+          "angleDeg": 240,
+          "direction_en": "Up-Left",
+          "direction_zh": "左上",
+          "colorName_en": "Blue",
+          "colorName_zh": "藍色",
+          "hex": "#4f6bff"
+        },
+        {
+          "angleDeg": 300,
+          "direction_en": "Up-Right",
+          "direction_zh": "右上",
+          "colorName_en": "Magenta",
+          "colorName_zh": "洋紅",
+          "hex": "#ff3796"
+        }
+      ],
+      "zeroFlowColor": {
+        "hex": "#05070d",
+        "meaning_en": "Black = 0 px motion (stationary ego or Focus of Expansion vanishing point)",
+        "meaning_zh": "黑色 = 零位移（車輛靜止，或正前方擴散中心 FOE 消失點）"
+      }
+    },
+    "threeHumanVisualSanityRules": [
+      {
+        "ruleId": "rule1_foe_starfield",
+        "title_en": "1. Straight Driving -> Radial FOE Star-Field",
+        "title_zh": "1. 直線行駛 → 放射狀 FOE 星芒場",
+        "check_en": "Horizon vanishing point stays pitch-black (FOE), left buildings sweep cyan/green outward-left, right buildings sweep red/yellow outward-right, and asphalt below sweeps bright down-outward.",
+        "check_zh": "地平線消失點（FOE）維持純黑，左側建築呈現青／綠向外擴散、右側建築呈現紅／黃向外擴散、下方路面高速往下掃掠。"
+      },
+      {
+        "ruleId": "rule2_sharp_turn_sweep",
+        "title_en": "2. Sharp Corner -> Uniform Lateral Hue Sweep",
+        "title_zh": "2. 急轉彎 → 全畫面單一色相橫向掃描",
+        "check_en": "Turning right makes the entire world pan left (uniform bright cyan wash); turning left sweeps the scene right (uniform bright red/orange wash), proving camera yaw coupling.",
+        "check_zh": "右轉時整片場景往左平移（全圖呈現一致亮青色）；左轉則全圖呈現一致亮紅／橙色，一眼確認偏航角流場正確。"
+      },
+      {
+        "ruleId": "rule3_zero_motion_and_warp_residual",
+        "title_en": "3. Stopped Zero-Flow + Backward Warp Accuracy",
+        "title_zh": "3. 停車純黑背景 ＋ 反向扭曲殘差驗算",
+        "check_en": "When ego stops at a red light or wall, background turns pure black while passing traffic glows as crisp isolated color blobs; backward-warping I_t by predicted flow aligns tightly with I_{t+k} (V4.0 EPE: +1f 0.549 px, +5f 1.660 px, +10f 2.610 px).",
+        "check_zh": "停車或撞牆靜止時背景全黑、只有行駛中的他車亮起獨立色塊；以預測光流對 I_t 做反向 Warp 精準貼合真實未來幀（V4.0 光流誤差 EPE：+1f 0.549 / +5f 1.660 / +10f 2.610 px）。"
+      }
+    ],
+    "exactMetrics": {
+      "v40FlowEpe1fPx": 0.549,
+      "v40FlowEpe5fPx": 1.66,
+      "v40FlowEpe10fPx": 2.61,
+      "val50FlowEpe5fPx": 5.658,
+      "wmV33Val50FlowEpe5fPx": 5.839,
+      "disFlowCacheValidSamples": {
+        "1f": 173699,
+        "5f": 118086,
+        "10f": 71489
+      }
+    }
+  }
+}

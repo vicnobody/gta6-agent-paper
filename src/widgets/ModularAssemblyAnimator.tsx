@@ -611,6 +611,54 @@ export const ModularAssemblyAnimator: React.FC<Props> = ({ titleOverride, subtit
       </div>
 
       <div className="widget-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* Phase 18 Two-Brain Contract Bar: VisionV31 <-> z_wm [64x18x32] <-> WorldModel V4.1 */}
+        <div
+          data-testid="asm-two-brain-contract"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 10,
+            padding: '10px 12px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'color-mix(in srgb, var(--accent-primary) 7%, var(--bg-surface))',
+            border: '1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border-hairline))',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <strong style={{ fontSize: '0.82rem', color: 'var(--ink-primary)' }}>
+                {t('👁️ VisionV31（眼睛 · 單幀空間編碼器）', '👁️ VisionV31 (Eyes · Per-Frame Spatial Encoder)')}
+              </strong>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', fontWeight: 700, color: '#059669' }}>
+                2.83 ms ANE
+              </span>
+            </div>
+            <span style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
+              {t(
+                '將 288×512×3 RGB 壓縮 12× 為世界模型潛空間網格 z_wm [64×18×32]（4·tanh ∈ (-4,+4)）＋ 公制深度 depth ＋ 語意 sem ＋ 物件 det。',
+                'Compresses 288×512×3 RGB 12× into World-Model Latent Grid z_wm [64×18×32] (4·tanh ∈ (-4,+4)) + metric depth + sem + det.'
+              )}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, borderLeft: '1px dashed var(--border-hairline)', paddingLeft: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <strong style={{ fontSize: '0.82rem', color: 'var(--ink-primary)' }}>
+                {t('🧠 WorldModel V4.1（物理引擎 ＋ 駕駛策略腦）', '🧠 WorldModel V4.1 (Physics Engine + Policy Brain)')}
+              </strong>
+              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', fontWeight: 700, color: '#0284c7' }}>
+                1.89 ms ANE
+              </span>
+            </div>
+            <span style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', lineHeight: 1.4 }}>
+              {t(
+                '吃入 z_wm 歷史 ＋ 過去動作 ＋ 8D 導航向量 nav_cond → 預測未來 z_{t+1..10} ＋ 光流 flow ＋ 風險 ＋ 連續動作塊。',
+                'Consumes z_wm history + past actions + 8D nav_cond -> predicts future z_{t+1..10} + optical flow + risk + action chunk.'
+              )}
+            </span>
+          </div>
+        </div>
+
         {/* 6-Step Interactive Storyboard Stepper (Symmetric 6-col desktop / 3-col tablet / 2-col mobile) */}
         <div className="asm-step-grid">
           {STEPS.map((st, idx) => {

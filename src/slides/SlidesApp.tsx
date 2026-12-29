@@ -55,10 +55,20 @@ import {
 } from '../utils/researchData';
 import { ModelParadigmRace } from '../widgets/ModelParadigmRace';
 import { ModularAssemblyAnimator } from '../widgets/ModularAssemblyAnimator';
+import { FiveLayerControlAnimator } from '../widgets/FiveLayerControlAnimator';
 import { ControlHierarchyAndCallGraph } from '../widgets/ControlHierarchyAndCallGraph';
 import { AppendixDatasetPlayer } from '../widgets/AppendixDatasetPlayer';
 import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
 import { V50JepaAblationLab } from '../widgets/V50JepaAblationLab';
+import {
+  AudioSoundboardPanel,
+  QteLoopWallPanel,
+  ThrottleCutTelemetryPanel,
+  NavCondAnatomyStrip,
+  AntiBlurProofsStrip,
+  OpticalFlowGuideCard,
+  OpticalFlowMediaSwitcher,
+} from './SlideEvidencePanels';
 import {
   SLIDE_LANG_OPTIONS,
   UI_I18N,
@@ -401,7 +411,10 @@ export const SlidesApp: React.FC = () => {
   const [notesOpen, setNotesOpen] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [lightboxImg, setLightboxImg] = useState<{ src: string; title: string; badge?: string } | null>(null);
+  const [lightboxVideo, setLightboxVideo] = useState<{ src: string; poster?: string; title: string; cue?: string } | null>(null);
   const [selectedQuadId, setSelectedQuadId] = useState<string>('ours');
+  const [qteViewMode, setQteViewMode] = useState<'wall' | 'videos'>('wall');
+  const [dreamRightTab, setDreamRightTab] = useState<'antiblur' | 'matrix'>('antiblur');
 
   // Dual-video refs for Synced Play-Both
   const dualLeftRef = useRef<HTMLVideoElement | null>(null);
@@ -460,12 +473,13 @@ export const SlidesApp: React.FC = () => {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (e.key === 'Escape') {
-        if (lightboxImg) setLightboxImg(null);
+        if (lightboxVideo) setLightboxVideo(null);
+        else if (lightboxImg) setLightboxImg(null);
         else if (gridOpen) setGridOpen(false);
         else if (notesOpen) setNotesOpen(false);
         return;
       }
-      if (lightboxImg || gridOpen) return;
+      if (lightboxImg || lightboxVideo || gridOpen) return;
 
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
@@ -492,7 +506,7 @@ export const SlidesApp: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [slideIdx, slides.length, gridOpen, notesOpen, lightboxImg, goToSlide, toggleFullscreen]);
+  }, [slideIdx, slides.length, gridOpen, notesOpen, lightboxImg, lightboxVideo, goToSlide, toggleFullscreen]);
 
   const slide = slides[slideIdx] || slides[0];
   const actMeta = acts.find((a) => a.actNo === slide.actNo) || acts[0];
@@ -538,6 +552,8 @@ export const SlidesApp: React.FC = () => {
         return <ModelParadigmRace data={explorableChartsData} />;
       case 'modular-assembly-anim':
         return <ModularAssemblyAnimator />;
+      case 'five-layer-control-anim':
+        return <FiveLayerControlAnimator slideLang={slideLang} />;
       case 'control-hierarchy-callgraph':
       case 'hierarchy-fsm-callgraph':
         return <ControlHierarchyAndCallGraph data={fsmHierarchyData} />;
@@ -962,7 +978,66 @@ export const SlidesApp: React.FC = () => {
                       {renderBigStats()}
                     </div>
 
-                    {slide.media?.images?.[0] && (
+                    {slide.antiBlurProofs ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minHeight: 0, height: '100%' }}>
+                        {slide.media?.images?.[0] && (
+                          <div className="sl-mini-tabs" style={{ flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              className={`sl-mini-tab ${dreamRightTab === 'antiblur' ? 'active' : ''}`}
+                              data-testid="slide-dream-tab-antiblur"
+                              onClick={() => setDreamRightTab('antiblur')}
+                            >
+                              {ui.antiBlurTab((Array.isArray(slide.antiBlurProofs) ? slide.antiBlurProofs : slide.antiBlurProofs.crops || slide.antiBlurProofs.samples || []).length)}
+                            </button>
+                            <button
+                              type="button"
+                              className={`sl-mini-tab ${dreamRightTab === 'matrix' ? 'active' : ''}`}
+                              data-testid="slide-dream-tab-matrix"
+                              onClick={() => setDreamRightTab('matrix')}
+                            >
+                              {ui.matrixTab}
+                            </button>
+                          </div>
+                        )}
+                        {dreamRightTab === 'antiblur' || !slide.media?.images?.[0] ? (
+                          <AntiBlurProofsStrip
+                            data={slide.antiBlurProofs}
+                            lang={slideLang}
+                            ui={ui}
+                            onZoom={(req) => setLightboxImg(req)}
+                          />
+                        ) : (
+                          <div
+                            className="sl-proof-card"
+                            data-testid="slide-open-matrix-lightbox"
+                            onClick={() =>
+                              setLightboxImg({
+                                src: resolvePublicAsset(slide.media.images[0].src),
+                                title: pickText(slide.media.images[0].label, slideLang),
+                              })
+                            }
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                              <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                                {pickText(slide.media.images[0].label, slideLang)}
+                              </span>
+                              <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
+                                <Maximize2 size={12} /> 85vh
+                              </span>
+                            </div>
+                            <div className="sl-proof-media-well">
+                              <img
+                                src={resolvePublicAsset(slide.media.images[0].src)}
+                                alt={pickText(slide.media.images[0].label, slideLang)}
+                                className="sl-proof-img"
+                                loading="lazy"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : slide.media?.images?.[0] ? (
                       <div
                         className="sl-proof-card"
                         data-testid="slide-open-matrix-lightbox"
@@ -990,7 +1065,7 @@ export const SlidesApp: React.FC = () => {
                           />
                         </div>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                   {renderStoryBridge()}
                 </div>
@@ -1006,17 +1081,40 @@ export const SlidesApp: React.FC = () => {
                           </li>
                         ))}
                       </ul>
+                      {slide.flowGuide && (
+                        <OpticalFlowGuideCard guide={slide.flowGuide} lang={slideLang} ui={ui} />
+                      )}
+                      {slide.throttleCutTelemetry && (
+                        <ThrottleCutTelemetryPanel data={slide.throttleCutTelemetry} lang={slideLang} ui={ui} />
+                      )}
                       {renderVicSpotlight()}
                     </div>
 
                     <div className="sl-media-col">
-                      {slide.media?.videos?.[0] && (
-                        <CinemaVideoPlayer
-                          video={slide.media.videos[0]}
-                          isSlideActive={true}
+                      {Array.isArray(slide.flowSamples) && slide.flowSamples.length > 0 && slide.media?.videos?.[0] ? (
+                        <OpticalFlowMediaSwitcher
+                          samples={slide.flowSamples}
                           lang={slideLang}
                           ui={ui}
+                          onZoom={(req) => setLightboxImg(req)}
+                          videoNode={
+                            <CinemaVideoPlayer
+                              video={slide.media.videos[0]}
+                              isSlideActive={true}
+                              lang={slideLang}
+                              ui={ui}
+                            />
+                          }
                         />
+                      ) : (
+                        slide.media?.videos?.[0] && (
+                          <CinemaVideoPlayer
+                            video={slide.media.videos[0]}
+                            isSlideActive={true}
+                            lang={slideLang}
+                            ui={ui}
+                          />
+                        )
                       )}
                     </div>
                   </div>
@@ -1030,64 +1128,119 @@ export const SlidesApp: React.FC = () => {
           {/* ---------------------------------------------------------------
               LAYOUT 3: DUAL VIDEO
              --------------------------------------------------------------- */}
-          {slide.layout === 'dual-video' && (
-            <div className="sl-canvas">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ flex: '1 1 540px' }}>{renderSlideHeader(true)}</div>
-                <button
-                  type="button"
-                  data-testid="slides-play-both-btn"
-                  className="sl-tool-btn active"
-                  style={{ padding: '7px 14px', fontWeight: 700 }}
-                  onClick={playDualBoth}
-                >
-                  <Play size={13} />
-                  <span>{ui.syncPlayBoth}</span>
-                </button>
-              </div>
+          {slide.layout === 'dual-video' && (() => {
+            const hasQteWall = Boolean(slide.qteLoopWall && ((Array.isArray(slide.qteLoopWall) && slide.qteLoopWall.length > 0) || slide.qteLoopWall.clips?.length > 0));
+            const qteCount = Array.isArray(slide.qteLoopWall) ? slide.qteLoopWall.length : slide.qteLoopWall?.clips?.length ?? 0;
+            const showWall = hasQteWall && (qteViewMode === 'wall' || !slide.media?.videos?.length);
+            const scoringArc: any[] = Array.isArray(slide.scoringArc) ? slide.scoringArc : [];
+            return (
+              <div className="sl-canvas">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+                  <div style={{ flex: '1 1 540px' }}>{renderSlideHeader(true)}</div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    {hasQteWall && slide.media?.videos?.length > 0 && (
+                      <div className="sl-mini-tabs">
+                        <button
+                          type="button"
+                          className={`sl-mini-tab ${showWall ? 'active' : ''}`}
+                          data-testid="slide-qte-mode-wall"
+                          onClick={() => setQteViewMode('wall')}
+                        >
+                          {ui.qteWallTab(qteCount)}
+                        </button>
+                        <button
+                          type="button"
+                          className={`sl-mini-tab ${!showWall ? 'active' : ''}`}
+                          data-testid="slide-qte-mode-videos"
+                          onClick={() => setQteViewMode('videos')}
+                        >
+                          {ui.fullVideosTab}
+                        </button>
+                      </div>
+                    )}
+                    {!showWall && (
+                      <button
+                        type="button"
+                        data-testid="slides-play-both-btn"
+                        className="sl-tool-btn active"
+                        style={{ padding: '7px 14px', fontWeight: 700 }}
+                        onClick={playDualBoth}
+                      >
+                        <Play size={13} />
+                        <span>{ui.syncPlayBoth}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-              <div className="sl-dual-grid">
-                {slide.media?.videos?.[0] && (
-                  <CinemaVideoPlayer
-                    video={slide.media.videos[0]}
-                    isSlideActive={true}
-                    accent="var(--sl-rose)"
-                    compact={true}
-                    externalVideoRef={dualLeftRef}
-                    lang={slideLang}
-                    ui={ui}
-                  />
-                )}
-                {slide.media?.videos?.[1] && (
-                  <CinemaVideoPlayer
-                    video={slide.media.videos[1]}
-                    isSlideActive={true}
-                    accent="var(--sl-emerald)"
-                    compact={true}
-                    externalVideoRef={dualRightRef}
-                    lang={slideLang}
-                    ui={ui}
-                  />
-                )}
-              </div>
-
-              {renderStoryBridge()}
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)', gap: 12, alignItems: 'center' }}>
-                {renderBigStats()}
-                {renderVicSpotlight() || (
-                  <ul className="sl-bullets">
-                    {pickList(slide.bullets, slideLang).slice(0, 2).map((b: string, i: number) => (
-                      <li key={i} style={{ fontSize: '0.82rem' }}>
-                        <span className="sl-bullet-dot" />
-                        <span>{b}</span>
-                      </li>
+                {scoringArc.length > 0 && (
+                  <div className="sl-scoring-arc" data-testid="slide-scoring-arc">
+                    {scoringArc.map((step: any, idx: number) => (
+                      <div key={idx} className="sl-arc-step" data-accent={step.accent || 'cyan'}>
+                        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', fontWeight: 800, color: `var(--sl-${step.accent || 'cyan'})` }}>
+                          {pickText(step.step || step.title, slideLang)}
+                        </span>
+                        <span style={{ fontSize: 'clamp(0.72rem, 0.84vw, 0.94rem)', color: 'var(--sl-ink-2)', lineHeight: 1.32 }}>
+                          {pickText(step.text || step.desc, slideLang)}
+                        </span>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 )}
+
+                {showWall ? (
+                  <QteLoopWallPanel
+                    data={slide.qteLoopWall}
+                    isSlideActive={true}
+                    lang={slideLang}
+                    ui={ui}
+                    onExpandVideo={(clip) => setLightboxVideo(clip)}
+                  />
+                ) : (
+                  <div className="sl-dual-grid">
+                    {slide.media?.videos?.[0] && (
+                      <CinemaVideoPlayer
+                        video={slide.media.videos[0]}
+                        isSlideActive={true}
+                        accent="var(--sl-rose)"
+                        compact={true}
+                        externalVideoRef={dualLeftRef}
+                        lang={slideLang}
+                        ui={ui}
+                      />
+                    )}
+                    {slide.media?.videos?.[1] && (
+                      <CinemaVideoPlayer
+                        video={slide.media.videos[1]}
+                        isSlideActive={true}
+                        accent="var(--sl-emerald)"
+                        compact={true}
+                        externalVideoRef={dualRightRef}
+                        lang={slideLang}
+                        ui={ui}
+                      />
+                    )}
+                  </div>
+                )}
+
+                {renderStoryBridge()}
+
+                <div className="sl-dual-bottom">
+                  {renderBigStats()}
+                  {renderVicSpotlight() || (
+                    <ul className="sl-bullets">
+                      {pickList(slide.bullets, slideLang).slice(0, 2).map((b: string, i: number) => (
+                        <li key={i} style={{ fontSize: '0.82rem' }}>
+                          <span className="sl-bullet-dot" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* ---------------------------------------------------------------
               LAYOUT 4: LIVE INTERACTIVE WIDGET (6 Live Widgets!)
@@ -1112,7 +1265,7 @@ export const SlidesApp: React.FC = () => {
                     {pickText(slide.title, slideLang)}
                   </h1>
                 </div>
-                {ui.widgetEnNotice && (
+                {ui.widgetEnNotice && slide.widgetId !== 'five-layer-control-anim' && (
                   <span className="sl-widget-lang-pill">{ui.widgetEnNotice}</span>
                 )}
                 <div
@@ -1144,12 +1297,16 @@ export const SlidesApp: React.FC = () => {
                   <div className="sl-story-col">
                     <ul className="sl-bullets">
                       {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
-                        <li key={i} style={{ fontSize: 'clamp(0.84rem, 0.98vw, 1.15rem)' }}>
+                        <li key={i} style={{ fontSize: 'clamp(0.8rem, 0.94vw, 1.1rem)' }}>
                           <span className="sl-bullet-dot" />
                           <span>{b}</span>
                         </li>
                       ))}
                     </ul>
+
+                    {slide.navCondAnatomy && (
+                      <NavCondAnatomyStrip data={slide.navCondAnatomy} lang={slideLang} ui={ui} />
+                    )}
 
                     {Array.isArray(slide.comparisonRows) && slide.comparisonRows.length > 0 && (
                       <div className="paper-table-wrap" style={{ background: 'var(--sl-card)' }}>
@@ -1225,20 +1382,28 @@ export const SlidesApp: React.FC = () => {
                   {(() => {
                     const imgs: any[] = slide.media?.images || [];
                     const bulletsList: string[] = pickList(slide.bullets, slideLang);
-                    // 1-Image Visual Proof: Split 38% Story (Bullets + VicSpotlight) / 62% MASSIVE Full-Height Proof Image!
+                    // 1-Image Visual Proof: Split 38% Story (Bullets + Audio Soundboard / VicSpotlight) / 62% MASSIVE Proof Image!
                     if (imgs.length === 1) {
                       const img = imgs[0];
                       return (
-                        <div className="sl-split-grid">
+                        <div className={slide.audioSoundboard ? 'sl-split-grid sl-split-table' : 'sl-split-grid'}>
                           <div className="sl-story-col">
                             <ul className="sl-bullets">
                               {bulletsList.map((b: string, i: number) => (
-                                <li key={i}>
+                                <li key={i} style={slide.audioSoundboard ? { fontSize: 'clamp(0.78rem, 0.92vw, 1.08rem)' } : undefined}>
                                   <span className="sl-bullet-dot" />
                                   <span>{b}</span>
                                 </li>
                               ))}
                             </ul>
+                            {slide.audioSoundboard && (
+                              <AudioSoundboardPanel
+                                data={slide.audioSoundboard}
+                                isSlideActive={true}
+                                lang={slideLang}
+                                ui={ui}
+                              />
+                            )}
                             {renderVicSpotlight()}
                           </div>
                           <div className="sl-media-col">
@@ -1363,6 +1528,7 @@ export const SlidesApp: React.FC = () => {
               (c) => Boolean(c.contrast || (Array.isArray(c.details) && c.details.length > 0) || c.details?.zh?.length || c.thumb)
             );
             const sideImg = slide.sideVisual || (slide.media?.images?.length === 1 ? slide.media.images[0] : null);
+            const hasTelemetryRight = Boolean(slide.throttleCutTelemetry || slide.media?.videos?.[0]);
             const bentoCountCls =
               cards.length === 2
                 ? 'sl-bento-2'
@@ -1375,10 +1541,10 @@ export const SlidesApp: React.FC = () => {
                 : '';
             return (
               <div className="sl-canvas">
-                {renderSlideHeader(Boolean(slide.heroBanner || slide.summaryStrip || isRich))}
+                {renderSlideHeader(Boolean(slide.heroBanner || slide.summaryStrip || isRich || hasTelemetryRight))}
                 {renderHeroBanner()}
 
-                <div className={`sl-bento-body ${sideImg ? 'has-side' : ''}`}>
+                <div className={`sl-bento-body ${sideImg || hasTelemetryRight ? 'has-side' : ''}`}>
                   <div className={`sl-bento-grid ${bentoCountCls} ${!isRich && !slide.heroBanner && !slide.summaryStrip && !sideImg ? 'sl-cards-sparse' : ''}`}>
                     {cards.map((card: any, idx: number) => {
                       const detailList = pickList(card.details, slideLang);
@@ -1436,7 +1602,27 @@ export const SlidesApp: React.FC = () => {
                     })}
                   </div>
 
-                  {sideImg && (
+                  {hasTelemetryRight && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0, height: '100%' }}>
+                      {slide.media?.videos?.[0] && (
+                        <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex' }}>
+                          <CinemaVideoPlayer
+                            video={slide.media.videos[0]}
+                            isSlideActive={true}
+                            accent="var(--sl-rose)"
+                            compact={true}
+                            lang={slideLang}
+                            ui={ui}
+                          />
+                        </div>
+                      )}
+                      {slide.throttleCutTelemetry && (
+                        <ThrottleCutTelemetryPanel data={slide.throttleCutTelemetry} lang={slideLang} ui={ui} />
+                      )}
+                    </div>
+                  )}
+
+                  {!hasTelemetryRight && sideImg && (
                     <div
                       className="sl-proof-card"
                       onClick={() =>
@@ -1957,6 +2143,38 @@ export const SlidesApp: React.FC = () => {
                 src={lightboxImg.src}
                 alt={lightboxImg.title}
                 style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8 }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================
+          85vh EXPANDED QTE VIDEO LIGHTBOX
+         ================================================================= */}
+      {lightboxVideo && (
+        <div className="sl-modal-backdrop" onClick={() => setLightboxVideo(null)} data-testid="slides-video-lightbox">
+          <div className="sl-lightbox-box" onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '12px 18px', borderBottom: '1px solid rgba(148,163,184,0.22)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                {lightboxVideo.cue && <span className="sl-qte-cue">{lightboxVideo.cue}</span>}
+                <strong style={{ color: '#f8fafc', fontSize: '0.92rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {lightboxVideo.title}
+                </strong>
+              </div>
+              <button type="button" className="sl-vbtn" onClick={() => setLightboxVideo(null)}>
+                <X size={13} /> {ui.closeEsc}
+              </button>
+            </div>
+            <div style={{ flex: 1, minHeight: 0, padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#020617' }}>
+              <video
+                src={lightboxVideo.src}
+                poster={lightboxVideo.poster}
+                autoPlay
+                loop
+                controls
+                playsInline
+                style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 10 }}
               />
             </div>
           </div>
