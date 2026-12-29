@@ -1,0 +1,497 @@
+{
+  "schemaVersion": "1.0.0",
+  "addendumId": "phase17-1hr-masterclass-dec28-29",
+  "generatedAt": "2026-12-29",
+  "title_en": "Phase 17 Masterclass Addendum: Dec 28-29 Live Breakthroughs, 48 kHz Acoustic Forensics, Active Rotating-Camera 3D Voxel Modeling & 1x Real-Time Black-Box Reality",
+  "title_zh": "第 17 階段一小時大師課增補：12/28–29 實機賣車連勝、48 kHz 聲學事件偵測、主動旋轉視角 3D 體素建模與 1x 即時黑箱實戰",
+  "provenance": [
+    "live_dual_track_report.md (Dec 28-29 11:00 CST entries, E248-E273)",
+    "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3AudioEventAnalyzer.swift",
+    "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3MetalBEVOccupancySensor.swift",
+    "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3MetalBEVVoxel3DRenderer.swift",
+    "PS5AIStudio/config/fsm/active_spatial_explore.js",
+    "bev_99gate_7cand_report.md",
+    "research/fsm_callgraph_hierarchy.json",
+    "research/literature_matrix.json",
+    "research/project_dossier.md"
+  ],
+  "section1_dec28_29_breakthroughs": {
+    "headline_en": "From Shadow Verification to 11/11 Verified Car Sales, 53.45% Neural Steering, -50.7% Live Crash Reduction, and 48 Consecutive Zero Dual-Pedal Epochs",
+    "headline_zh": "從 Shadow 觀察到 11/11 實眼賣車、53.45% 純神經轉向、實機撞車腰斬 -50.7%，以及連 48 場嚴格 0.0000% 零雙踩",
+    "keyRecordsAsOfDec29_1100": {
+      "totalVerifiedSales": 11,
+      "consecutiveStrictZeroDualPedalEpochs": 48,
+      "consecutiveNativeNeuralZeroDualPedalEpochs": 35,
+      "consecutiveZeroMinTtcGlitchEpochs": 22,
+      "allTimeHighestSingleEpochScore": {
+        "epoch": "E249",
+        "finalScore": 49810.9,
+        "peakScore": 59315.1,
+        "sellsInRun": 2,
+        "detail_en": "First double-sell epoch (SELL #8 +USD 605 & SELL #9 +USD 1,325), 2.5x prior Final record",
+        "detail_zh": "全案首度單場雙賣（SELL #8 +USD 605 與 SELL #9 +USD 1,325），終局暴衝原紀錄 2.5 倍"
+      },
+      "allTimeHighestSingleSellScore": {
+        "epoch": "E265",
+        "finalScore": 37922.6,
+        "peakScore": 37922.6,
+        "uEffPct": 67.9,
+        "tDeadMin": 1.52,
+        "sellId": "SELL #11",
+        "payoutUsd": 1310,
+        "vehicle_en": "Silver Declasse '20 Impaler",
+        "vehicle_zh": "銀色 絕緻 '20 穿刺者",
+        "detail_en": "First v209 + active BEV 16m sale (4m 53.3s uncut GOLD #219), smoothly weaving left around a parked yellow HVY forklift into Barcelo Pay 'n' Spray with 0.0s busted and 0.0s wall-pin",
+        "detail_zh": "首筆 v209 ＋ 主動 BEV 16m 成交（4m 53.3s 一鏡到底 GOLD #219），實機貼左絲滑繞過巴爾塞羅噴漆店門口黃色 HVY 堆高機直入完售，0.0s 落網、0.0s 卡牆"
+      },
+      "allTimeHighestNonSellScore": {
+        "epoch": "E261 (Canary #2)",
+        "finalScore": 23916.9,
+        "peakScore": 26182.6,
+        "tDeadMin": 0.83,
+        "liveDrivingMin": 17.83,
+        "crashRateReductionPct": -50.7,
+        "crashRatePerMinActive": 0.36,
+        "crashRatePerMinShadowBaseline": 0.73,
+        "cruiseSpeedActive": 0.257,
+        "cruiseSpeedShadowBaseline": 0.256,
+        "openRoadFalseTriggers": "0 / 630 (0.00%)",
+        "garageInterference": "0 / 5,990 (0.00%)",
+        "openBoulevardCleanPct": 99.63,
+        "detail_en": "Active BEV V3.3.2 16m halved live crashes (-50.7%) with zero cruise speed penalty and 0.00% open-road false alarms; Canary #3 (E262) cut crashes further to 0.20/min (-72.6%), graduating active BEV 16m to permanent production",
+        "detail_zh": "主動 BEV V3.3.2 16m 在實戰中將撞車率腰斬 -50.7% 且巡航速度完全不減（0.257 vs 0.256）、空路誤觸 0.00%；Canary #3（E262）再將撞車壓低至 0.20 次/分（-72.6%），三場全勝正式常駐畢業"
+      },
+      "peakAutonomousNeuralSteerPct": {
+        "epoch": "E253",
+        "totalNeuralSteerPct": 53.45,
+        "forwardFlipsPerSec": 0.06,
+        "violentJumpsPerMin": 2.4,
+        "detail_en": "V4.1 broke 50% live autonomous steering (53.45%) while v205 achieved smoothest control (0.060 flips/s, -89.8% violent steering jumps)",
+        "detail_zh": "V4.1 自主駕駛首度衝破五成達 53.45%，搭配 v205 寫下全案最絲滑紀錄（前進換向 0.060 次/秒、暴力甩舵大降 -89.8%）"
+      },
+      "curatedZeroHudDatasetAsOfE272": {
+        "aiGoldClips": 222,
+        "aiGoldHours": 3.02,
+        "totalZeroHudHoursWithHuman": 3.49,
+        "pinnedSellClips": 11,
+        "driveVerifiedSprintFiles": 574,
+        "driveVerifiedHumanFiles": 15,
+        "driveVerifiedCharts": 269,
+        "diskReclaimedGb": 239.64,
+        "macSsdFreeGb": 26.21
+      }
+    },
+    "sell7To11Chronicle": [
+      {
+        "sellId": "SELL #7",
+        "epoch": "E248",
+        "date": "2026-12-28",
+        "payoutUsd": 1785,
+        "vehicle_en": "Silver Obey Tailgater S",
+        "vehicle_zh": "銀色 奧北 密探 S",
+        "engine": "V4.1 + Live BEV V3.1 + DAV2",
+        "milestone_en": "First V4.1 + Live BEV V3.1 sale; broke E222 Peak with +45,500.3 (25 consecutive strict 0% dual-pedal)",
+        "milestone_zh": "首支 V4.1 ＋ 活體 BEV V3.1 + DAV2 實戰成交，峰值 +45,500.3 打破 E222 紀錄"
+      },
+      {
+        "sellId": "SELL #8",
+        "epoch": "E249",
+        "date": "2026-12-28",
+        "payoutUsd": 605,
+        "durationText": "3m 20s",
+        "engine": "V4.1 + v203b + BEV V3.1",
+        "milestone_en": "First leg of historic single-epoch double-sell (Final +49,810.9 / Peak +59,315.1)",
+        "milestone_zh": "歷史性單場雙賣首筆成交（該場終局 +49,810.9 / 峰值 +59,315.1 雙破史高）"
+      },
+      {
+        "sellId": "SELL #9",
+        "epoch": "E249",
+        "date": "2026-12-28",
+        "payoutUsd": 1325,
+        "durationText": "2m 21s",
+        "engine": "V4.1 + v203b + BEV V3.1",
+        "milestone_en": "Second leg of E249 double-sell, cementing 2.5x prior single-epoch Final score record",
+        "milestone_zh": "同場 E249 連莊第二筆賣車，確立全案單場終局最高紀錄"
+      },
+      {
+        "sellId": "SELL #10",
+        "epoch": "E251",
+        "date": "2026-12-28",
+        "payoutUsd": 1940,
+        "vehicle_en": "Declasse Granger 3600LX",
+        "vehicle_zh": "絕緻 屌王 3600LX",
+        "engine": "V4.1 + v204 anti-weave + Live BEV V3.2 (48x48x8 3D Voxel)",
+        "milestone_en": "Double-digit sell milestone (4 sales in 4 epochs) with -80.5% steering jumps (23.6 -> 4.6/min)",
+        "milestone_zh": "雙位數賣車達陣（近 4 輪狂賣 4 台），首筆 v204 去蛇行（甩舵 -80.5%）＋活體 3D 體素成交"
+      },
+      {
+        "sellId": "SELL #11",
+        "epoch": "E265",
+        "date": "2026-12-29",
+        "payoutUsd": 1310,
+        "durationText": "4m 53.3s",
+        "vehicle_en": "Silver Declasse '20 Impaler",
+        "vehicle_zh": "銀色 絕緻 '20 穿刺者",
+        "engine": "V4.1 + v209 + Active BEV V3.3.2 (16m 3D Voxel)",
+        "milestone_en": "All-time single-sell Final +37,922.6 == Peak; wove left around yellow HVY forklift into Barcelo Pay 'n' Spray, pushing AI GOLD past 3.00 hours",
+        "milestone_zh": "全案史上最高單賣終局 +37,922.6 == Peak；現場貼左繞過黃色 HVY 堆高機直入巴爾塞羅噴漆店，將 AI GOLD 推破 3.00 小時"
+      }
+    ],
+    "recentMilestonesE261ToE273": [
+      {
+        "epoch": "E261 (Canary #2)",
+        "date": "2026-12-29",
+        "result_en": "Active BEV 16m graduation centerpiece: Final +23,916.9 (highest non-sell), -50.7% crashes (0.36 vs 0.73/min), 0/630 open-road FP, 0/5,990 garage interference",
+        "result_zh": "主動 BEV 16m 實機畢業代表作：非賣車史高 +23,916.9、撞車腰斬 -50.7%、空路誤觸 0/630、進店干擾 0/5,990"
+      },
+      {
+        "epoch": "E265 (SELL #11)",
+        "date": "2026-12-29",
+        "result_en": "All-time single-sell +37,922.6 == Peak, active BEV 16m + v209 forklift weave, 0.0s busted/wall-pin, 42nd straight strict 0% dual-pedal",
+        "result_zh": "史上最高單賣 +37,922.6 == Peak，主動 BEV 16m 繞過堆高機完售，連 42 場嚴格 0% 雙踩"
+      },
+      {
+        "epoch": "E266-E270 (Cockpit 2.0/2.1 + v210-v212)",
+        "date": "2026-12-29",
+        "result_en": "Live native Metal 3D Voxel Cockpit (0.173-0.251 ms GPU, 57.5-59.9 Hz zero dropped frames); v210 cut wall-pin reverse delay 2.6x (0.97s -> 0.37s) and lockpick -23.3% (9.0s -> 6.9s)",
+        "result_zh": "原生 Metal 3D 體素駕駛艙上線（0.173–0.251 ms GPU、57.5–59.9 Hz 零掉幀）；v210 將撞牆秒倒車提速 2.6 倍（0.97s → 0.37s）、勾鎖提速 -23.3%"
+      },
+      {
+        "epoch": "E272 (Round 1 / 10 Active Spatial Explore)",
+        "date": "2026-12-29",
+        "result_en": "Hardware V3.4 verified: pitch -62.96 to +10.43 deg, micro-parallax 95.4% / max 1,261f / +73.7% P95 conf, npcYell FP 90.3% -> 0.0%, 48th straight strict 0% r2+l2; honestly exposed 4 on-foot walking bugs",
+        "result_zh": "實機驗證 V3.4 寬俯角（-62.96°..+10.43°）、微視差融合 95.4% / +73.7% 信心增益、npcYell 誤報 90.3% → 0.0%、連 48 場 0% 雙踩；同時誠實抓出 4 項步行卡點"
+      },
+      {
+        "epoch": "E273 (Round 2 / 10, FSM v214)",
+        "date": "2026-12-29",
+        "result_en": "FSM v214 (703369d) passed 597/597 tests & Red-Team replay (walking frames 10 -> 1,224f, ryPolarityVerified false -> true, memory consistency 0.0% -> 99.8%, dist=7.52m) and launched live on PS5",
+        "result_zh": "FSM v214（703369d）修復 4 大問題並通過紅隊獨立重播（597/597 PASS、實走 10 → 1,224 幀、記憶一致率 0% → 99.8%、dist=7.52m），正式投入 Round 2 實戰"
+      }
+    ]
+  },
+  "section2_acousticEventEngine48kHz": {
+    "headline_en": "48 kHz Real-Time Acoustic Event Engine & The Hilarious Radio Audit (90.3% -> 0.0% False Positives)",
+    "headline_zh": "48 kHz 即時聲學事件引擎與爆笑廣播實測（誤報 90.3% → 0.0%）",
+    "architecture": {
+      "sourceFile": "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3AudioEventAnalyzer.swift",
+      "sampleRateHz": 48000,
+      "inputFormat": "Interleaved Int16 PCM directly from libchiaki audio callback",
+      "fftSize": 2048,
+      "hopDurationMs": 42.7,
+      "computeBudgetMs": "< 0.15 ms per hop",
+      "gpuOverheadPct": 0.0,
+      "hotPathHeapAllocations": 0,
+      "dspBackend": "Apple Accelerate / vDSP (Hann window, radix-2 real-to-complex FFT, O(1) prefix-sum Wiener spectral flatness)",
+      "silenceGateDbfs": -52.0,
+      "peakHoldBuffers": {
+        "shortWindow": "500 ms (12 hops) — prevents 30 Hz FSM / UI miss on 42.7 ms wall bangs",
+        "longWindow": "1.02 s (24 hops) — eliminates 1 Hz scoreboard aliasing on transient impacts"
+      },
+      "speechDutyGate": "4.0 s (94-hop) O(1) speech-band duty-cycle ring buffer suppressing continuous background vocals"
+    },
+    "sevenSoundClasses": [
+      {
+        "id": "engineRpm",
+        "bandHz": "50-250 Hz",
+        "signature_en": "Steady low harmonic rumble (crest < 4.5)",
+        "signature_zh": "持續低頻諧波引擎轟鳴（crest < 4.5）"
+      },
+      {
+        "id": "tireScreech",
+        "bandHz": "1.8-4.2 kHz (tonal) / 1.8-8.0 kHz (burnout)",
+        "signature_en": "Sustained >= 4-hop narrowband high-Q squeal OR broadband rubber burnout hiss",
+        "signature_zh": "持續 >= 4 幀窄頻尖銳煞車聲或寬頻燒胎嘶鳴"
+      },
+      {
+        "id": "siren",
+        "bandHz": "600-1,800 Hz",
+        "signature_en": "Periodic FM wail/yelp sweep (>= 160 Hz pitch span across >= 6 valid hops)",
+        "signature_zh": "週期性調頻警笛掃頻（跨度 >= 160 Hz）"
+      },
+      {
+        "id": "crashImpact",
+        "bandHz": "35-350 Hz",
+        "signature_en": "Broadband impulse transient (crest / 8x sub-block spike / spectral flux) with explicit EDM-kick veto",
+        "signature_zh": "寬頻低音衝擊暫態（含電音大鼓反誤判閘門與運動學交叉驗證）"
+      },
+      {
+        "id": "scrape",
+        "bandHz": "800-4,500 Hz",
+        "signature_en": "Sustained high spectral-flatness (SFM >= 0.28) metallic/concrete grind",
+        "signature_zh": "持續高平坦度金屬／水泥刮擦噪音（SFM >= 0.28）"
+      },
+      {
+        "id": "horn",
+        "bandHz": "350-650 Hz",
+        "signature_en": "Steady dual-tone top-6-bin horn harmonic (<= 180 Hz drift across >= 3 hops)",
+        "signature_zh": "穩定雙音階汽車喇叭（頂部 6 頻箱集中）"
+      },
+      {
+        "id": "npcYell",
+        "bandHz": "300-3,000 Hz",
+        "signature_en": "Sudden multi-formant (>= 2 bands) vocal burst gated by 4.0 s speech-duty floor",
+        "signature_zh": "突發多共振峰人聲吶喊（受 4 秒語音佔空比閘門抑制持續歌聲）"
+      }
+    ],
+    "realWavForensicAudit": {
+      "auditRef": "WAV Forensic Audit (#2049)",
+      "framesAudited": 11136,
+      "whyOldScoreboardMissedCrashes_en": "Legacy 0.55 crash threshold + instant 42.7 ms decay caused 1 Hz scoreboard polling to miss 91% of real minor wall bangs (SELL #11 actually contained 11 real minor collisions + 1 burnout).",
+      "whyOldScoreboardMissedCrashes_zh": "舊計分板 0.55 門檻加上 42.7 ms 瞬間衰減，讓 1 Hz 輪詢漏接 91% 真實擦撞（實聽原音發現 SELL #11 其實有 11 次真實碰撞＋1 次燒胎）。",
+      "hilariousRadioFalsePositives": [
+        {
+          "culprit_en": "Country music violin",
+          "culprit_zh": "鄉村音樂小提琴",
+          "falseTrigger": "tireScreech",
+          "explanation_en": "High-Q sustained violin harmonics in 1.8-4.2 kHz mimicked locked-wheel tire squeal",
+          "explanation_zh": "1.8–4.2 kHz 窄頻高 Q 值小提琴拉弦完美偽裝成輪胎尖叫"
+        },
+        {
+          "culprit_en": "Country radio vocals",
+          "culprit_zh": "鄉村廣播歌聲",
+          "falseTrigger": "npcYell (90.3% FP!)",
+          "explanation_en": "Continuous singing across 300-3,000 Hz formants triggered npcYell on 90.3% of frames",
+          "explanation_zh": "300–3,000 Hz 持續歌聲共振峰讓 npcYell 誤報率飆上驚人的 90.3%"
+        },
+        {
+          "culprit_en": "EDM bass kick drum",
+          "culprit_zh": "電音重低音大鼓",
+          "falseTrigger": "crashImpact",
+          "explanation_en": "Punchy sub-350 Hz four-on-the-floor kicks imitated bumper wall impacts until EDM-kick veto was added",
+          "explanation_zh": "350 Hz 以下節奏強鼓點被當成撞牆衝擊，直到補上 EDM 大鼓排除閘門才根治"
+        }
+      ],
+      "remediationAndVerifiedOutcome": {
+        "gameAudioSetting_en": "Muted GTA in-game Music (0) and Car Radio (OFF 3/3) while preserving SFX & Dialogue at 10, verified by live screenshot",
+        "gameAudioSetting_zh": "實機截圖確認關閉 GTA 遊戲音樂（0）與載具廣播（關閉 3/3），完整保留環境音效與對話（10）",
+        "dspUpgrades_en": "Added 1.0s rolling peak-hold, EDM-kick veto, 4.0s speech-duty gate, and kinematic-acoustic collision cross-check",
+        "dspUpgrades_zh": "實作 1.0 秒 Peak-Hold、EDM 大鼓排除、4.0 秒語音佔空比閘門，以及音訊／運動學交叉驗證碰撞",
+        "npcYellFpBeforePct": 90.3,
+        "npcYellFpAfterPct": 0.0,
+        "sell11RealCollisionsCaught": "7 / 11 (honest real impacts)",
+        "cleanStraightFalseAlarms": 0
+      }
+    }
+  },
+  "section3_activeRotatingCameraParallax3DVoxel": {
+    "headline_en": "Active Rotating-Camera & Micro-Parallax 3D Voxel Modeling: Turning a Single Monocular Camera into a Live 3D Spatial Memory",
+    "headline_zh": "主動旋轉視角與微視差 3D 體素建模：用單顆畫面打造即時 3D 空間記憶與 A* 規劃",
+    "evolutionFromCandFToV34": [
+      {
+        "stage": "7-Candidate 99% Exam (Cand A-G)",
+        "grid": "48x48x8 @ 25cm (72 KB FP16)",
+        "result_en": "Cand G swept 6/6 unseen crashes (100%), 99.95% static clean, 100.00% no-full-block, 0/3,870 false L5; isolated remaining 1.68% false brake to P2 adjacent-lane turning TTC -> fixed in Cand G.1 via swept-arc TTC",
+        "result_zh": "7 套盲測總冠軍 Cand G 達成未見撞車 6/6（100%）、靜態乾淨度 99.95%、零全阻擋 100.00%、0/3,870 誤 L5，並精準抓出 1.68% 全屬鄰道轉彎 TTC，由 Cand G.1 圓弧掃描根治"
+      },
+      {
+        "stage": "BEV V3.3 / V3.3.2 (16m Dual-Res Production)",
+        "grid": "48x64x8 Dual-Res (96 KB FP16: 25cm near [-4..8m] + 50cm far [8..16m])",
+        "result_en": "Frozen 92-clip (81 unseen, 14,300 open-road frames) A/B cut unseen corridor false brake to 0.28% (0.18% = 99.82% clean on native gyro), 0/14,300 false L5, up to 4.6x lead gain; graduated live in E261/E262 (-50.7% to -72.6% crashes)",
+        "result_zh": "92 片（81 未見、14,300 開闊幀）凍結大考將未見誤煞壓至 0.28%（原生陀螺儀 0.18% = 99.82% 乾淨）、遠距預警最長提升 4.6 倍，並在 E261/E262 實機將撞車率大降 -50.7% 至 -72.6% 畢業常駐"
+      },
+      {
+        "stage": "BEV V3.4 + active_spatial_explore (Active Rotating-Camera 3D Voxel)",
+        "grid": "48x64x8 Metal 3D Voxel + 48x48 @ 0.5m (+/-12m) Ego-Anchored Spatial Memory + A*",
+        "result_en": "Unlocked wide camera pitch [-70, +25 deg] and low-speed/idle +/-5 deg micro-parallax voxel fusion (tau=4.5s, +0.35 boost), paired with 360-deg bird's-eye scanning, pure-code A* planning, and live conflict self-correction",
+        "result_zh": "解鎖寬俯仰角 [-70°, +25°] 與低速／靜止 ±5° 微視差體素融合（tau=4.5s、+0.35 增益），結合原地 360° 俯瞰掃描、純碼 A* 規劃與即時記憶衝突自我修正"
+      }
+    ],
+    "hardwareAndShaderSpecs": {
+      "bevSensorFile": "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3MetalBEVOccupancySensor.swift",
+      "cockpitRendererFile": "PS5AIStudio/Sources/PS5GeminiAgent/Native/V3MetalBEVVoxel3DRenderer.swift",
+      "spatialExploreFile": "PS5AIStudio/config/fsm/active_spatial_explore.js",
+      "pitchRangeUnlockedDeg": [
+        -70.0,
+        25.0
+      ],
+      "legacyPitchCapDeg": -15.0,
+      "liveMeasuredPitchRangeDeg": [
+        -62.96,
+        10.43
+      ],
+      "topDownThresholdDeg": -25.0,
+      "microParallaxSpec": {
+        "command": "rx = +/-0.18 (~+/-5 deg wobble) strictly at low-speed / stationary (L=0, high-speed vetoed)",
+        "staticDecayTauSec": 4.5,
+        "confidenceBoost": 0.35,
+        "liveCoveragePct": 95.4,
+        "liveMaxFramesFused": 1261,
+        "liveP95ConfidenceGainPct": 73.7
+      },
+      "gpuLatenciesMs": {
+        "bevV34PureGpuMs": 0.223,
+        "cockpit3DVoxelRendererGpuMs": 0.251,
+        "liveE272BevGpuP50Ms": 1.085,
+        "liveFrameRateHz": 57.5
+      },
+      "spatialMemoryGrid": {
+        "shape": "48x48 cells @ 0.5m (+/-12.0m local ego-anchored)",
+        "cellStates": [
+          "UNKNOWN",
+          "FREE",
+          "OCCUPIED",
+          "VERIFIED",
+          "CONFLICT"
+        ],
+        "planner": "8-connected pure-code A* with +2.5 obstacle adjacency clearance penalty, planning 5-11.2m frontier waypoints",
+        "unitTestsSwift": "59/59 PASS"
+      }
+    },
+    "honestRound1ToRound2Iteration": {
+      "round1Epoch": "E272 (12m on_foot)",
+      "round1HardwareWins_en": "Proved V3.4 wide pitch (-62.96 to +10.43 deg), 95.4% micro-parallax fusion (max 1,261f, +73.7% P95 conf), 0.0% npcYell FP, and 48th consecutive strict 0.0000% r2+l2",
+      "round1HardwareWins_zh": "證實 V3.4 寬俯角、95.4% 微視差融合、0.0% npcYell 誤報與連 48 場嚴格 0% 雙踩全數達標",
+      "round1HonestBugsCaught_en": "Live telemetry exposed memSpots=42 yet egoX=egoY=0 and memConsistent=0/128 (0.0%) — only 4 real walking frames because (1) wallPinZeroMotion fired during standing scans, (2) protagonist's own 3rd-person torso ghosted d9[2..3] as a wall, (3) camera stayed pitched at -42 deg after bird's-eye scan, and (4) conflict handler backed blindly instead of rotating toward open space",
+      "round1HonestBugsCaught_zh": "即時遙測誠實抓出 memSpots=42 但 egoX=egoY=0、memConsistent=0/128（0.0%），全場僅實走 4 幀：源自（1）原地掃描誤觸 wallPinZeroMotion、（2）第三人稱主角軀幹在 d9[2..3] 形成假牆、（3）俯瞰掃描後鏡頭停在 -42° 未回平、（4）衝突後盲目倒退而非轉向空曠處",
+      "round2FixCommit": "FSM v214 (703369d)",
+      "fourSurgicalFixes": [
+        {
+          "id": "fix1",
+          "en": "Disable wallPinZeroMotion during standing scans and first 0.75s of forward push",
+          "zh": "原地掃描及起步 0.75 秒內禁用 wallPinZeroMotion"
+        },
+        {
+          "id": "fix2",
+          "en": "Filter 3rd-person protagonist torso ghost in corridor bins d9[2..3] on corroborated open corridors",
+          "zh": "開闊步行走廊自動濾除第三人稱主角軀幹假牆 d9[2..3]"
+        },
+        {
+          "id": "fix3",
+          "en": "Extend post-scan camera horizon recovery to 1.85s (back to pitchDeg >= -12 deg) + 0.78s RY polarity self-test",
+          "zh": "延長視角回平至 1.85 秒（拉回 >= -12°）並加入 0.78 秒 RY 極性自檢"
+        },
+        {
+          "id": "fix4",
+          "en": "Rotate in place toward open space (ly=0, rx=+/-0.42) on open-area conflict & accumulate worldEgoX/Y/distWalkedM",
+          "zh": "開闊處衝突改為原地轉向空曠方向（ly=0, rx=±0.42）並累計跨點實走位移"
+        }
+      ],
+      "redTeamReplayVerification": {
+        "unitTests": "597/597 PASS",
+        "r1Clip01WalkingFramesBefore": 10,
+        "r1Clip01WalkingFramesAfter": 1224,
+        "ryPolarityVerifiedBefore": false,
+        "ryPolarityVerifiedAfter": true,
+        "memoryConsistencyPctBefore": 0.0,
+        "memoryConsistencyPctAfter": 99.8,
+        "distWalkedM": 7.52,
+        "round2EpochLaunched": "E273 (11:00-11:12 CST, on_foot)"
+      }
+    }
+  },
+  "section4_sfVsGfAndCallGraphHighlights": {
+    "headline_en": "Orthogonal 5-Tier Control Hierarchy: 17 Hot-Reloadable JS Skills (SF) Wrapped Inside Immutable Swift Safety Guards (GF K2-K6)",
+    "headline_zh": "五層正交控制階層：17 支可熱載入 JS 技能（SF）× 不可覆寫 Swift 硬安全守衛（GF K2–K6）",
+    "fiveLayerHierarchy": [
+      {
+        "tier": 1,
+        "name_en": "Goal & Objective Layer",
+        "name_zh": "目標與計分函數層（S15 / V2 嚴格計分）",
+        "cadence": "Episode / 1 Hz"
+      },
+      {
+        "tier": 2,
+        "name_en": "S2 Slow Deliberative & S1 Tactical Referee",
+        "name_zh": "S2 慢思考規劃與 S1 戰術裁判（M4 GPU）",
+        "cadence": "0.5-2 Hz"
+      },
+      {
+        "tier": 3,
+        "name_en": "VisionV31 (DAV2) + WorldModel V4.1 + Metal 3D Voxel BEV",
+        "name_zh": "VisionV31 + WorldModel V4.1（ANE）+ Metal 3D 體素（GPU）",
+        "cadence": "55-60 Hz (~5.0 ms ANE + ~0.22 ms GPU)"
+      },
+      {
+        "tier": 4,
+        "name_en": "Orthogonal Slot 2 SF (Hot-Reloadable JS) + Slot 1 GF (Immutable Swift K2-K6)",
+        "name_zh": "正交雙槽：Slot 2 可熱修技能機 SF ＋ Slot 1 唯讀安全守衛 GF K2–K6",
+        "cadence": "60 Hz (< 0.1 ms CPU)"
+      },
+      {
+        "tier": 5,
+        "name_en": "libchiaki DualSense Actuator & Telemetry Flywheel",
+        "name_zh": "libchiaki 60Hz DualSense 控制器與零 HUD 飛輪",
+        "cadence": "60 Hz"
+      }
+    ],
+    "keyEngineeringMetrics": {
+      "hotReloadableJsSkills": 17,
+      "independentIntentChainsAdded": "active_spatial_explore (FSM v213/v214, zero impact on steal_and_sell_car)",
+      "swiftMonolithSlimmingPct": -74.1,
+      "swiftLinesBefore": 95368,
+      "swiftLinesAfter": 24711,
+      "immutableGuards": [
+        "K2 Zero-Motion Stop",
+        "K3 Boundary/Water Veto",
+        "K4 Menu/Cutscene Reset",
+        "K5 Action/Pedal Exclusivity",
+        "K6 Stage-Action Bitmask Envelope"
+      ],
+      "liveK6BailoutRatePct": 0.0,
+      "whyOrthogonalSplitMatters_en": "Prevents combinatorial state explosion (17 skills x 9 action constraints x 5 watchdogs = >700 duplicated checks) so hot-reloading a JS skill can never break immutable life-support safety invariants.",
+      "whyOrthogonalSplitMatters_zh": "避免 17 技能 × 9 動作約束 × 5 超時監控的 700+ 條重複防呆爆炸，確保熱修任何 JS 技能都絕不會破壞底層零跳車、零雙踩、零卡死安全包絡。",
+      "v213PreCrashThrottleCut": {
+        "commit": "35c16fe (FSM v213)",
+        "preCrashCutLatencySec": "< 0.10 s",
+        "wallPinReverseSec": "0.18-0.25 s",
+        "burnoutEscapeSec": "0.35 s",
+        "sell11PreImpactThrottleFramesIntercepted": 131,
+        "cleanCorridorFalseTriggers": "0 / 21 corridors",
+        "unitTests": "596/596 PASS"
+      }
+    }
+  },
+  "section5_dreamerV3AndSimulatorContext": {
+    "headline_en": "Why Headless Simulator RL (DreamerV3 / PPO) Hits a Physical Wall on a 1x Real-Time Black-Box PS5",
+    "headline_zh": "為何無頭模擬器強化學習（DreamerV3 / PPO）在 1x 即時黑箱 PS5 上會撞上物理時間牆",
+    "timeDilationMath": {
+      "sampleTargetSteps": 100000000,
+      "controlFrequencyHz": 20,
+      "ps5RealTimeMultiplier": 1,
+      "ps5NonstopSeconds": 5000000,
+      "ps5NonstopDaysExact": 57.87,
+      "ps5NonstopDaysRounded": 57.9,
+      "simulatorSpeedMultiplier": 100,
+      "simulatorNonstopHours": 13.89,
+      "simulatorWallClockDescription_en": "At 100x accelerated headless Atari/DMC speed (or multi-worker vectorized envs), 100M environment steps complete in ~14 hours to a few days with free programmatic rewards and millisecond env.reset().",
+      "simulatorWallClockDescription_zh": "在 100 倍速無頭 Atari / DMC 模擬器（或多執行緒平行環境）中，1 億步僅需約 14 小時至數天，且內建免費程式獎勵與毫秒級 env.reset()。",
+      "ps5WallClockDescription_en": "On a single 1x real-time PS5 at 20 Hz, 100M steps takes 57.9 nonstop 24/7 days — BEFORE counting loading screens, busted/wasted resets, or training pauses — with ZERO RAM access, ZERO reward API, and ZERO deterministic reset.",
+      "ps5WallClockDescription_zh": "但在 1 倍即時運作的實體 PS5（20 Hz）上，跑滿 1 億步需要不眠不休 57.9 天——這還未計入讀檔、被捕重生或訓練停機——且完全沒有記憶體 API、沒有獎勵介面、也沒有瞬時重置。"
+    },
+    "contrastMatrix": [
+      {
+        "dimension_en": "Clock Speed for 100M Steps",
+        "dimension_zh": "1 億步耗時（20 Hz 等效）",
+        "simulator_en": "~13.9 hours to a few days (100x headless / parallel workers)",
+        "simulator_zh": "約 14 小時至數天（100x 無頭加速／平行環境）",
+        "blackBoxPs5_en": "57.9 nonstop 24/7 days (strictly locked to 1x wall-clock)",
+        "blackBoxPs5_zh": "57.9 天不眠不休（死鎖 1x 真實物理時間）"
+      },
+      {
+        "dimension_en": "State & Reward Interface",
+        "dimension_zh": "狀態與獎勵介面",
+        "simulator_en": "Exact ground-truth state, scalar reward, and done flag every step",
+        "simulator_zh": "每步免費提供精確狀態、純量獎勵與終止旗標",
+        "blackBoxPs5_en": "Pixels + 48 kHz audio only; every score, GPS route, and collision must be inferred visually/acoustically",
+        "blackBoxPs5_zh": "僅有視訊像素與 48 kHz 音訊；分數、GPS 與碰撞全靠視覺與聲學反推"
+      },
+      {
+        "dimension_en": "Episode Reset Cost",
+        "dimension_zh": "回合重置代價",
+        "simulator_en": "< 1 ms deterministic env.reset()",
+        "simulator_zh": "< 1 毫秒確定性 env.reset()",
+        "blackBoxPs5_en": "20-35 seconds menu navigation + save-slot reload + live open-world traffic randomness",
+        "blackBoxPs5_zh": "20–35 秒實體選單讀檔加上開放世界隨機車流"
+      },
+      {
+        "dimension_en": "Winning Paradigm",
+        "dimension_zh": "破局工程架構",
+        "simulator_en": "Online model-based / model-free RL (DreamerV3, PPO)",
+        "simulator_zh": "線上強化學習（DreamerV3、PPO）",
+        "blackBoxPs5_en": "Data-centric 3.49h zero-HUD flywheel + Frozen-Backbone WorldModel V4.1 + Active 3D Occupancy Voxel + Orthogonal SF/GF",
+        "blackBoxPs5_zh": "資料中心 3.49h 零 HUD 飛輪 ＋ 凍結主幹世界模型 V4.1 ＋ 主動 3D 佔用體素 ＋ 正交 SF/GF 安全架構"
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-29",
+  "phase": "Phase 17 — 1-Hour (60-Min) 32-Slide Masterclass Media Addendum",
+  "author": "Vic Hsu",
+  "pathConvention": "Base-agnostic relative paths under public/ without leading slash (resolve cleanly via import.meta.env.BASE_URL)",
+  "privacyVerified": true,
+  "videos": [
+    {
+      "id": "vid_s5_3dvoxel_vs_2d",
+      "videoPath": "videos/vid_s5_3dvoxel_vs_2d.mp4",
+      "posterPath": "images/slides/s5_3dvoxel_poster.jpg",
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": "16:9",
+      "durationSec": 19.0,
+      "fps": 30,
+      "sizeBytes": 3022813,
+      "sizeMB": 2.883,
+      "codec": "h264",
+      "pixFmt": "yuv420p",
+      "audioCodec": "aac",
+      "faststart": true,
+      "recommendedChapter": "3D Occupancy Voxels (Cand G.1) vs Flat 2D BEV",
+      "segments": [
+        {
+          "rangeSec": "0.0 - 9.5",
+          "event": "E247 Pay 'n' Spray 1m Forklift Pin",
+          "summary_zh": "平面 2D BEV 誤報 BLIND / OPEN (5.00m)，Cand G.1 48×48×8 3D 體素精準鎖定黃色堆高機、藍層遮棚 (>2.1m) 與洋紅 L5 接觸記憶。",
+          "summary_en": "Flat 2D BEV flags BLIND / OPEN (5.00m), while Cand G.1 48x48x8 3D Voxels lock the yellow forklift, sky-blue overhead awning (>2.1m), and magenta L5 contact memory."
+        },
+        {
+          "rangeSec": "9.5 - 19.0",
+          "event": "E235 Dark Narrow Alley Box Truck & Overhead Rafters",
+          "summary_zh": "昏暗窄巷貨車與高空橫樑：平面 2D 漏報，3D 體素立體分離 570 格天藍頂棚 (>2.1m)、琥珀動態貨車與深紅巷牆。",
+          "summary_en": "Dark narrow alley box truck and overhead rafters: 2D misses the squeeze while 3D Voxels cleanly separate 570 sky-blue overhead cells (>2.1m), amber truck, and crimson walls."
+        }
+      ],
+      "caption_zh": "3D 佔用體素對決平面 2D BEV（19s 雙盲實戰）：四格同步呈現 PS5 實景、平面 2D 漏判（BLIND/OPEN）、Cand G.1 48×48×8 3D 體素鎖定，以及即時旋轉等角 3D 體素立體視圖。",
+      "caption_en": "3D Occupancy Voxels vs. Flat 2D BEV (19s double-blind live showcase): 4-panel sync of real PS5 feed, blind flat 2D baseline, Cand G.1 48x48x8 3D voxel lock, and live orbiting isometric 3D voxels."
+    }
+  ],
+  "images": [
+    {
+      "id": "img_s5_3dvoxel_poster",
+      "path": "images/slides/s5_3dvoxel_poster.jpg",
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": "16:9",
+      "sizeKB": 111.8,
+      "recommendedChapter": "3D Occupancy Voxels (Poster / Visual Proof)",
+      "caption_zh": "Cand G.1 48×48×8 3D 體素海報幀（E247 噴漆店堆高機）：平面 2D 漏報 BLIND / OPEN (5.50m)，3D 體素即時觸發洋紅 L5 CONTACT LOCK 並立體分離 94 格藍層遮棚 (>2.1m)。",
+      "caption_en": "Cand G.1 48x48x8 3D Voxel poster frame (E247 Pay 'n' Spray forklift): flat 2D reports BLIND / OPEN (5.50m), while 3D Voxels fire magenta L5 CONTACT LOCK and separate 94 sky-blue awning cells (>2.1m)."
+    },
+    {
+      "id": "img_s5_sell11_eyewitness",
+      "path": "images/slides/s5_sell11_eyewitness.jpg",
+      "width": 1280,
+      "height": 720,
+      "aspectRatio": "16:9",
+      "sizeKB": 113.0,
+      "recommendedChapter": "SELL #11 & Active 16m BEV Live Milestones (E265)",
+      "caption_zh": "E265 SELL #11 四格目擊證據：零 HUD 實機閃過堆高機駛入巴爾塞羅噴漆店 → 出售選單 +USD 1,310 → 確認出售對話框 → 交車後繞過綠色垃圾車離場。",
+      "caption_en": "E265 SELL #11 4-panel eyewitness proof: 0%-HUD live forklift weave into Barcelo Pay 'n' Spray -> +USD 1,310 sell menu -> sell confirmation dialog -> post-sale exit past green garbage truck."
+    },
+    {
+      "id": "img_s5_active_3d_voxel",
+      "path": "images/slides/s5_active_3d_voxel.jpg",
+      "width": 960,
+      "height": 540,
+      "aspectRatio": "16:9",
+      "sizeKB": 109.7,
+      "recommendedChapter": "Active Rotating-Camera / Parallax 3D Voxel Modeling & Metal Cockpit",
+      "caption_zh": "原生 Apple Metal 3D 體素駕駛艙（0.251 ms GPU）：洋紅透明自車、青綠路緣、深紅牆體、半透明天藍高架橋頂棚 (>2.1m)、黃金動態障礙物與即時雙弧軌跡規劃。",
+      "caption_en": "Native Apple Metal 3D Voxel Cockpit (0.251 ms GPU): translucent magenta ego vehicle, teal curbs, crimson walls, sky-blue overhead bridge (>2.1m), golden dynamic vehicle, and live dual trajectory arcs."
+    },
+    {
+      "id": "img_s5_audio_radio_off",
+      "path": "images/slides/s5_audio_radio_off.jpg",
+      "width": 960,
+      "height": 540,
+      "aspectRatio": "16:9",
+      "sizeKB": 55.7,
+      "recommendedChapter": "48 kHz Audio Event Detection & GTA Radio False-Positive Cure",
+      "caption_zh": "最爆笑的聲學法證解方：關閉 GTA 載具廣播並將音樂音量歸零後，鄉村人聲偽裝的 npcYell 誤報率瞬間從 90.3% 歸零至 0.0%，實機精準抓出 SELL #11 的 7/11 次真實碰撞！",
+      "caption_en": "The funniest acoustic forensics fix: turning off GTA Vehicle Radio and zeroing Music volume instantly dropped country-vocal npcYell false positives from 90.3% to 0.0%, catching 7/11 real collisions on SELL #11!"
+    }
+  ]
+}

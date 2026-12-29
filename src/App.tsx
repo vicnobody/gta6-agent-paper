@@ -297,7 +297,7 @@ export const App: React.FC = () => {
                 padding: '3px 9px',
               }}
             >
-              🎤 {t('30m 簡報', '30m Deck')}
+              🎤 {t('60m 簡報', '60m Deck')}
             </a>
           </nav>
 
@@ -444,7 +444,7 @@ export const App: React.FC = () => {
                 fontWeight: 700,
               }}
             >
-              🎤 {t('30 分鐘互動簡報 (24 頁)', '30-Min Keynote Deck (24 Slides)')}
+              🎤 {t('60 分鐘大師課 (32 頁 · 4 語)', '60-Min Masterclass (32 Slides · 4 Langs)')}
             </a>
             {[
               { href: '#widget-six-walls-lab', zh: '🧱 6 大物理高牆實驗室', en: '🧱 6-Walls Stress Lab' },

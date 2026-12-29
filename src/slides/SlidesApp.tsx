@@ -34,13 +34,19 @@ import {
   Compass,
   Award,
   Repeat,
+  Radio,
+  Volume1,
+  Box,
+  GitBranch,
+  CheckCircle2,
 } from 'lucide-react';
 import slidesDeckRaw from '@data/slides_deck.json';
-import { useApp, type Lang } from '../utils/i18n';
+import { useApp } from '../utils/i18n';
 import { getSiteRootPrefix, resolvePublicAsset } from '../utils/assetUrl';
 import {
   loadAppendixDatasetSpec,
   loadExplorableChartsData,
+  loadFsmHierarchyData,
   loadJepaLitAddendum,
   loadMediaManifest,
   loadPhase9ExamplesManifest,
@@ -49,75 +55,24 @@ import {
 } from '../utils/researchData';
 import { ModelParadigmRace } from '../widgets/ModelParadigmRace';
 import { ModularAssemblyAnimator } from '../widgets/ModularAssemblyAnimator';
+import { ControlHierarchyAndCallGraph } from '../widgets/ControlHierarchyAndCallGraph';
 import { AppendixDatasetPlayer } from '../widgets/AppendixDatasetPlayer';
 import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
 import { V50JepaAblationLab } from '../widgets/V50JepaAblationLab';
+import {
+  SLIDE_LANG_OPTIONS,
+  UI_I18N,
+  detectInitialSlideLang,
+  htmlLangFor,
+  loadLocalizedDeck,
+  localizeMetric,
+  pickList,
+  pickText,
+  type SlideLang,
+  type SlideUiStrings,
+} from './slideI18n';
 
-const deck = slidesDeckRaw as any;
-
-interface BilingualText {
-  zh: string;
-  en: string;
-}
-
-function pickBi(val: BilingualText | string | undefined | null, lang: Lang): string {
-  if (!val) return '';
-  if (typeof val === 'string') return localizeMetric(val, lang);
-  if (typeof val === 'object') {
-    const picked = lang === 'zh' ? (val as any).zh : (val as any).en;
-    if (typeof picked === 'string') return picked;
-    const fallback = (val as any).zh ?? (val as any).en;
-    return typeof fallback === 'string' ? fallback : '';
-  }
-  return '';
-}
-
-const EN_METRIC_MAP: [RegExp, string][] = [
-  [/13 天 · 247 輪/g, '13d · 247 ep'],
-  [/6\/6 賣車/g, '6/6 Sells'],
-  [/57\.9 天/g, '57.9 days'],
-  [/0\.1 秒/g, '0.1 sec'],
-  [/5 大階段/g, '5 Stages'],
-  [/12 次轉折/g, '12 Pivots'],
-  [/404K 幀/g, '404K Frames'],
-  [/2,693 ms → 停損/g, '2,693 ms -> Halt'],
-  [/4\.42 ms · 24 節點/g, '4.42 ms · 24 Nodes'],
-  [/49\.27% 神經 · 6\/6 賣車/g, '49.27% Neural · 6/6 Sells'],
-  [/6 步驟/g, '6 Steps'],
-  [/24 節點/g, '24 Nodes'],
-  [/0 秒重編/g, '0s Recompile'],
-  [/42,692 幀/g, '42,692 Frames'],
-  [/34 支/g, '34 Clips'],
-  [/5× 暴擊/g, '5x Boost'],
-  [/0 洩漏/g, '0 Leaks'],
-  [/353 檔/g, '353 Files'],
-  [/357,452 幀/g, '357,452 Frames'],
-  [/雙踏板常互踩/g, 'Frequent R2+L2'],
-  [/Shadow 輔佐/g, 'Shadow Assist'],
-  [/10–13% 幽靈 L2/g, '10-13% Ghost L2'],
-  [/6–12% \(E222 賣車\)/g, '6-12% (E222 Sells)'],
-  [/連 23 輪 0\.0000%/g, '23 Rds 0.0000%'],
-  [/49\.27% \(中彎 78\.1%\)/g, '49.27% (78.1% Turns)'],
-  [/15\.4× 相關/g, '15.4x Corr r'],
-  [/1\.54× 誤差 · 1\.94× 大/g, '1.54x MAE · 1.94x Params'],
-  [/50 幀 · 5 類/g, '50 Frames · 5 Cats'],
-  [/35 篇/g, '35 Papers'],
-  [/0 開箱解/g, '0 Plug-and-Play'],
-  [/8 條捷徑/g, '8 Shortcuts'],
-  [/天/g, 'd'],
-  [/輪/g, 'ep'],
-  [/幀/g, 'f'],
-  [/秒/g, 's'],
-];
-
-function localizeMetric(raw: string, lang: Lang): string {
-  if (!raw || lang === 'zh') return raw;
-  let out = raw;
-  for (const [re, rep] of EN_METRIC_MAP) {
-    out = out.replace(re, rep);
-  }
-  return out.replace(/[\u4e00-\u9fff]+/g, '').replace(/\s{2,}/g, ' ').trim();
-}
+const baseDeck = slidesDeckRaw as any;
 
 function formatMMSS(totalSec: number): string {
   const neg = totalSec < 0;
@@ -127,7 +82,7 @@ function formatMMSS(totalSec: number): string {
   return `${neg ? '-' : ''}${mm}:${ss}`;
 }
 
-function resolvePaperHref(rawHref: string, lang: Lang): string {
+function resolvePaperHref(rawHref: string, lang: SlideLang): string {
   const root = getSiteRootPrefix(); // '../' inside /slides/
   let target = rawHref || './';
   target = target
@@ -135,7 +90,7 @@ function resolvePaperHref(rawHref: string, lang: Lang): string {
     .replace('#sec-7-literature', '#sec-7-related-work');
   const hashIdx = target.indexOf('#');
   const hash = hashIdx >= 0 ? target.slice(hashIdx) : '';
-  const langQuery = lang === 'en' ? '?lang=en' : '';
+  const langQuery = lang === 'zh' ? '' : '?lang=en';
   return `${root}${langQuery}${hash}`;
 }
 
@@ -152,6 +107,10 @@ function renderCardIcon(name?: string) {
     case 'zap': return <Zap size={18} />;
     case 'compass': return <Compass size={18} />;
     case 'award': return <Award size={18} />;
+    case 'radio': return <Radio size={18} />;
+    case 'volume': return <Volume1 size={18} />;
+    case 'box': return <Box size={18} />;
+    case 'git-branch': return <GitBranch size={18} />;
     default: return <Sparkles size={18} />;
   }
 }
@@ -164,13 +123,13 @@ const ALL_INTRA_FPS: Record<string, number> = {
 };
 
 interface CinemaVideoProps {
-  video: { id: string; src: string; poster?: string; label?: BilingualText; cueSec?: number };
+  video: { id: string; src: string; poster?: string; label?: any; cueSec?: number };
   isSlideActive: boolean;
   accent?: string;
   compact?: boolean;
   externalVideoRef?: React.MutableRefObject<HTMLVideoElement | null>;
-  lang: Lang;
-  t: (zh: string, en: string) => string;
+  lang: SlideLang;
+  ui: SlideUiStrings;
 }
 
 const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
@@ -180,7 +139,7 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
   compact = false,
   externalVideoRef,
   lang,
-  t,
+  ui,
 }) => {
   const internalRef = useRef<HTMLVideoElement | null>(null);
   const vRef = externalVideoRef ?? internalRef;
@@ -194,7 +153,6 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
 
   const intraFps = ALL_INTRA_FPS[video.id];
 
-  // Auto-pause whenever leaving this slide
   useEffect(() => {
     const v = vRef.current;
     if (!v) return;
@@ -279,7 +237,7 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
               whiteSpace: 'nowrap',
             }}
           >
-            {pickBi(video.label, lang)}
+            {pickText(video.label, lang)}
           </span>
           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-ink-muted)', flexShrink: 0 }}>
             {intraFps ? `F${String(Math.round(curTime * intraFps) + 1).padStart(3, '0')} · ` : ''}
@@ -309,7 +267,7 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
         max={Math.max(0.1, duration || 10)}
         step={intraFps ? 1 / intraFps : 0.1}
         value={Math.min(curTime, duration || 10)}
-        aria-label={t('影片進度', 'Video timeline')}
+        aria-label={ui.videoTimeline}
         onChange={(e) => {
           const val = Number(e.target.value);
           setCurTime(val);
@@ -321,7 +279,7 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
           <button type="button" className="sl-vbtn primary" onClick={togglePlay} data-testid={`slide-play-${video.id}`}>
             {playing ? <Pause size={12} /> : <Play size={12} />}
-            {playing ? t('暫停', 'Pause') : t('播放', 'Play')}
+            {playing ? ui.pause : ui.play}
           </button>
           {intraFps && (
             <>
@@ -350,8 +308,8 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
             type="button"
             className={`sl-vbtn ${loop ? 'active' : ''}`}
             onClick={() => setLoop((l) => !l)}
-            title={t('循環播放', 'Loop')}
-            aria-label={t('循環播放', 'Loop')}
+            title={ui.loop}
+            aria-label={ui.loop}
           >
             <Repeat size={11} />
           </button>
@@ -359,8 +317,8 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
             type="button"
             className="sl-vbtn"
             onClick={() => setMuted((m) => !m)}
-            title={muted ? t('取消靜音', 'Unmute') : t('靜音', 'Mute')}
-            aria-label={t('靜音切換', 'Toggle mute')}
+            title={muted ? ui.unmute : ui.mute}
+            aria-label={muted ? ui.unmute : ui.mute}
           >
             {muted ? <VolumeX size={11} /> : <Volume2 size={11} />}
           </button>
@@ -368,8 +326,8 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
             type="button"
             className="sl-vbtn"
             onClick={enterFs}
-            title={t('全螢幕影片', 'Fullscreen video')}
-            aria-label={t('全螢幕影片', 'Fullscreen video')}
+            title={ui.fullscreenVideo}
+            aria-label={ui.fullscreenVideo}
           >
             <Maximize2 size={11} />
           </button>
@@ -380,13 +338,46 @@ const CinemaVideoPlayer: React.FC<CinemaVideoProps> = ({
 };
 
 export const SlidesApp: React.FC = () => {
-  const { lang, setLang, theme, toggleTheme, t } = useApp();
+  const { setLang: setWidgetLang, theme, toggleTheme } = useApp();
+  const [slideLang, setSlideLangState] = useState<SlideLang>(detectInitialSlideLang);
+
+  const setSlideLang = useCallback(
+    (next: SlideLang) => {
+      setSlideLangState(next);
+      // Sync embedded paper widgets cleanly (zh -> zh; en/kr/jp -> en) without clobbering URL
+      setWidgetLang(next === 'zh' ? 'zh' : 'en');
+      try {
+        localStorage.setItem('gta6-slides-lang', next);
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', next);
+        window.history.replaceState({}, '', url.toString());
+      } catch {
+        // ignore
+      }
+      document.documentElement.lang = htmlLangFor(next);
+    },
+    [setWidgetLang]
+  );
+
+  // Sync initial <html lang> & embedded widget lang on mount
+  useEffect(() => {
+    document.documentElement.lang = htmlLangFor(slideLang);
+    setWidgetLang(slideLang === 'zh' ? 'zh' : 'en');
+  }, [slideLang, setWidgetLang]);
+
+  const ui = UI_I18N[slideLang];
+
+  // Hydrate localized deck (merges KR/JP overlay cleanly whenever present)
+  const deck = useMemo(() => loadLocalizedDeck(baseDeck, slideLang), [slideLang]);
   const slides: any[] = deck.slides || [];
   const acts: any[] = deck.acts || [];
   const totalSec: number = deck.totalDurationSec || 1800;
+  const totalMins: number = Math.max(1, Math.round(totalSec / 60));
+  const totalMMSS: string = formatMMSS(totalSec);
 
-  // Hydrate datasets for the 5 live embedded interactive widgets
+  // Hydrate datasets for all 6 live embedded interactive widgets
   const explorableChartsData = useMemo(() => loadExplorableChartsData(), []);
+  const fsmHierarchyData = useMemo(() => loadFsmHierarchyData(), []);
   const phase9ExamplesManifest = useMemo(() => loadPhase9ExamplesManifest(), []);
   const appendixDatasetSpec = useMemo(() => loadAppendixDatasetSpec(), []);
   const mediaData = useMemo(() => loadMediaManifest(), []);
@@ -416,28 +407,26 @@ export const SlidesApp: React.FC = () => {
   const dualLeftRef = useRef<HTMLVideoElement | null>(null);
   const dualRightRef = useRef<HTMLVideoElement | null>(null);
 
-  // Live 30:00 Presenter Timer
+  // Dynamic Live Pacing Timer (auto-adapts to 30:00 or 60:00!)
   const [timerRunning, setTimerRunning] = useState<boolean>(false);
   const [elapsedSec, setElapsedSec] = useState<number>(0);
 
   useEffect(() => {
     if (!timerRunning) return;
-    const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    const id = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [timerRunning]);
 
   // Sync URL hash <-> slideIdx
   const goToSlide = useCallback(
-    (nextIdx: number) => {
-      const clamped = Math.max(0, Math.min(slides.length - 1, nextIdx));
+    (idx: number) => {
+      const clamped = Math.max(0, Math.min(slides.length - 1, idx));
       setSlideIdx(clamped);
       const slug = slides[clamped]?.slug || `slide-${String(clamped + 1).padStart(2, '0')}`;
-      try {
-        const url = new URL(window.location.href);
-        url.hash = slug;
-        window.history.replaceState({}, '', url.toString());
-      } catch {
-        // ignore
+      if (typeof window !== 'undefined' && window.location.hash !== `#${slug}`) {
+        window.history.replaceState(null, '', `#${slug}`);
       }
     },
     [slides]
@@ -449,6 +438,7 @@ export const SlidesApp: React.FC = () => {
     return () => window.removeEventListener('hashchange', onHash);
   }, [parseSlideHash]);
 
+  // Fullscreen listener
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
@@ -463,17 +453,11 @@ export const SlidesApp: React.FC = () => {
     }
   }, []);
 
-  // Keyboard & Clicker Navigation (respecting focused inputs/sliders/videos!)
+  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase() || '';
-      const isInteractiveControl =
-        tag === 'input' ||
-        tag === 'textarea' ||
-        tag === 'select' ||
-        tag === 'video' ||
-        target?.isContentEditable;
+      const tag = (e.target as HTMLElement | null)?.tagName || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (e.key === 'Escape') {
         if (lightboxImg) setLightboxImg(null);
@@ -481,19 +465,20 @@ export const SlidesApp: React.FC = () => {
         else if (notesOpen) setNotesOpen(false);
         return;
       }
+      if (lightboxImg || gridOpen) return;
 
-      if (isInteractiveControl) return;
-
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && tag !== 'button')) {
-        if (!gridOpen && !lightboxImg) {
-          e.preventDefault();
-          goToSlide(slideIdx + 1);
-        }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(slideIdx + 1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        if (!gridOpen && !lightboxImg) {
-          e.preventDefault();
-          goToSlide(slideIdx - 1);
-        }
+        e.preventDefault();
+        goToSlide(slideIdx - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slides.length - 1);
       } else if (e.key === 'g' || e.key === 'G') {
         e.preventDefault();
         setGridOpen((v) => !v);
@@ -507,29 +492,29 @@ export const SlidesApp: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [slideIdx, gridOpen, notesOpen, lightboxImg, goToSlide, toggleFullscreen]);
+  }, [slideIdx, slides.length, gridOpen, notesOpen, lightboxImg, goToSlide, toggleFullscreen]);
 
   const slide = slides[slideIdx] || slides[0];
   const actMeta = acts.find((a) => a.actNo === slide.actNo) || acts[0];
 
   // Live pacing verdict comparing elapsedSec against slide [startSec..endSec]
   const pacingStatus = useMemo(() => {
-    if (elapsedSec === 0) return { labelZh: '待命 30:00', labelEn: 'Ready 30:00', color: 'var(--sl-ink-muted)' };
-    if (elapsedSec < slide.startSec - 15) return { labelZh: '超前節奏 Ahead', labelEn: 'Ahead of Pace', color: 'var(--sl-cyan)' };
-    if (elapsedSec > slide.endSec + 15) return { labelZh: '稍慢 Behind', labelEn: 'Behind Pace', color: 'var(--sl-rose)' };
-    return { labelZh: '精準節奏 On Pace', labelEn: 'On Pace', color: 'var(--sl-emerald)' };
-  }, [elapsedSec, slide.startSec, slide.endSec]);
+    if (elapsedSec === 0) return { label: ui.readyPace(totalMMSS), color: 'var(--sl-ink-muted)' };
+    if (elapsedSec < slide.startSec - 15) return { label: ui.aheadPace, color: 'var(--sl-cyan)' };
+    if (elapsedSec > slide.endSec + 15) return { label: ui.behindPace, color: 'var(--sl-rose)' };
+    return { label: ui.onPace, color: 'var(--sl-emerald)' };
+  }, [elapsedSec, slide.startSec, slide.endSec, ui, totalMMSS]);
 
-  // Parse speakerNotes into clean 3-section blocks
+  // Parse speakerNotes into clean blocks
   const parsedNotes = useMemo(() => {
-    const raw: string = pickBi(slide.speakerNotes, lang);
+    const raw: string = pickText(slide.speakerNotes, slideLang);
     const lines = raw.split(/\n+/).filter(Boolean);
     return lines.map((ln) => {
       const m = /^(\[[^\]]+\])\s*(.*)$/.exec(ln);
       if (m) return { tag: m[1], body: m[2] };
       return { tag: '', body: ln };
     });
-  }, [slide.speakerNotes, lang]);
+  }, [slide.speakerNotes, slideLang]);
 
   const playDualBoth = () => {
     const l = dualLeftRef.current;
@@ -545,7 +530,7 @@ export const SlidesApp: React.FC = () => {
     }
   };
 
-  const backToPaperHref = `${getSiteRootPrefix()}${lang === 'en' ? '?lang=en' : ''}`;
+  const backToPaperHref = `${getSiteRootPrefix()}${slideLang === 'zh' ? '' : '?lang=en'}`;
 
   const renderLiveWidget = (widgetId: string) => {
     switch (widgetId) {
@@ -553,6 +538,9 @@ export const SlidesApp: React.FC = () => {
         return <ModelParadigmRace data={explorableChartsData} />;
       case 'modular-assembly-anim':
         return <ModularAssemblyAnimator />;
+      case 'control-hierarchy-callgraph':
+      case 'hierarchy-fsm-callgraph':
+        return <ControlHierarchyAndCallGraph data={fsmHierarchyData} />;
       case 'appendix-dataset-player':
         return <AppendixDatasetPlayer datasetSpec={appendixDatasetSpec} mediaMap={mediaData.map} />;
       case 'reward-hacking-sim':
@@ -575,17 +563,17 @@ export const SlidesApp: React.FC = () => {
       <div className="sl-kicker-row">
         <span className="sl-kicker">
           <Sparkles size={13} />
-          <span>{pickBi(slide.kicker, lang)}</span>
+          <span>{pickText(slide.kicker, slideLang)}</span>
         </span>
         <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', color: 'var(--sl-ink-muted)' }}>
           {slide.timeRangeLabel} · {slide.durationSec}s
         </span>
       </div>
-      <h1 className={compact ? 'sl-title-compact' : 'sl-title'}>{pickBi(slide.title, lang)}</h1>
+      <h1 className={compact ? 'sl-title-compact' : 'sl-title'}>{pickText(slide.title, slideLang)}</h1>
       {slide.analogy && (
         <div className="sl-analogy">
           <span>💡</span>
-          <span>{pickBi(slide.analogy, lang)}</span>
+          <span>{pickText(slide.analogy, slideLang)}</span>
         </div>
       )}
     </div>
@@ -596,8 +584,8 @@ export const SlidesApp: React.FC = () => {
       <div className="sl-stats-strip">
         {slide.bigStats.map((st: any, idx: number) => (
           <div key={idx} className="sl-stat-chip" data-accent={st.accent || 'cyan'}>
-            <div className="sl-stat-val">{localizeMetric(st.value, lang)}</div>
-            <div className="sl-stat-lbl">{pickBi(st.label, lang)}</div>
+            <div className="sl-stat-val">{localizeMetric(st.value, slideLang)}</div>
+            <div className="sl-stat-lbl">{pickText(st.label, slideLang)}</div>
           </div>
         ))}
       </div>
@@ -607,12 +595,12 @@ export const SlidesApp: React.FC = () => {
     if (!slide.vicSpotlight) return null;
     const badgeTxt =
       typeof slide.vicSpotlight === 'object' && slide.vicSpotlight.badge
-        ? pickBi(slide.vicSpotlight.badge, lang)
+        ? pickText(slide.vicSpotlight.badge, slideLang)
         : 'Vic Hsu';
     const bodyTxt =
       typeof slide.vicSpotlight === 'object' && slide.vicSpotlight.text
-        ? pickBi(slide.vicSpotlight.text, lang)
-        : pickBi(slide.vicSpotlight, lang);
+        ? pickText(slide.vicSpotlight.text, slideLang)
+        : pickText(slide.vicSpotlight, slideLang);
     if (!bodyTxt) return null;
     return (
       <div className="sl-vic-badge">
@@ -625,81 +613,242 @@ export const SlidesApp: React.FC = () => {
     );
   };
 
+  // Dedicated Narrative Arc Story Bridge Ribbon (`storyBridge` or `storyTransition`)
+  const renderStoryBridge = () => {
+    const raw = slide.storyBridge || slide.storyTransition;
+    if (!raw) return null;
+    if (typeof raw === 'object' && !Array.isArray(raw) && (raw.from || raw.focus || raw.next)) {
+      const fromTxt = pickText(raw.from, slideLang);
+      const focusTxt = pickText(raw.focus, slideLang);
+      const nextTxt = pickText(raw.next, slideLang);
+      if (!fromTxt && !focusTxt && !nextTxt) return null;
+      return (
+        <div className="sl-story-bridge" data-testid="slide-story-bridge">
+          {fromTxt && (
+            <div className="sl-bridge-seg">
+              <span className="sl-bridge-lbl">↩ {ui.storyFrom}</span>
+              <span>{fromTxt}</span>
+            </div>
+          )}
+          {focusTxt && (
+            <div className="sl-bridge-seg focus">
+              <span className="sl-bridge-lbl">🎯 {ui.storyFocus}</span>
+              <span>{focusTxt}</span>
+            </div>
+          )}
+          {nextTxt && (
+            <div className="sl-bridge-seg next">
+              <span className="sl-bridge-lbl">⏭ {ui.storyNext}</span>
+              <span>{nextTxt}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+    const singleTxt = pickText(raw, slideLang);
+    if (!singleTxt) return null;
+    return (
+      <div className="sl-story-bridge single" data-testid="slide-story-bridge">
+        <span className="sl-bridge-lbl">🧭 {ui.storyFocus}</span>
+        <span style={{ fontSize: 'clamp(0.76rem, 0.9vw, 1.04rem)', color: 'var(--sl-ink-2)' }}>{singleTxt}</span>
+      </div>
+    );
+  };
+
+  // Optional Hero Before -> After Transformation Banner (`heroBanner`)
+  const renderHeroBanner = () => {
+    const hb = slide.heroBanner;
+    if (!hb) return null;
+    const leftKicker = pickText(hb.beforeLabel || hb.leftLabel, slideLang) || ui.beforeLabel;
+    const leftVal = pickText(hb.beforeHeadline || hb.leftText || hb.before, slideLang);
+    const rightKicker = pickText(hb.afterLabel || hb.rightLabel, slideLang) || ui.afterLabel;
+    const rightVal = pickText(hb.afterHeadline || hb.rightText || hb.after, slideLang);
+    const deltaVal = pickText(hb.delta || hb.badge || hb.centerLabel, slideLang) || '→';
+    if (!leftVal && !rightVal) return null;
+    return (
+      <div className="sl-hero-banner" data-testid="slide-hero-banner">
+        <div className="sl-hero-side">
+          <span className="sl-hero-kicker" style={{ color: 'var(--sl-rose)' }}>{leftKicker}</span>
+          <span className="sl-hero-text">{leftVal}</span>
+        </div>
+        <div className="sl-hero-arrow">
+          <span>{deltaVal}</span>
+          <ArrowRight size={15} />
+        </div>
+        <div className="sl-hero-side right">
+          <span className="sl-hero-kicker" style={{ color: 'var(--sl-emerald)' }}>{rightKicker}</span>
+          <span className="sl-hero-text">{rightVal}</span>
+        </div>
+      </div>
+    );
+  };
+
+  // Optional Bottom Summary Strip (`summaryStrip`)
+  const renderSummaryStrip = () => {
+    const strip = slide.summaryStrip;
+    if (!strip) return null;
+    if (Array.isArray(strip) && strip.length > 0) {
+      return (
+        <div className="sl-summary-strip" data-testid="slide-summary-strip">
+          {strip.map((item: any, idx: number) => (
+            <div
+              key={idx}
+              className="sl-summary-item"
+              style={{ borderLeftColor: item.accent ? `var(--sl-${item.accent})` : undefined }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', fontWeight: 800, color: 'var(--sl-cyan)' }}>
+                  {pickText(item.label, slideLang)}
+                </span>
+                {item.value && (
+                  <strong style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.86rem', color: 'var(--sl-ink)' }}>
+                    {localizeMetric(item.value, slideLang)}
+                  </strong>
+                )}
+              </div>
+              {item.detail && (
+                <span style={{ fontSize: 'clamp(0.74rem, 0.86vw, 0.98rem)', color: 'var(--sl-ink-2)', lineHeight: 1.38 }}>
+                  {pickText(item.detail, slideLang)}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  // Helper to render structured contrast box inside a rich card
+  const renderCardContrast = (contrast: any) => {
+    if (!contrast || typeof contrast !== 'object') return null;
+    let leftLbl = ui.beforeLabel;
+    let rightLbl = ui.afterLabel;
+    let leftVal = '';
+    let rightVal = '';
+
+    if (contrast.simulator !== undefined || contrast.ps5 !== undefined) {
+      leftLbl = pickText(contrast.simulatorLabel, slideLang) || ui.simulatorLabel;
+      rightLbl = pickText(contrast.ps5Label, slideLang) || ui.ps5Label;
+      leftVal = pickText(contrast.simulator, slideLang);
+      rightVal = pickText(contrast.ps5, slideLang);
+    } else if (contrast.before !== undefined || contrast.after !== undefined) {
+      leftLbl = pickText(contrast.beforeLabel, slideLang) || ui.beforeLabel;
+      rightLbl = pickText(contrast.afterLabel, slideLang) || ui.afterLabel;
+      leftVal = pickText(contrast.before, slideLang);
+      rightVal = pickText(contrast.after, slideLang);
+    } else if (
+      contrast.leftValue !== undefined ||
+      contrast.rightValue !== undefined ||
+      contrast.left !== undefined ||
+      contrast.right !== undefined
+    ) {
+      leftLbl = pickText(contrast.leftLabel, slideLang) || ui.beforeLabel;
+      rightLbl = pickText(contrast.rightLabel, slideLang) || ui.afterLabel;
+      leftVal = pickText(contrast.leftValue ?? contrast.left, slideLang);
+      rightVal = pickText(contrast.rightValue ?? contrast.right, slideLang);
+    }
+    if (!leftVal && !rightVal) return null;
+    return (
+      <div className="sl-card-contrast">
+        <div className="sl-contrast-cell">
+          <span className="sl-contrast-kicker">{leftLbl}</span>
+          <span className="sl-contrast-val">{leftVal}</span>
+        </div>
+        <div className="sl-contrast-cell right">
+          <span className="sl-contrast-kicker">{rightLbl}</span>
+          <span className="sl-contrast-val">{rightVal}</span>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="slides-shell" data-testid="slides-app" data-slide-no={String(slide.slideNo)}>
+    <div
+      className="slides-shell"
+      data-testid="slides-app"
+      data-slide-no={String(slide.slideNo)}
+      data-slide-lang={slideLang}
+    >
       {/* =================================================================
-          TOP BAR (50px)
+          SLIM TOP CHROME BAR (42px) + 4-LANGUAGE SWITCHER
          ================================================================= */}
       <header className="sl-topbar">
         <div className="sl-topbar-left">
-          <a href={backToPaperHref} className="sl-back-link" data-testid="slides-back-paper">
+          <a href={backToPaperHref} className="sl-back-link" data-testid="slides-back-to-paper">
             <ArrowLeft size={13} />
-            <span>{t('回到完整論文', 'Back to Paper')}</span>
+            <span>{ui.backToPaper}</span>
           </a>
-          <span className="sl-act-pill" title={pickBi(actMeta?.title, lang)}>
-            {pickBi(actMeta?.title, lang)}
+          <span className="sl-act-pill" title={pickText(actMeta?.title, slideLang)}>
+            {pickText(actMeta?.title, slideLang)}
           </span>
         </div>
 
-        {/* 24-Slide Segmented Progress Bar */}
-        <div className="sl-act-progress" aria-label="Slide progress">
+        <div className="sl-act-progress" role="navigation" aria-label="Slide progress">
           {slides.map((s, idx) => (
             <button
               key={s.slug}
               type="button"
               className={`sl-act-seg ${idx === slideIdx ? 'active' : idx < slideIdx ? 'past' : ''}`}
               onClick={() => goToSlide(idx)}
-              title={`${String(s.slideNo).padStart(2, '0')}. ${pickBi(s.title, lang)}`}
+              title={`${String(s.slideNo).padStart(2, '0')}. ${pickText(s.title, slideLang)}`}
               aria-label={`Slide ${s.slideNo}`}
             />
           ))}
         </div>
 
         <div className="sl-topbar-right">
-          <button
-            type="button"
-            data-testid="slides-lang-toggle"
-            className="sl-tool-btn"
-            onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}
-          >
-            {lang === 'zh' ? 'EN' : '繁中'}
-          </button>
+          {/* 4-Language Segmented Switcher: 繁中 | EN | 한국어 | 日本語 */}
+          <div className="sl-lang-seg" role="group" aria-label="Presentation language" data-testid="slides-lang-switcher">
+            {SLIDE_LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`slides-lang-${opt.id}`}
+                className={`sl-lang-btn ${slideLang === opt.id ? 'active' : ''}`}
+                onClick={() => setSlideLang(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             data-testid="slides-theme-toggle"
             className="sl-tool-btn"
             onClick={toggleTheme}
-            title={theme === 'dark' ? t('切換亮色投影模式', 'Switch to Light Projector') : t('切換暗色劇院模式', 'Switch to Dark Cinema')}
+            title={theme === 'dark' ? ui.switchToProjector : ui.switchToCinema}
           >
             {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
-            <span>{theme === 'dark' ? t('亮色投影', 'Projector') : t('暗色劇院', 'Cinema')}</span>
+            <span>{theme === 'dark' ? ui.projector : ui.cinema}</span>
           </button>
           <button
             type="button"
             data-testid="slides-grid-btn"
             className={`sl-tool-btn ${gridOpen ? 'active' : ''}`}
             onClick={() => setGridOpen((v) => !v)}
-            title={t('24 頁總覽 (G)', '24-Slide Overview (G)')}
+            title={ui.gridTip(slides.length)}
           >
             <Grid size={13} />
-            <span>{t('總覽', 'Grid')}</span>
+            <span>{ui.grid}</span>
           </button>
           <button
             type="button"
             data-testid="slides-notes-btn"
             className={`sl-tool-btn ${notesOpen ? 'active' : ''}`}
             onClick={() => setNotesOpen((v) => !v)}
-            title={t('講者備忘與 30:00 計時器 (N)', 'Presenter Notes & Timer (N)')}
+            title={ui.notesTip(totalMMSS)}
           >
             <FileText size={13} />
-            <span>{t('講稿', 'Notes')}</span>
+            <span>{ui.notes}</span>
           </button>
           <button
             type="button"
             className="sl-tool-btn"
             onClick={() => window.print()}
-            title={t('列印 / 存成 PDF', 'Print / Save PDF')}
-            aria-label={t('列印', 'Print')}
+            title={ui.printTip}
+            aria-label={ui.print}
           >
             <Printer size={13} />
           </button>
@@ -708,8 +857,8 @@ export const SlidesApp: React.FC = () => {
             data-testid="slides-fs-btn"
             className={`sl-tool-btn ${isFullscreen ? 'active' : ''}`}
             onClick={toggleFullscreen}
-            title={t('全螢幕 (F)', 'Fullscreen (F)')}
-            aria-label={t('全螢幕', 'Fullscreen')}
+            title={ui.fullscreenTip}
+            aria-label={ui.fullscreen}
           >
             {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           </button>
@@ -744,17 +893,17 @@ export const SlidesApp: React.FC = () => {
               <div className="sl-cover-content">
                 <span className="sl-act-pill" style={{ fontSize: '0.78rem', padding: '6px 14px' }}>
                   <Sparkles size={13} />
-                  {pickBi(slide.kicker, lang)}
+                  {pickText(slide.kicker, slideLang)}
                 </span>
-                <h1 className="sl-cover-title">{pickBi(slide.title, lang)}</h1>
-                <p style={{ margin: 0, maxWidth: 820, fontSize: 'clamp(0.95rem, 1.3vw, 1.2rem)', color: 'var(--sl-ink-2)', lineHeight: 1.5 }}>
-                  {pickBi(slide.analogy, lang)}
+                <h1 className="sl-cover-title">{pickText(slide.title, slideLang)}</h1>
+                <p style={{ margin: 0, maxWidth: 920, fontSize: 'clamp(0.95rem, 1.3vw, 1.24rem)', color: 'var(--sl-ink-2)', lineHeight: 1.5 }}>
+                  {pickText(slide.analogy, slideLang)}
                 </p>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '7px 16px', borderRadius: 999, background: 'var(--sl-card)', border: '1px solid var(--sl-border-strong)', fontSize: '0.86rem', fontWeight: 700 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '7px 16px', borderRadius: 999, background: 'var(--sl-card)', border: '1px solid var(--sl-border-strong)', fontSize: '0.86rem', fontWeight: 700, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <User size={15} style={{ color: 'var(--sl-cyan)' }} />
-                  <span>{deck.author || 'Vic Hsu'} · {pickBi(deck.coAuthor, lang) || 'AI Research Swarm'}</span>
+                  <span>{deck.author || 'Vic Hsu'} · {pickText(deck.coAuthor, slideLang) || 'AI Research Swarm'}</span>
                   <span style={{ color: 'var(--sl-ink-muted)', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.76rem' }}>
-                    · {deck.dateSpan || 'Dec 16–28, 2026'} · 30:00 Keynote
+                    · {deck.dateSpan || 'Dec 16–29, 2026'} · {ui.keynoteBadge(totalMins)}
                   </span>
                 </div>
                 <div className="sl-cover-stats-wrap">{renderBigStats()}</div>
@@ -767,7 +916,7 @@ export const SlidesApp: React.FC = () => {
                     goToSlide(1);
                   }}
                 >
-                  <span>{t('開始 30 分鐘簡報', 'Start 30-Minute Keynote')}</span>
+                  <span>{ui.startKeynote(totalMins)}</span>
                   <ArrowRight size={18} />
                 </button>
               </div>
@@ -775,39 +924,34 @@ export const SlidesApp: React.FC = () => {
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 2: SPLIT VIDEO (Slides 05, 07, 08, 11, 17)
-              Special Ultra-Wide Full-Width Strip for Slide 17 (1920x264 5-Col!)
+              LAYOUT 2: SPLIT VIDEO (incl. Dedicated Ultra-Wide 5-Col Dream!)
              --------------------------------------------------------------- */}
           {slide.layout === 'split-video' && (
             <div className="sl-canvas">
               {renderSlideHeader(true)}
-              {slide.slug === 'slide-17' || slide.media?.videos?.[0]?.id === 'vid_v40_gate_e_dream_5col' ? (
+              {slide.media?.videos?.[0]?.id === 'vid_v40_gate_e_dream_5col' ? (
                 <div className="sl-ultrawide-wrap" data-testid="slide-ultrawide-dream">
-                  {/* Full-Width 97vw Top 5-Col Video Theater + Aligned 5-Col Legend Bar */}
                   <div className="sl-ultrawide-top">
                     <div className="sl-ultrawide-cols">
-                      <span className="sl-ultrawide-col-pill">{t('1. REAL +kf 真實畫面', '1. REAL +kf Ground Truth')}</span>
-                      <span className="sl-ultrawide-col-pill">{t('2. 1-Step TF 單步教師', '2. 1-Step Teacher-Forced')}</span>
-                      <span className="sl-ultrawide-col-pill accent-emerald">{t('3. Pure AR 世界模型自推', '3. Pure AR World Model')}</span>
-                      <span className="sl-ultrawide-col-pill">{t('4. Pure Drift 2.63× 漂移', '4. Pure Drift (2.63×)')}</span>
-                      <span className="sl-ultrawide-col-pill accent-rose">{t('5. Opp-Act 反向反事實 ~12×', '5. Opp-Act Counterfactual ~12×')}</span>
+                      <span className="sl-ultrawide-col-pill">{ui.col5[0]}</span>
+                      <span className="sl-ultrawide-col-pill">{ui.col5[1]}</span>
+                      <span className="sl-ultrawide-col-pill accent-emerald">{ui.col5[2]}</span>
+                      <span className="sl-ultrawide-col-pill">{ui.col5[3]}</span>
+                      <span className="sl-ultrawide-col-pill accent-rose">{ui.col5[4]}</span>
                     </div>
-                    {slide.media?.videos?.[0] && (
-                      <CinemaVideoPlayer
-                        video={slide.media.videos[0]}
-                        isSlideActive={true}
-                        accent="var(--sl-cyan)"
-                        lang={lang}
-                        t={t}
-                      />
-                    )}
+                    <CinemaVideoPlayer
+                      video={slide.media.videos[0]}
+                      isSlideActive={true}
+                      accent="var(--sl-cyan)"
+                      lang={slideLang}
+                      ui={ui}
+                    />
                   </div>
 
-                  {/* Lower 2-Column Split: Story + Vic Spotlight (Left) vs Huge Zoomable 5x5 Cross-Dream Matrix (Right) */}
                   <div className="sl-ultrawide-bottom">
                     <div className="sl-story-col" style={{ justifyContent: 'space-between' }}>
                       <ul className="sl-bullets">
-                        {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                        {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
                           <li key={i}>
                             <span className="sl-bullet-dot" />
                             <span>{b}</span>
@@ -825,13 +969,13 @@ export const SlidesApp: React.FC = () => {
                         onClick={() =>
                           setLightboxImg({
                             src: resolvePublicAsset(slide.media.images[0].src),
-                            title: pickBi(slide.media.images[0].label, lang),
+                            title: pickText(slide.media.images[0].label, slideLang),
                           })
                         }
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                           <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
-                            {pickBi(slide.media.images[0].label, lang)}
+                            {pickText(slide.media.images[0].label, slideLang)}
                           </span>
                           <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
                             <Maximize2 size={12} /> 85vh
@@ -840,7 +984,7 @@ export const SlidesApp: React.FC = () => {
                         <div className="sl-proof-media-well">
                           <img
                             src={resolvePublicAsset(slide.media.images[0].src)}
-                            alt={pickBi(slide.media.images[0].label, lang)}
+                            alt={pickText(slide.media.images[0].label, slideLang)}
                             className="sl-proof-img"
                             loading="lazy"
                           />
@@ -848,13 +992,14 @@ export const SlidesApp: React.FC = () => {
                       </div>
                     )}
                   </div>
+                  {renderStoryBridge()}
                 </div>
               ) : (
                 <>
                   <div className="sl-split-grid">
                     <div className="sl-story-col">
                       <ul className="sl-bullets">
-                        {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                        {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
                           <li key={i}>
                             <span className="sl-bullet-dot" />
                             <span>{b}</span>
@@ -869,12 +1014,13 @@ export const SlidesApp: React.FC = () => {
                         <CinemaVideoPlayer
                           video={slide.media.videos[0]}
                           isSlideActive={true}
-                          lang={lang}
-                          t={t}
+                          lang={slideLang}
+                          ui={ui}
                         />
                       )}
                     </div>
                   </div>
+                  {renderStoryBridge()}
                   {renderBigStats()}
                 </>
               )}
@@ -882,7 +1028,7 @@ export const SlidesApp: React.FC = () => {
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 3: DUAL VIDEO (Slides 04, 12, 14)
+              LAYOUT 3: DUAL VIDEO
              --------------------------------------------------------------- */}
           {slide.layout === 'dual-video' && (
             <div className="sl-canvas">
@@ -896,7 +1042,7 @@ export const SlidesApp: React.FC = () => {
                   onClick={playDualBoth}
                 >
                   <Play size={13} />
-                  <span>{t('同步播放 / 暫停雙影片', 'Sync Play / Pause Both')}</span>
+                  <span>{ui.syncPlayBoth}</span>
                 </button>
               </div>
 
@@ -908,8 +1054,8 @@ export const SlidesApp: React.FC = () => {
                     accent="var(--sl-rose)"
                     compact={true}
                     externalVideoRef={dualLeftRef}
-                    lang={lang}
-                    t={t}
+                    lang={slideLang}
+                    ui={ui}
                   />
                 )}
                 {slide.media?.videos?.[1] && (
@@ -919,17 +1065,19 @@ export const SlidesApp: React.FC = () => {
                     accent="var(--sl-emerald)"
                     compact={true}
                     externalVideoRef={dualRightRef}
-                    lang={lang}
-                    t={t}
+                    lang={slideLang}
+                    ui={ui}
                   />
                 )}
               </div>
+
+              {renderStoryBridge()}
 
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)', gap: 12, alignItems: 'center' }}>
                 {renderBigStats()}
                 {renderVicSpotlight() || (
                   <ul className="sl-bullets">
-                    {(lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en || []).slice(0, 2).map((b: string, i: number) => (
+                    {pickList(slide.bullets, slideLang).slice(0, 2).map((b: string, i: number) => (
                       <li key={i} style={{ fontSize: '0.82rem' }}>
                         <span className="sl-bullet-dot" />
                         <span>{b}</span>
@@ -942,15 +1090,14 @@ export const SlidesApp: React.FC = () => {
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 4: LIVE INTERACTIVE WIDGET (Slides 06, 09, 13, 15, 20)
-              Ultra-Compact Single-Row Header + Keynote Full-Stage Host!
+              LAYOUT 4: LIVE INTERACTIVE WIDGET (6 Live Widgets!)
              --------------------------------------------------------------- */}
           {slide.layout === 'live-widget' && (
             <>
               <div className="sl-widget-header-compact">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 420px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 400px' }}>
                   <span className="sl-act-pill" style={{ fontSize: '0.67rem', padding: '2px 8px', flexShrink: 0 }}>
-                    <Zap size={11} /> LIVE DEMO
+                    <Zap size={11} /> {ui.liveDemo}
                   </span>
                   <h1
                     className="sl-title-compact"
@@ -960,18 +1107,21 @@ export const SlidesApp: React.FC = () => {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}
-                    title={pickBi(slide.title, lang)}
+                    title={pickText(slide.title, slideLang)}
                   >
-                    {pickBi(slide.title, lang)}
+                    {pickText(slide.title, slideLang)}
                   </h1>
                 </div>
+                {ui.widgetEnNotice && (
+                  <span className="sl-widget-lang-pill">{ui.widgetEnNotice}</span>
+                )}
                 <div
                   className="sl-analogy"
-                  style={{ padding: '4px 10px', fontSize: 'clamp(0.74rem, 0.88vw, 0.92rem)', maxWidth: '46%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                  title={pickBi(slide.analogy, lang)}
+                  style={{ padding: '4px 10px', fontSize: 'clamp(0.74rem, 0.88vw, 0.92rem)', maxWidth: '42%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                  title={pickText(slide.analogy, slideLang)}
                 >
                   <span>💡</span>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{pickBi(slide.analogy, lang)}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{pickText(slide.analogy, slideLang)}</span>
                 </div>
               </div>
               <div className="sl-widget-scroll-frame" data-testid={`slide-live-widget-${slide.widgetId}`}>
@@ -983,18 +1133,17 @@ export const SlidesApp: React.FC = () => {
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 5: VISUAL PROOF (Slides 10, 18, 21)
+              LAYOUT 5: VISUAL PROOF (Video+Table OR 1/2/3/4-Up Image Gallery)
              --------------------------------------------------------------- */}
           {slide.layout === 'visual-proof' && (
             <div className="sl-canvas">
               {renderSlideHeader(true)}
 
-              {/* Special Case Slide 18: 42% Left Table & Bullets + 58% MASSIVE Full-Height Stage 5 Video! */}
               {slide.media?.videos?.length > 0 ? (
                 <div className="sl-split-grid sl-split-table">
                   <div className="sl-story-col">
                     <ul className="sl-bullets">
-                      {((lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? []).map((b: string, i: number) => (
+                      {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
                         <li key={i} style={{ fontSize: 'clamp(0.84rem, 0.98vw, 1.15rem)' }}>
                           <span className="sl-bullet-dot" />
                           <span>{b}</span>
@@ -1007,16 +1156,16 @@ export const SlidesApp: React.FC = () => {
                         <table className="paper-table" style={{ fontSize: 'clamp(0.76rem, 0.86vw, 0.96rem)' }}>
                           <thead>
                             <tr>
-                              <th>{t('世代', 'Ver')}</th>
-                              <th>{t('參數量', 'Params')}</th>
-                              <th>{t('雙踏板衝突', 'Dual-Pedal')}</th>
-                              <th>{t('實機神經轉向', 'Neural Steer')}</th>
+                              <th>{ui.tableVer}</th>
+                              <th>{ui.tableParams}</th>
+                              <th>{ui.tablePedal}</th>
+                              <th>{ui.tableSteer}</th>
                               <th>ANE</th>
                             </tr>
                           </thead>
                           <tbody>
                             {slide.comparisonRows.map((row: any) => {
-                              const isV41 = row.version === 'V4.1';
+                              const isV41 = row.version === 'V4.1' || row.highlight;
                               return (
                                 <tr
                                   key={row.version}
@@ -1028,8 +1177,8 @@ export const SlidesApp: React.FC = () => {
                                 >
                                   <td>{row.version}</td>
                                   <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{row.params}</td>
-                                  <td>{localizeMetric(row.pedal, lang)}</td>
-                                  <td style={{ color: isV41 ? 'var(--sl-emerald)' : undefined }}>{localizeMetric(row.neuralSteer, lang)}</td>
+                                  <td>{localizeMetric(row.pedal, slideLang)}</td>
+                                  <td style={{ color: isV41 ? 'var(--sl-emerald)' : undefined }}>{localizeMetric(row.neuralSteer, slideLang)}</td>
                                   <td style={{ fontFamily: 'JetBrains Mono, monospace' }}>{row.aneMs}</td>
                                 </tr>
                               );
@@ -1049,13 +1198,13 @@ export const SlidesApp: React.FC = () => {
                           onClick={() =>
                             setLightboxImg({
                               src: resolvePublicAsset(slide.media.images[0].src),
-                              title: pickBi(slide.media.images[0].label, lang),
-                              badge: pickBi(slide.media.images[0].highlightBadge, lang),
+                              title: pickText(slide.media.images[0].label, slideLang),
+                              badge: pickText(slide.media.images[0].highlightBadge, slideLang),
                             })
                           }
                         >
                           <Maximize2 size={13} />
-                          <span>{t('檢視 Val-50 人類實操 85vh 大圖', 'Inspect Val-50 Human Audit (85vh)')}</span>
+                          <span>{pickText(slide.media.images[0].buttonLabel, slideLang) || ui.inspectVal50}</span>
                         </button>
                       )}
                     </div>
@@ -1066,147 +1215,395 @@ export const SlidesApp: React.FC = () => {
                       video={slide.media.videos[0]}
                       isSlideActive={true}
                       accent="var(--sl-emerald)"
-                      lang={lang}
-                      t={t}
+                      lang={slideLang}
+                      ui={ui}
                     />
                   </div>
                 </div>
               ) : (
-                /* Full-Bleed Image Proof Gallery (Slides 10 & 21) — Pairs Bullets Inside Card Footer: ZERO Hollow Void! */
                 <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {(() => {
                     const imgs: any[] = slide.media?.images || [];
-                    const bulletsList: string[] = (lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en) ?? [];
-                    return (
-                      <div className={imgs.length >= 3 ? 'sl-proof-grid-3' : 'sl-proof-grid-2'}>
-                        {imgs.map((img: any, idx: number) => {
-                          // Pair bullet[idx] into card idx (on 2-card Slide 21, include any extra bullet[2] on card 2)
-                          const cardBullets =
-                            imgs.length === 2 && idx === 1
-                              ? bulletsList.slice(1)
-                              : bulletsList[idx]
-                              ? [bulletsList[idx]]
-                              : [];
-                          return (
+                    const bulletsList: string[] = pickList(slide.bullets, slideLang);
+                    // 1-Image Visual Proof: Split 38% Story (Bullets + VicSpotlight) / 62% MASSIVE Full-Height Proof Image!
+                    if (imgs.length === 1) {
+                      const img = imgs[0];
+                      return (
+                        <div className="sl-split-grid">
+                          <div className="sl-story-col">
+                            <ul className="sl-bullets">
+                              {bulletsList.map((b: string, i: number) => (
+                                <li key={i}>
+                                  <span className="sl-bullet-dot" />
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            {renderVicSpotlight()}
+                          </div>
+                          <div className="sl-media-col">
                             <div
-                              key={img.id}
                               className="sl-proof-card"
-                              data-testid={`slide-proof-${img.id}`}
+                              data-testid={`slide-proof-${img.id || 0}`}
                               onClick={() =>
                                 setLightboxImg({
                                   src: resolvePublicAsset(img.src),
-                                  title: pickBi(img.label, lang),
-                                  badge: pickBi(img.highlightBadge, lang),
+                                  title: pickText(img.label, slideLang),
+                                  badge: pickText(img.highlightBadge, slideLang),
                                 })
                               }
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                                 {img.highlightBadge && (
-                                  <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
-                                    {pickBi(img.highlightBadge, lang)}
+                                  <span className="sl-act-pill" style={{ fontSize: '0.72rem', padding: '2px 10px' }}>
+                                    {pickText(img.highlightBadge, slideLang)}
                                   </span>
                                 )}
-                                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700 }}>
-                                  <Maximize2 size={11} /> 85vh
+                                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700, marginLeft: 'auto' }}>
+                                  <Maximize2 size={12} /> 85vh
                                 </span>
                               </div>
                               <div className="sl-proof-media-well">
                                 <img
                                   src={resolvePublicAsset(img.src)}
-                                  alt={pickBi(img.label, lang)}
+                                  alt={pickText(img.label, slideLang)}
                                   className="sl-proof-img"
                                   loading="lazy"
                                 />
                               </div>
-                              <div className="sl-proof-footer">
-                                <div className="sl-proof-caption">{pickBi(img.label, lang)}</div>
-                                {cardBullets.map((cb, bi) => (
-                                  <div key={bi} className="sl-proof-bullet">
-                                    <span className="sl-bullet-dot" style={{ marginTop: '0.45em', width: 6, height: 6 }} />
-                                    <span>{cb}</span>
-                                  </div>
-                                ))}
-                              </div>
+                              {img.label && (
+                                <div className="sl-proof-footer">
+                                  <div className="sl-proof-caption">{pickText(img.label, slideLang)}</div>
+                                </div>
+                              )}
                             </div>
-                          );
-                        })}
-                      </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const gridCls =
+                      imgs.length === 2
+                        ? 'sl-proof-grid-2'
+                        : imgs.length === 3
+                        ? 'sl-proof-grid-3'
+                        : 'sl-proof-grid-4';
+                    return (
+                      <>
+                        <div className={gridCls}>
+                          {imgs.map((img: any, idx: number) => {
+                            const cardBullets =
+                              imgs.length === 2 && idx === 1
+                                ? bulletsList.slice(1)
+                                : bulletsList[idx]
+                                ? [bulletsList[idx]]
+                                : [];
+                            return (
+                              <div
+                                key={img.id || idx}
+                                className="sl-proof-card"
+                                data-testid={`slide-proof-${img.id || idx}`}
+                                onClick={() =>
+                                  setLightboxImg({
+                                    src: resolvePublicAsset(img.src),
+                                    title: pickText(img.label, slideLang),
+                                    badge: pickText(img.highlightBadge, slideLang),
+                                  })
+                                }
+                              >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                                  {img.highlightBadge && (
+                                    <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                                      {pickText(img.highlightBadge, slideLang)}
+                                    </span>
+                                  )}
+                                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700, marginLeft: 'auto' }}>
+                                    <Maximize2 size={11} /> 85vh
+                                  </span>
+                                </div>
+                                <div className="sl-proof-media-well">
+                                  <img
+                                    src={resolvePublicAsset(img.src)}
+                                    alt={pickText(img.label, slideLang)}
+                                    className="sl-proof-img"
+                                    loading="lazy"
+                                  />
+                                </div>
+                                <div className="sl-proof-footer">
+                                  <div className="sl-proof-caption">{pickText(img.label, slideLang)}</div>
+                                  {cardBullets.map((cb, bi) => (
+                                    <div key={bi} className="sl-proof-bullet">
+                                      <span className="sl-bullet-dot" style={{ marginTop: '0.45em', width: 6, height: 6 }} />
+                                      <span>{cb}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {renderVicSpotlight()}
+                      </>
                     );
                   })()}
-                  {renderVicSpotlight()}
                 </div>
               )}
 
+              {renderStoryBridge()}
               {renderBigStats()}
             </div>
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 6: METRICS CARDS BENTO (Slides 02, 16, 19, 23)
+              LAYOUT 6: RICH METRICS CARDS BENTO (Zero Hollow Empty Boxes!)
              --------------------------------------------------------------- */}
-          {slide.layout === 'metrics-cards' && (
-            <div className="sl-canvas">
-              {renderSlideHeader()}
-              <div className="sl-bento-grid">
-                {(slide.cards || []).map((card: any, idx: number) => (
-                  <div key={idx} className="sl-bento-card" data-accent={card.accent || 'cyan'}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--sl-ink-muted)', gap: 8 }}>
-                      <span className="sl-bento-title">
-                        {pickBi(card.title, lang)}
-                      </span>
-                      {renderCardIcon(card.icon)}
-                    </div>
-                    <div className="sl-bento-metric">{localizeMetric(card.metric, lang)}</div>
-                    <p className="sl-bento-detail">
-                      {pickBi(card.detail, lang)}
-                    </p>
+          {slide.layout === 'metrics-cards' && (() => {
+            const cards: any[] = slide.cards || [];
+            const isRich = cards.some(
+              (c) => Boolean(c.contrast || (Array.isArray(c.details) && c.details.length > 0) || c.details?.zh?.length || c.thumb)
+            );
+            const sideImg = slide.sideVisual || (slide.media?.images?.length === 1 ? slide.media.images[0] : null);
+            const bentoCountCls =
+              cards.length === 2
+                ? 'sl-bento-2'
+                : cards.length === 3
+                ? 'sl-bento-3'
+                : cards.length === 4
+                ? 'sl-bento-4'
+                : cards.length === 6
+                ? 'sl-bento-6'
+                : '';
+            return (
+              <div className="sl-canvas">
+                {renderSlideHeader(Boolean(slide.heroBanner || slide.summaryStrip || isRich))}
+                {renderHeroBanner()}
+
+                <div className={`sl-bento-body ${sideImg ? 'has-side' : ''}`}>
+                  <div className={`sl-bento-grid ${bentoCountCls} ${!isRich && !slide.heroBanner && !slide.summaryStrip && !sideImg ? 'sl-cards-sparse' : ''}`}>
+                    {cards.map((card: any, idx: number) => {
+                      const detailList = pickList(card.details, slideLang);
+                      const descTxt = pickText(card.desc ?? card.detail, slideLang);
+                      const tagTxt = pickText(card.tag, slideLang);
+                      const subLbl = pickText(card.subLabel, slideLang);
+                      return (
+                        <div key={idx} className="sl-bento-card" data-accent={card.accent || 'cyan'}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--sl-ink-muted)', gap: 8 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+                                {tagTxt && <span className="sl-card-tag">{tagTxt}</span>}
+                                <span className="sl-bento-title">{pickText(card.title, slideLang)}</span>
+                              </div>
+                              <span style={{ flexShrink: 0 }}>{renderCardIcon(card.icon)}</span>
+                            </div>
+                            <div className="sl-card-metric-row">
+                              <div className="sl-bento-metric">{localizeMetric(card.metric, slideLang)}</div>
+                              {subLbl && <div className="sl-card-sublabel">{subLbl}</div>}
+                            </div>
+                          </div>
+
+                          {descTxt && <p className="sl-bento-detail">{descTxt}</p>}
+
+                          {renderCardContrast(card.contrast)}
+
+                          {detailList.length > 0 && (
+                            <ul className="sl-card-details-list">
+                              {detailList.map((d, di) => (
+                                <li key={di}>
+                                  <CheckCircle2 size={13} style={{ color: `var(--sl-${card.accent || 'cyan'})`, flexShrink: 0, marginTop: 3 }} />
+                                  <span>{d}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          {card.thumb && (
+                            <img
+                              src={resolvePublicAsset(card.thumb)}
+                              alt={pickText(card.title, slideLang)}
+                              className="sl-card-thumb"
+                              loading="lazy"
+                              onClick={() =>
+                                setLightboxImg({
+                                  src: resolvePublicAsset(card.thumb),
+                                  title: pickText(card.title, slideLang),
+                                  badge: tagTxt || undefined,
+                                })
+                              }
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
+
+                  {sideImg && (
+                    <div
+                      className="sl-proof-card"
+                      onClick={() =>
+                        setLightboxImg({
+                          src: resolvePublicAsset(sideImg.src),
+                          title: pickText(sideImg.label, slideLang),
+                          badge: pickText(sideImg.highlightBadge, slideLang),
+                        })
+                      }
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                        {sideImg.highlightBadge && (
+                          <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                            {pickText(sideImg.highlightBadge, slideLang)}
+                          </span>
+                        )}
+                        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700, marginLeft: 'auto' }}>
+                          <Maximize2 size={11} /> 85vh
+                        </span>
+                      </div>
+                      <div className="sl-proof-media-well">
+                        <img
+                          src={resolvePublicAsset(sideImg.src)}
+                          alt={pickText(sideImg.label, slideLang)}
+                          className="sl-proof-img"
+                          loading="lazy"
+                        />
+                      </div>
+                      {sideImg.label && (
+                        <div className="sl-proof-footer">
+                          <div className="sl-proof-caption">{pickText(sideImg.label, slideLang)}</div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {renderSummaryStrip()}
+                {renderVicSpotlight()}
+                {renderStoryBridge()}
+                {renderBigStats()}
               </div>
-              {renderVicSpotlight()}
-              {renderBigStats()}
-            </div>
-          )}
+            );
+          })()}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 7: TIMELINE (Slide 03)
+              LAYOUT 7: RICH TIMELINE / TRANSFORMATION HOOK (Anti-Void!)
              --------------------------------------------------------------- */}
-          {slide.layout === 'timeline' && (
-            <div className="sl-canvas">
-              {renderSlideHeader()}
-              <div className="sl-timeline-track">
-                {(slide.timelineSteps || []).map((st: any, idx: number) => (
-                  <div key={idx} className="sl-timeline-node" data-accent={st.accent || 'cyan'}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                      <span className="sl-tl-stage">
-                        {st.stage}
-                      </span>
-                      <span className="sl-tl-dates">
-                        {st.dates}
-                      </span>
-                    </div>
-                    <strong className="sl-tl-name">
-                      {pickBi(st.name, lang)}
-                    </strong>
-                    <div className="sl-tl-metric">
-                      {localizeMetric(st.metric, lang)}
-                    </div>
-                    <div className="sl-tl-pivot">
-                      <strong style={{ color: 'var(--sl-amber)', display: 'block', fontSize: '0.78em', marginBottom: 3 }}>
-                        {t('關鍵轉折', 'Key Pivot')}
-                      </strong>
-                      {pickBi(st.pivot, lang)}
-                    </div>
+          {slide.layout === 'timeline' && (() => {
+            const steps: any[] = slide.timelineSteps || [];
+            const proofStripImgs: any[] = slide.media?.images || [];
+            const isRich = steps.some(
+              (st) => Boolean(st.beforeState || st.afterState || st.keyBreakthroughs)
+            );
+            return (
+              <div className="sl-canvas">
+                {renderSlideHeader(Boolean(slide.heroBanner || isRich || proofStripImgs.length > 0))}
+                {renderHeroBanner()}
+
+                <div className={`sl-timeline-track ${!isRich && !slide.heroBanner && !slide.summaryStrip && proofStripImgs.length === 0 ? 'sl-cards-sparse' : ''}`}>
+                  {steps.map((st: any, idx: number) => {
+                    const beforeTxt = pickText(st.beforeState, slideLang);
+                    const afterTxt = pickText(st.afterState, slideLang);
+                    const wins = pickList(st.keyBreakthroughs, slideLang);
+                    const pivotTxt = pickText(st.vicTurn ?? st.pivot, slideLang);
+                    return (
+                      <div key={idx} className="sl-timeline-node" data-accent={st.accent || 'cyan'}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                            <span className="sl-tl-stage">{st.stage}</span>
+                            <span className="sl-tl-dates">{st.date || st.dates}</span>
+                          </div>
+                          <strong className="sl-tl-name">{pickText(st.title ?? st.name, slideLang)}</strong>
+                          <div className="sl-tl-metric">{localizeMetric(st.metric, slideLang)}</div>
+                        </div>
+
+                        {(beforeTxt || afterTxt) && (
+                          <div className="sl-tl-states">
+                            {beforeTxt && (
+                              <div className="sl-tl-state-row">
+                                <span className="sl-tl-state-badge before">IN</span>
+                                <span style={{ color: 'var(--sl-ink-2)' }}>{beforeTxt}</span>
+                              </div>
+                            )}
+                            {afterTxt && (
+                              <div className="sl-tl-state-row">
+                                <span className="sl-tl-state-badge after">OUT</span>
+                                <span style={{ color: 'var(--sl-ink)', fontWeight: 600 }}>{afterTxt}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {wins.length > 0 && (
+                          <ul className="sl-tl-wins">
+                            {wins.map((w, wi) => (
+                              <li key={wi}>
+                                <span className="sl-bullet-dot" style={{ width: 6, height: 6, marginTop: '0.46em' }} />
+                                <span>{w}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        {pivotTxt && (
+                          <div className="sl-tl-pivot">
+                            <strong style={{ color: 'var(--sl-amber)', display: 'block', fontSize: '0.78em', marginBottom: 3 }}>
+                              {ui.keyPivot}
+                            </strong>
+                            {pivotTxt}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {proofStripImgs.length > 0 && (
+                  <div className="sl-inline-proof-strip" data-testid="slide-timeline-proofs">
+                    {proofStripImgs.map((img: any, idx: number) => (
+                      <div
+                        key={img.id || idx}
+                        className="sl-inline-proof-chip"
+                        onClick={() =>
+                          setLightboxImg({
+                            src: resolvePublicAsset(img.src),
+                            title: pickText(img.label, slideLang),
+                            badge: pickText(img.highlightBadge, slideLang),
+                          })
+                        }
+                      >
+                        <img
+                          src={resolvePublicAsset(img.src)}
+                          alt={pickText(img.label, slideLang)}
+                          className="sl-inline-proof-thumb"
+                          loading="lazy"
+                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                            {img.highlightBadge && (
+                              <span className="sl-act-pill" style={{ fontSize: '0.66rem', padding: '1px 8px' }}>
+                                {pickText(img.highlightBadge, slideLang)}
+                              </span>
+                            )}
+                            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.66rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700, marginLeft: 'auto' }}>
+                              <Maximize2 size={10} /> 85vh
+                            </span>
+                          </div>
+                          <div className="sl-proof-caption" style={{ fontSize: 'clamp(0.75rem, 0.88vw, 1rem)' }}>
+                            {pickText(img.label, slideLang)}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
+
+                {renderSummaryStrip()}
+                {renderVicSpotlight()}
+                {renderStoryBridge()}
+                {renderBigStats()}
               </div>
-              {renderVicSpotlight()}
-              {renderBigStats()}
-            </div>
-          )}
+            );
+          })()}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 8: 2D SOTA QUADRANT SCATTER CHART (Slide 22)
+              LAYOUT 8: 2D SOTA QUADRANT SCATTER CHART
              --------------------------------------------------------------- */}
           {slide.layout === 'quadrant' && slide.quadrantData && (
             <div className="sl-canvas">
@@ -1214,7 +1611,7 @@ export const SlidesApp: React.FC = () => {
               <div className="sl-quadrant-grid">
                 <div className="sl-story-col">
                   <ul className="sl-bullets">
-                    {(lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en || []).map((b: string, i: number) => (
+                    {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
                       <li key={i}>
                         <span className="sl-bullet-dot" />
                         <span>{b}</span>
@@ -1240,40 +1637,37 @@ export const SlidesApp: React.FC = () => {
                         }}
                       >
                         <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', color: grpCol, fontWeight: 800 }}>
-                          {sel.group === 'ours' ? t('🏆 單機邊緣實戰勝出', '🏆 SINGLE-M4 EDGE WINNER') : sel.group === 'partial' ? t('⚡ 部分適配參考', '⚡ PARTIAL ADAPT') : t('⛔ 黑盒 PS5 受阻', '⛔ BLOCKED ON BLACK-BOX PS5')}
+                          {sel.group === 'ours' ? ui.quadWinner : sel.group === 'partial' ? ui.quadPartial : ui.quadBlocked}
                         </div>
                         <strong style={{ fontSize: '1.0rem', color: 'var(--sl-ink)' }}>{sel.label}</strong>
-                        <span style={{ fontSize: '0.84rem', color: 'var(--sl-ink-2)' }}>{pickBi(sel.note, lang)}</span>
+                        <span style={{ fontSize: '0.84rem', color: 'var(--sl-ink-2)' }}>{pickText(sel.note, slideLang)}</span>
                       </div>
                     );
                   })()}
                 </div>
 
-                {/* Custom Crisp Full-Height SVG 2D SOTA Quadrant (70% width!) */}
                 <div className="sl-quadrant-stage">
                   <svg viewBox="0 0 640 370" preserveAspectRatio="xMidYMid meet" className="sl-quadrant-svg">
-                    {/* Quadrant Shading (Top-Right Winning Zone) */}
                     <rect x="64" y="24" width="548" height="292" rx="8" fill="#0f172a" stroke="rgba(148,163,184,0.22)" />
                     <rect x="338" y="24" width="274" height="146" fill="rgba(16,185,129,0.12)" />
                     <line x1="338" y1="24" x2="338" y2="316" stroke="rgba(148,163,184,0.28)" strokeDasharray="5 5" />
                     <line x1="64" y1="170" x2="612" y2="170" stroke="rgba(148,163,184,0.28)" strokeDasharray="5 5" />
 
                     <text x="598" y="44" textAnchor="end" fill="#6ee7b7" fontSize="10.5" fontWeight="800" fontFamily="JetBrains Mono, monospace">
-                      {t('單機 60Hz 黑盒實戰區', '60Hz EDGE BLACK-BOX ZONE')}
+                      {ui.quadZone}
                     </text>
 
-                    {/* Axes Labels */}
                     <text x="338" y="356" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">
-                      {pickBi(slide.quadrantData.xAxis?.label, lang)}
+                      {pickText(slide.quadrantData.xAxis?.label, slideLang)}
                     </text>
                     <text x="68" y="336" textAnchor="start" fill="#94a3b8" fontSize="9.2" fontFamily="JetBrains Mono, monospace">
-                      {pickBi(slide.quadrantData.xAxis?.low, lang)}
+                      {pickText(slide.quadrantData.xAxis?.low, slideLang)}
                     </text>
                     <text x="608" y="336" textAnchor="end" fill="#6ee7b7" fontSize="9.2" fontFamily="JetBrains Mono, monospace">
-                      {pickBi(slide.quadrantData.xAxis?.high, lang)}
+                      {pickText(slide.quadrantData.xAxis?.high, slideLang)}
                     </text>
                     <text x="20" y="170" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontWeight="700" fontFamily="Inter, sans-serif" transform="rotate(-90 20 170)">
-                      {pickBi(slide.quadrantData.yAxis?.label, lang)}
+                      {pickText(slide.quadrantData.yAxis?.label, slideLang)}
                     </text>
 
                     {(slide.quadrantData.points || []).map((pt: any) => {
@@ -1317,19 +1711,20 @@ export const SlidesApp: React.FC = () => {
                   </svg>
                 </div>
               </div>
+              {renderStoryBridge()}
               {renderBigStats()}
             </div>
           )}
 
           {/* ---------------------------------------------------------------
-              LAYOUT 9: CLOSING FINALE (Slide 24)
+              LAYOUT 9: CLOSING FINALE
              --------------------------------------------------------------- */}
           {slide.layout === 'closing' && (
             <div className="sl-canvas">
               {renderSlideHeader()}
               {renderBigStats()}
               <ul className="sl-bullets">
-                {(lang === 'zh' ? slide.bullets?.zh : slide.bullets?.en || []).map((b: string, i: number) => (
+                {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
                   <li key={i}>
                     <span className="sl-bullet-dot" />
                     <span>{b}</span>
@@ -1340,7 +1735,7 @@ export const SlidesApp: React.FC = () => {
                 {(slide.closingLinks || []).map((lk: any, idx: number) => (
                   <a
                     key={idx}
-                    href={resolvePaperHref(lk.href, lang)}
+                    href={resolvePaperHref(lk.href, slideLang)}
                     className="sl-closing-card"
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1349,40 +1744,40 @@ export const SlidesApp: React.FC = () => {
                       </span>
                       <ExternalLink size={14} style={{ color: 'var(--sl-cyan)' }} />
                     </div>
-                    <strong style={{ fontSize: '0.96rem', color: 'var(--sl-ink)', marginTop: 4 }}>
-                      {pickBi(lk.label, lang)}
+                    <strong style={{ fontSize: 'clamp(0.95rem, 1.12vw, 1.24rem)', color: 'var(--sl-ink)', marginTop: 4 }}>
+                      {pickText(lk.label, slideLang)}
                     </strong>
                   </a>
                 ))}
               </div>
-              <div style={{ textAlign: 'center', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.82rem', color: 'var(--sl-ink-muted)' }}>
-                {deck.author || 'Vic Hsu'} · {pickBi(deck.coAuthor, lang) || 'AI Research Swarm'} · {t('感謝聆聽 · 歡迎現場提問 Q&A！', 'Thank You · Floor Open for Live Q&A!')}
+              <div style={{ textAlign: 'center', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.84rem', color: 'var(--sl-ink-muted)' }}>
+                {deck.author || 'Vic Hsu'} · {pickText(deck.coAuthor, slideLang) || 'AI Research Swarm'} · {ui.closingThanks}
               </div>
             </div>
           )}
         </main>
 
         {/* =================================================================
-            PRESENTER NOTES & LIVE 30:00 PACING TIMER DRAWER (`N`)
+            PRESENTER NOTES & DYNAMIC LIVE PACING TIMER DRAWER (`N`)
            ================================================================= */}
         {notesOpen && (
           <aside className="sl-notes-drawer" data-testid="slides-notes-drawer" aria-label="Presenter notes">
             <div className="sl-notes-timer-box">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', fontWeight: 800, color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Clock size={13} /> {t('30:00 演講配速計時器', '30:00 PACING TIMER')}
+                  <Clock size={13} /> {ui.timerTitle(totalMMSS)}
                 </span>
-                <button type="button" className="sl-vbtn" onClick={() => setNotesOpen(false)} aria-label="Close notes">
+                <button type="button" className="sl-vbtn" onClick={() => setNotesOpen(false)} aria-label={ui.close}>
                   <X size={12} />
                 </button>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
                 <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '1.65rem', fontWeight: 800, color: 'var(--sl-ink)' }} data-testid="slides-timer-display">
-                  {formatMMSS(elapsedSec)} <span style={{ fontSize: '0.82rem', color: 'var(--sl-ink-muted)', fontWeight: 600 }}>/ {formatMMSS(totalSec)}</span>
+                  {formatMMSS(elapsedSec)} <span style={{ fontSize: '0.82rem', color: 'var(--sl-ink-muted)', fontWeight: 600 }}>/ {totalMMSS}</span>
                 </div>
                 <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', fontWeight: 800, color: pacingStatus.color }}>
-                  {t(pacingStatus.labelZh, pacingStatus.labelEn)}
+                  {pacingStatus.label}
                 </span>
               </div>
 
@@ -1390,7 +1785,7 @@ export const SlidesApp: React.FC = () => {
                 <div style={{ display: 'inline-flex', gap: 5 }}>
                   <button type="button" data-testid="slides-timer-toggle" className="sl-vbtn primary" onClick={() => setTimerRunning((r) => !r)}>
                     {timerRunning ? <Pause size={11} /> : <Play size={11} />}
-                    {timerRunning ? t('暫停', 'Pause') : t('開始計時', 'Start')}
+                    {timerRunning ? ui.pause : ui.startTimer}
                   </button>
                   <button
                     type="button"
@@ -1400,11 +1795,11 @@ export const SlidesApp: React.FC = () => {
                       setElapsedSec(0);
                     }}
                   >
-                    <RotateCcw size={11} /> {t('歸零', 'Reset')}
+                    <RotateCcw size={11} /> {ui.resetTimer}
                   </button>
                 </div>
                 <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.7rem', color: 'var(--sl-ink-muted)' }}>
-                  {t('本頁目標', 'Target')}: {slide.timeRangeLabel} ({slide.durationSec}s)
+                  {ui.target}: {slide.timeRangeLabel} ({slide.durationSec}s)
                 </span>
               </div>
             </div>
@@ -1426,7 +1821,7 @@ export const SlidesApp: React.FC = () => {
       </div>
 
       {/* =================================================================
-          BOTTOM REMOTE BAR (50px)
+          SLIM BOTTOM REMOTE BAR (42px)
          ================================================================= */}
       <footer className="sl-bottombar">
         <div className="sl-nav-group">
@@ -1438,7 +1833,7 @@ export const SlidesApp: React.FC = () => {
             onClick={() => goToSlide(slideIdx - 1)}
           >
             <ChevronLeft size={15} />
-            <span>{t('上一頁', 'Prev')}</span>
+            <span>{ui.prev}</span>
           </button>
           <span
             data-testid="slides-counter"
@@ -1453,7 +1848,7 @@ export const SlidesApp: React.FC = () => {
             disabled={slideIdx === slides.length - 1}
             onClick={() => goToSlide(slideIdx + 1)}
           >
-            <span>{t('下一頁', 'Next')}</span>
+            <span>{ui.next}</span>
             <ChevronRight size={15} />
           </button>
         </div>
@@ -1465,20 +1860,20 @@ export const SlidesApp: React.FC = () => {
           style={{ fontFamily: 'JetBrains Mono, monospace' }}
         >
           <Clock size={13} style={{ color: pacingStatus.color }} />
-          <span>{formatMMSS(elapsedSec)} / 30:00</span>
+          <span>{formatMMSS(elapsedSec)} / {totalMMSS}</span>
           <span style={{ color: 'var(--sl-ink-muted)' }}>· {slide.timeRangeLabel}</span>
         </button>
 
         <div className="sl-kbd-hints">
-          <span><kbd className="sl-kbd">←</kbd> <kbd className="sl-kbd">→</kbd> {t('翻頁', 'Nav')}</span>
-          <span><kbd className="sl-kbd">G</kbd> {t('總覽', 'Grid')}</span>
-          <span><kbd className="sl-kbd">N</kbd> {t('講稿', 'Notes')}</span>
-          <span><kbd className="sl-kbd">F</kbd> {t('全螢幕', 'Full')}</span>
+          <span><kbd className="sl-kbd">←</kbd> <kbd className="sl-kbd">→</kbd> {ui.navHint}</span>
+          <span><kbd className="sl-kbd">G</kbd> {ui.gridHint}</span>
+          <span><kbd className="sl-kbd">N</kbd> {ui.notesHint}</span>
+          <span><kbd className="sl-kbd">F</kbd> {ui.fullHint}</span>
         </div>
       </footer>
 
       {/* =================================================================
-          24-SLIDE OVERVIEW GRID MODAL (`G`)
+          SLIDE OVERVIEW GRID MODAL (`G`) — Dynamic 24 or 32 Slides!
          ================================================================= */}
       {gridOpen && (
         <div className="sl-modal-backdrop" onClick={() => setGridOpen(false)} data-testid="slides-grid-modal">
@@ -1486,14 +1881,14 @@ export const SlidesApp: React.FC = () => {
             <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--sl-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <strong style={{ fontSize: '1.05rem', color: 'var(--sl-ink)' }}>
-                  {t('24 頁 · 30 分鐘簡報全覽（點擊任一頁即跳轉）', '24-Slide · 30-Minute Keynote Overview (Click any slide to jump)')}
+                  {ui.overviewTitle(slides.length, totalMins)}
                 </strong>
                 <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', color: 'var(--sl-ink-muted)', marginTop: 2 }}>
-                  {deck.author || 'Vic Hsu'} · {pickBi(deck.coAuthor, lang) || 'AI Research Swarm'} · 6 Acts · 30:00 Exact
+                  {deck.author || 'Vic Hsu'} · {pickText(deck.coAuthor, slideLang) || 'AI Research Swarm'} · {ui.overviewSub(acts.length, totalMMSS)}
                 </div>
               </div>
               <button type="button" className="sl-tool-btn" onClick={() => setGridOpen(false)} data-testid="slides-grid-close">
-                <X size={14} /> {t('關閉', 'Close')}
+                <X size={14} /> {ui.close}
               </button>
             </div>
             <div className="sl-grid-scroll">
@@ -1502,9 +1897,9 @@ export const SlidesApp: React.FC = () => {
                 return (
                   <div key={act.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="sl-act-pill">{pickBi(act.title, lang)}</span>
+                      <span className="sl-act-pill">{pickText(act.title, slideLang)}</span>
                       <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.72rem', color: 'var(--sl-ink-muted)' }}>
-                        {act.timeRangeLabel} ({Math.round(act.durationSec / 60)}m {act.durationSec % 60 ? `${act.durationSec % 60}s` : ''})
+                        {act.timeRangeLabel} ({Math.floor(act.durationSec / 60)}m {act.durationSec % 60 ? `${act.durationSec % 60}s` : ''})
                       </span>
                     </div>
                     <div className="sl-grid-cards">
@@ -1526,7 +1921,7 @@ export const SlidesApp: React.FC = () => {
                               <span style={{ color: 'var(--sl-ink-muted)' }}>{s.durationSec}s</span>
                             </div>
                             <div style={{ fontWeight: 700, fontSize: '0.82rem', lineHeight: 1.35, color: 'var(--sl-ink)' }}>
-                              {pickBi(s.title, lang)}
+                              {pickText(s.title, slideLang)}
                             </div>
                           </button>
                         );
@@ -1554,7 +1949,7 @@ export const SlidesApp: React.FC = () => {
                 </strong>
               </div>
               <button type="button" className="sl-vbtn" onClick={() => setLightboxImg(null)} data-testid="slides-lightbox-close">
-                <X size={13} /> {t('關閉 (Esc)', 'Close (Esc)')}
+                <X size={13} /> {ui.closeEsc}
               </button>
             </div>
             <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1569,18 +1964,18 @@ export const SlidesApp: React.FC = () => {
       )}
 
       {/* =================================================================
-          PRINT / PDF FULL 24-SLIDE EXPORT VIEW (visible only in @media print)
+          PRINT / PDF FULL EXPORT VIEW (visible only in @media print)
          ================================================================= */}
       <div className="sl-print-deck">
         {slides.map((s) => (
           <section key={s.slug} className="sl-print-page">
             <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.76rem', color: '#0284c7', marginBottom: 6 }}>
-              SLIDE {String(s.slideNo).padStart(2, '0')} / {slides.length} · {s.timeRangeLabel} · {pickBi(s.kicker, lang)}
+              SLIDE {String(s.slideNo).padStart(2, '0')} / {slides.length} · {s.timeRangeLabel} · {pickText(s.kicker, slideLang)}
             </div>
-            <h2 style={{ margin: '0 0 8px', fontSize: '1.6rem' }}>{pickBi(s.title, lang)}</h2>
-            {s.analogy && <p style={{ fontWeight: 600, color: '#b45309', margin: '0 0 10px' }}>💡 {pickBi(s.analogy, lang)}</p>}
+            <h2 style={{ margin: '0 0 8px', fontSize: '1.6rem' }}>{pickText(s.title, slideLang)}</h2>
+            {s.analogy && <p style={{ fontWeight: 600, color: '#b45309', margin: '0 0 10px' }}>💡 {pickText(s.analogy, slideLang)}</p>}
             <ul>
-              {(lang === 'zh' ? s.bullets?.zh : s.bullets?.en || []).map((b: string, i: number) => (
+              {pickList(s.bullets, slideLang).map((b: string, i: number) => (
                 <li key={i} style={{ marginBottom: 5 }}>{b}</li>
               ))}
             </ul>

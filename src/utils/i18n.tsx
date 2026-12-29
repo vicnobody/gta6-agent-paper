@@ -24,6 +24,7 @@ function detectInitialLang(): Lang {
   const params = new URLSearchParams(window.location.search);
   const queryLang = params.get('lang');
   if (queryLang === 'en' || queryLang === 'zh') return queryLang;
+  if (queryLang === 'kr' || queryLang === 'ko' || queryLang === 'jp' || queryLang === 'ja') return 'en';
   try {
     const saved = localStorage.getItem('gta6-paper-lang');
     if (saved === 'en' || saved === 'zh') return saved;
@@ -48,26 +49,31 @@ export const AppProvider: React.FC<{
   children: React.ReactNode;
   defaultTheme?: Theme;
   themeStorageKey?: string;
-}> = ({ children, defaultTheme = 'light', themeStorageKey = 'gta6-paper-theme' }) => {
+  syncUrl?: boolean;
+}> = ({ children, defaultTheme = 'light', themeStorageKey = 'gta6-paper-theme', syncUrl = true }) => {
   const [lang, setLangState] = useState<Lang>(detectInitialLang);
   const [theme, setTheme] = useState<Theme>(() => detectInitialTheme(defaultTheme, themeStorageKey));
 
   const setLang = (next: Lang) => {
     setLangState(next);
-    try {
-      localStorage.setItem('gta6-paper-lang', next);
-      const url = new URL(window.location.href);
-      url.searchParams.set('lang', next);
-      window.history.replaceState({}, '', url.toString());
-    } catch {
-      // ignore
+    if (syncUrl) {
+      try {
+        localStorage.setItem('gta6-paper-lang', next);
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', next);
+        window.history.replaceState({}, '', url.toString());
+      } catch {
+        // ignore
+      }
+      document.documentElement.lang = next === 'zh' ? 'zh-Hant' : 'en';
     }
-    document.documentElement.lang = next === 'zh' ? 'zh-Hant' : 'en';
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-  }, [lang]);
+    if (syncUrl) {
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+    }
+  }, [lang, syncUrl]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

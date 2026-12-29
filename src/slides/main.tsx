@@ -7,7 +7,7 @@ import { SlidesApp } from './SlidesApp';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <AppProvider defaultTheme="dark" themeStorageKey="gta6-slides-theme">
+    <AppProvider defaultTheme="dark" themeStorageKey="gta6-slides-theme" syncUrl={false}>
       <SlidesApp />
     </AppProvider>
   </React.StrictMode>
