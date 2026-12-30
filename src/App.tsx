@@ -444,7 +444,7 @@ export const App: React.FC = () => {
                 fontWeight: 700,
               }}
             >
-              🎤 {t('60 分鐘大師課 (32 頁 · 4 語)', '60-Min Masterclass (32 Slides · 4 Langs)')}
+              🎤 {t('60 分鐘大師課 (34 頁 · 8 互動 · 4 語)', '60-Min Masterclass (34 Slides · 8 Live Labs · 4 Langs)')}
             </a>
             {[
               { href: '#widget-six-walls-lab', zh: '🧱 6 大物理高牆實驗室', en: '🧱 6-Walls Stress Lab' },

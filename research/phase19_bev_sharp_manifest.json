@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-30",
+  "phase": "Phase 19 — BEV 3D (V3.6 -> V3.8e) + Apple SHARP 3D Explorer Media Manifest",
+  "author": "Vic Hsu",
+  "pathConvention": "Base-agnostic relative paths under public/ without leading slash",
+  "sharpScenesIndex": "sharp_scenes/scenes_index.json",
+  "sharpScenes": [
+    {
+      "id": "slot6_lot_3cars",
+      "label": {
+        "zh": "停車場三車與標線 (Apple SHARP)",
+        "en": "3 Parked Cars & Stripes (Apple SHARP)",
+        "kr": "주차장 차량 3대 및 차선 (Apple SHARP)",
+        "jp": "駐車場 3 台と白線 (Apple SHARP)"
+      },
+      "subtitle": {
+        "zh": "單張 2D 截圖反推 180K 公制 3D 點雲 · 地面 RMS 僅 3.37 cm",
+        "en": "Single 2D frame -> 180K metric 3D points · 3.37 cm ground RMS",
+        "kr": "단일 2D 프레임 → 180K 미터 3D 점군 · 지면 RMS 3.37 cm",
+        "jp": "単一 2D フレーム → 180K 3D 点群 · 地面 RMS 3.37 cm"
+      },
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP 3DGS",
+      "binPath": "sharp_scenes/slot6_lot_3cars.bin",
+      "refImage": "sharp_scenes/slot6_lot_3cars_ref.jpg",
+      "count": 180000,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 3.37,
+      "camHeightM": 2.021,
+      "focalPx": 948.8,
+      "sizeMB": 1.545,
+      "defaultCam": {
+        "yaw": -0.32,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.0,
+        "tz": 0.7
+      }
+    },
+    {
+      "id": "slot6_lot_redsuv_stalls",
+      "label": {
+        "zh": "紅色 SUV 與樹籬車格 (Apple SHARP)",
+        "en": "Red SUV & Stalls (Apple SHARP)",
+        "kr": "레드 SUV 및 주차 구획 (Apple SHARP)",
+        "jp": "赤 SUV と駐車区画 (Apple SHARP)"
+      },
+      "subtitle": {
+        "zh": "近距車身曲面、停車格白線與人行道樹籬 1:1 公制幾何",
+        "en": "Close-range SUV geometry, stall lines, and roadside hedge at 1:1 scale",
+        "kr": "근거리 SUV 곡면, 주차선, 가로수 1:1 미터 기하 복원",
+        "jp": "近距離 SUV 曲面・駐車線・生垣を 1:1 メートル復元"
+      },
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP 3DGS",
+      "binPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
+      "refImage": "sharp_scenes/slot6_lot_redsuv_stalls_ref.jpg",
+      "count": 180000,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 10.12,
+      "camHeightM": 1.944,
+      "focalPx": 948.8,
+      "sizeMB": 1.545,
+      "defaultCam": {
+        "yaw": 0.35,
+        "pitch": 0.42,
+        "dist": 13.5,
+        "tx": 0.4,
+        "ty": 7.5,
+        "tz": 0.8
+      }
+    },
+    {
+      "id": "dav2_night_neon_fastback",
+      "label": {
+        "zh": "霓虹夜駕銀色超跑 (DAV2 3D Lift)",
+        "en": "Neon Night Supercar (DAV2 3D Lift)",
+        "kr": "네온 야간 슈퍼카 (DAV2 3D Lift)",
+        "jp": "ネオン夜間スーパーカー (DAV2 3D Lift)"
+      },
+      "subtitle": {
+        "zh": "本地免費 2.83 ms VisionV31 DAV2 單幀公制深度反投影（誠實標註非 SHARP）",
+        "en": "Zero-cost 2.83 ms local VisionV31 DAV2 metric-depth lift (honestly labeled, not SHARP)",
+        "kr": "로컬 무료 2.83 ms VisionV31 DAV2 미터 깊이 투영 (SHARP와 구분 표기)",
+        "jp": "ローカル無料 2.83 ms VisionV31 DAV2 深度投影（SHARP と明確に区別）"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 Metric 3D Lift",
+      "binPath": "sharp_scenes/dav2_night_neon_fastback.bin",
+      "refImage": "sharp_scenes/dav2_night_neon_fastback_ref.jpg",
+      "count": 116736,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 5.24,
+      "camHeightM": 2.572,
+      "focalPx": 948.8,
+      "sizeMB": 1.002,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.48,
+        "dist": 18.0,
+        "tx": 0.0,
+        "ty": 14.0,
+        "tz": 0.8
+      }
+    },
+    {
+      "id": "dav2_day_downtown_traffic",
+      "label": {
+        "zh": "日間紅車高架橋與白線 (DAV2 3D Lift)",
+        "en": "Sunlit Overpass, Red Car & Stalls (DAV2 3D Lift)",
+        "kr": "주간 고가도로·레드카·차선 (DAV2 3D Lift)",
+        "jp": "昼間高架橋・赤車・白線 (DAV2 3D Lift)"
+      },
+      "subtitle": {
+        "zh": "2.83 ms 本地 DAV2 深度公制重建（誠實標註非 SHARP）：近距紅車、白線、擋土牆與高架橋",
+        "en": "2.83 ms local DAV2 metric lift (honestly labeled, not SHARP): red car, white lines, wall & overpass",
+        "kr": "2.83 ms 로컬 DAV2 미터 복원 (SHARP와 구분 표기): 레드카·백선·옹벽·고가도로",
+        "jp": "2.83 ms ローカル DAV2 深度復元（SHARP と区別表記）：赤車・白線・擁壁・高架橋"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 Metric 3D Lift",
+      "binPath": "sharp_scenes/dav2_day_downtown_traffic.bin",
+      "refImage": "sharp_scenes/dav2_day_downtown_traffic_ref.jpg",
+      "count": 97099,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.83,
+      "camHeightM": 1.768,
+      "focalPx": 948.8,
+      "sizeMB": 0.833,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 13.0,
+        "tz": 0.8
+      }
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid_s5_bev_v38_flashocc_lot",
+      "src": "videos/vid_s5_bev_v38_flashocc_lot.mp4",
+      "poster": "images/slides/s5_bev_v38_flashocc_poster.jpg",
+      "width": 1280,
+      "height": 458,
+      "durationSec": 20.4,
+      "fps": 10,
+      "sizeMB": 2.57,
+      "caption": {
+        "zh": "FlashOcc-M4 v3 實機停車場繞圈（Pure-ANE 3.57 ms · 0% GPU）：同步呈現 0%-HUD 實景、112×64×8 3D 語意體素與零衰減 360° 公制 BEV（白線 2.71°、停放車輛、路燈桿與樹籬）。",
+        "en": "FlashOcc-M4 v3 parking-lot loop (Pure-ANE 3.57 ms · 0% GPU): synced 0%-HUD camera, 112x64x8 3D semantic voxels, and zero-decay 360-deg metric BEV (2.71-deg white lines, parked cars, poles, hedges)."
+      }
+    },
+    {
+      "id": "vid_s5_bev_v38_360_sharp",
+      "src": "videos/vid_s5_bev_v38_360_sharp.mp4",
+      "poster": "images/slides/s5_bev_v38_360_poster.jpg",
+      "width": 1280,
+      "height": 426,
+      "durationSec": 15.0,
+      "fps": 2,
+      "sizeMB": 1.38,
+      "caption": {
+        "zh": "Apple SHARP 離線 3D 教師實測 360° 掃描（地面 RMS 2.6 cm · 1:1 真實公制尺度，但僅 0.1 FPS）：精準示範為何 SHARP 是完美離線蒸餾教師、需蒸餾成 Pure-ANE FlashOcc 上機。",
+        "en": "Apple SHARP offline 3D teacher live 360-deg scan (2.6 cm ground RMS, 1:1 metric scale, yet 0.1 FPS): visually proves why SHARP is the ideal offline teacher to distill into Pure-ANE FlashOcc."
+      }
+    }
+  ],
+  "images": [
+    {
+      "id": "img_s5_bev_v38e_cockpit_orbit",
+      "src": "images/slides/s5_bev_v38e_cockpit_orbit.jpg",
+      "w": 960,
+      "h": 540,
+      "kb": 130.0,
+      "caption": {
+        "zh": "Dec 30 BEV V3.8e Metal 3D 駕駛艙旋轉等軸視角（0.251 ms GPU）：洋紅自車、青綠路緣、天藍高架橋頂棚 (>2.1m)、黃金動態車輛與洋紅實體障礙柱。",
+        "en": "Dec 30 BEV V3.8e Metal 3D Cockpit orbit view (0.251 ms GPU): translucent ego car, teal curbs, sky-blue bridge overhang (>2.1m), golden dynamic vehicle, and magenta solid obstacle block."
+      }
+    },
+    {
+      "id": "img_s5_bev_v38e_cockpit_ui",
+      "src": "images/slides/s5_bev_v38e_cockpit_ui.jpg",
+      "w": 960,
+      "h": 540,
+      "kb": 79.4,
+      "caption": {
+        "zh": "Dec 30 BEV V3.8e Metal 3D 駕駛艙正後方跟拍視角：清楚展現雙弧 DWA 軌跡規劃避開黃金車體與洋紅阻擋區、平順穿過高架橋下。",
+        "en": "Dec 30 BEV V3.8e Metal 3D Cockpit chase view: dual DWA planning arcs curving cleanly around the golden vehicle and magenta barrier under the sky-blue bridge."
+      }
+    },
+    {
+      "id": "img_s5_bev_v38_hybrid_audit",
+      "src": "images/slides/s5_bev_v38_hybrid_audit.jpg",
+      "w": 1600,
+      "h": 1320,
+      "kb": 431.1,
+      "caption": {
+        "zh": "BEV V3.8 混合可行性 4×4 審計表（Metal V3.7 1.3ms + FlashOcc Pure-ANE 3.49ms）：車輛召回 51.9%→59.3% (0% 鬼影)、細桿 76.2%→78.6%、白停車線 0→600.6 格 (2.71°)、walkedFlat 100% 無損。",
+        "en": "BEV V3.8 Hybrid 4x4 feasibility audit (Metal V3.7 1.3ms + FlashOcc Pure-ANE 3.49ms): car recall 51.9%->59.3% (0% ghosting), pole recall 76.2%->78.6%, white stripes 0->600.6 cells (2.71 deg), walkedFlat 100% intact."
+      }
+    },
+    {
+      "id": "img_s5_sharp_occ_gt_audit",
+      "src": "images/slides/s5_sharp_occ_gt_audit.jpg",
+      "w": 1600,
+      "h": 1200,
+      "kb": 410.3,
+      "caption": {
+        "zh": "Apple SHARP + Mask2Former 離線 3D 佔用真值審計（24 支影片 · 1,211 幀 · 中位地面 RMS 3.44 cm · f_px=948.8px）：跨 4 個獨立槽位零洩漏生成高品質蒸餾監督。",
+        "en": "Apple SHARP + Mask2Former offline 3D occupancy GT audit (24 clips, 1,211 frames, median ground RMS 3.44 cm, f_px=948.8px): zero-leakage distillation supervision across 4 independent lots."
+      }
+    },
+    {
+      "id": "img_s5_bev_v37_walkedflat_sync",
+      "src": "images/slides/s5_bev_v37_walkedflat_sync.jpg",
+      "w": 1600,
+      "h": 600,
+      "kb": 186.9,
+      "caption": {
+        "zh": "BEV V3.7 25Hz 同步實測：永久鎖定綠色 walkedFlat 走過足跡 (304 格上限)、64m 環形後方記憶、步行漂移降至 1.50 格、M4 Metal GPU 僅 0.83 ms。",
+        "en": "BEV V3.7 25Hz true-sync proof: permanently locked mint walkedFlat trail (up to 304 cells), 64m toroidal rear memory, walking drift slashed to 1.50 cells, and 0.83 ms M4 Metal GPU."
+      }
+    }
+  ]
+}

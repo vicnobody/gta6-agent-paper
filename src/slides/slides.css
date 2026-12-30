@@ -672,6 +672,29 @@ body.slides-body {
   object-fit: contain;
 }
 
+/* Wide Triptych Video Top Strip (Slides 28 & 30: 2.8:1 - 3.0:1 BEV V3.8 / SHARP videos) */
+.sl-triptych-top {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.sl-triptych-top .sl-cinema-card {
+  height: auto;
+  flex: none;
+}
+
+.sl-triptych-top .sl-video-frame {
+  flex: none;
+  height: auto;
+}
+
+.sl-triptych-top .sl-video-el {
+  width: 100%;
+  height: auto;
+  max-height: 31vh;
+  object-fit: contain;
+}
+
 .sl-ultrawide-cols {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2334,6 +2357,315 @@ body.slides-body {
 .sl-arc-step[data-accent='amber'] { border-left-color: var(--sl-amber); }
 
 /* =========================================================
+   Phase 19: Live Interactive Apple SHARP 3D WebGL Explorer
+   Full-stage 97vw viewport, 0 scrollbars @ 1280x800 & 2560x1440
+   ========================================================= */
+.sharp3d-frame {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 148px);
+  height: calc(100dvh - 148px);
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #070b14;
+  border: 1px solid var(--sl-border-strong);
+}
+
+.sharp3d-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 7px 14px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(10, 15, 28, 0.94);
+}
+
+.sharp3d-scene-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sharp3d-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: clamp(0.72rem, 0.84vw, 0.88rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.sharp3d-tab:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.sharp3d-tab.active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #ecfdf5;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+}
+
+.sharp3d-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sharp3d-dot.sharp {
+  background: #34d399;
+  box-shadow: 0 0 6px #34d399;
+}
+
+.sharp3d-dot.dav2 {
+  background: #38bdf8;
+  box-shadow: 0 0 6px #38bdf8;
+}
+
+.sharp3d-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  background: #080c14;
+  overflow: hidden;
+}
+
+.sharp3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sharp3d-canvas:active {
+  cursor: grabbing;
+}
+
+.sharp3d-status-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(7, 11, 20, 0.72);
+  color: #38bdf8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.sharp3d-hud-topleft {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: min(440px, 52vw);
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: rgba(9, 14, 24, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.sharp3d-prov-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sharp3d-prov-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.sharp3d-prov-pill.sharp {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+.sharp3d-prov-pill.dav2 {
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+
+.sharp3d-fallback-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+}
+
+.sharp3d-stat-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.68rem, 0.78vw, 0.82rem);
+  color: #cbd5e1;
+}
+
+.sharp3d-stat-line strong {
+  color: #38bdf8;
+}
+
+.sharp3d-note {
+  font-size: clamp(0.7rem, 0.8vw, 0.84rem);
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.sharp3d-pip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: clamp(170px, 16vw, 290px);
+  padding: 6px;
+  border-radius: 11px;
+  background: rgba(9, 14, 24, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: zoom-in;
+  z-index: 9;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.sharp3d-pip:hover {
+  transform: scale(1.02);
+  border-color: #34d399;
+}
+
+.sharp3d-pip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.sharp3d-pip-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.sharp3d-hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(9, 14, 24, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  z-index: 9;
+}
+
+.sharp3d-ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sharp3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(20, 30, 48, 0.9);
+  color: #e2e8f0;
+  font-size: clamp(0.68rem, 0.78vw, 0.82rem);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s ease;
+}
+
+.sharp3d-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.sharp3d-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.sharp3d-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.sharp3d-slider-wrap input[type='range'] {
+  width: 82px;
+  accent-color: #34d399;
+}
+
+.sharp3d-help {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.62rem, 0.7vw, 0.74rem);
+  color: #94a3b8;
+  margin-left: auto;
+}
+
+/* =========================================================
    Compact Laptop Height Tuning (<= 860px height, e.g. 1280x800)
    Guarantees 0px vertical clipping on dense 32-slide cards/timelines
    while leaving 1920x1080 & 2560x1440 huge & untouched!
@@ -2575,6 +2907,21 @@ body.slides-body {
   }
   .sl-arc-step {
     padding: 4px 8px;
+  }
+  .sharp3d-frame {
+    height: calc(100vh - 144px);
+    height: calc(100dvh - 144px);
+    min-height: 440px;
+  }
+  .sharp3d-pip {
+    width: 170px;
+  }
+  .sharp3d-hud-bottom {
+    padding: 6px 9px;
+    gap: 6px 10px;
+  }
+  .sl-triptych-top .sl-video-el {
+    max-height: 23vh;
   }
 }
 

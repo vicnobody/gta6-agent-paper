@@ -56,6 +56,7 @@ import {
 import { ModelParadigmRace } from '../widgets/ModelParadigmRace';
 import { ModularAssemblyAnimator } from '../widgets/ModularAssemblyAnimator';
 import { FiveLayerControlAnimator } from '../widgets/FiveLayerControlAnimator';
+import { Sharp3DSceneExplorer } from '../widgets/Sharp3DSceneExplorer';
 import { ControlHierarchyAndCallGraph } from '../widgets/ControlHierarchyAndCallGraph';
 import { AppendixDatasetPlayer } from '../widgets/AppendixDatasetPlayer';
 import { RewardHackingSimulator } from '../widgets/RewardHackingSimulator';
@@ -554,6 +555,8 @@ export const SlidesApp: React.FC = () => {
         return <ModularAssemblyAnimator />;
       case 'five-layer-control-anim':
         return <FiveLayerControlAnimator slideLang={slideLang} />;
+      case 'sharp-3d-explorer':
+        return <Sharp3DSceneExplorer slideLang={slideLang} onInspectImage={(req) => setLightboxImg(req)} />;
       case 'control-hierarchy-callgraph':
       case 'hierarchy-fsm-callgraph':
         return <ControlHierarchyAndCallGraph data={fsmHierarchyData} />;
@@ -1265,9 +1268,11 @@ export const SlidesApp: React.FC = () => {
                     {pickText(slide.title, slideLang)}
                   </h1>
                 </div>
-                {ui.widgetEnNotice && slide.widgetId !== 'five-layer-control-anim' && (
-                  <span className="sl-widget-lang-pill">{ui.widgetEnNotice}</span>
-                )}
+                {ui.widgetEnNotice &&
+                  slide.widgetId !== 'five-layer-control-anim' &&
+                  slide.widgetId !== 'sharp-3d-explorer' && (
+                    <span className="sl-widget-lang-pill">{ui.widgetEnNotice}</span>
+                  )}
                 <div
                   className="sl-analogy"
                   style={{ padding: '4px 10px', fontSize: 'clamp(0.74rem, 0.88vw, 0.92rem)', maxWidth: '42%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
@@ -1292,7 +1297,70 @@ export const SlidesApp: React.FC = () => {
             <div className="sl-canvas">
               {renderSlideHeader(true)}
 
-              {slide.media?.videos?.length > 0 ? (
+              {slide.media?.videos?.length > 0 &&
+              (slide.media.videos[0].id === 'vid_s5_bev_v38_flashocc_lot' ||
+                slide.media.videos[0].id === 'vid_s5_bev_v38_360_sharp') ? (
+                /* Dedicated Wide-Triptych Theater (Slides 28 & 30: 2.8:1–3.0:1 BEV/SHARP video full-width top + bottom story vs audit/cockpit proof!) */
+                <div className="sl-ultrawide-wrap" data-testid={`slide-triptych-${slide.slug}`}>
+                  <div className="sl-triptych-top">
+                    <CinemaVideoPlayer
+                      video={slide.media.videos[0]}
+                      isSlideActive={true}
+                      accent="var(--sl-emerald)"
+                      lang={slideLang}
+                      ui={ui}
+                    />
+                  </div>
+                  <div className="sl-ultrawide-bottom">
+                    <div className="sl-story-col" style={{ justifyContent: 'center' }}>
+                      <ul className="sl-bullets">
+                        {pickList(slide.bullets, slideLang).map((b: string, i: number) => (
+                          <li key={i}>
+                            <span className="sl-bullet-dot" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {renderVicSpotlight()}
+                    </div>
+                    {slide.media?.images?.[0] && (
+                      <div
+                        className="sl-proof-card"
+                        data-testid={`slide-proof-${slide.media.images[0].id || 0}`}
+                        onClick={() =>
+                          setLightboxImg({
+                            src: resolvePublicAsset(slide.media.images[0].src),
+                            title: pickText(slide.media.images[0].label, slideLang),
+                            badge: pickText(slide.media.images[0].highlightBadge, slideLang),
+                          })
+                        }
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                          <span className="sl-act-pill" style={{ fontSize: '0.7rem', padding: '2px 9px' }}>
+                            {pickText(slide.media.images[0].highlightBadge || slide.media.images[0].label, slideLang)}
+                          </span>
+                          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.68rem', color: 'var(--sl-cyan)', display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, marginLeft: 'auto' }}>
+                            <Maximize2 size={12} /> 85vh
+                          </span>
+                        </div>
+                        <div className="sl-proof-media-well">
+                          <img
+                            src={resolvePublicAsset(slide.media.images[0].src)}
+                            alt={pickText(slide.media.images[0].label, slideLang)}
+                            className="sl-proof-img"
+                            loading="lazy"
+                          />
+                        </div>
+                        {slide.media.images[0].label && (
+                          <div className="sl-proof-footer">
+                            <div className="sl-proof-caption">{pickText(slide.media.images[0].label, slideLang)}</div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : slide.media?.videos?.length > 0 ? (
                 <div className="sl-split-grid sl-split-table">
                   <div className="sl-story-col">
                     <ul className="sl-bullets">

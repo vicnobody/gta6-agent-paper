@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-30",
+  "author": "Vic Hsu",
+  "coordSystem": "right_handed_z_up_meters (+X right, +Y forward, +Z up, ground z=0)",
+  "binaryFormat": "int16_split_rgb (contiguous Int16 xyz * 0.002m followed by Uint8 rgb = 9 bytes/point)",
+  "scenes": [
+    {
+      "id": "slot6_lot_3cars",
+      "label": {
+        "zh": "停車場三車與標線 (Apple SHARP)",
+        "en": "3 Parked Cars & Stripes (Apple SHARP)",
+        "kr": "주차장 차량 3대 및 차선 (Apple SHARP)",
+        "jp": "駐車場 3 台と白線 (Apple SHARP)"
+      },
+      "subtitle": {
+        "zh": "單張 2D 截圖反推 180K 公制 3D 點雲 · 地面 RMS 僅 3.37 cm",
+        "en": "Single 2D frame -> 180K metric 3D points · 3.37 cm ground RMS",
+        "kr": "단일 2D 프레임 → 180K 미터 3D 점군 · 지면 RMS 3.37 cm",
+        "jp": "単一 2D フレーム → 180K 3D 点群 · 地面 RMS 3.37 cm"
+      },
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP 3DGS",
+      "binPath": "sharp_scenes/slot6_lot_3cars.bin",
+      "refImage": "sharp_scenes/slot6_lot_3cars_ref.jpg",
+      "count": 180000,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 3.37,
+      "camHeightM": 2.021,
+      "focalPx": 948.8,
+      "sizeMB": 1.545,
+      "defaultCam": {
+        "yaw": -0.32,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.0,
+        "tz": 0.7
+      }
+    },
+    {
+      "id": "slot6_lot_redsuv_stalls",
+      "label": {
+        "zh": "紅色 SUV 與樹籬車格 (Apple SHARP)",
+        "en": "Red SUV & Stalls (Apple SHARP)",
+        "kr": "레드 SUV 및 주차 구획 (Apple SHARP)",
+        "jp": "赤 SUV と駐車区画 (Apple SHARP)"
+      },
+      "subtitle": {
+        "zh": "近距車身曲面、停車格白線與人行道樹籬 1:1 公制幾何",
+        "en": "Close-range SUV geometry, stall lines, and roadside hedge at 1:1 scale",
+        "kr": "근거리 SUV 곡면, 주차선, 가로수 1:1 미터 기하 복원",
+        "jp": "近距離 SUV 曲面・駐車線・生垣を 1:1 メートル復元"
+      },
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP 3DGS",
+      "binPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
+      "refImage": "sharp_scenes/slot6_lot_redsuv_stalls_ref.jpg",
+      "count": 180000,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 10.12,
+      "camHeightM": 1.944,
+      "focalPx": 948.8,
+      "sizeMB": 1.545,
+      "defaultCam": {
+        "yaw": 0.35,
+        "pitch": 0.42,
+        "dist": 13.5,
+        "tx": 0.4,
+        "ty": 7.5,
+        "tz": 0.8
+      }
+    },
+    {
+      "id": "dav2_night_neon_fastback",
+      "label": {
+        "zh": "霓虹夜駕銀色超跑 (DAV2 3D Lift)",
+        "en": "Neon Night Supercar (DAV2 3D Lift)",
+        "kr": "네온 야간 슈퍼카 (DAV2 3D Lift)",
+        "jp": "ネオン夜間スーパーカー (DAV2 3D Lift)"
+      },
+      "subtitle": {
+        "zh": "本地免費 2.83 ms VisionV31 DAV2 單幀公制深度反投影（誠實標註非 SHARP）",
+        "en": "Zero-cost 2.83 ms local VisionV31 DAV2 metric-depth lift (honestly labeled, not SHARP)",
+        "kr": "로컬 무료 2.83 ms VisionV31 DAV2 미터 깊이 투영 (SHARP와 구분 표기)",
+        "jp": "ローカル無料 2.83 ms VisionV31 DAV2 深度投影（SHARP と明確に区別）"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 Metric 3D Lift",
+      "binPath": "sharp_scenes/dav2_night_neon_fastback.bin",
+      "refImage": "sharp_scenes/dav2_night_neon_fastback_ref.jpg",
+      "count": 116736,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 5.24,
+      "camHeightM": 2.572,
+      "focalPx": 948.8,
+      "sizeMB": 1.002,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.48,
+        "dist": 18.0,
+        "tx": 0.0,
+        "ty": 14.0,
+        "tz": 0.8
+      }
+    },
+    {
+      "id": "dav2_day_downtown_traffic",
+      "label": {
+        "zh": "日間紅車高架橋與白線 (DAV2 3D Lift)",
+        "en": "Sunlit Overpass, Red Car & Stalls (DAV2 3D Lift)",
+        "kr": "주간 고가도로·레드카·차선 (DAV2 3D Lift)",
+        "jp": "昼間高架橋・赤車・白線 (DAV2 3D Lift)"
+      },
+      "subtitle": {
+        "zh": "2.83 ms 本地 DAV2 深度公制重建（誠實標註非 SHARP）：近距紅車、白線、擋土牆與高架橋",
+        "en": "2.83 ms local DAV2 metric lift (honestly labeled, not SHARP): red car, white lines, wall & overpass",
+        "kr": "2.83 ms 로컬 DAV2 미터 복원 (SHARP와 구분 표기): 레드카·백선·옹벽·고가도로",
+        "jp": "2.83 ms ローカル DAV2 深度復元（SHARP と区別表記）：赤車・白線・擁壁・高架橋"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 Metric 3D Lift",
+      "binPath": "sharp_scenes/dav2_day_downtown_traffic.bin",
+      "refImage": "sharp_scenes/dav2_day_downtown_traffic_ref.jpg",
+      "count": 97099,
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.83,
+      "camHeightM": 1.768,
+      "focalPx": 948.8,
+      "sizeMB": 0.833,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 13.0,
+        "tz": 0.8
+      }
+    }
+  ]
+}

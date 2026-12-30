@@ -1,0 +1,495 @@
+{
+  "schemaVersion": "1.0.0",
+  "specId": "phase19-bev3d-sharp-flashocc-fsm-v230i",
+  "generatedAt": "2026-12-30",
+  "title_en": "BEV 3D Sandbox Evolution (V3.6 -> V3.8e), Apple SHARP Teacher -> Pure-ANE FlashOcc Distillation & Unified FSM v230i",
+  "title_zh": "BEV 3D 停車場重建演進（V3.6 → V3.8e）、Apple SHARP 教師蒸餾 Pure-ANE FlashOcc 與統一單核心 FSM v230i",
+  "provenance": [
+    "bev_3d_sandbox_tracking_report.md (Dec 29-30 19:25 CST, V3.6-V3.8e, E287-E312)",
+    "bev_v3_exp/flashocc_m4_v3/hybrid_eval/bev_v38_hybrid_feasibility_report.json",
+    "bev_v3_exp/flashocc_m4_v3/gt_audit/sharp_gt_report.json",
+    "bev_v3_exp/flashocc_m4_run1/sharp_3d_models/sharp_demo_3d_manifest.json",
+    "bev_v3_exp/zeroshot_3d_eval/out_l4/zeroshot_3d_benchmark_report.json",
+    "bev_v3_exp/zeroshot_3d_eval/flashocc_m4_ane_bench.json",
+    "PS5AIStudio/world_model/v32_geobev/build_sharp_occ_gt.py"
+  ],
+  "sectionA_bev3dEvolutionV36ToV38e": {
+    "headline_en": "Six Generations in 48 Hours: Cutting 360-Deg Yaw Error 10x (38.57% -> 3.72%), Lifting Memory Retention to 98.4%, and Locking Crisp Parking Lines (2.71 deg) at ~1 ms GPU",
+    "headline_zh": "48 小時六代迭代：360° 偏航誤差狂降 10 倍（38.57% → 3.72%）、記憶留存衝上 98.4%、停車格線銳利鎖定 2.71° 且 GPU 穩壓 1 ms 級",
+    "headlineMetrics": {
+      "yawError360DegPct": {
+        "v36": 38.57,
+        "v36b1": 4.78,
+        "v37": 3.72,
+        "v38a": 3.72,
+        "target": "<= 5.0%"
+      },
+      "retentionWithin12mPct": {
+        "v36": 60.6,
+        "v36b1": 69.0,
+        "v37": 95.4,
+        "v38c": 96.7,
+        "v38e": 98.4,
+        "target": ">= 75.0%"
+      },
+      "walkedFlatPermanentLockCells": {
+        "max": 304,
+        "last": 299,
+        "intactPct": 100.0
+      },
+      "walkingTranslationDriftCells": {
+        "v36": 5.21,
+        "v36b1": 1.92,
+        "v37": 1.5,
+        "worldAnchorIoU": 0.759,
+        "improvementFactor": 3.47
+      },
+      "whiteParkingLineAngleDeg": {
+        "v36": 25.0,
+        "v36b1": 25.29,
+        "v38a": 2.71,
+        "uniformMeanCells": 600.6,
+        "liveMeanCells": 269.4,
+        "livePeakCells": 1272,
+        "falseObstacleBlocks": 0
+      },
+      "parkedCarRecallAndGhosting": {
+        "v36RecallPct": 60.0,
+        "v36DynGhostPct": "10-27.7%",
+        "v37RecallPct": 51.9,
+        "v38aRecallPct": 59.3,
+        "v38aStaticHit": "16/27",
+        "v38aDynGhostPct": 0.0
+      },
+      "thinPoleRecallPct": {
+        "v36": 47.1,
+        "v36b1": 69.0,
+        "v37": 76.2,
+        "v38a": 78.6,
+        "v38aStaticHit": "33/42"
+      },
+      "openAsphaltFpPct": {
+        "v36": 1.43,
+        "v36b1": 3.53,
+        "v37": 0.35,
+        "v38aDeltaPct": 0.0
+      },
+      "metalGpuLatencyMs": {
+        "v38aLiveP50": 1.768,
+        "v38aLiveP95": 2.366,
+        "v38bLive8HzP50": 1.656,
+        "v38bLive8HzP95": 2.301,
+        "v38cLiveP50": 1.259,
+        "v38cLiveP95": 1.942,
+        "v38dLiveP50": 1.277,
+        "v38dLiveP95": 1.893,
+        "v38eOfflineHybridP50": 1.35,
+        "v38eOfflineHybridP95": 1.52,
+        "v38eLiveGpuRangeMs": [
+          0.67,
+          1.06
+        ],
+        "budgetP95Ms": 2.5
+      },
+      "swiftUnitTestsPassed": "86/86"
+    },
+    "evolutionTimeline": [
+      {
+        "version": "V3.6",
+        "timestamp": "Dec 29 19:10",
+        "coreUpgrade_en": "Initial 3D voxel lot sandbox baseline before same-frame gyro sync",
+        "coreUpgrade_zh": "停車場 3D 體素初版基線（尚未同幀陀螺儀同步）",
+        "yawErrPct": 38.57,
+        "retention12mPct": 60.6,
+        "walkDriftCells": 5.21,
+        "parkingLineDeg": 25.0,
+        "dynGhostPct": 27.7,
+        "openAsphaltFpPct": 1.43,
+        "gpuMs": "P50 1.40-1.63 / P95 1.93-2.06"
+      },
+      {
+        "version": "V3.6b.1",
+        "timestamp": "Dec 29 20:38",
+        "coreUpgrade_en": "Eliminated walking self-body spike (0.38m -> 0) and parked-car dynamic ghosting (0.0%); slashed 360-deg yaw error to 4.78%",
+        "coreUpgrade_zh": "消除步行自撞針與停放車動態鬼影（0.0%），將 360° 偏航誤差大砍至 4.78%",
+        "yawErrPct": 4.78,
+        "retention12mPct": 69.0,
+        "walkDriftCells": 1.92,
+        "parkingLineDeg": 25.29,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 3.53,
+        "gpuMs": "P50 1.24-1.50 / P95 3.27-3.65"
+      },
+      {
+        "version": "V3.7",
+        "timestamp": "Dec 29 21:57",
+        "coreUpgrade_en": "Same-frame single-CommandBuffer gyro (0-frame lag), 64m x 64m persistent ring memory (600s retention -> 95.4%), permanent walkedFlat lock (304 cells), walking drift 1.50c (IoU 75.9%), openAsphaltFP 0.35%",
+        "coreUpgrade_zh": "同幀單 CommandBuffer 陀螺儀零延遲、64m×64m 環形持久記憶（95.4% 留存）、步行走過永久鎖平（304 格）、漂移降到 1.50 格與開闊柏油誤報 0.35%",
+        "yawErrPct": 3.72,
+        "retention12mPct": 95.4,
+        "walkDriftCells": 1.5,
+        "parkingLineDeg": null,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "2.311 ms"
+      },
+      {
+        "version": "V3.8a (FlashOcc 10Hz)",
+        "timestamp": "Dec 30 05:30",
+        "coreUpgrade_en": "Fused 10 Hz Pure-ANE FlashOccM4 sidecar (4.0m handoff) into 60 Hz Metal BEV: crisp white parking lines (600.6 cells, 2.71 deg, 0 false block), parked-car recall 51.9% -> 59.3% (0.0% dyn), pole recall 76.2% -> 78.6%, 0.00% FP delta",
+        "coreUpgrade_zh": "掛載 10 Hz Pure-ANE FlashOccM4 副引擎（4.0m 接力）：白停車格線 600.6 格 / 2.71° 零誤阻、停放車召回 51.9% → 59.3%（0.0% 鬼影）、電線桿 78.6%",
+        "yawErrPct": 3.72,
+        "retention12mPct": 94.5,
+        "walkDriftCells": 1.7,
+        "parkingLineDeg": 2.71,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "Live P50 1.768 / P95 2.366 (ANE 7.23 ms)"
+      },
+      {
+        "version": "V3.8b (FlashOcc 8Hz)",
+        "timestamp": "Dec 30 09:00",
+        "coreUpgrade_en": "Tuned async FlashOcc cadence to 8 Hz Pure-ANE alongside unified FSM v230, dropping live GPU latency to P50 1.656 / P95 2.301 ms with 99.9-100% active uptime",
+        "coreUpgrade_zh": "調校非同步 FlashOcc 至 8 Hz Pure-ANE 並配合 FSM v230 上線，實機 GPU 壓至 P50 1.656 / P95 2.301 ms、99.9–100% 滿載穩定",
+        "yawErrPct": 3.72,
+        "retention12mPct": 95.4,
+        "walkDriftCells": 1.5,
+        "parkingLineDeg": 2.71,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "Live P50 1.656 / P95 2.301"
+      },
+      {
+        "version": "V3.8c (Sensor Root-Cause Fix)",
+        "timestamp": "Dec 30 16:44",
+        "coreUpgrade_en": "minimapDiff parked-speed gate cut phantom stationary speed smear 13.0% -> 0.40-0.80%, accelerated open-asphalt ghost carving (< 2.5s), zeroed menuRedRisk (0), GPU P95 broke < 2.0 ms (1.942 ms)",
+        "coreUpgrade_zh": "接入 minimapDiff 靜止閘根治停車 70 km/h 假車速拖影（13.0% → 0.40–0.80%）、開闊柏油殘影 < 2.5s 快清、選單假紅車歸零、GPU P95 首破 2.0 ms（1.942 ms）",
+        "yawErrPct": 3.72,
+        "retention12mPct": 96.7,
+        "walkDriftCells": 1.5,
+        "parkingLineDeg": 2.71,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "Live P50 1.259 / P95 1.942"
+      },
+      {
+        "version": "V3.8d (Physical Grounding)",
+        "timestamp": "Dec 30 18:10",
+        "coreUpgrade_en": "Vic's physical grounding: permanent green drivenFlat where car safely rolled + 35s zero-blur red bumper imprint on real impact/stall + soft bush pass-through + pickup hood/bed self-occlusion fix; GPU P95 1.893 ms (< 1.90 ms)",
+        "coreUpgrade_zh": "實裝 Vic 物理真相接地：開過永久標綠（drivenFlat）＋真撞／真卡 35 秒零模糊保桿紅烙印＋軟灌木放行＋皮卡車斗防自遮；實機 GPU P95 再破 1.893 ms",
+        "yawErrPct": 3.72,
+        "retention12mPct": 96.7,
+        "walkDriftCells": 1.5,
+        "parkingLineDeg": 2.71,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "Live P50 1.277 / P95 1.893"
+      },
+      {
+        "version": "V3.8e (Walk/Drive Split + 3D Light Pillars)",
+        "timestamp": "Dec 30 19:25",
+        "coreUpgrade_en": "Instant Walk vs Drive kScale split, +/-34 deg FOV cone, 4.2m 3D Target Light Pillars (Gold Car / Cyan Waypoint / Magenta Pay 'n' Spray), >= 4px foreground + depth-carving filter; 98.4% 360-deg retention, 86/86 Swift tests, live 0.67-1.06 ms GPU",
+        "coreUpgrade_zh": "步行／開車零延遲 kScale 分離、±34° 視野錐、4.2m 3D 鎖定目標光柱（金車／青探索點／洋紅噴漆店）、>= 4px 前景與深度雕刻濾波；360° 留存衝上 98.4%、86/86 Swift 測試、實機 0.67–1.06 ms GPU",
+        "yawErrPct": 3.72,
+        "retention12mPct": 98.4,
+        "walkDriftCells": 1.5,
+        "parkingLineDeg": 2.71,
+        "dynGhostPct": 0.0,
+        "openAsphaltFpPct": 0.35,
+        "gpuMs": "Offline P50 1.35 / P95 1.52; Live 0.67-1.06 ms"
+      }
+    ]
+  },
+  "sectionB_appleSharpTeacherAndFlashOccDistillation": {
+    "headline_en": "Why Apple SHARP Won as Our Offline 3D Metric Teacher — and How We Distilled It into 3.57 ms Pure-ANE FlashOcc",
+    "headline_zh": "為何選定 Apple SHARP 作為離線 3D 公制教師，並蒸餾成 3.57 ms Pure-ANE FlashOcc？",
+    "zeroShot3DTeacherComparison": [
+      {
+        "teacher": "Apple SHARP (Single-Image Metric 3DGS)",
+        "verdict": "SELECTED OFFLINE TEACHER",
+        "metricScaleFactor": 1.0,
+        "rawCamHeight360M": 1.257,
+        "rawCamHeightLotM": 1.785,
+        "groundRms360Cm": 3.63,
+        "groundRmsLotCm": 3.09,
+        "groundRms3CarsHeroCm": 3.37,
+        "groundRmsAll1211GtFramesCm": 3.44,
+        "stripeRms360Cm": 3.94,
+        "stripeRmsLotCm": 7.02,
+        "staticCellsLotMean": 860.4,
+        "stripeCellsLotMean": 44.7,
+        "nativeCliFpsL4": 0.1,
+        "cardanoGpuOptimizedSecPerFrame": "0.8-1.3 s/frame (123x faster unprojection, zero CPU SVD)",
+        "peakVramGb": 7.52,
+        "whyChosen_en": "Only model producing native 1:1 metric scale (scale=1.0, camHeight 1.79m) and razor-flat 3.09-3.63 cm ground / 3.94-7.02 cm parking-line planes with clean sparse geometry; far too slow (0.10 FPS raw / ~1s GPU) for 60 FPS live control, making it the ideal offline 3D teacher to distill into Pure-ANE FlashOcc.",
+        "whyChosen_zh": "唯一直接吐出 1:1 真實公制尺度（無需縮放校正）、地面極度平整（3.09–3.63 cm RMS）且白線貼地（3.94–7.02 cm）的教師；原始僅 0.10 FPS 絕不可能直接上 60 FPS 實車，因此正是蒸餾成 Pure-ANE FlashOcc 的完美離線老師。"
+      },
+      {
+        "teacher": "CUT3R (Online Recurrent 3D)",
+        "verdict": "REJECTED (Scale Drift & 4.8x Clutter)",
+        "metricScaleFactor": 4.632,
+        "metricScaleFactorLot": 1.86,
+        "rawCamHeight360M": 0.356,
+        "rawCamHeightLotM": 0.887,
+        "groundRms360Cm": 5.6,
+        "groundRmsLotCm": 5.42,
+        "stripeRms360Cm": 13.84,
+        "stripeRmsLotCm": 13.43,
+        "staticCellsLotMean": 4155.6,
+        "stripeCellsLotMean": 11.5,
+        "nativeCliFpsL4": 6.45,
+        "peakVramGb": 7.9,
+        "whyRejected_en": "Faster (6.4 FPS) with built-in rear memory, but non-metric scale drifted wildly (requiring 1.86x-4.63x rescaling), ground plane was ~1.8x rougher (5.42-5.60 cm), stripes hovered at 13.4-13.8 cm, and static cell noise exploded 4.8x (4,155.6 vs SHARP 860.4).",
+        "whyRejected_zh": "雖具 6.4 FPS 與記憶力，但非公制尺度漂移劇烈（需硬乘 1.86×–4.63×）、地面粗糙 1.8 倍（5.42–5.60 cm）、白線飄浮 13.4–13.8 cm，且停車場靜態雜訊暴增 4.8 倍（4,155 vs 860 格）。"
+      },
+      {
+        "teacher": "StreamVGGT (Streaming Feed-Forward 3D)",
+        "verdict": "REJECTED (CUDA OOM on Lot Loop + 10.9x Scale Drift)",
+        "metricScaleFactor": 10.938,
+        "rawCamHeight360M": 0.151,
+        "groundRms360Cm": 5.3,
+        "stripeRms360Cm": 13.57,
+        "nativeCliFpsL4": 2.58,
+        "peakVramGb": 12.83,
+        "lotLoopStatus": "CUDA OutOfMemoryError (exhausted 22.03 GiB L4 VRAM)",
+        "whyRejected_en": "Required 10.94x scale correction (raw cam height 0.151), had 13.57 cm stripe RMS on the short 360-deg clip, and crashed with CUDA OOM on the 22 GB L4 GPU during the longer parking-lot loop.",
+        "whyRejected_zh": "在短 360° 片段即出現 10.94 倍尺度偏移（raw 高度 0.151）與 13.57 cm 白線漂浮，跑較長的停車場繞圈片更直接撐爆 22 GB L4 顯存（CUDA OOM）。"
+      }
+    ],
+    "sharpToFlashOccGtPipeline": {
+      "codeFile": "PS5AIStudio/world_model/v32_geobev/build_sharp_occ_gt.py",
+      "version": "flashocc-gt-v3-causal360",
+      "exactFocalLength": {
+        "hfovDeg": 68.0,
+        "resolution": "1280x720 (PS5 Open-World Sandbox 720p capture)",
+        "fPx": 948.84,
+        "whyFixed_en": "Replaced SHARP's default 30mm EXIF guess with exact 68-deg pinhole f_px = 948.84 px to lock metric range accurately.",
+        "whyFixed_zh": "修正 SHARP 預設 30mm 焦距偏差，改以精準 68° 水平視角（f_px = 948.84 px）還原真實公尺距離。"
+      },
+      "gpuCardanoAcceleration_en": "Custom pure-GPU Cardano 3x3 symmetric eigensolver replaces Apple SHARP's CPU FP64 SVD bottleneck (123x faster unprojection, < 1e-5 parity, zero .ply disk I/O, max_scale < 1.35m grazing-smear filter).",
+      "gpuCardanoAcceleration_zh": "自寫純 GPU Cardano 3×3 對稱特徵值求解器取代 CPU FP64 SVD 瓶頸（反投影提速 123 倍、零 .ply 磁碟寫入，並過濾 > 1.35m 掠角拖影）。",
+      "protagonistAndHudMasking_en": "Excludes HUD/minimap plus 3D-depth-gated 3rd-person protagonist torso (u in [0.14..0.58], z < 3.80m + 12px dilated pedestrian mask) or ego car hood (z < 3.30m), eliminating 100% of self-body laser beams while keeping parked cars behind the shoulder.",
+      "protagonistAndHudMasking_zh": "以 3D 深度閘門＋12 px 膨脹行人遮罩精準剔除第三人稱主角軀幹與漂浮輪廓（z < 3.80m）或自車引擎蓋（z < 3.30m），完整保留肩後實車。",
+      "semanticTaggingAndGroundLeveling_en": "Mask2Former-Swin-Large Mapillary Vistas (65 -> 10 OCC classes) + bright flat-road white-stripe promotion + SVD-RANSAC ground leveling (z=0, QA gate < 6.0 cm, achieved 3.44 cm P50 across 24 clips / 1,211 frames) + causal SE(2) multi-frame accumulation (149,083 rear-360 deg GT voxels) + strict Slot-6 zero-leakage blocklist.",
+      "semanticTaggingAndGroundLeveling_zh": "結合 Mask2Former 65→10 語意與白線提權、SVD-RANSAC 地面調平（24 片 1,211 幀中位 3.44 cm < 6 cm 閘門）、因果 SE(2) 多幀累積（149,083 顆後方 360° 真值體素），並嚴格零洩漏封鎖所有 Slot 6 測試片。",
+      "gtDatasetScale": {
+        "clipsProcessed": 24,
+        "totalFrames": 1211,
+        "groundRmsCmP50": 3.44,
+        "rear360GtVoxels": 149083,
+        "voxelGridShape": [
+          112,
+          64,
+          8
+        ],
+        "numOccClasses": 10,
+        "zeroHeldOutLeakage": true
+      }
+    },
+    "flashOccM4PureAneStudent": {
+      "modelName512": "StreamingFlashOccM4_512x288_grid_sample",
+      "paramsMillions": 5.868,
+      "mlmodelcSizeMb": 11.48,
+      "computeUnits": "CPU_AND_NE (0% Metal GPU)",
+      "standaloneAne512Ms": {
+        "min": 3.418,
+        "p50": 3.571,
+        "p95": 3.929,
+        "mean": 3.628,
+        "fpsP50": 280.1
+      },
+      "standaloneAne384Ms": {
+        "min": 2.514,
+        "p50": 2.598,
+        "p95": 3.169,
+        "mean": 2.698,
+        "fpsP50": 385.0
+      },
+      "liveConcurrentSidecarMs": {
+        "lotLoopP50": 7.498,
+        "spin360P50": 7.512
+      },
+      "hybridFusionConfig": {
+        "thr_car": 0.4,
+        "thr_pole": 0.3,
+        "thr_stripe": 0.32,
+        "min_car_z": 1,
+        "min_pole_z": 2,
+        "min_obs_fwd_m": 4.0,
+        "max_obs_fwd_m": 22.0
+      },
+      "hybridHandoffOutcome": {
+        "whiteStripesUniformMeanCells": 600.6,
+        "whiteStripesParallelAngleDeg": 2.71,
+        "parkedCarRecallGainPct": "51.9% -> 59.3% (16/27, 0.0% dyn ghost)",
+        "poleRecallGainPct": "76.2% -> 78.6% (33/42)",
+        "walkedFlatIntactPct": 100.0,
+        "openAsphaltFpPct": 0.35
+      },
+      "exportedHeroSharpScenes": [
+        {
+          "id": "slot6_lot_3cars",
+          "label": "3 Parked Cars (t=20.85s)",
+          "groundRmsCm": 3.37,
+          "camHeightM": 2.021
+        },
+        {
+          "id": "slot6_lot_redsuv_stalls",
+          "label": "Red SUV + Stalls (t=28.20s)",
+          "groundRmsCm": 10.12,
+          "camHeightM": 1.944
+        }
+      ]
+    }
+  },
+  "sectionC_v38cToV38ePhysicalGroundingAndCockpit": {
+    "headline_en": "V3.8c -> V3.8d -> V3.8e: Physical-Truth Grounding and the 3D Target Light-Pillar Cockpit (Dec 30 19:25)",
+    "headline_zh": "V3.8c → V3.8d → V3.8e：物理真相接地與 3D 鎖定目標光柱駕駛艙（12/30 19:25）",
+    "stages": [
+      {
+        "version": "BEV V3.8c (a8d6ceb, 77/77 Swift tests)",
+        "timestamp": "Dec 30 16:44",
+        "trigger_en": "137,572-frame full-stack sensor audit after Vic asked whether control stalls stemmed from inaccurate perception.",
+        "trigger_zh": "依 Vic 指示「先查是否偵測不準才卡住」，完成 137,572 幀全棧感測稽核並從 Swift 源頭動刀。",
+        "fixes": [
+          {
+            "en": "Wired minimapDiff parked-speed gate so tree-shadow flow no longer reports 4.8-19.4 m/s (70 km/h) while stopped — slashing phantom speed smear from 13.0% -> 0.40-0.80%",
+            "zh": "接入 minimapDiff 靜止閘，徹底消滅停車樹影誤報 70 km/h 導致體素圖拖影（假車速 13.0% → 0.40–0.80%）"
+          },
+          {
+            "en": "Accelerated open-asphalt free-space carving so passing shadows clear in < 2.5s (vs 31s legacy decay) while preserving 96.7% 360-deg retention",
+            "zh": "開闊柏油自由空間雕刻提速至 < 2.5 秒清掉殘影（原 31 秒），同時維持 96.7% 360° 留存"
+          },
+          {
+            "en": "Masked egoOwnRedSuvRisk on menu/map/pause screens (menuRedRisk = 0, -100%) and raised on_foot -> in_vehicle hysteresis from 3 -> 12 frames (200 ms)",
+            "zh": "選單／暫停畫面屏蔽假紅車風險（menuRedRisk = 0），並將上下車遲滯由 50ms 拉高至 200ms"
+          }
+        ],
+        "verifiedResult_en": "GPU P95 broke < 2.0 ms (1.942 ms, P50 1.259 ms), Pause=0s (-99.7% menuDebF), mpc_coast -97.7%.",
+        "verifiedResult_zh": "實機 GPU P95 首破 2.0 ms（1.942 ms / P50 1.259 ms）、Pause 歸零、mpc_coast 暴降 -97.7%。"
+      },
+      {
+        "version": "BEV V3.8d (066f0ac, 81/81 Swift tests)",
+        "timestamp": "Dec 30 18:10",
+        "trigger_en": "Vic's physical-truth grounding insight: trust what the car's tires physically rolled over and what its bumper physically collided with!",
+        "trigger_zh": "落實 Vic 提出的物理真相接地法則：車輪安全碾過就是真平地，保桿真的撞上才是真硬牆！",
+        "fixes": [
+          {
+            "en": "drivenFlat (enc=48): permanently stamps green walkable/drivable ground along the vehicle footprint ([-2.0..+1.8m] x +/-0.95m) whenever safely rolling (minimapDiff >= 0.80, zero crash)",
+            "zh": "開過永久標綠（drivenFlat=48）：車輛安全行進時將 [-2.0..+1.8m] × ±0.95m 足跡永久鎖綠並清除假障礙"
+          },
+          {
+            "en": "35s zero-blur red bumper imprint: real collision (ci >= 0.65) or revving stall (>= 1.2s) anchors a crisp red wall at [+2.25..+2.90m] in world coordinates (frame-rate-independent 0.50s integer TTL; auto-clears in 0 frames once driven through)",
+            "zh": "35 秒零模糊保桿紅烙印：真撞（ci >= 0.65）或帶轉速卡死時於世界座標車頭 [+2.25..+2.90m] 扎實烙紅，倒車零模糊、開過即刻自動清綠"
+          },
+          {
+            "en": "Soft low bush/grass pass-through (below-horizon SEM_VEG downgraded from hard wall) + pickup truck hood/bed self-occlusion guard (isEgoHoodBed)",
+            "zh": "低矮軟灌木／草皮降權放行（保留實牆與樹幹），並加入皮卡車斗防自遮護盾"
+          }
+        ],
+        "verifiedResult_en": "E310 set new low GPU P95 = 1.893 ms (< 1.90 ms), P50 1.277 ms, phantomSpdF 0.40%, 0 false bumper imprints.",
+        "verifiedResult_zh": "E310 創 GPU P95 新低 1.893 ms（< 1.90 ms）、假車速 0.40%、零誤烙印。"
+      },
+      {
+        "version": "BEV V3.8e + 3D Light-Pillar Cockpit (94728e2, 86/86 Swift tests)",
+        "timestamp": "Dec 30 19:25",
+        "trigger_en": "Vic's 8-point UX & sensing refinement: separate walk vs drive perspective, visualize AI targets directly in 3D BEV, and clean floating foreground noise.",
+        "trigger_zh": "全面落實 Vic 8 點建議：徹底分離步行與行車視角、在 3D BEV 內直覺呈現 AI 目標光柱，並清掉浮空雜訊。",
+        "fixes": [
+          {
+            "en": "Instant Walk (2.38m / 1.55m / +/-0.45m) vs Drive (5.05m / 2.25m / +/-1.00m) zero-lag kScale & perspective split",
+            "zh": "步行（2.38m / 1.55m / ±0.45m）與開車（5.05m / 2.25m / ±1.00m）零延遲 kScale 與視角徹底分離"
+          },
+          {
+            "en": "Camera-up 3D BEV with +/-34 deg FOV cone + 4.2m 3D Target Light Pillars (Gold Target Car / Cyan Explore Waypoint / Magenta Pay 'n' Spray) synced across native App & Web /bev3d",
+            "zh": "3D BEV 鏡頭朝上＋±34° 視野錐＋4.2m 立體目標光柱（金色目標車／青色探索定點／洋紅噴漆店），原生 App 與 Web /bev3d 同步上線"
+          },
+          {
+            "en": ">= 4 px foreground support + overhanging branch exclusion + depth-consistency carving + 3x3 isolated noise filter (preserving real walls, cars, poles & V3.8d imprints)",
+            "zh": ">= 4 像素前景支持＋懸空樹枝排除＋深度一致性雕刻＋3×3 孤立雜點濾除（100% 保留實牆實車與保桿烙印）"
+          }
+        ],
+        "verifiedResult_en": "86/86 Swift tests PASS, offline hybrid GPU P50 1.35 / P95 1.52 ms, 360-deg retention 98.4%, live E312 0.67-1.06 ms GPU @ 56 FPS.",
+        "verifiedResult_zh": "86/86 Swift 測試全過、離線 Hybrid GPU P50 1.35 / P95 1.52 ms、360° 留存 98.4%、E312 實機 0.67–1.06 ms @ 56 FPS。"
+      }
+    ]
+  },
+  "sectionD_fsmV230UnifiedCoreAndHonestScoreboard": {
+    "headline_en": "FSM v230 -> v230i Unified Core (-88.6% Code) & Honest E287-E312 Scoreboard",
+    "headline_zh": "FSM v230 → v230i 單核心大重構（瘦身 -88.6%）與 E287–E312 誠實總帳",
+    "architecturalConsolidation": {
+      "legacyFightingPatchesLines": 11215,
+      "unifiedV230CoreLines": 1280,
+      "codeReductionPct": -88.6,
+      "bevTopoPlannerLatencyMs": [
+        0.308,
+        0.454
+      ],
+      "bevTopoPlannerAlgorithm": "0.75m 59x32 Chamfer distance + binary min-heap Octile A* treating white lines (enc=49) as flat & walkedFlat (enc=48) as anti-loop",
+      "staticGuardsJsChanges": 0,
+      "unitTestsPassed": "638/638",
+      "realPs5BlacklistsPassed": "52/52",
+      "offline3DSimSuiteABCrashPct": 0.0,
+      "v230iLatestFeatures": [
+        {
+          "en": "Rolling target exploration publishing 3D BEV Light Pillars (target car -> 8-20m unexplored waypoint -> dead-end safe reverse)",
+          "zh": "滾動式目標探索與 3D BEV 光柱發布（有車鎖車、無車挑 8–20m 未走過定點、死巷安全退轉）"
+        },
+        {
+          "en": "Flipped-car rapid bailout (flippedOrStrandedCarSec >= 4.5s -> pos:flipped_car_bailout_tri)",
+          "zh": "翻車偵測 4.5 秒快速下車脫困"
+        },
+        {
+          "en": "Active running side-to-side glance + low-speed corner/foliage peek",
+          "zh": "步行邊跑左右掃視＋開車低速轉彎／樹枝遮擋主動偷看"
+        },
+        {
+          "en": "Gate #52 fix eliminating top-down pitch loop in v230_onfoot_settle_wait (E311)",
+          "zh": "Gate #52 根治俯視誤判 v230_onfoot_settle_wait 30 秒死循環"
+        }
+      ]
+    },
+    "verifiedSafetyAndPerformanceStreaks": {
+      "epochsAuditedWindow": "E287 -> E312 (Dec 29-30)",
+      "consecutiveStrictZeroDualPedalEpochs": 86,
+      "consecutiveNativeNeuralZeroDualPedalEpochs": 73,
+      "consecutiveZeroMinTtcZeroEpochs": 60,
+      "movingCrashesE293ToE311": 0,
+      "sameFrameCbfLeaks": 0,
+      "v230PeakScoreEpoch": {
+        "epoch": "E301",
+        "finalScore": 10767.1,
+        "peakScore": 11944.7,
+        "stationaryStallSec": 5.0,
+        "qDrive": 1.12
+      },
+      "v230SmoothestSteeringEpoch": {
+        "epoch": "E302",
+        "meanAbsDeltaLx": 0.0184,
+        "mpcCbfSharePct": 82.4,
+        "mpcClearanceHoldReductionPct": -90.5,
+        "wallPinSec": 20.0
+      },
+      "driveVerifiedSprintClipsAsOfE311": 650,
+      "totalArchiveClipsAsOfE303": 1005,
+      "macSsdFreeGb": 26.78,
+      "gcpCloudCostAfter": "USD 0/hr (all instances TERMINATED)"
+    },
+    "honestRemainingGaps": [
+      {
+        "gapId": "gap1_v230_first_live_sell",
+        "title_en": "Unified FSM v230 still pursuing its first live end-to-end sale",
+        "title_zh": "統一核心 FSM v230 尚未達成實機首賣（歷史 11/11 賣車歸檔保存）",
+        "evidence_en": "While historical 11/11 uncut sells (up to MEGA-SELL #6 +USD 11,885 and SELL #11 +USD 1,310) remain verified in archive, the brand-new 1,280-line v230 core reached 124-376 ft from Pay 'n' Spray repeatedly (E301, E302, E307, E308) with 0 moving crashes, exposing subtle vehicle-entry, dead-engine ignition, 15cm wheel-stop, and pickup-bed edge cases now patched through v230i (E312 live).",
+        "evidence_zh": "歷史 11/11 一鏡到底賣車原片完整保存於雲端，但全新瘦身 1,280 行 v230 核心雖屢次零撞逼近噴漆店 124–376 英尺（E301/E302/E307/E308），仍陸續踩出進車確認、無轉速點火、15cm 輪檔與皮卡車斗死區等長尾案例，已逐一補齊至 v230i（E312 實跑挑戰破蛋）。"
+      },
+      {
+        "gapId": "gap2_live_multilevel_garage_save",
+        "title_en": "Live multi-level concrete parking garage escape footage still needed",
+        "title_zh": "仍缺真實多層混凝土立體停車場實機錄影存檔",
+        "evidence_en": "In our offline 3D physics simulator W7 multi-level spiral garage, v230 achieves 0% crashes, 100% on-foot escape, and 90% driving escape. On the live PS5, however, the clean Dec 28 Slots 2-6 all spawn in an open-air lot, so recording a dedicated live multi-level concrete garage save remains an explicit next milestone.",
+        "evidence_zh": "離線 3D 模擬器 W7 多層螺旋立體車庫已驗證 0% 碰撞、步行 100%、開車 90% 脫困；但實機 12/28 存檔 Slot 2–6 全數位於露天停車場，尚缺實機多層水泥車庫專用存檔與實拍驗收，誠實列為未達標待辦。"
+      }
+    ]
+  }
+}

@@ -1,21 +1,21 @@
 {
-  "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-29",
+  "schemaVersion": "2.2.0",
+  "generatedAt": "2026-12-30",
   "title": {
     "zh": "在黑箱 PS5 上打造 60 FPS GTA VI AI 駕駛員（60 分鐘實戰大課）",
     "en": "Building a 60 FPS GTA VI AI Driver on Black-Box PS5 (60-Min Masterclass)"
   },
   "subtitle": {
-    "zh": "13 天、273 輪實機閉環：11/11 實眼賣車、48 kHz 聲學破案、V4.1 突破、V-JEPA 2 停損與主動轉視角 3D 體素建模",
-    "en": "13 Days & 273 Live Epochs: 11/11 Live Sales, 48 kHz Audio Forensics, V4.1, V-JEPA 2 Halt & Active Camera-Orbit 3D Voxels"
+    "zh": "14 天、312 輪實機閉環：86 場零雙踩、BEV V3.8e 98.4% 留存、Apple SHARP→FlashOcc 3D、11/11 賣車與統一核心 FSM v230i",
+    "en": "14 Days & 312 Live Epochs: 86x 0% Dual-Pedal, BEV V3.8e 98.4% Retention, Apple SHARP->FlashOcc 3D, 11/11 Sales & FSM v230i"
   },
   "author": "Vic Hsu",
   "coAuthor": {
     "zh": "AI 研究蜂群協作",
     "en": "with AI Research Swarm"
   },
-  "dateSpan": "2026-12-16 — 2026-12-29",
-  "totalSlides": 32,
+  "dateSpan": "2026-12-16 — 2026-12-30",
+  "totalSlides": 34,
   "totalDurationSec": 3600,
   "durationLabel": "60:00",
   "totalDurationFormatted": "60:00",
@@ -126,17 +126,17 @@
       "id": "act-7",
       "actNo": 7,
       "title": {
-        "zh": "Act 7 · 前沿突破：公制深度、3D 體素與主動轉視角建模",
-        "en": "Act 7 · Frontier: Metric Depth, 3D Voxels & Active Orbit Modeling"
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
       },
-      "durationSec": 450,
+      "durationSec": 540,
       "slideRange": [
         26,
-        29
+        31
       ],
       "startSec": 2790,
-      "endSec": 3240,
-      "timeRangeLabel": "46:30 – 54:00"
+      "endSec": 3330,
+      "timeRangeLabel": "46:30 – 55:30"
     },
     {
       "id": "act-8",
@@ -145,14 +145,14 @@
         "zh": "Act 8 · 學術紅隊定位、人機心法與 Q&A",
         "en": "Act 8 · SOTA Audit, Human-AI Playbook & Q&A"
       },
-      "durationSec": 360,
+      "durationSec": 270,
       "slideRange": [
-        30,
-        32
+        32,
+        34
       ],
-      "startSec": 3240,
+      "startSec": 3330,
       "endSec": 3600,
-      "timeRangeLabel": "54:00 – 60:00"
+      "timeRangeLabel": "55:30 – 60:00"
     }
   ],
   "slides": [
@@ -560,16 +560,16 @@
       "durationSec": 120,
       "layout": "timeline",
       "kicker": {
-        "zh": "第二頁正文 · 13 天大逆轉與今日最新戰績",
-        "en": "The Payoff Preview · 13-Day Transformation & Dec 29 Milestones"
+        "zh": "第二頁正文 · 14 天大逆轉與 12/30 最新戰績",
+        "en": "The Payoff Preview · 14-Day Turnaround & Dec 30 Milestones"
       },
       "title": {
-        "zh": "13 天大逆轉：從 2.95 秒撞牆到 11 次實眼賣車",
-        "en": "13-Day Turnaround: 2.95s Crash to 11 Live Car Sales"
+        "zh": "14 天大逆轉：從 2.95 秒撞牆到 98.4% 3D 重建",
+        "en": "14-Day Turnaround: 2.95s Crash to 98.4% 3D BEV"
       },
       "analogy": {
-        "zh": "像從連方向盤都打不直的新手，兩週內一路裝上反射神經、安全鎖、雙耳聽覺與 3D 體素雷達",
-        "en": "From crashing straight into lampposts to driving with 4.7 ms reflexes, 48 kHz ears, and 3D voxel radar"
+        "zh": "從撞爆路燈到 4.7 ms 反射、48 kHz 聽覺、Apple SHARP→FlashOcc 與 0.67 ms 3D 光柱駕駛艙",
+        "en": "From lamppost crashes to 4.7 ms ANE, 48 kHz ears, Apple SHARP->FlashOcc & 0.67 ms 3D Cockpit"
       },
       "storyBridge": {
         "zh": "看完全部戰果先別急著鼓掌——下一頁直接播放 Day 1 撞路燈慘劇 vs 第 10 天夜飆實機片花 →",
@@ -577,14 +577,14 @@
       },
       "bullets": {
         "zh": [
-          "11/11 實眼驗證偷車賣車（E249 單場雙賣 +49,810.9；E265 SELL #11 繞過堆高機完售）",
-          "安全與自主雙破紀錄：連 48 場 0.0000% 雙踩、E253 純神經轉向 53.45%、主動 BEV 撞車 -50.7%",
-          "今早（12/29）最新前沿：48 kHz 聲學偵測 0.0% 廣播誤報 ＋ 57.5 Hz 主動旋轉視角 3D 體素建模！"
+          "歷史 11/11 賣車（E249 雙賣 +49,810.9）＋ 連 86 場 0.0000% 雙踩、73 場原生神經、60 場零零距",
+          "12/30 BEV V3.8e：360° 偏航誤差降 10× (3.72%)、98.4% 留存、4.2m 目標光柱、實機 0.67–1.06 ms",
+          "Apple SHARP (3.37cm) 蒸餾 3.57 ms Pure-ANE FlashOcc ＋ 單核心 FSM v230i (-88.6% · 638 測通)"
         ],
         "en": [
-          "11/11 live car sales (E249 double-sell +49,810.9; E265 SELL #11 forklift weave)",
-          "48 straight 0.0000% dual-pedal runs, 53.45% neural steer, -50.7% live crashes",
-          "Dec 29 frontier: 48 kHz audio (0.0% radio FP) + 57.5 Hz active 3D voxel scanning!"
+          "11/11 archived sales (E249 +49,810.9) + 86 straight 0.0000% dual-pedal & 73 native neural",
+          "Dec 30 BEV V3.8e: 10x yaw cut (3.72%), 98.4% retention, 4.2m light pillars, 0.67–1.06 ms GPU",
+          "Apple SHARP (3.37cm) -> 3.57 ms Pure-ANE FlashOcc + unified FSM v230i (-88.6%, 638 tests)"
         ]
       },
       "heroBanner": {
@@ -597,51 +597,51 @@
           "en": "2,951 ms Stitched Lag · 0 Sales · Lamppost Crash"
         },
         "delta": {
-          "zh": "13 天 · 627× 加速 · 0→11 賣車",
-          "en": "13 Days · 627x Faster · 0->11 Sales"
+          "zh": "14 天 · 627× 加速 · 86 連勝零雙踩",
+          "en": "14 Days · 627x Faster · 86x 0% Dual"
         },
         "afterLabel": {
-          "zh": "DAY 13 最新實機（12/29 11:00）",
-          "en": "DAY 13 LIVE PRODUCTION (DEC 29 11:00)"
+          "zh": "DAY 14 最新實機（12/30 19:25）",
+          "en": "DAY 14 LIVE PRODUCTION (DEC 30 19:25)"
         },
         "afterHeadline": {
-          "zh": "4.7 ms 純 ANE · 11/11 賣車 · 57.5 Hz 3D 體素",
-          "en": "4.7 ms Pure-ANE · 11/11 Sales · 57.5 Hz 3D Voxels"
+          "zh": "4.7 ms ANE · BEV V3.8e 0.67–1.06 ms · 98.4% 留存 · 86 連勝",
+          "en": "4.7 ms ANE · BEV V3.8e 0.67–1.06 ms · 98.4% Retain · 86x Safe"
         }
       },
       "bigStats": [
         {
-          "value": "+59,315",
+          "value": {
+            "zh": "連 86 場",
+            "en": "86 Streak"
+          },
           "label": {
-            "zh": "E249 單場雙賣史高峯值",
-            "en": "E249 Double-Sell Peak"
+            "zh": "嚴格 0.0000% 雙踩 (73 神經)",
+            "en": "0.0000% Dual-Pedal (73 NN)"
           },
           "accent": "emerald"
         },
         {
-          "value": "53.45%",
+          "value": "98.4%",
           "label": {
-            "zh": "E253 原生神經轉向破半",
-            "en": "E253 Neural Steer >50%"
+            "zh": "BEV V3.8e 360° 空間留存",
+            "en": "BEV V3.8e 360° Retention"
           },
           "accent": "cyan"
         },
         {
-          "value": "-50.7%",
+          "value": "0.67–1.06 ms",
           "label": {
-            "zh": "E261 主動 BEV 16m 減撞",
-            "en": "Active BEV Crash Cut"
+            "zh": "V3.8e 實機 Metal 3D GPU",
+            "en": "V3.8e Live Metal GPU"
           },
           "accent": "indigo"
         },
         {
-          "value": {
-            "zh": "3.49 小時",
-            "en": "3.49 hrs"
-          },
+          "value": "11 / 11",
           "label": {
-            "zh": "222 支零 HUD 黃金庫",
-            "en": "222 Zero-HUD Gold"
+            "zh": "歸檔賣車 (E249 +49.8K)",
+            "en": "Archived Sales (+49.8K)"
           },
           "accent": "amber"
         }
@@ -652,8 +652,8 @@
           "en": "5 Human Turning Points"
         },
         "text": {
-          "zh": "直包 libchiaki → 自錄 DualSense → 瘦身 -74.1% + K6 → 暫停盲訓立 S15 → 停損 V-JEPA 2 轉 3D 體素。",
-          "en": "Wrap libchiaki -> DualSense demos -> -74.1% + K6 -> Pause for S15 -> Halt V-JEPA 2 for 3D Voxels."
+          "zh": "直包 libchiaki → 自錄 DualSense → 瘦身＋K6 → 立 S15 → 停損 JEPA 轉 SHARP→FlashOcc 與物理接地。",
+          "en": "Wrap libchiaki -> DualSense demos -> Slim+K6 -> S15 -> Halt JEPA for SHARP->FlashOcc & physical grounding."
         }
       },
       "timelineSteps": [
@@ -796,36 +796,36 @@
         },
         {
           "stage": "Stage 5",
-          "date": "Dec 27–29",
+          "date": "Dec 27–30",
           "title": {
-            "zh": "V4.1、3D 體素與聽覺視差",
-            "en": "V4.1, 3D Voxels & Audio"
+            "zh": "V4.1、BEV V3.8e 與 SHARP",
+            "en": "V4.1, BEV V3.8e & SHARP"
           },
           "metric": {
-            "zh": "11/11 賣車 · 57.5 Hz",
-            "en": "11/11 Sales · 57.5 Hz"
+            "zh": "98.4% · 86 連勝",
+            "en": "98.4% · 86 Streak"
           },
           "beforeState": {
             "zh": "V-JEPA 2 糊化 -6.35 dB",
             "en": "V-JEPA 2 blur -6.35 dB"
           },
           "afterState": {
-            "zh": "主動 3D 建模＋48kHz 聽覺",
-            "en": "Active 3D + 48kHz Audio"
+            "zh": "FlashOcc + 3D 光柱 + v230i",
+            "en": "FlashOcc + 3D Pillars + v230i"
           },
           "keyBreakthroughs": {
             "zh": [
-              "V4.1 (+138K) 連 48 場零雙踩、53.45% 神經",
-              "USD 0 DAV2 + 3D 體素＋主動轉視角融合 95.4%"
+              "Apple SHARP 蒸餾 3.57ms Pure-ANE FlashOcc",
+              "V3.8e 物理接地＋4.2m 光柱＋v230i (-88.6% 碼)"
             ],
             "en": [
-              "V4.1 (+138K): 48x 0% dual-pedal, 53.45%",
-              "USD 0 DAV2 + 3D Voxel + 95.4% parallax"
+              "Apple SHARP -> 3.57 ms Pure-ANE FlashOcc",
+              "V3.8e physical grounding + v230i (-88.6% LOC)"
             ]
           },
           "vicTurn": {
-            "zh": "Vic：鐵血停損 JEPA、設 99% Shadow 閘門",
-            "en": "Vic: Halted JEPA & enforced >=99% gate"
+            "zh": "Vic：停損 JEPA、提出物理接地與單核心重構",
+            "en": "Vic: Halted JEPA, drove physical grounding & v230"
           },
           "accent": "emerald"
         }
@@ -841,18 +841,18 @@
             }
           },
           {
-            "id": "img_s5_active_3d_voxel",
-            "src": "images/slides/s5_active_3d_voxel.jpg",
+            "id": "img_s5_bev_v38e_cockpit_orbit",
+            "src": "images/slides/s5_bev_v38e_cockpit_orbit.jpg",
             "label": {
-              "zh": "12/29 最新：0.251 ms Metal 3D 體素駕駛艙與動態弧線",
-              "en": "Dec 29 Live: 0.251 ms Metal 3D Voxel Cockpit"
+              "zh": "12/30 最新 BEV V3.8e Metal 3D 駕駛艙（0.67–1.06 ms 實機 GPU · 98.4% 留存）",
+              "en": "Dec 30 BEV V3.8e Metal 3D Cockpit (0.67–1.06 ms Live GPU · 98.4% Retention)"
             }
           }
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 03:30 – 05:30（120 秒）｜全場最吸睛的總結頁！先秀出 12/29 最新 11/11 賣車與主動 3D 體素戰績，把聽眾胃口完全吊起來。\n[口語講稿] 在我們進細節前，先直接劇透這 13 天的逆轉成績單！上方這條紅到綠的對比橫幅說明了一切：Day 1 我們卡在 2,951 毫秒、0 賣車、直撞路燈；到了今天 12 月 29 日上午 11 點，同一套桌上型設備已經跑到 4.7 毫秒純 ANE、完成 11/11 實眼驗證的偷車賣車——包含 E249 單場連賣兩台創下 +49,810.9 終局史高，以及 E265 SELL #11 一鏡到底四分五十三秒絲滑繞過門口黃色堆高機完售！我們更達成連續 48 場嚴格 0.0000% 雙踩、E253 原生神經轉向衝破 53.45%、主動 3D 體素把實機撞車率直接腰斬 50.7%，外加 48 kHz 聽覺抓撞車與主動旋轉視角 3D 建模！下面五張階段卡就是我們今天一小時要帶你一步步拆解的完整藍圖。\n[現場互動提示] 👉 先指最上方 Before → After 橫幅，再點開下方兩張 12/29 最新圖（SELL #11 四格目擊與 Metal 3D 體素駕駛艙）快速吸睛，馬上切第 4 頁播前後對比大片！",
-        "en": "[Pacing] 03:30 – 05:30 (120s) | High-impact transformation preview hooking the entire room.\n[Spoken Script] Before diving deep, let's reveal the full 13-day turnaround right up front! Look at that top banner: Day 1 sat at 2,951 ms, zero sales, and lamppost crashes. By 11:00 AM today, December 29, the exact same desktop hardware runs 4.7 ms Pure-ANE with 11 out of 11 verified car sales—including E249's single-epoch double-sell (+49,810.9 final / +59,315.1 peak) and E265 SELL #11 smoothly weaving around a yellow forklift into Pay 'n' Spray! We've hit 48 straight zero-dual-pedal runs, 53.45% neural steering, a 50.7% live crash cut via active 16m 3D voxels, plus 48 kHz acoustic sensing and active rotating-camera 3D mapping. Everything in these five columns is our roadmap for the next 55 minutes!\n[Live Stage Cue] 👉 Sweep across the Before->After hero banner and point to the two Dec 29 preview thumbnails (SELL #11 eyewitness + Metal 3D Cockpit) before rolling Slide 4's videos."
+        "zh": "[時間節奏] 03:30 – 05:30（120 秒）｜全場最吸睛的總結頁！先秀出截至 12/30 19:25 的 BEV V3.8e、Apple SHARP→FlashOcc 與 86 連勝最新戰績！\n[口語講稿] 在進細節前，先直接劇透這 14 天、超過 312 輪實機閉環的大逆轉！看最上方紅到綠橫幅：Day 1 我們卡在 2,951 毫秒、0 賣車、直撞路燈；到了 12 月 30 日 19:25，同一台桌面設備已經跑到 4.7 毫秒純 ANE、累積 11/11 歸檔實眼賣車（E249 雙賣 +49,810.9）、創下連續 86 場嚴格 0.0000% 雙踩（73 場原生神經、60 場零零距）！最新兩天更在 3D 空間重建大爆發：用 Apple SHARP 公制 3D 教師（3.37 cm 地面誤差）蒸餾出 3.57 毫秒 Pure-ANE FlashOcc，把停車白線銳利鎖在 2.71°；加上 Vic 提出的 BEV V3.8d/e 物理接地與 4.2m 3D 目標光柱，實機 GPU 壓進 0.67–1.06 毫秒、360° 記憶留存飆上 98.4%，還把 1.1 萬行補丁重構為 1,280 行單核心 FSM v230i！後面更準備了 8 座現場互動實驗室——包含今天全新上線、你可以親手拖曳旋轉的 Apple SHARP WebGL 3D 場景！\n[現場互動提示] 👉 掃過 Before → After 橫幅與下方兩張圖（SELL #11 實眼 ＋ 12/30 BEV V3.8e 3D 駕駛艙），馬上切第 4 頁播前後對比大片！",
+        "en": "[Pacing] 03:30 – 05:30 (120s) | High-impact 14-day transformation preview including Dec 30 BEV V3.8e, Apple SHARP->FlashOcc & 86-epoch safety streak.\n[Spoken Script] Before diving deep, let's reveal our full 14-day turnaround through Dec 30 at 19:25! Day 1 sat at 2,951 ms, zero sales, and lamppost crashes. Today on identical desktop hardware we run 4.7 ms Pure-ANE, hold 11/11 archived live sales (E249 double-sell +49,810.9), and have reached 86 consecutive 0.0000% dual-pedal runs (73 native neural, 60 zero minTtcZero)! Over the last 48 hours we distilled Apple SHARP (3.37 cm metric ground RMS) into 3.57 ms Pure-ANE FlashOcc—locking parking lines to 2.71 deg—while BEV V3.8e hit 98.4% 360-deg retention at 0.67–1.06 ms live GPU alongside our -88.6% unified 1,280-line FSM v230i! Ahead lie 8 live interactive labs, including a brand-new draggable WebGL 3D Apple SHARP viewer!\n[Live Stage Cue] 👉 Sweep across the Before->After banner and point to SELL #11 + Dec 30 BEV V3.8e Cockpit preview before rolling Slide 4's videos."
       },
       "act": {
         "zh": "Act 1 · 鉤子與問題定義",
@@ -4275,7 +4275,7 @@
       "slideNo": 26,
       "slug": "slide-26",
       "actNo": 7,
-      "durationSec": 105,
+      "durationSec": 75,
       "layout": "visual-proof",
       "kicker": {
         "zh": "Act 7 前沿突破 #1 · 0 元本地公制深度手術",
@@ -4290,8 +4290,8 @@
         "en": "Swapping in free night-vision metric lenses without touching the brain—turning a 50m dark-wall mirage back to real distance"
       },
       "storyBridge": {
-        "zh": "有了精準到公尺的 2.83 ms 深度眼，下一步我們就能把每個像素反投影成 3D 立體體素——下一頁播放全新 19 秒 3D vs 2D 實機對決！ →",
-        "en": "With 2.83 ms metric depth locked in, we unproject pixels into 3D voxels—Slide 27 rolls our brand-new 19s 3D vs. 2D showdown! ->"
+        "zh": "有了精準到公尺的 2.83 ms 深度眼，下一步我們就能把每個像素反投影成 3D 立體體素——下一頁播放 19 秒 3D vs 2D 實機對決！ →",
+        "en": "With 2.83 ms metric depth locked in, we unproject pixels into 3D voxels—Slide 27 rolls our 19s 3D vs. 2D showdown! ->"
       },
       "bullets": {
         "zh": [
@@ -4366,22 +4366,22 @@
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 46:30 – 48:15（105 秒）｜Act 7 第一彈！呼應 Slide 09 埋下的 151K 深度頭伏筆，展示什麼叫『不花一毛錢打贏大模型』。\n[口語講稿] 記得第 9 頁我們特別埋的 151K 深度頭伏筆嗎？停損 V5.0 後，我們一毛雲端錢都沒花，直接在本地 Apple M4 上拿 Depth Anything V2 Metric Outdoor 當老師，只解凍 VisionV31 那 1.66% 的 151K depth_neck，其餘 895 萬參數 SHA-256 逐位元凍結（z_wm 偏移精確 0.000e+00，跟已上線的 V4.1 零重訓無縫相容）！看右邊這張 400 幀零洩漏未見盲測圖：舊版深度把昏暗噴漆店暗牆誤判成 50.7 公尺遠的空地，直接開過去撞牆；微調後的 151K 深度頭瞬間把它拉回真實的 20.9 公尺，全集公制 RMSE 從 20.89 公尺暴砍四倍到 5.23 公尺、暗面誤差狂降 64.6%、純 ANE 實測只要 2.826 毫秒（353.8 FPS）！有了精準公尺深度，下一頁我們就把它升維成 3D 佔用體素！\n[現場互動提示] 👉 點開深度對照圖指著第 2 欄（舊版暗牆一片黑洞）對比第 4 欄（151K DAV2 清晰還原牆面與車體輪廓），再切第 27 頁播全新 19 秒 3D 體素對決大片！",
-        "en": "[Pacing] 46:30 – 48:15 (105s) | Act 7 Breakthrough #1—paying off Slide 9's 151K depth-neck foreshadowing.\n[Spoken Script] Remember the 151K depth neck we isolated on Slide 9? Right after halting V5.0, we spent exactly USD 0.00 in the cloud: on our local M4, we froze 8.95M VisionV31 weights bit-exact (0.000e+00 z_wm drift, 100% drop-in compatible with live V4.1!) and fine-tuned ONLY those 151K depth-neck parameters against Depth Anything V2 Metric Outdoor. Across 400 zero-leak unseen frames, RMSE plummeted 4x from 20.89m to 5.23m, dark-region error fell -64.6%, E235's 50.7m dark-wall mirage snapped back to 20.9m, and CoreML ran 2.826 ms Pure-ANE (+0.00 ms overhead). Now watch what happens when we lift metric depth into 3D voxels on Slide 27!\n[Live Stage Cue] 👉 Zoom the 4-column metric depth proof sheet to compare Column 2's black-hole dark wall against Column 4's crisp 151K DAV2 restoration before rolling Slide 27."
+        "zh": "[時間節奏] 46:30 – 47:45（75 秒）｜Act 7 第一彈！呼應 Slide 09 埋下的 151K 深度頭伏筆，展示什麼叫『不花一毛錢打贏大模型』。\n[口語講稿] 記得第 9 頁我們特別埋的 151K 深度頭伏筆嗎？停損 V5.0 後，我們一毛雲端錢都沒花，直接在本地 Apple M4 上拿 Depth Anything V2 Metric Outdoor 當老師，只解凍 VisionV31 那 1.66% 的 151K depth_neck，其餘 895 萬參數 SHA-256 逐位元凍結（z_wm 偏移精確 0.000e+00，跟已上線的 V4.1 零重訓無縫相容）！看右邊這張 400 幀零洩漏未見盲測圖：舊版深度把昏暗噴漆店暗牆誤判成 50.7 公尺遠的空地，直接開過去撞牆；微調後的 151K 深度頭瞬間把它拉回真實的 20.9 公尺，全集公制 RMSE 從 20.89 公尺暴砍四倍到 5.23 公尺、暗面誤差狂降 64.6%、純 ANE 實測只要 2.826 毫秒（353.8 FPS）！有了精準公尺深度，下一頁我們就把它升維成 3D 佔用體素！\n[現場互動提示] 👉 點開深度對照圖指著第 2 欄（舊版暗牆一片黑洞）對比第 4 欄（151K DAV2 清晰還原牆面與車體輪廓），再切第 27 頁播 19 秒 3D 體素對決大片！",
+        "en": "[Pacing] 46:30 – 47:45 (75s) | Act 7 Breakthrough #1—paying off Slide 9's 151K depth-neck foreshadowing.\n[Spoken Script] Remember the 151K depth neck we isolated on Slide 9? Right after halting V5.0, we spent exactly USD 0.00 in the cloud: on our local M4, we froze 8.95M VisionV31 weights bit-exact (0.000e+00 z_wm drift, 100% drop-in compatible with live V4.1!) and fine-tuned ONLY those 151K depth-neck parameters against Depth Anything V2 Metric Outdoor. Across 400 zero-leak unseen frames, RMSE plummeted 4x from 20.89m to 5.23m, dark-region error fell -64.6%, E235's 50.7m dark-wall mirage snapped back to 20.9m, and CoreML ran 2.826 ms Pure-ANE (+0.00 ms overhead). Now watch what happens when we lift metric depth into 3D voxels on Slide 27!\n[Live Stage Cue] 👉 Zoom the 4-column metric depth proof sheet to compare Column 2's black-hole dark wall against Column 4's crisp 151K DAV2 restoration before rolling Slide 27."
       },
       "act": {
-        "zh": "Act 7 · 前沿突破：公制深度、3D 體素與主動轉視角建模",
-        "en": "Act 7 · Frontier: Metric Depth, 3D Voxels & Active Orbit Modeling"
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
       },
       "startSec": 2790,
-      "endSec": 2895,
-      "timeRangeLabel": "46:30 – 48:15"
+      "endSec": 2865,
+      "timeRangeLabel": "46:30 – 47:45"
     },
     {
       "slideNo": 27,
       "slug": "slide-27",
       "actNo": 7,
-      "durationSec": 120,
+      "durationSec": 90,
       "layout": "split-video",
       "kicker": {
         "zh": "Act 7 前沿突破 #2 · 0.22 ms 3D 佔用體素 vs. 2D BEV",
@@ -4396,8 +4396,8 @@
         "en": "A Tesla-style 3D Lego radar: overhead roofs pass safely in blue while street forklifts lock red"
       },
       "storyBridge": {
-        "zh": "前視角 3D 體素已經讓撞車率腰斬，但如果障礙物藏在左右或盲區怎麼辦？下一頁揭曉我們『現在正在做的事』：主動轉視角 3D 建模！ →",
-        "en": "Forward 3D voxels halved crashes—but what about blind spots outside a single camera? Slide 28 reveals active camera-orbit 3D modeling! ->"
+        "zh": "前視角體素把撞車砍半後，怎麼把整座 64m 停車場精準拼出 360° 持久 3D 地圖與白停車線？下一頁揭曉 BEV V3.6→V3.8a FlashOcc！ →",
+        "en": "Forward voxels halved crashes—now how do we build a 64m persistent 360-deg parking-lot map with 2.71-deg white lines? Slide 28 unveils BEV V3.8a! ->"
       },
       "bullets": {
         "zh": [
@@ -4462,435 +4462,668 @@
             "src": "videos/vid_s5_3dvoxel_vs_2d.mp4",
             "poster": "images/slides/s5_3dvoxel_poster.jpg",
             "label": {
-              "zh": "全新 19 秒實機對決：E247 堆高機 (2D BLIND vs 3D LOCK) ＋ E235 暗巷貨車與藍層屋頂",
-              "en": "NEW 19s Showdown: E247 Forklift (2D BLIND vs 3D LOCK) + E235 Dark Alley & Blue Rafters"
+              "zh": "19 秒實機對決：E247 堆高機 (2D BLIND vs 3D LOCK) ＋ E235 暗巷貨車與藍層屋頂",
+              "en": "19s Showdown: E247 Forklift (2D BLIND vs 3D LOCK) + E235 Dark Alley & Blue Rafters"
             }
           }
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 48:15 – 50:15（120 秒）｜全場視覺最炸裂的新片首播！19 秒四格實機對決，一眼看懂為什麼 3D 體素完勝 2D BEV 與 3DGS。\n[口語講稿] 有了公尺深度後，團隊曾討論要不要上超火紅的 3DGS 高斯潑濺？但一算物理帳直接否決：線上 3DGS 每幀要 25 到 60 毫秒反傳優化，車一停就崩潰、動態車拖影！我們轉向 Tesla 式自車中心局部 3D 佔用體素，從 48×48×8 升級到 48×64×8（16 公尺雙解析度、僅佔 96 KB FP16、Metal 純 GPU 只要 0.223 毫秒！）直接按高度切層：0.35 到 2.1 公尺標紅實心碰撞，2.1 公尺以上標天藍色讓車輕鬆鑽過高架橋！請看右邊這支全新 19 秒四格雙盲大片——前 9.5 秒是噴漆店門口黃色堆高機，平面 2D 顯示紅字 BLIND OPEN 完全失明，右下角旋轉的 3D 體素卻精準鎖死並觸發洋紅 L5 煞停！後半段 E235 昏暗窄巷更是把 600 格浮空屋頂完美拆成藍色、琥珀色貨車與深紅巷牆！上實機 E261 Canary #2 立刻創下非賣車史高 +23,916.9，把實機撞車率直接腰斬 -50.7%（E262 再砍到 -72.6%），空路誤觸 0 比 630、進店干擾 0 比 5,990，三場全勝正式常駐畢業！\n[現場互動提示] 👉 全程播完 19 秒新片！在 4.8 秒（E247 堆高機 2D BLIND vs 3D L5 CONTACT LOCK）與 14 秒（E235 暗巷藍層浮空屋頂）口頭高亮，氣氛絕對嗨翻！",
-        "en": "[Pacing] 48:15 – 50:15 (120s) | World-premiere 19-second 3D Voxel vs. 2D BEV showcase!\n[Spoken Script] With metric depth ready, why didn't we use trendy online 3D Gaussian Splatting? Online 3DGS takes 25–60 ms per frame, collapses at zero motion, and smears moving cars! Instead, we built a Tesla-style egocentric 48x64x8 16m dual-res 3D Occupancy Voxel grid in 96 KB FP16 running in just 0.223 ms on Metal GPU. It separates collisions (0.35–2.1m red) from overhead ceilings (>2.1m sky-blue) natively. Watch this brand-new 19-second 4-panel showcase: in the first 9.5 seconds, flat 2D reports BLIND / OPEN on a Pay 'n' Spray forklift while orbiting 3D voxels fire magenta L5 CONTACT LOCK! In the second half, E235's dark alley splits 600 blue overhead rafters cleanly from the amber truck and crimson walls! Live in E261 Canary #2, active BEV 16m halved crashes (-50.7%, E262 -72.6%) with 0/630 open-road false alarms and 0/5,990 garage interference!\n[Live Stage Cue] 👉 Play the entire 19-second video, calling out the forklift lock at 4.8s and the 600 blue overhead cells at 14s!"
+        "zh": "[時間節奏] 47:45 – 49:15（90 秒）｜19 秒四格實機對決，一眼看懂為什麼 3D 體素完勝 2D BEV 與線上 3DGS。\n[口語講稿] 有了公尺深度後，團隊曾討論要不要上線上 3DGS？但線上 3DGS 每幀要 25–60 毫秒反傳優化，車一停就崩潰！我們改用 Tesla 式自車中心局部 48×64×8 3D 佔用體素（96 KB FP16、Metal GPU 僅 0.223 毫秒！）直接按高度分層：0.35–2.1 公尺標紅碰撞，2.1 公尺以上標天藍放行高架橋！看右邊 19 秒四格對決——前 9.5 秒噴漆店門口黃色堆高機，2D 報 BLIND OPEN，旋轉 3D 體素卻精準觸發 L5 煞停；後半段 E235 暗巷更把 600 格浮空屋頂拆成天藍色！上實機 E261 立刻把撞車率腰斬 -50.7%（E262 -72.6%），空路誤觸 0/630！但要把整座 64 公尺停車場精準畫出白停車格線與 360° 不失憶記憶，我們過去 48 小時完成了一次超狂進化——請看第 28 頁 BEV V3.6→V3.8a FlashOcc！\n[現場互動提示] 👉 全程播完 19 秒新片，在 4.8 秒（E247 堆高機）與 14 秒（600 格藍層屋頂）口頭高亮，立刻銜接第 28 頁 12/30 最新 BEV V3.8a！",
+        "en": "[Pacing] 47:45 – 49:15 (90s) | 19-second 3D Voxel vs. 2D BEV showcase proving why egocentric voxels beat 2D & online 3DGS.\n[Spoken Script] With metric depth ready, why reject trendy online 3DGS? Online 3DGS takes 25–60 ms/frame and collapses when stopped! Instead, our 96 KB FP16 48x64x8 3D Occupancy Voxel grid runs in 0.223 ms on Metal GPU, separating collisions (0.35–2.1m red) from overhead ceilings (>2.1m sky-blue). Watch this 19-second 4-panel showcase: flat 2D reports BLIND OPEN on the forklift while 3D voxels lock L5 stop, and E235's dark alley splits 600 overhead rafters cleanly! Live in E261 it halved crashes (-50.7%, E262 -72.6%) with 0/630 false alarms. Now watch how we expanded this over the past 48 hours into a 64m persistent 360-deg parking-lot map with FlashOcc on Slide 28!\n[Live Stage Cue] 👉 Play the 19-second video, calling out the forklift lock at 4.8s and 600 blue overhead cells at 14s before jumping into Slide 28."
       },
       "act": {
-        "zh": "Act 7 · 前沿突破：公制深度、3D 體素與主動轉視角建模",
-        "en": "Act 7 · Frontier: Metric Depth, 3D Voxels & Active Orbit Modeling"
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
       },
-      "startSec": 2895,
-      "endSec": 3015,
-      "timeRangeLabel": "48:15 – 50:15"
+      "startSec": 2865,
+      "endSec": 2955,
+      "timeRangeLabel": "47:45 – 49:15"
     },
     {
       "slideNo": 28,
       "slug": "slide-28",
       "actNo": 7,
-      "durationSec": 120,
+      "durationSec": 90,
       "layout": "visual-proof",
       "kicker": {
-        "zh": "Act 7 前沿突破 #3 · 我們現在正在做的事！",
-        "en": "Act 7 Frontier #3 · What We Are Building Right Now!"
+        "zh": "Act 7 前沿突破 #3 · BEV V3.6 → V3.8a (12/29–30)",
+        "en": "Act 7 Frontier #3 · BEV V3.6 -> V3.8a (Dec 29–30)"
       },
       "title": {
-        "zh": "主動轉視角 3D 建模：寬俯角＋微視差多視角融合",
-        "en": "Active Camera-Orbit 3D Modeling: Wide Pitch & Parallax"
+        "zh": "BEV V3.6→V3.8a：10× 降偏航與 Pure-ANE FlashOcc",
+        "en": "BEV V3.6->V3.8a: 10x Yaw Cut & Pure-ANE FlashOcc"
       },
       "analogy": {
-        "zh": "像人走到陌生巷口會本能左右微微偏頭、抬頭俯瞰 360°——用單眼視差把模糊剪影拼成清澈立體地圖",
-        "en": "Like tilting your head slightly and glancing 360 degrees in a new alley to turn flat silhouettes into sharp 3D"
+        "zh": "同幀陀螺儀讓旋轉不再『重影疊樓』，再掛上 3.57 ms 純 ANE 副引擎把停車白線畫得像雷射一樣直！",
+        "en": "Zero-lag gyro kills spin smearing while a 3.57 ms Pure-ANE sidecar paints laser-straight 2.71-deg parking lines!"
       },
       "storyBridge": {
-        "zh": "有了 3D 主動建模之後，怎麼把記憶存成 48×48 空間地圖並用 A* 規劃？下一頁直擊今天早上剛修完的 Round 1 → Round 2 實錄！ →",
-        "en": "Once active scanning builds 3D voxels, how do we plan paths in 48x48 spatial memory? Slide 29 shares this morning's Round 1->2 debugging! ->"
+        "zh": "FlashOcc 這麼精準的 3D 老師究竟是誰？下一頁開啟第 8 座現場實驗室：親手 360° 拖曳旋轉 Apple SHARP 公制 3D 實景！ →",
+        "en": "Who taught FlashOcc razor-sharp 3D geometry? Slide 29 launches Live Lab #8—drag & orbit real Apple SHARP metric 3D scenes yourself! ->"
       },
       "bullets": {
         "zh": [
-          "突破單張前視角盲區：BEV V3.4 解鎖右搖桿寬俯角 [-70°, +25°]（實機 -62.96°..+10.43°）",
-          "低速／靜止自動觸發 ±5° 微視差（rx=±0.18）與 360° 俯瞰融合（tau=4.5s, +0.35 增益）",
-          "實機 E272 證實：95.4% 覆蓋、最高 1,261 幀融合、P95 信心 +73.7%（Metal 駕駛艙 0.251 ms）"
+          "V3.6→V3.7：同幀單 CommandBuffer 陀螺儀砍 10× 偏航誤差 (38.57%→3.72%)、±12m 留存飆 95.4%",
+          "永久鎖定 walkedFlat 走過足跡 (304 格 100% 無損)、步行漂移降 3.5× (5.21→1.50 格)、柏油誤報 0.35%",
+          "V3.8a 掛載 Apple SHARP 蒸餾的 FlashOccM4 (3.57ms ANE)：白線 25.3°→2.71° (0 誤阻)、車召回 59.3%"
         ],
         "en": [
-          "Breaks single-view blind spots: BEV V3.4 unlocks [-70, +25 deg] pitch (live -62.96..+10.43)",
-          "Low-speed +/-5 deg micro-parallax (rx=+/-0.18) + 360-deg fusion (tau=4.5s, +0.35 boost)",
-          "E272 live proof: 95.4% coverage, max 1,261 fused frames, +73.7% P95 conf at 57.5 Hz!"
+          "V3.6->V3.7: zero-lag gyro cut yaw error 10x (38.57%->3.72%) & lifted +/-12m retention to 95.4%",
+          "Permanent walkedFlat lock (304 cells 100% intact), 3.5x lower walk drift (1.50c), 0.35% open FP",
+          "V3.8a fuses 3.57 ms Pure-ANE FlashOccM4: white lines 25.3->2.71 deg (0 block), 59.3% car recall"
         ]
       },
       "bigStats": [
         {
-          "value": "-62.9°..+10.4°",
+          "value": "38.6%→3.72%",
           "label": {
-            "zh": "實機解鎖寬俯角掃描",
-            "en": "Live Wide Pitch Range"
+            "zh": "360° 偏航誤差狂降 10×",
+            "en": "360° Yaw Error (10x Cut)"
           },
           "accent": "cyan"
         },
         {
-          "value": "95.4%",
+          "value": {
+            "zh": "2.71° · 0 阻",
+            "en": "2.71° · 0 Block"
+          },
           "label": {
-            "zh": "微視差體素融合覆蓋",
-            "en": "Micro-Parallax Coverage"
+            "zh": "FlashOcc 停車白線精準度",
+            "en": "White Lines (0 False Block)"
           },
           "accent": "emerald"
         },
         {
-          "value": "+73.7%",
+          "value": "3.57 ms",
           "label": {
-            "zh": "多視角 P95 信心增益",
-            "en": "P95 Confidence Gain"
-          },
-          "accent": "amber"
-        },
-        {
-          "value": "0.251 ms",
-          "label": {
-            "zh": "57.5 Hz Metal 3D 駕駛艙",
-            "en": "57.5 Hz 3D Cockpit GPU"
+            "zh": "FlashOccM4 純 ANE (280 FPS)",
+            "en": "FlashOccM4 ANE (280 FPS)"
           },
           "accent": "indigo"
+        },
+        {
+          "value": "0.0% / 0.35%",
+          "label": {
+            "zh": "停放車鬼影 / 柏油誤報",
+            "en": "Car Ghosting / Asphalt FP"
+          },
+          "accent": "amber"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "12/29 最新前沿方向",
-          "en": "Dec 29 Active Frontier"
+          "zh": "48 小時 6 代極速演進",
+          "en": "6 Generations in 48 Hours"
         },
         "text": {
-          "zh": "高速嚴格禁用微擺避免干擾轉向；只在低速／靜止優雅啟動 ±5° 視差＋俯瞰掃描，單眼也能主動建 3D！",
-          "en": "High-speed vetoed for safety; triggers gentle +/-5 deg parallax & 360-deg overhead scans only when slow/idle!"
+          "zh": "同幀陀螺儀＋64m 環形記憶＋10 Hz Pure-ANE 副引擎 4.0m 接力，在 P95 <= 2.36 ms GPU 穩穩畫出整座停車場！",
+          "en": "Zero-lag gyro + 64m ring memory + 10 Hz Pure-ANE sidecar at 4.0m handoff reconstruct the whole lot under 2.36 ms GPU!"
         }
       },
       "media": {
+        "videos": [
+          {
+            "id": "vid_s5_bev_v38_flashocc_lot",
+            "src": "videos/vid_s5_bev_v38_flashocc_lot.mp4",
+            "poster": "images/slides/s5_bev_v38_flashocc_poster.jpg",
+            "label": {
+              "zh": "12/30 FlashOcc-M4 v3 停車場繞圈三連圖（Pure-ANE 3.57 ms · 白線 2.71° · 停放車 · 細桿）",
+              "en": "Dec 30 FlashOcc-M4 v3 Parking Lot Loop Triptych (Pure-ANE 3.57 ms · 2.71-deg Stripes & Cars)"
+            }
+          }
+        ],
         "images": [
           {
-            "id": "img_s5_active_3d_voxel",
-            "src": "images/slides/s5_active_3d_voxel.jpg",
+            "id": "img_s5_bev_v38_hybrid_audit",
+            "src": "images/slides/s5_bev_v38_hybrid_audit.jpg",
             "label": {
-              "zh": "原生 Apple Metal 3D 體素駕駛艙（0.251 ms GPU · 57.5 Hz 零掉幀）",
-              "en": "Native Metal 3D Voxel Cockpit (0.251 ms GPU · 57.5 Hz Zero Drops)"
+              "zh": "BEV V3.8 混合可行性 4×4 審計表（Metal V3.7 + FlashOcc Pure-ANE）",
+              "en": "BEV V3.8 Hybrid 4x4 Feasibility Audit (Metal V3.7 + FlashOcc Pure-ANE)"
+            },
+            "buttonLabel": {
+              "zh": "檢視 BEV V3.8 4×4 混合審計 85vh 大圖",
+              "en": "Inspect BEV V3.8 4x4 Hybrid Audit (85vh)"
             },
             "highlightBadge": {
-              "zh": "BEV V3.4 · 0.251 ms GPU",
-              "en": "BEV V3.4 · 0.251 ms GPU"
-            }
-          },
-          {
-            "id": "bev_3dvoxel_proof_sheet",
-            "src": "images/v41_v50/bev_3dvoxel_proof_sheet.jpg",
-            "label": {
-              "zh": "6 支未見實錄 3D 體素對照：高架橋分離、暗巷貨車與黃色標誌桿鎖定",
-              "en": "6 Unseen Clips 3D Voxel Proof: Overpass Split, Dark Alley & Yellow Sign Lock"
-            },
-            "highlightBadge": {
-              "zh": "靜態乾淨 99.81% · 1,883 ms 預警",
-              "en": "99.81% Clean · 1,883 ms Lead"
+              "zh": "車召回 59.3% · 細桿 78.6% · 白線 2.71°",
+              "en": "Car 59.3% · Pole 78.6% · Stripes 2.71 deg"
             }
           }
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 50:15 – 52:15（120 秒）｜展示最具研究前瞻性的『主動視覺（Active Vision）』——把一顆單鏡頭變成會自己轉頭掃描的 3D 掃描儀！\n[口語講稿] 這一頁是我們今天正在進行的最酷前沿——主動旋轉視角 3D 體素建模！單靠固定前視角有一個天然物理限制：左右死角看不到，靜止在路邊時單張深度也會有雜訊。但 GTA VI 給了我們一隻右香菇頭 RX/RY！所以我們在 BEV V3.4 把鏡頭俯角上限從舊的 -15° 大解放到 [-70°, +25°]（實機已經測到 -62.96° 俯瞰到 +10.43°！），並加入超聰明的『主動微視差融合』：高速飆車時嚴格鎖死不干擾，一旦低速或靜止就優雅微擺 ±5°（rx=±0.18）甚至原地 360° 俯瞰掃描，把不同角度看到的體素以 tau=4.5 秒融合累積！實機 E272 立刻驗證 95.4% 覆蓋率、單輪最高連續融合 1,261 幀、P95 體素信心暴增 +73.7%！看左邊這張 0.251 毫秒 Metal 3D 體素駕駛艙——洋紅自車、青綠路緣、深紅牆體、天藍高架橋頂與即時雙弧規劃線，全在單台 M4 上 57.5 Hz 零掉幀渲染！\n[現場互動提示] 👉 點開左側 Metal 3D 體素駕駛艙大圖，細數每個顏色層代表的 3D 意義，再預告下一頁：「但科學最珍貴的是誠實——這套系統今天早上第一輪踩了什麼坑？馬上現場直擊！」",
-        "en": "[Pacing] 50:15 – 52:15 (120s) | Highlight our cutting-edge Active Vision frontier: turning one monocular camera into a live 3D scanner.\n[Spoken Script] Here is what we are building right now—Active Rotating-Camera 3D Voxel Modeling! A fixed forward camera always suffers blind spots and single-frame monocular noise, yet GTA VI gives us a right-stick camera orbit! In BEV V3.4 we unlocked pitch from -15 deg all the way to [-70, +25 deg] (live measured -62.96 to +10.43 deg) and added low-speed +/-5 deg micro-parallax plus 360-degree overhead scanning (strictly vetoed at highway speed). Fusing multi-angle views with a 4.5s decay boosted P95 voxel confidence by +73.7% across 95.4% coverage and up to 1,261 fused frames! Look at that 0.251 ms native Metal 3D Cockpit on the left running 57.5 Hz with zero dropped frames—magenta ego, teal curbs, crimson walls, sky-blue bridge overhead, and live planning arcs. Now let's inspect this morning's honest Round 1->2 debugging on Slide 29!\n[Live Stage Cue] 👉 Click the Metal 3D Voxel Cockpit card into the 85vh lightbox to trace the color-coded elevation layers live before jumping to Slide 29."
+        "zh": "[時間節奏] 49:15 – 50:45（90 秒）｜展示 12/29–30 過去 48 小時最驚人的 BEV 3D 停車場重建大躍進與全新 FlashOcc 三連圖大片！\n[口語講稿] 接下來這四頁全都是過去 48 小時（12 月 29 到 30 日）剛烤出爐的最新硬核突破！在停車場沙盒裡，V3.6 原本一轉 360° 就有高達 38.57% 的偏航重影、記憶留存只剩 60.6%、停車白線更是歪斜 25°。我們一路推進到 V3.7：用單一 CommandBuffer 同幀陀螺儀把延遲打成 0 幀，360° 偏航誤差瞬間狂降十倍到 3.72%，64m 環形記憶把 ±12m 留存拉上 95.4%（V3.8e 更高達 98.4%），步行走過的路永久鎖成綠色 walkedFlat（304 格 100% 無損），開闊柏油誤報壓到 0.35%！接著 V3.8a 掛載由 Apple SHARP 蒸餾出的 5.87M Pure-ANE 副引擎 FlashOccM4（單跑只要 3.57 毫秒／280 FPS、0% GPU，實機 8–10 Hz 非同步於 4 公尺處接力）：看看右邊這支 20.4 秒停車場繞圈三連圖——白停車格線一口氣從 25.3° 銳利校正到 2.71°（600.6 格、0 誤擋）、停放車輛召回衝到 59.3%（0.0% 動態鬼影）、細桿飆上 78.6%！這麼準的 3D 老師到底是誰？下一頁讓你親手 360° 轉給自己看！\n[現場互動提示] 👉 點播右側 20.4 秒 FlashOcc 停車場繞圈三連圖，指出中欄語意 3D 體素與右欄整齊的 2.71° 白色車格線，可順手點一下左下 4×4 審計表，再切第 29 頁玩 WebGL 3D！",
+        "en": "[Pacing] 49:15 – 50:45 (90s) | Showcase the massive Dec 29–30 BEV V3.6 -> V3.8a FlashOcc parking-lot breakthrough!\n[Spoken Script] These next four slides come straight from the past 48 hours (Dec 29–30)! Inside our parking-lot sandbox, V3.6 originally suffered 38.57% 360-deg yaw smear, 60.6% retention, and 25-deg crooked stripes. V3.7 introduced a single-CommandBuffer zero-lag gyro that slashed yaw error 10x to 3.72%, expanded 64m toroidal ring memory to 95.4% retention (98.4% in V3.8e), permanently locked walkedFlat footprints (304 cells 100% intact), and dropped open-asphalt false positives to 0.35%! Then V3.8a fused our 5.87M Pure-ANE FlashOccM4 sidecar (3.57 ms / 280 FPS standalone, 0% GPU, distilled from Apple SHARP) at a 4.0m handoff: watch this 20.4s triptych sharpen white parking stripes from 25.3 deg down to 2.71 deg (0 false blocks), lift parked-car recall to 59.3% (0.0% ghosting), and boost thin poles to 78.6%! Who taught FlashOcc such crisp 3D? Grab the mouse on Slide 29!\n[Live Stage Cue] 👉 Play the 20.4s FlashOcc lot-loop triptych on the right, calling out the crisp white parking lines and semantic legend, then advance to Slide 29's live 3D explorer."
       },
       "act": {
-        "zh": "Act 7 · 前沿突破：公制深度、3D 體素與主動轉視角建模",
-        "en": "Act 7 · Frontier: Metric Depth, 3D Voxels & Active Orbit Modeling"
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
       },
-      "startSec": 3015,
-      "endSec": 3135,
-      "timeRangeLabel": "50:15 – 52:15"
+      "startSec": 2955,
+      "endSec": 3045,
+      "timeRangeLabel": "49:15 – 50:45"
     },
     {
       "slideNo": 29,
       "slug": "slide-29",
       "actNo": 7,
       "durationSec": 105,
-      "layout": "metrics-cards",
+      "layout": "live-widget",
+      "widgetId": "sharp-3d-explorer",
       "kicker": {
-        "zh": "Act 7 活生生的科研進行式 · 今早 Round 1 → Round 2",
-        "en": "Act 7 Living Science · This Morning's Round 1 -> Round 2"
+        "zh": "LIVE 互動實驗室 #8 · Apple SHARP 公制 3D WebGL 探索器",
+        "en": "LIVE Interactive Lab #8 · Apple SHARP Metric 3D WebGL Explorer"
       },
       "title": {
-        "zh": "48×48 空間記憶、A* 規劃與今早 4 大踩坑根治",
-        "en": "48x48 Spatial Memory, A* & This Morning's 4 Fixes"
+        "zh": "現場拖曳 3D：Apple SHARP 完勝並蒸餾 FlashOcc",
+        "en": "Drag Live 3D: Why Apple SHARP Won & Distilled"
       },
       "analogy": {
-        "zh": "剛學會自己轉頭看路，卻低著頭看地板還把自己肩膀誤當一堵牆——四刀修完記憶一致率從 0% 飆上 99.8%！",
-        "en": "Learning to look around—then staring at your own shoes and mistaking your shoulder for a wall! 4 fixes jumped memory consistency 0% -> 99.8%"
+        "zh": "👉 左鍵 360° 旋轉場景、切換 4 組實景（2 組 Apple SHARP 3DGS ＋ 2 組 DAV2 3D 抬升）與 4 種視角！",
+        "en": "Drag to orbit 360 deg, switch 4 scenes (2 Apple SHARP 3DGS + 2 DAV2 Lifts) & 4 camera presets!"
       },
       "storyBridge": {
-        "zh": "從 12 月 16 日一路走到今天早上 11 點，把這整套系統擺上 2011–2026 年 35 篇 SOTA 論文地圖，我們站在哪裡？進入最終第八幕 →",
-        "en": "From Dec 16 right up to 11 AM today—where does our full system sit against 35 SOTA papers? Let's enter our finale, Act 8 ->"
+        "zh": "看過 Apple SHARP 怎麼教出精準 3D 幾何，實機開進停車場又撞上哪些真實感測地雷？下一頁看 BEV V3.8c→e 物理真相接地！ →",
+        "en": "With Apple SHARP's metric 3D geometry live in hand, what real-world sensor bugs did we crush on Dec 30? Slide 30 unveils BEV V3.8c->e! ->"
       },
       "bullets": {
         "zh": [
-          "自車錨定 48×48 @ 0.5m（±12m）五態空間記憶 ＋ 純碼 8 鄰域 A* 前瞻 5–11.2m 導航點",
-          "今早 E272 Round 1 誠實抓出 4 隻鬼：俯瞰停 -42° 未回平、主角軀幹 d9[2..3] 假牆、僅實走 4 幀",
-          "FSM v214 (703369d) 4 處根治：597/597 PASS、實走 10→1,224 幀、記憶一致率 0.0%→99.8%！"
+          "三家零樣本 3D 盲測：唯有 Apple SHARP 具 1:1 真實公制尺度與 3.09–3.63 cm 平整地面 (1,211 幀中位 3.44 cm)",
+          "為何淘汰對手？CUT3R 尺度飄 1.86–4.63× 且雜訊暴增 4.8×；StreamVGGT 飄 10.94× 並在停車場直接 CUDA OOM！",
+          "SHARP 僅 0.10 FPS（自寫純 GPU Cardano 提速 123× 仍約 1s/幀），故離線產 149K 真值體素蒸餾 3.57ms FlashOcc！"
         ],
         "en": [
-          "Ego-anchored 48x48 @ 0.5m (+/-12m) 5-state memory + pure-code A* planning 5–11.2m",
-          "E272 Round 1 caught 4 bugs: stuck -42 deg pitch, protagonist torso ghost wall, 4 walk frames",
-          "FSM v214 (703369d) fixed all 4: 597/597 PASS, 10->1,224 walk frames, 0.0%->99.8% memory!"
+          "3-way zero-shot 3D benchmark: ONLY Apple SHARP hits 1:1 metric scale & 3.09–3.63 cm ground RMS",
+          "Why rivals lost: CUT3R drifted 1.86–4.63x with 4.8x clutter; StreamVGGT drifted 10.94x & OOMed L4!",
+          "Too slow live (0.10 FPS raw / ~1s GPU), so SHARP distilled 149K voxels into 3.57 ms FlashOcc!"
         ]
       },
       "bigStats": [
         {
-          "value": "48×48 A*",
+          "value": "3.37 cm",
           "label": {
-            "zh": "±12m 五態空間記憶規劃",
-            "en": "+/-12m 5-State A* Grid"
-          },
-          "accent": "cyan"
-        },
-        {
-          "value": "0% → 99.8%",
-          "label": {
-            "zh": "R1→R2 空間記憶一致率",
-            "en": "R1->R2 Memory Match"
+            "zh": "Apple SHARP 1:1 公制地面 RMS",
+            "en": "SHARP 1:1 Ground RMS"
           },
           "accent": "emerald"
         },
         {
-          "value": "10 → 1,224f",
+          "value": "4.8× / OOM",
           "label": {
-            "zh": "紅隊重播有效步行暴增",
-            "en": "Replay Walk Frames"
+            "zh": "CUT3R 雜訊 / StreamVGGT 爆顯存",
+            "en": "CUT3R Noise / VGGT OOM"
           },
-          "accent": "amber"
+          "accent": "rose"
         },
         {
-          "value": "597 / 597",
+          "value": "149,083",
           "label": {
-            "zh": "FSM v214 全數測試通過",
-            "en": "FSM v214 Tests PASS"
+            "zh": "零洩漏 360° 真值蒸餾體素",
+            "en": "Zero-Leak 360° GT Voxels"
+          },
+          "accent": "cyan"
+        },
+        {
+          "value": "180K pts",
+          "label": {
+            "zh": "現場 4 場景 WebGL 60Hz 拖曳",
+            "en": "4-Scene Live WebGL 3D"
           },
           "accent": "indigo"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "12/29 11:00 進行式科研",
-          "en": "Dec 29 11:00 Live Science"
+          "zh": "誠實標註來源 · 0 魚目混珠",
+          "en": "100% Honest Provenance"
         },
         "text": {
-          "zh": "連今天早上 11 點剛進 E273 Round 2 的活體實驗與踩坑都原汁原味公開——這才是真實系統研究！",
-          "en": "Sharing Round 1 bugs and Round 2's live launch from 11:00 AM today—authentic systems science in motion!"
+          "zh": "前 2 組為真實 Apple SHARP 3DGS（180K 點），後 2 組誠實標註為免費本地 2.83ms DAV2 深度抬升對照！",
+          "en": "Scenes 1–2 are genuine Apple SHARP 3DGS (180K pts); Scenes 3–4 are honestly labeled 2.83ms local DAV2 metric lifts!"
+        }
+      },
+      "speakerNotes": {
+        "zh": "[時間節奏] 50:45 – 52:30（105 秒）｜全場最高潮的第 8 座現場互動實驗室！直接在投影片上用滑鼠 360° 旋轉 18 萬顆 Apple SHARP 公制 3D 點雲！\n[口語講稿] 現在請看大螢幕——這不是影片，這是直接在瀏覽器裡 60 FPS 跑起來的真實 18 萬點 Apple SHARP 3D 點雲！你看右上角那張小小的 2D 原始截圖——我們只餵了那一張單眼 2D 照片，加上精準 68° 焦距 f_px=948.84 px，Apple SHARP 就能直接吐出 1:1 真實公尺尺度、地面平整度只有 3.37 公分的立體停車場！為什麼最後選 Apple SHARP 而不選另外兩大熱門模型？因為我們在 L4 上跑了殘酷盲測：CUT3R 尺度亂飄 1.86 到 4.63 倍、靜態雜訊暴增 4.8 倍；StreamVGGT 飄到 10.94 倍，甚至在停車場繞圈片直接撐爆 22 GB L4 顯存 CUDA OOM！那為什麼不直接上實機跑 SHARP？因為它原始 CLI 只有 0.10 FPS（就算我們自寫純 GPU Cardano 3×3 特徵值求解器提速 123 倍仍要約 1 秒一幀）——所以最聰明的工程解法就是『離線神級老師蒸餾成 3.57 毫秒 Pure-ANE 學生 FlashOcc』！上面 4 個分頁你可以隨時切換：前兩組綠標是真正的 Apple SHARP 3DGS，後兩組青標我們嚴格誠實標註為本地 2.83ms DAV2 抬升對照！\n[現場互動提示] 👉 用滑鼠左鍵拖曳 360° 繞行『停車場三車與標線』，依序按 Chase → Isometric → Top BEV → Low Curb 四種視角按鈕，再點切換『紅色 SUV』與『霓虹夜駕 (DAV2)』展現實時交互感！",
+        "en": "[Pacing] 50:45 – 52:30 (105s) | Showstopper Live Lab #8—orbit real 180K-point Apple SHARP metric 3D scenes right on the slide!\n[Spoken Script] This is not a video—it's a live 180,000-point WebGL 3D reconstruction running right inside this slide! Look at the tiny 2D reference photo in the corner: from that single monocular frame at exact 68-deg HFOV (f_px=948.84 px), Apple SHARP recovers true 1:1 metric 3D geometry with a razor-flat 3.37 cm ground RMS! Why did Apple SHARP beat its rivals on our L4 benchmark? CUT3R drifted 1.86–4.63x in scale with 4.8x static clutter, while StreamVGGT drifted 10.94x and crashed with CUDA OOM exhausting 22 GB VRAM! Because SHARP itself runs at just 0.10 FPS raw (~1s/frame even after our 123x pure-GPU Cardano eigensolver), we used it as an offline 3D metric teacher—generating 149,083 zero-leakage GT voxels to distill our 3.57 ms Pure-ANE FlashOcc student! Notice our strict provenance badges across all 4 tabs: Scenes 1–2 are real Apple SHARP 3DGS, and Scenes 3–4 are honestly labeled 2.83 ms local DAV2 metric lifts.\n[Live Stage Cue] 👉 Drag the 3D parking lot live with your mouse, click Chase -> Isometric -> Top BEV -> Low Curb presets, then flip to Red SUV and Neon Night Supercar!"
+      },
+      "act": {
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
+      },
+      "startSec": 3045,
+      "endSec": 3150,
+      "timeRangeLabel": "50:45 – 52:30"
+    },
+    {
+      "slideNo": 30,
+      "slug": "slide-30",
+      "actNo": 7,
+      "durationSec": 90,
+      "layout": "visual-proof",
+      "kicker": {
+        "zh": "Act 7 前沿突破 #4 · 12/30 19:25 最新實機里程碑",
+        "en": "Act 7 Frontier #4 · Dec 30 19:25 Live Milestone"
+      },
+      "title": {
+        "zh": "BEV V3.8c→e：物理真相接地與 3D 光柱駕駛艙",
+        "en": "BEV V3.8c->e: Physical Grounding & 3D Light Pillars"
+      },
+      "analogy": {
+        "zh": "車輪壓過的地方永久標綠、保桿真的撞上才烙 35 秒紅印，再豎起 4.2 公尺光柱一眼看清 AI 想去哪！",
+        "en": "Tires stamp permanent green, real bumper hits burn 35s red walls, and 4.2m light pillars beam the AI's target!"
+      },
+      "storyBridge": {
+        "zh": "感測與 3D 空間記憶已經達到 98.4% 留存與 0.67 ms 實機速度——那控制端怎麼把 1.1 萬行補丁砍成 1,280 行？下一頁揭曉 FSM v230i！ →",
+        "en": "With 3D perception at 98.4% retention and 0.67 ms GPU, how did we collapse 11.2K lines of patches into 1,280? Slide 31 reveals FSM v230i! ->"
+      },
+      "bullets": {
+        "zh": [
+          "V3.8c 源頭修感測：minimapDiff 靜止閘砍樹影假車速 13.0%→0.40%，柏油殘影 <2.5s 快清、選單假紅歸零",
+          "V3.8d Vic 物理接地：開過永久標綠 drivenFlat ＋ 真撞／卡死 35s 零模糊保桿紅烙印 ＋ 軟灌木放行",
+          "V3.8e (19:25)：步行／開車 kScale 瞬時分離 ＋ 4.2m 金／青／洋紅目標光柱，98.4% 留存、實機 0.67–1.06 ms！"
+        ],
+        "en": [
+          "V3.8c root fix: minimapDiff gate cut tree-shadow speed smear 13.0%->0.40%; <2.5s carving",
+          "V3.8d physical grounding: permanent drivenFlat green + 35s red bumper imprint + soft bushes",
+          "V3.8e (19:25): Walk/Drive kScale split + 4.2m target light pillars -> 98.4% retain, 0.67–1.06 ms GPU!"
+        ]
+      },
+      "bigStats": [
+        {
+          "value": "13.0%→0.40%",
+          "label": {
+            "zh": "V3.8c 停車假車速拖影根治",
+            "en": "Parked Phantom Speed Cut"
+          },
+          "accent": "cyan"
+        },
+        {
+          "value": {
+            "zh": "35s 紅烙印",
+            "en": "35s Red Wall"
+          },
+          "label": {
+            "zh": "V3.8d 真撞零模糊世界座標",
+            "en": "V3.8d Bumper Imprint"
+          },
+          "accent": "rose"
+        },
+        {
+          "value": "98.4%",
+          "label": {
+            "zh": "V3.8e 360° 記憶留存新高",
+            "en": "V3.8e 360° Retention"
+          },
+          "accent": "emerald"
+        },
+        {
+          "value": "0.67–1.06 ms",
+          "label": {
+            "zh": "E312 實機 56 FPS GPU",
+            "en": "E312 Live GPU @ 56 FPS"
+          },
+          "accent": "amber"
+        }
+      ],
+      "vicSpotlight": {
+        "badge": {
+          "zh": "Vic 物理真相接地哲學",
+          "en": "Vic's Physical Grounding"
+        },
+        "text": {
+          "zh": "「先查是否偵測不準！車輪安全開過就是真平地，真撞才留 35 秒紅印，再把步行跟開車視角徹底分開！」",
+          "en": "'Check perception first! Tires rolling safely prove flat ground; only real bumper impacts burn 35s red!'"
+        }
+      },
+      "media": {
+        "videos": [
+          {
+            "id": "vid_s5_bev_v38_360_sharp",
+            "src": "videos/vid_s5_bev_v38_360_sharp.mp4",
+            "poster": "images/slides/s5_bev_v38_360_poster.jpg",
+            "label": {
+              "zh": "Apple SHARP 離線 3D 教師實機 360° 掃描（地面 RMS 2.6 cm · 98.4% 留存基礎）",
+              "en": "Apple SHARP Offline 3D Teacher Live 360-Deg Scan (2.6 cm Ground RMS)"
+            }
+          }
+        ],
+        "images": [
+          {
+            "id": "img_s5_bev_v38e_cockpit_ui",
+            "src": "images/slides/s5_bev_v38e_cockpit_ui.jpg",
+            "label": {
+              "zh": "12/30 19:25 BEV V3.8e Metal 3D 駕駛艙追蹤視角（雙弧 DWA ＋ 高架橋藍頂 ＋ 實時目標光柱架構）",
+              "en": "Dec 30 BEV V3.8e Metal 3D Cockpit Chase View (Dual DWA Arcs + Blue Overpass + Target Pillars)"
+            },
+            "buttonLabel": {
+              "zh": "檢視 BEV V3.8e 3D 光柱駕駛艙 85vh 大圖",
+              "en": "Inspect BEV V3.8e 3D Cockpit (85vh)"
+            },
+            "highlightBadge": {
+              "zh": "V3.8e · 86/86 Swift 測試 · 0.67–1.06 ms",
+              "en": "V3.8e · 86/86 Tests · 0.67–1.06 ms"
+            }
+          }
+        ]
+      },
+      "speakerNotes": {
+        "zh": "[時間節奏] 52:30 – 54:00（90 秒）｜呈現今天 12/30 晚上 19:25 剛剛落地的三連跳 V3.8c → V3.8d → V3.8e，處處都是 Vic 的第一線工程直覺！\n[口語講稿] 今天 12 月 30 日下午，Vic 拋出一個超關鍵提問：「車子偶爾卡住，到底是控制沒寫好，還是感測本身就不準？」我們立刻做完 137,572 幀全棧感測稽核，連打三發源頭大升級：V3.8c 接上 minimapDiff 靜止閘，徹底根治停車時樹影晃動誤報 70 km/h 拖糊體素圖的頑疾（假車速從 13.0% 狂降到 0.40%！），開闊柏油殘影從 31 秒提速到 <2.5 秒快清！接著 V3.8d 落實 Vic 提出的『物理真相接地』：只要車輪安全開過就永久標綠 drivenFlat；真的撞到或帶轉速卡死才在世界座標車頭烙下 35 秒零模糊保桿紅印（倒車不糊、開過立刻 0 幀消綠），低矮灌木放行並修正皮卡車斗自遮！最後今晚 19:25 剛出爐的 V3.8e 把步行與開車 kScale 瞬時分離、加上 ±34° 視野錐與 4.2 公尺立體目標光柱（金色目標車、青色探索點、洋紅噴漆店），86/86 Swift 測試全綠、360° 留存衝上 98.4%，E312 實機 GPU 壓到驚人的 0.67–1.06 毫秒！\n[現場互動提示] 👉 點播右側 15 秒 360° SHARP 掃描片，同時點開左下『BEV V3.8e 3D 光柱駕駛艙 85vh 大圖』展現即時規劃弧線與分層色彩，接著切第 31 頁看 FSM v230i 誠實總帳！",
+        "en": "[Pacing] 52:30 – 54:00 (90s) | Highlight Dec 30's rapid V3.8c -> V3.8d -> V3.8e physical grounding and 3D Light-Pillar Cockpit.\n[Spoken Script] This afternoon, Dec 30, Vic asked a pivotal question: 'Are occasional stalls control bugs, or upstream sensor errors?' A 137,572-frame full-stack audit triggered three surgical upgrades! V3.8c wired a minimapDiff parked-speed gate so rustling tree shadows no longer spoof 70 km/h while parked—cutting speed smear from 13.0% to 0.40% and speeding shadow carving from 31s to <2.5s! V3.8d implemented Vic's Physical-Truth Grounding: tires rolling safely stamp permanent green drivenFlat, while real bumper collisions burn a crisp 35-second world-anchored red imprint (zero blur on reverse, instant 0-frame clear once driven through), plus soft-bush pass-through! Finally at 19:25 tonight, V3.8e split Walk vs. Drive kScale instantly, added a +/-34 deg FOV cone and 4.2m 3D Target Light Pillars (Gold Car / Cyan Waypoint / Magenta Pay 'n' Spray)—passing 86/86 Swift tests, hitting 98.4% 360-deg retention, and running live E312 at just 0.67–1.06 ms GPU!\n[Live Stage Cue] 👉 Play the 15s 360-deg SHARP scan video on the right and open the 85vh BEV V3.8e 3D Cockpit lightbox before moving to Slide 31."
+      },
+      "act": {
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
+      },
+      "startSec": 3150,
+      "endSec": 3240,
+      "timeRangeLabel": "52:30 – 54:00"
+    },
+    {
+      "slideNo": 31,
+      "slug": "slide-31",
+      "actNo": 7,
+      "durationSec": 90,
+      "layout": "metrics-cards",
+      "kicker": {
+        "zh": "Act 7 壓軸 · 單核心重構與零誇大誠實總帳 (E287–312)",
+        "en": "Act 7 Finale · Unified Core & Honest E287–312 Audit"
+      },
+      "title": {
+        "zh": "單核心 FSM v230i (-88.6%) 與 E287–312 誠實總評",
+        "en": "Unified FSM v230i (-88.6%) & Honest E287–312 Audit"
+      },
+      "analogy": {
+        "zh": "把 1.1 萬行互相打架的補丁砍成 1,280 行乾淨單核心——既大秀 86 場安全連勝，也坦白兩項未竟之功！",
+        "en": "Collapsing 11.2K lines of fighting patches into 1,280 clean lines—celebrating 86 safe runs while owning 2 open gaps!"
+      },
+      "storyBridge": {
+        "zh": "從 12 月 16 日一路走到 12 月 30 日今晚，把這整套系統擺上 35 篇 SOTA 論文地圖，我們站在哪裡？進入最終第八幕！ →",
+        "en": "From Dec 16 right up to tonight Dec 30—where does our full system sit against 35 SOTA papers? On to our finale, Act 8! ->"
+      },
+      "bullets": {
+        "zh": [
+          "砍掉 11,215 行互鬥補丁重寫 1,280 行統一 FSM v230i (-88.6%) ＋ 0.31ms 拓撲 A*，638 單測＋52 實機黑名單全過",
+          "E287–312 史詩級安全連勝：連 86 場 0.0000% 雙踩、73 場原生神經、60 場 0% 零距、E293–311 零移動碰撞",
+          "誠實兩項待辦：v230 正挑戰破蛋首賣（歷史 11/11 歸檔）；實機仍缺多層立體車庫存檔"
+        ],
+        "en": [
+          "Cut 11,215 lines of fighting patches to 1,280-line FSM v230i (-88.6%) + 0.31ms A* (638+52 PASS)",
+          "E287–312 safety streaks: 86x 0.0000% dual-pedal, 73 native neural, 60 zero minTtcZero, 0 moving crashes",
+          "2 honest open gaps: v230 pursuing first live sell (11/11 archived) & live multi-level garage save needed"
+        ]
+      },
+      "bigStats": [
+        {
+          "value": "-88.6%",
+          "label": {
+            "zh": "11,215→1,280 行單核心",
+            "en": "11.2K -> 1,280 LOC Core"
+          },
+          "accent": "cyan"
+        },
+        {
+          "value": {
+            "zh": "86 / 73 / 60",
+            "en": "86 / 73 / 60"
+          },
+          "label": {
+            "zh": "雙踩 / 神經 / 零距連勝",
+            "en": "Dual / NN / TTC Streaks"
+          },
+          "accent": "emerald"
+        },
+        {
+          "value": "638 + 52",
+          "label": {
+            "zh": "單測＋實機黑名單全綠",
+            "en": "Unit + PS5 Blacklists"
+          },
+          "accent": "indigo"
+        },
+        {
+          "value": {
+            "zh": "2 項待辦",
+            "en": "2 Open Gaps"
+          },
+          "label": {
+            "zh": "誠實揭露 v230 首賣與車庫",
+            "en": "Honest Sell & Garage Gaps"
+          },
+          "accent": "rose"
+        }
+      ],
+      "vicSpotlight": {
+        "badge": {
+          "zh": "零誇大科研紀律",
+          "en": "Zero-Exaggeration Discipline"
+        },
+        "text": {
+          "zh": "不把歷史 11/11 賣車混算成新核心功勞、也不拿離線車庫模擬當實機——每筆帳清清楚楚！",
+          "en": "Never conflating archived 11/11 sales with new v230 or offline W7 sim with live footage—total honesty!"
         }
       },
       "cards": [
         {
-          "icon": "box",
+          "icon": "git-branch",
           "tag": {
-            "zh": "記憶與規劃 · 純碼 A*",
-            "en": "Memory + A* Planner"
+            "zh": "架構統一 · -88.6% 大減法",
+            "en": "Unified Core · -88.6%"
           },
           "title": {
-            "zh": "48×48 五態空間記憶＋8 鄰域 A*",
-            "en": "48x48 5-State Grid + 8-Way A*"
+            "zh": "1,280 行 FSM v230 ＋ 拓撲 A*",
+            "en": "1,280-LOC FSM v230 + Topo A*"
           },
-          "metric": "±12.0 m",
+          "metric": "-88.6%",
           "subLabel": {
-            "zh": "UNKNOWN / FREE / OCCUPIED / VERIFIED / CONFLICT",
-            "en": "UNKNOWN / FREE / OCCUPIED / VERIFIED / CONFLICT"
+            "zh": "11,215 行互鬥舊補丁 → 單一清晰核心＋0.31ms A*",
+            "en": "11,215 patch lines -> unified core + 0.31ms A*"
           },
           "desc": {
-            "zh": "邊走邊把 3D 體素寫入 0.5m 格網，A* 附帶 +2.5 鄰障安全懲罰自動挑出 5–11.2m 前沿目標點。",
-            "en": "Fuses 3D voxels into a 0.5m grid while pure-code A* (+2.5 obstacle clearance) routes 5–11.2m frontiers."
+            "zh": "將 59×32 Chamfer 距離場與二元最小堆 Octile A*（0.308–0.454 ms）直連 BEV，把白線視平地、足跡防繞圈。",
+            "en": "Couples 59x32 Chamfer distance + binary min-heap Octile A* (0.31–0.45 ms) treating white lines as flat."
           },
           "contrast": {
             "leftLabel": {
-              "zh": "純反應式盲走",
-              "en": "Reactive Wander"
+              "zh": "舊版層層補丁",
+              "en": "Legacy Patches"
             },
             "leftValue": {
-              "zh": "撞巷子無限來回打轉",
-              "en": "Stuck ping-ponging"
+              "zh": "11,215 行互相打架",
+              "en": "11,215 conflicting LOC"
             },
             "rightLabel": {
-              "zh": "五態記憶＋A*",
-              "en": "5-State Grid + A*"
+              "zh": "統一 FSM v230i",
+              "en": "Unified v230i"
             },
             "rightValue": {
-              "zh": "59/59 Swift 測通自修",
-              "en": "59/59 Swift tests PASS"
+              "zh": "1,280 行 · 638+52 全過",
+              "en": "1,280 LOC · 638+52 PASS"
             }
           },
           "details": {
             "zh": [
-              "實時比對『記憶預測空地 vs 眼前實測障礙』，偵測 CONFLICT 立即重規劃",
-              "完全獨立於 steal_and_sell_car 主鏈，不影響任何既定賣車邏輯"
+              "static_guards.js 零更動，100% 保留底層 K2–K6 唯讀硬安全包絡",
+              "離線 3D 模擬器 Suite A & B 全數 0.0% 碰撞驗證通過"
             ],
             "en": [
-              "Flags live CONFLICT whenever reality contradicts stored FREE cells",
-              "Completely isolated from steal_and_sell_car with zero sell regression"
+              "Zero changes to static_guards.js—K2–K6 safety envelope stays immutable",
+              "Passed offline 3D physics Simulator Suites A & B with 0.0% crashes"
             ]
           },
           "accent": "cyan"
         },
         {
-          "icon": "eye-off",
-          "tag": {
-            "zh": "今早踩坑 1 & 2 · 軀幹假牆",
-            "en": "Morning Bugs 1 & 2"
-          },
-          "title": {
-            "zh": "原地誤觸卡死 ＋ 第三人稱軀幹假牆",
-            "en": "Scan False-Stall + Torso Ghost Wall"
-          },
-          "metric": "d9[2..3]",
-          "subLabel": {
-            "zh": "E272 Round 1 實機只走出 4 幀的雙真兇",
-            "en": "Root cause of E272 walking only 4 real frames"
-          },
-          "desc": {
-            "zh": "原地 360° 掃描竟觸發 wallPinZeroMotion，且主角自己肩膀在 d9[2..3] 被 3D 深度看成近牆！",
-            "en": "Standing scans tripped wallPinZeroMotion while the player's own torso ghosted a wall in d9[2..3]!"
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "E272 Round 1",
-              "en": "E272 Round 1"
-            },
-            "leftValue": {
-              "zh": "memSpots=42 但位移 0",
-              "en": "42 spots, 0m moved"
-            },
-            "rightLabel": {
-              "zh": "FSM v214 修復",
-              "en": "FSM v214 Fix"
-            },
-            "rightValue": {
-              "zh": "掃描禁卡死＋濾軀幹",
-              "en": "Gate stall + torso filter"
-            }
-          },
-          "details": {
-            "zh": [
-              "原地掃描與起步前 0.75 秒停用 wallPinZeroMotion 避免假警報",
-              "雙邊走廊交叉確認開闊時自動濾除第三人稱主角軀幹回波"
-            ],
-            "en": [
-              "Suppresses wallPinZeroMotion during standing scans and first 0.75s push",
-              "Filters protagonist torso ghost in d9[2..3] on corroborated open paths"
-            ]
-          },
-          "accent": "rose"
-        },
-        {
-          "icon": "git-branch",
-          "tag": {
-            "zh": "今早踩坑 3 & 4 · 視角回平",
-            "en": "Morning Bugs 3 & 4"
-          },
-          "title": {
-            "zh": "1.85s 俯角回平 ＋ 0.78s 極性自檢",
-            "en": "1.85s Horizon Recovery & RY Polarity"
-          },
-          "metric": "pitch >= -12°",
-          "subLabel": {
-            "zh": "修補俯瞰卡死 -42° 與衝突盲退原地打轉",
-            "en": "Cures -42 deg floor-staring & blind backing"
-          },
-          "desc": {
-            "zh": "掃完俯瞰延長 1.85s 拉回地平線、加 0.78s RY 極性自檢，開闊處衝突改原地轉向空曠處！",
-            "en": "Extends post-scan pitch recovery to 1.85s with a 0.78s RY polarity self-test and open-space pivot!"
-          },
-          "contrast": {
-            "leftLabel": {
-              "zh": "Round 1 視角與衝突",
-              "en": "Round 1 Camera"
-            },
-            "leftValue": {
-              "zh": "卡在 -42° 低頭盲倒退",
-              "en": "Stuck -42 deg, blind back"
-            },
-            "rightLabel": {
-              "zh": "v214 (703369d)",
-              "en": "v214 (703369d)"
-            },
-            "rightValue": {
-              "zh": "RY 自檢 true · 原地轉",
-              "en": "RY verified · pivot open"
-            }
-          },
-          "details": {
-            "zh": [
-              "開闊處衝突改執行 ly=0, rx=±0.42 面向空曠處再走，不再撞牆空退",
-              "跨步累計真實世界位移 worldEgoX/Y 與實走距離 distWalkedM"
-            ],
-            "en": [
-              "Open-space conflicts rotate cleanly (ly=0, rx=+/-0.42) instead of backing blindly",
-              "Accumulates true worldEgoX/Y and distWalkedM across multi-waypoint legs"
-            ]
-          },
-          "accent": "amber"
-        },
-        {
           "icon": "shield-check",
           "tag": {
-            "zh": "紅隊獨立重播驗證 · 進 E273",
-            "en": "Red-Team Replay -> Live E273"
+            "zh": "安全史高 · E287–E312",
+            "en": "Safety Streaks · E287–312"
           },
           "title": {
-            "zh": "記憶一致率 0% → 99.8%，今早開打 R2",
-            "en": "Memory 0.0% -> 99.8%, Live in E273"
+            "zh": "86 場零雙踩 × 零移動碰撞",
+            "en": "86x Zero Dual-Pedal & 0 Crashes"
           },
-          "metric": "99.8%",
+          "metric": {
+            "zh": "連 86 場 0%",
+            "en": "86x 0.0000%"
+          },
           "subLabel": {
-            "zh": "597/597 單元測試全綠，實走距離 7.52m",
-            "en": "597/597 Unit Tests PASS · dist=7.52m"
+            "zh": "73 場原生神經 · 60 場零零距 · E293–311 0 移動撞",
+            "en": "73 Native Neural · 60 Zero TTC · 0 Moving Crashes"
           },
           "desc": {
-            "zh": "紅隊直接重播 Round 1 原檔驗證修復：步行幀暴衝 122 倍，已於 11:00 正式投入 E273 Round 2！",
-            "en": "Replaying Round 1's exact clip jumped walking 122x (10->1,224f) before launching live E273 at 11:00!"
+            "zh": "E301 寫下新核心高峰 +10,767.1（僅停滯 5s），E302 創下史上最平順轉向 meanAbsDeltaLx 0.0184！",
+            "en": "E301 hit +10,767.1 (only 5s stall) while E302 achieved smoothest-ever steering (meanAbsDeltaLx 0.0184)!"
           },
           "contrast": {
             "leftLabel": {
-              "zh": "R1 紅隊重播",
-              "en": "R1 Replay"
+              "zh": "前期控制抖動",
+              "en": "Early Jitter"
             },
             "leftValue": {
-              "zh": "10f · 一致率 0.0%",
-              "en": "10f · 0.0% consistent"
+              "zh": "高頻甩舵＋頻繁停滯",
+              "en": "Violent steer + stalls"
             },
             "rightLabel": {
-              "zh": "R2 v214 重播",
-              "en": "R2 v214 Replay"
+              "zh": "E302 實機 MPC+BEV",
+              "en": "E302 Live MPC+BEV"
             },
             "rightValue": {
-              "zh": "1,224f · 一致率 99.8%",
-              "en": "1,224f · 99.8% match"
+              "zh": "Δlx 0.0184 · Hold -90.5%",
+              "en": "dLx 0.0184 · Hold -90.5%"
             }
           },
           "details": {
             "zh": [
-              "ryPolarityVerified 從 false → true，證明視角閉環校準已徹底生效",
-              "維持連 48 場 0% 雙踩與零賣車回歸的嚴格紅線紀律"
+              "650/650 衝刺片雲端雜湊驗證入庫（總檔 1,005 支）、GCP 維持 USD 0/hr",
+              "同幀 CBF 護盾零洩漏（0 leaks），本機 SSD 穩留 26.78 GB 餘裕"
             ],
             "en": [
-              "ryPolarityVerified flipped false -> true, confirming closed-loop camera control",
-              "Zero regression to 48-epoch 0% dual-pedal streak or car-selling pipeline"
+              "650/650 Drive-verified Sprint files (1,005 archive), GCP at USD 0/hr",
+              "0 same-frame CBF leaks; local Mac SSD safely holds 26.78 GB free"
             ]
           },
           "accent": "emerald"
+        },
+        {
+          "icon": "compass",
+          "tag": {
+            "zh": "自主演進 · v230i 滾動探索",
+            "en": "Autonomy · v230i Rolling Explore"
+          },
+          "title": {
+            "zh": "3D 光柱探索、翻車逃生與 Gate #52",
+            "en": "3D Pillar Explore, Flip Escape & Gate #52"
+          },
+          "metric": "v230i · E312",
+          "subLabel": {
+            "zh": "鎖目標車 → 8–20m 未探點 → 死巷安全退轉",
+            "en": "Target Car -> 8–20m Frontier -> Safe Reverse"
+          },
+          "desc": {
+            "zh": "把滾動目標探索直連 3D BEV 光柱，並補上 4.5s 翻車快速跳車、邊跑掃視與 Gate #52 俯視解鎖。",
+            "en": "Streams rolling targets to 3D light pillars, adding 4.5s flipped-car exit, active glance, and Gate #52 fix."
+          },
+          "contrast": {
+            "leftLabel": {
+              "zh": "E311 俯視卡死",
+              "en": "E311 Pitch Loop"
+            },
+            "leftValue": {
+              "zh": "30s settle_wait 原地轉",
+              "en": "30s settle_wait loop"
+            },
+            "rightLabel": {
+              "zh": "v230i Gate #52",
+              "en": "v230i Gate #52"
+            },
+            "rightValue": {
+              "zh": "0s 根治＋主動偷看",
+              "en": "Eliminated + active peek"
+            }
+          },
+          "details": {
+            "zh": [
+              "低速過彎與樹枝遮擋自動微擺偷看，動態補齊前方盲區體素",
+              "翻車或擱淺滿 4.5 秒自動觸發 △ 脫困並無縫重尋新目標車"
+            ],
+            "en": [
+              "Low-speed corners & foliage automatically trigger active camera peek",
+              "Flipped/stranded >= 4.5s triggers clean bailout and fresh car search"
+            ]
+          },
+          "accent": "indigo"
+        },
+        {
+          "icon": "shield-alert",
+          "tag": {
+            "zh": "誠實盤點 · 尚待攻克 2 大目標",
+            "en": "Honest Audit · 2 Remaining Gaps"
+          },
+          "title": {
+            "zh": "v230 首賣臨門一腳 ＋ 實機立體車庫",
+            "en": "v230 First Live Sell & Live Multi-Level Garage"
+          },
+          "metric": {
+            "zh": "124 ft · W7 模擬",
+            "en": "124 ft · W7 Sim"
+          },
+          "subLabel": {
+            "zh": "嚴守實證底線：把未達標明確寫進成績單",
+            "en": "Strict honesty: state open gaps right beside wins"
+          },
+          "desc": {
+            "zh": "新核心 v230 雖屢次零撞逼近噴漆店 124–376 呎（E301–308），仍在挑戰破蛋首賣；另缺實機立體車庫存檔。",
+            "en": "v230 reached 124–376 ft from Pay 'n' Spray repeatedly with 0 crashes yet still seeks Sell #1; indoor garage needs live save."
+          },
+          "contrast": {
+            "leftLabel": {
+              "zh": "離線 W7 螺旋車庫",
+              "en": "Offline W7 Spiral Sim"
+            },
+            "leftValue": {
+              "zh": "0% 撞 · 步 100% / 車 90%",
+              "en": "0% crash · 100% / 90%"
+            },
+            "rightLabel": {
+              "zh": "實機 PS5 下一里程碑",
+              "en": "Live PS5 Next Target"
+            },
+            "rightValue": {
+              "zh": "v230i 首賣＋水泥車庫槽",
+              "en": "v230i Sell #1 + Garage"
+            }
+          },
+          "details": {
+            "zh": [
+              "已針對 15cm 輪檔、無轉速點火與皮卡車斗補齊至 v230i（E312 實跑驗證）",
+              "現有 12/28 Slot 2–6 皆在露天停車場，將補錄多層水泥車庫專用存檔"
+            ],
+            "en": [
+              "Patched 15cm wheel-stop, dead-engine & pickup-bed edge cases into v230i",
+              "Will record a dedicated live multi-level concrete garage save slot next"
+            ]
+          },
+          "accent": "rose"
         }
       ],
       "speakerNotes": {
-        "zh": "[時間節奏] 52:15 – 54:00（105 秒）｜超加分的『活體科研進行式』！分享今天早上 11 點前才剛修完上線的真實踩坑與修復閉環。\n[口語講稿] 這一頁新鮮到還在冒熱氣——是今天早上我們剛跑完的 E272 Round 1 與 E273 Round 2 實戰！把主動轉視角 3D 體素接進 48×48 五態空間記憶（±12 公尺）和純碼 A* 規劃器後，今天早上第一輪硬體全過關（95.4% 視差融合、+73.7% 信心增益），但遙測誠實抓出怪現象：記了 42 個空間點，角色卻只走了 4 幀、記憶一致率 0.0%！一查抓出四隻活生生的蟲：原地掃描誤觸卡死保護、第三人稱主角自己肩膀在 d9[2..3] 變成眼前假牆、俯瞰掃完鏡頭卡在 -42° 看地板沒拉平，加上衝突後盲目倒退！我們立刻打上 FSM v214（commit 703369d）四處根治：延長 1.85 秒回平、加入 0.78 秒 RY 極性自檢、濾除軀幹假牆、改為原地轉向空曠處——紅隊原檔重播直接 597/597 全綠，實走幀從 10 暴衝到 1,224 幀、空間記憶一致率從 0.0% 一口氣飆到 99.8%（實走 7.52 公尺），上午 11 點正進 E273 Round 2 實機開跑！\n[現場互動提示] 👉 笑著說：「連今天早上的 Bug 都攤給大家看！」接著穩步進入最後 6 分鐘的第八幕：35 篇學術四象限、6 條實戰鐵律與 Q&A！",
-        "en": "[Pacing] 52:15 – 54:00 (105s) | Fresh-off-the-console living science from this very morning!\n[Spoken Script] This slide is literally fresh from this morning! Connecting active 3D voxel scanning to a 48x48 five-state spatial memory grid (+/-12m) and pure-code A* planner passed all hardware checks in E272 Round 1, yet telemetry honestly caught a glitch: 42 memory spots mapped, only 4 walking frames, and 0.0% memory consistency! Forensics caught four real bugs: standing scans tripped wallPinZeroMotion, the player's own 3rd-person torso ghosted a wall in d9[2..3], the camera stayed stuck pitched down at -42 deg after scanning, and conflict recovery backed up blindly. FSM v214 (703369d) patched all four—including 1.85s horizon recovery and a 0.78s RY polarity self-test—passing 597/597 tests and leaping red-team replay from 10 to 1,224 walking frames and 0.0% to 99.8% memory consistency as E273 Round 2 launched at 11 AM! Now let's enter our finale, Act 8.\n[Live Stage Cue] 👉 Smile and point to '0.0% -> 99.8% memory consistency' on Card 4—living science debugged this very morning—before advancing into Act 8."
+        "zh": "[時間節奏] 54:00 – 55:30（90 秒）｜Act 7 壓軸！大秀 1,280 行統一核心與 86 場安全連勝，同時最坦白地亮出 2 個尚未攻克的待辦目標！\n[口語講稿] 感測做到 0.67 毫秒之後，控制端我們也下了一刀最痛快的減法：把原本互相打架的 11,215 行歷史補丁徹底清零，重寫成僅 1,280 行的統一核心 FSM v230（瘦身 -88.6%！）加上 0.31–0.45 毫秒的拓撲 Octile A* 規劃器，638 支單元測試加 52 支實機 PS5 黑名單全部綠燈，static_guards.js 一行未動！這帶來驚人的 E287–E312 安全史高紀錄：連續 86 場嚴格 0.0000% 雙踩、73 場原生神經、60 場零零距、E293 到 E311 連續零移動碰撞，E302 轉向平滑度更創 0.0184 新低！但這堂課最核心的價值是『誠實科學』——請看右下紅卡我們主動揭露的兩項未竟之功：第一，歷史 11/11 賣車歸檔保存，但全新 1,280 行 v230 核心雖屢次零撞衝到噴漆店門口 124–376 英尺，還在用今天剛上線的 v230i 挑戰實機破蛋首賣；第二，多層螺旋立體車庫在離線 W7 模擬器已跑出 0% 碰撞、步行 100%、開車 90%，但實機存檔目前全在露天停車場，補錄真實多層水泥車庫就是下一步！接下來進最後第八幕 4.5 分鐘總結！\n[現場互動提示] 👉 重點指右下紅卡笑著強調：「把還沒做到的坦白寫在簡報上，才是真正值得信任的系統研究！」接著切第 32 頁 35 篇論文四象限！",
+        "en": "[Pacing] 54:00 – 55:30 (90s) | Act 7 finale—celebrate unified FSM v230i (-88.6%) and 86 safe runs while transparently owning 2 open gaps!\n[Spoken Script] Alongside 0.67 ms BEV V3.8e, we executed a radical control consolidation: deleting 11,215 lines of fighting patches into a unified 1,280-line FSM v230i core (-88.6%) plus a 0.31–0.45 ms topological Octile A* planner—passing 638/638 unit tests and 52/52 real-PS5 blacklists with zero changes to static_guards.js! Across E287–E312 that yielded 86 consecutive 0.0000% dual-pedal runs, 73 native neural, 60 zero minTtcZero, zero moving crashes in E293–E311, and smoothest-ever E302 steering (meanAbsDeltaLx 0.0184). Yet true science demands zero exaggeration—look right at Card 4's two open gaps: (1) while 11/11 archived sales remain verified, our brand-new 1,280-line v230 core reached 124–376 ft from Pay 'n' Spray repeatedly and is running v230i right now in E312 for its first live sale; (2) offline 3D sim W7 spiral garage hits 0% crash (100% walk / 90% drive), but we still need a live PS5 multi-level concrete garage save slot! Now let's enter our finale, Act 8.\n[Live Stage Cue] 👉 Point proudly to Card 4's two honest gaps—'real systems research puts open gaps right beside wins'—then advance to Slide 32."
       },
       "act": {
-        "zh": "Act 7 · 前沿突破：公制深度、3D 體素與主動轉視角建模",
-        "en": "Act 7 · Frontier: Metric Depth, 3D Voxels & Active Orbit Modeling"
+        "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
+        "en": "Act 7 · Frontier: BEV V3.6->V3.8e, Apple SHARP 3D & FSM v230i"
       },
-      "startSec": 3135,
-      "endSec": 3240,
-      "timeRangeLabel": "52:15 – 54:00"
+      "startSec": 3240,
+      "endSec": 3330,
+      "timeRangeLabel": "54:00 – 55:30"
     },
     {
-      "slideNo": 30,
-      "slug": "slide-30",
+      "slideNo": 32,
+      "slug": "slide-32",
       "actNo": 8,
-      "durationSec": 120,
+      "durationSec": 90,
       "layout": "quadrant",
       "kicker": {
         "zh": "Act 8 學術紅隊定位 · 35 篇 SOTA 總體檢 (2011–2026)",
@@ -4901,22 +5134,22 @@
         "en": "35-Paper SOTA Quadrant: Did We Reinvent the Wheel?"
       },
       "analogy": {
-        "zh": "你塞不進一顆 F1 賽車引擎到通勤機車裡——但借鏡 8 個現成招數確實能早省 3–4 天苦工",
-        "en": "You can't bolt an F1 engine onto a commuter scooter—yet 8 existing recipes would have saved 3–4 days"
+        "zh": "你塞不進一顆 F1 賽車引擎到通勤機車裡——但把 Apple SHARP 離線教師蒸餾進邊緣小腦才是正道！",
+        "en": "You can't bolt a datacenter GPU onto a home PS5—distilling offline 3D teachers like Apple SHARP into ANE is the way!"
       },
       "storyBridge": {
-        "zh": "看清學術定位與我們少走的彎路後，下一頁把這 13 天全部血淚濃縮成明天就能帶走的 6 條實戰鐵律 →",
-        "en": "With our SOTA positioning clear, Slide 31 distills all 13 days into 6 golden engineering rules you can use tomorrow ->"
+        "zh": "看清學術定位與離線蒸餾路線後，下一頁把這 14 天全部血淚濃縮成明天就能帶走的 6 條實戰鐵律 →",
+        "en": "With our SOTA positioning clear, Slide 33 distills all 14 days into 6 golden engineering rules you can use tomorrow ->"
       },
       "bullets": {
         "zh": [
-          "2026 仍無黑盒 PS5 開箱解：DreamerV3 需 58 天、V-JEPA 2-AC ~16s/步、World Labs / SIMA 2 吃雲端",
-          "本案佔據獨特右上象限：單台 M4 4.7 ms 純 ANE ＋ 0.22 ms 3D 體素 ＋ 48 kHz 聲學全閉環",
+          "2026 仍無黑盒 PS5 開箱解：DreamerV3 需 58 天、V-JEPA 2-AC ~16s/步、SIMA 2 與 World Labs 吃雲端",
+          "本案獨佔右上象限：單台 M4 4.7 ms ANE ＋ Apple SHARP→3.57ms FlashOcc ＋ 0.67ms BEV V3.8e ＋ 48 kHz 聽覺",
           "誠實認錯 8 條捷徑：HG-DAgger、ACT 分塊、DAV2、行為樹護盾、VPT-IDM、UI-TARS 與 NitroGen"
         ],
         "en": [
           "No turnkey 2026 drop-in: DreamerV3 (58d), V-JEPA 2-AC (~16s/step), SIMA 2 & World Labs (cloud)",
-          "Unique top-right quadrant: 1x M4 4.7 ms Pure-ANE + 0.22 ms 3D Voxels + 48 kHz audio",
+          "Unique top-right quadrant: 1x M4 4.7 ms ANE + SHARP->FlashOcc (3.57ms) + 0.67ms BEV V3.8e",
           "8 honest shortcuts we'd use Day 1: HG-DAgger, ACT, DAV2, BT shields, VPT-IDM, UI-TARS, NitroGen"
         ]
       },
@@ -4969,8 +5202,8 @@
           "en": "Neither Hype Nor Self-Doubt"
         },
         "text": {
-          "zh": "無意間收斂到生產級自駕 Comma OpenPilot ＋ Safe RL Shielding ＋ 3D 體素黃金組合！",
-          "en": "Converged independently onto Comma OpenPilot + Safe RL Shielding + Tesla-style 3D occupancy voxels!"
+          "zh": "收斂出「Comma OpenPilot ＋ Safe RL Shielding ＋ Apple SHARP→FlashOcc 離線蒸餾」單機黃金範式！",
+          "en": "Converged onto Comma OpenPilot + Safe RL Shielding + Apple SHARP->FlashOcc offline-to-edge distillation!"
         }
       },
       "quadrantData": {
@@ -5104,34 +5337,34 @@
           },
           {
             "id": "ours",
-            "label": "Ours V4.1 + 3D Voxel + Orbit",
+            "label": "Ours V4.1 + BEV V3.8e + FlashOcc",
             "x": 93,
             "y": 90,
             "group": "ours",
             "note": {
-              "zh": "4.7 ms ANE · 0.22 ms 3D · 11/11 賣車",
-              "en": "4.7ms ANE · 0.22ms 3D · 11/11 Sales"
+              "zh": "4.7ms ANE · SHARP→3.57ms FlashOcc · 0.67ms BEV",
+              "en": "4.7ms ANE · SHARP->3.57ms FlashOcc · 0.67ms BEV"
             }
           }
         ]
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 54:00 – 56:00（120 秒）｜Act 8 開幕！用 35 篇 2011–2026 論文四象限圖，給出最客觀的學術定位與自我批判。\n[口語講稿] 進入最後六分鐘！回答一個 Vic 自己最在意、也最值得所有工程師反思的問題：我們這 13 天是不是一直在重造輪子？我們徹底審計了 2011 到 2026 年共 35 篇代表性論文，畫出這張四象限圖。左半邊星光熠熠：DreamerV3、CRADLE、SIMA 2、Genie 3、V-JEPA 2-AC，乃至於最新雲端生成式 3D 世界模型（如 World Labs Atlas/Martel）——它們不是需要 58 天實機互動、就是每步想 16 秒或吃資料中心 TPU，到今天市面上真的沒有任何開箱模型能在單台 Mac mini 上 60 Hz 玩黑盒 PS5！我們的 V4.1 加 0.22 毫秒 3D 體素加主動轉視角建模，紮紮實實站穩右上角的空白象限。同時我們也完全不藏私地認錯：如果第一天就套用 HG-DAgger 人類臨危接管、保留 ACT 動作分塊、直接上 DAV2 公制深度、用 UI-TARS 點靜態選單、拿 NVIDIA NitroGen 當雲端手把教師，我們至少能少繞 3 到 4 天彎路！\n[現場互動提示] 👉 從左側擁擠的雲端巨無霸指向右上角亮綠色『Ours V4.1 + 3D Voxel + Orbit』，再銜接第 31 頁送給全場的 6 條實戰黃金鐵律！",
-        "en": "[Pacing] 54:00 – 56:00 (120s) | Objective academic positioning across 35 verified papers (2011–2026).\n[Spoken Script] Entering our final six minutes—did we reinvent the wheel? Auditing 35 landmark works from 2011 to 2026 draws a striking map. The left side holds headline frontier models: DreamerV3 (57.9 nonstop PS5 days), CRADLE (2–19s cloud calls), V-JEPA 2-AC (~16s CEM steps), closed TPU clusters like SIMA 2 and Genie 3, and cloud generative 3D world models like World Labs Atlas/Martel. Not a single turnkey model runs 60 Hz black-box PS5 autonomy on one Mac mini. Our V4.1 + 0.22 ms 3D Voxel + Active Orbit stack owns that empty top-right quadrant—converging right alongside Comma OpenPilot and Safe RL Shielding. Yet we candidly admit 8 ready-made shortcuts (HG-DAgger, keeping ACT chunking, Day-1 DAV2, UI-TARS menus, VPT-IDM, and distilling NitroGen) that would have saved 3–4 days!\n[Live Stage Cue] 👉 Click DreamerV3, World Labs, and finally our emerald dot in the top-right quadrant live on the SVG scatter chart before advancing to Slide 31."
+        "zh": "[時間節奏] 55:30 – 57:00（90 秒）｜Act 8 開幕！用 35 篇 2011–2026 論文四象限圖，給出最客觀的學術定位與自我批判。\n[口語講稿] 進入最後四分半鐘！回答所有工程師最關心的問題：我們這 14 天是不是重造輪子？審計 2011 到 2026 年 35 篇頂尖論文後，四象限圖給出明確答案：左半邊的 DreamerV3、CRADLE、SIMA 2、Genie 3、V-JEPA 2-AC 與 World Labs，要嘛需要 58 天實機互動、要嘛每步想 16 秒或仰賴雲端 TPU；到今天市面上真的沒有任何開箱即用的 60 Hz 黑盒 PS5 模型！我們真正的範式突破是把超慢的離線 3D 大師（例如 0.1 FPS 的 Apple SHARP）蒸餾進 3.57 毫秒 Pure-ANE FlashOcc，配合 4.7 毫秒 V4.1 與 0.67 毫秒 BEV V3.8e 穩穩站上右上空白象限！同時我們也坦承 8 條早用可省 3–4 天的捷徑：HG-DAgger、ACT 分塊、Day-1 DAV2、行為樹護盾、UI-TARS 與 NitroGen！\n[現場互動提示] 👉 點一下 SVG 上 DreamerV3、World Labs 與右上角亮綠『Ours V4.1 + BEV V3.8e + FlashOcc』，立刻切第 33 頁送出 6 條黃金鐵律！",
+        "en": "[Pacing] 55:30 – 57:00 (90s) | Objective academic positioning across 35 verified papers (2011–2026).\n[Spoken Script] Entering our final four and a half minutes—did we reinvent the wheel? Auditing 35 landmark papers from 2011 to 2026 maps the truth cleanly. Left-side titans—DreamerV3 (57.9 PS5 days), CRADLE (2–19s cloud calls), V-JEPA 2-AC (~16s/step), SIMA 2, Genie 3, and World Labs—cannot drive a retail PS5 at 60 Hz on one Mac mini. Our winning paradigm is offline-teacher-to-edge distillation: turning 0.1 FPS Apple SHARP into 3.57 ms Pure-ANE FlashOcc alongside 4.7 ms V4.1 and 0.67 ms BEV V3.8e right in the top-right quadrant! And we candidly own 8 ready-made shortcuts (HG-DAgger, ACT, Day-1 DAV2, BT shields, UI-TARS, VPT-IDM, NitroGen) that would have saved 3–4 days.\n[Live Stage Cue] 👉 Click DreamerV3, World Labs, and finally our emerald top-right dot on the SVG scatter chart before advancing to Slide 33."
       },
       "act": {
         "zh": "Act 8 · 學術紅隊定位、人機心法與 Q&A",
         "en": "Act 8 · SOTA Audit, Human-AI Playbook & Q&A"
       },
-      "startSec": 3240,
-      "endSec": 3360,
-      "timeRangeLabel": "54:00 – 56:00"
+      "startSec": 3330,
+      "endSec": 3420,
+      "timeRangeLabel": "55:30 – 57:00"
     },
     {
-      "slideNo": 31,
-      "slug": "slide-31",
+      "slideNo": 33,
+      "slug": "slide-33",
       "actNo": 8,
-      "durationSec": 120,
+      "durationSec": 90,
       "layout": "metrics-cards",
       "kicker": {
         "zh": "人機協作復盤 · 明天就能用的 6 條實戰鐵律",
@@ -5146,19 +5379,19 @@
         "en": "AI swarms are a tireless 24/7 F1 pit crew—humans must write the exam, check reality, and pull stop-loss levers"
       },
       "storyBridge": {
-        "zh": "六條鐵律交給你——最後一頁總結 13 天全棧成績單、互動論文入口，並正式開放現場 Q&A！ →",
-        "en": "Take these 6 rules to your next build—our final slide unveils the full scoreboard, paper links, and live Q&A! ->"
+        "zh": "六條鐵律交給你——最後一頁總結 14 天全棧成績單、互動論文入口，並正式開放現場 Q&A！ →",
+        "en": "Take these 6 rules to your next build—our final slide unveils the 14-day scoreboard, paper links, and live Q&A! ->"
       },
       "bullets": {
         "zh": [
           "Day 0 先立反作弊考卷、0%-HUD 錄影與看門狗；Day 1 就切正交 SF/GF K6 與雙模態感測",
-          "凍結主幹疊加 138K/151K 精準手術，往往比從頭重訓大模型快十倍、強十倍",
-          "AI 擅長高速實作與數學法證卻易陷離線隧道；人類直覺、減法與停損紀律才是勝負關鍵"
+          "凍結主幹疊加 138K/151K 手術＋離線 SHARP 蒸餾 ANE，比從頭重訓大模型快十倍、強十倍",
+          "AI 擅長高速實作卻易陷離線隧道；人類物理直覺、減法重構與停損紀律才是勝負關鍵"
         ],
         "en": [
           "Day 0: lock anti-cheat rubric, 0%-HUD & watchdogs; Day 1: split SF/GF K6 + audio/vision",
-          "Frozen-backbone surgical 138K/151K upgrades beat full retrains by 10x in ROI",
-          "AI excels at rapid execution yet tunnels offline—human intuition and restraint decide wins"
+          "Frozen 138K/151K surgery + offline SHARP->ANE distillation beats full retrains 10x",
+          "AI excels at rapid coding yet tunnels offline—human intuition, subtraction & halt gates win"
         ]
       },
       "bigStats": [
@@ -5201,8 +5434,8 @@
           "en": "True Human-AI Division"
         },
         "text": {
-          "zh": "13 天 273 輪最深的體悟：AI 是槓桿放大器，方向對了放大 100 倍，方向錯了也會把坑挖深 100 倍！",
-          "en": "Biggest 13-day takeaway: AI is a 100x lever—human physical intuition decides whether it builds or digs deeper."
+          "zh": "14 天 312 輪最深的體悟：AI 是百倍槓桿，人類物理直覺決定它是建摩天大樓還是把坑挖深 100 倍！",
+          "en": "Biggest 14-day takeaway: AI is a 100x lever—human physical intuition decides whether it builds or digs deeper."
         }
       },
       "cards": [
@@ -5270,12 +5503,12 @@
             "en": "0.00% Leak"
           },
           "subLabel": {
-            "zh": "離散步驟交 FSM、選單交 GUI VLM、安全寫死 K6",
-            "en": "FSM for QTEs, VLM for menus, hard K6 masks"
+            "zh": "果斷刪碼 (-74% Swift / -88.6% FSM)＋K6 硬鎖",
+            "en": "Ruthless pruning (-74% Swift / -88.6% FSM) + K6"
           },
           "desc": {
-            "zh": "果斷刪減臃腫單體（-74.1% Swift），把安全底線寫成不可覆寫的硬動作白名單。",
-            "en": "Prune monoliths ruthlessly (-74.1% Swift) and enforce safety via immutable stage action masks."
+            "zh": "果斷刪減臃腫單體與互鬥補丁，把安全底線寫成不可覆寫的硬動作白名單。",
+            "en": "Prune monoliths & fighting patches ruthlessly and enforce safety via immutable stage masks."
           },
           "contrast": {
             "leftLabel": {
@@ -5318,8 +5551,8 @@
             "en": "HG-DAgger + Single-Pedal Chunks"
           },
           "metric": {
-            "zh": "48 場 0% 雙踩",
-            "en": "48x 0% Dual"
+            "zh": "86 場 0% 雙踩",
+            "en": "86x 0% Dual"
           },
           "subLabel": {
             "zh": "只重點收割人類臨危救車＋多步動作分塊",
@@ -5343,8 +5576,8 @@
               "en": "HG-DAgger + 1-Axis"
             },
             "rightValue": {
-              "zh": "0.0000% 雙踩 · 53% 神經",
-              "en": "0% dual + 53% steer"
+              "zh": "86 場 0% 雙踩 · 73 神經",
+              "en": "86x 0% dual · 73 NN"
             }
           },
           "details": {
@@ -5362,38 +5595,38 @@
         {
           "icon": "layers",
           "tag": {
-            "zh": "鐵律 4 · 模組零漂移手術",
-            "en": "Rule 4 · Frozen Surgery"
+            "zh": "鐵律 4 · 離線蒸餾與微手術",
+            "en": "Rule 4 · Distill & Surgery"
           },
           "title": {
-            "zh": "因果隔離 ＋ 凍結主幹微手術",
-            "en": "Causal Hygiene & Frozen Surgery"
+            "zh": "離線大師蒸餾 ＋ 凍結微手術",
+            "en": "Offline Teachers & Frozen Surgery"
           },
-          "metric": "+138K / 151K",
+          "metric": "SHARP → 3.57ms",
           "subLabel": {
-            "zh": "禁餵動作給風險頭；局部抽換勝過整座重訓",
-            "en": "Exogenous risk heads; surgical heads beat retrains"
+            "zh": "0.1 FPS 老師離線出題 → 純 ANE 小學生 60Hz 實跑",
+            "en": "0.1 FPS teacher offline -> Pure-ANE student live"
           },
           "desc": {
-            "zh": "用 0.000e+00 位元凍結保護已驗證能力，局部疊加 +138K 導航與 151K 公制深度秒創奇蹟。",
-            "en": "Protect proven capabilities with 0.000e+00 freeze; surgical 138K/151K heads deliver 10x ROI."
+            "zh": "用 0.000e+00 位元凍結做 +138K/151K 手術，並將重型 3D 老師（Apple SHARP）蒸餾進純 ANE！",
+            "en": "Combine bit-exact +138K/151K surgery with distilling heavy 3D teachers (SHARP) into Pure-ANE!"
           },
           "contrast": {
             "leftLabel": {
-              "zh": "整鍋端重訓大模型",
-              "en": "Full Retrain"
+              "zh": "硬塞大模型上實機",
+              "en": "Force Heavy Model Live"
             },
             "leftValue": {
-              "zh": "貴、慢且易破壞幾何",
-              "en": "Slow & regresses depth"
+              "zh": "0.1 FPS 或 22GB OOM",
+              "en": "0.1 FPS or 22GB OOM"
             },
             "rightLabel": {
-              "zh": "凍結主幹精準手術",
-              "en": "Frozen Surgery"
+              "zh": "離線蒸餾＋凍結微調",
+              "en": "Distill + Frozen Head"
             },
             "rightValue": {
-              "zh": "46m/USD 0 零回歸升級",
-              "en": "46m / USD 0 zero drift"
+              "zh": "3.57ms ANE · 零漂移",
+              "en": "3.57ms ANE · 0 drift"
             }
           },
           "details": {
@@ -5411,48 +5644,48 @@
         {
           "icon": "volume",
           "tag": {
-            "zh": "鐵律 5 · 多模態物理感官",
-            "en": "Rule 5 · Multimodal Physics"
+            "zh": "鐵律 5 · 物理真相多模態",
+            "en": "Rule 5 · Physical Grounding"
           },
           "title": {
-            "zh": "主動 3D 體素 ＋ 48 kHz 聲學交叉",
-            "en": "Active 3D Voxels + 48 kHz Audio"
+            "zh": "物理接地 3D BEV ＋ 48 kHz 聲學",
+            "en": "Grounded 3D BEV + 48 kHz Audio"
           },
-          "metric": "0.22 + 0.15 ms",
+          "metric": "0.67 + 0.15 ms",
           "subLabel": {
-            "zh": "棄重型 3DGS，用微視差 3D 體素與純淨原音補齊盲區",
-            "en": "Skip 3DGS; fuse micro-parallax 3D voxels & clean audio"
+            "zh": "車輪壓過標綠、真撞烙 35s 紅印、關廣播 0% 誤報",
+            "en": "Driven green, 35s bumper red, 0% muted-radio FP"
           },
           "desc": {
-            "zh": "單幀 2D 視覺永遠有暗牆與擦撞盲區；合計不到 0.4 ms 的 3D 體素與關廣播聲學讓感官無死角。",
-            "en": "Under 0.4 ms combined, active 3D voxels and muted-radio 48 kHz audio close monocular blind spots."
+            "zh": "先從源頭修感測再調控制！物理接地 3D BEV 與乾淨 48 kHz 聲學合計不到 1.2 ms 補齊所有盲區。",
+            "en": "Fix upstream sensing before tuning control! Grounded 3D BEV + clean 48 kHz audio close all blind spots."
           },
           "contrast": {
             "leftLabel": {
-              "zh": "固定單鏡頭 2D",
-              "en": "Static 2D Vision"
+              "zh": "純 2D 視覺＋開廣播",
+              "en": "2D Vision + Radio ON"
             },
             "leftValue": {
-              "zh": "暗牆 50m 幻覺·漏 91% 撞",
-              "en": "50m mirage, 91% miss"
+              "zh": "90.3% 假尖叫·13% 假速",
+              "en": "90.3% FP · 13% smear"
             },
             "rightLabel": {
-              "zh": "主動 3D＋乾淨聽覺",
-              "en": "Active 3D + Audio"
+              "zh": "V3.8e 接地＋關廣播",
+              "en": "V3.8e + Radio OFF"
             },
             "rightValue": {
-              "zh": "撞車 -50.7% · 0% 廣播誤",
-              "en": "-50.7% crash · 0% FP"
+              "zh": "98.4% 留存 · 0.0% 誤報",
+              "en": "98.4% retain · 0.0% FP"
             }
           },
           "details": {
             "zh": [
-              "關掉 GTA 廣播立刻讓 npcYell 誤報從 90.3% 歸零",
-              "低速微視差與寬俯角把單眼變 3D 掃描儀（+73.7% 信心）"
+              "minimapDiff 靜止閘根治停車樹影假速（13.0%→0.40%）",
+              "低速微視差＋4.2m 目標光柱讓單眼 3D 狀態一眼透明"
             ],
             "en": [
-              "Muting GTA radio slashed npcYell FP from 90.3% -> 0.0%",
-              "Low-speed parallax turns one camera into 3D (+73.7% conf)"
+              "minimapDiff gate cured parked tree-shadow speed smear (13%->0.4%)",
+              "Low-speed parallax + 4.2m light pillars keep 3D intent transparent"
             ]
           },
           "accent": "cyan"
@@ -5469,12 +5702,12 @@
           },
           "metric": "HALT / >=99%",
           "subLabel": {
-            "zh": "V5.0 Gate 1 敗即關機，Shadow 過 99% 才上路",
-            "en": "Halt V5.0 on Gate 1; Shadow >=99% before live control"
+            "zh": "V5.0 Gate 1 敗即關機，638 單測＋52 黑名單把關",
+            "en": "Halt V5.0 on Gate 1; 638 unit + 52 PS5 blacklists"
           },
           "desc": {
-            "zh": "AI 蜂群容易沉迷離線高分與沉沒成本；唯有鐵血停損閘門與實機雙眼檢驗能守住品質底線。",
-            "en": "AI swarms chase offline metrics and sunk costs—pre-registered stop-loss gates protect real-world quality."
+            "zh": "AI 蜂群容易沉迷離線高分與沉沒成本；唯有鐵血停損閘門與零誇大誠實揭露能守住品質底線。",
+            "en": "AI swarms chase offline metrics and sunk costs—pre-registered stop-loss gates protect real quality."
           },
           "contrast": {
             "leftLabel": {
@@ -5497,97 +5730,100 @@
           "details": {
             "zh": [
               "E245 純 Shadow 零車禍抓出 3 顆必誤煞 Bug，才成就 E261 畢業",
-              "連今天早上 E272 踩坑都先 597/597 紅隊重播驗證再放上 E273"
+              "誠實列出 v230 首賣與立體車庫待辦，絕不拿模擬充實機"
             ],
             "en": [
               "E245 Shadow caught 3 live bugs at zero crash cost before E261 graduation",
-              "E272 bugs passed 597/597 replay checks before launching live E273"
+              "Explicitly publish remaining v230 sell & live garage gaps—zero spin"
             ]
           },
           "accent": "rose"
         }
       ],
       "speakerNotes": {
-        "zh": "[時間節奏] 56:00 – 58:00（120 秒）｜全場含金量最高的收穫頁！六張高密度實戰法則卡，送給明天就要動手做具身 AI 的每一個人。\n[口語講稿] 把這 13 天、273 輪實機實戰濃縮成 6 條明天就能直接套用的黃金鐵律：第一，Day 0 零模型——先寫絕不說謊的反作弊考卷、建雙軌 0%-HUD 錄影與看門狗；第二，正交分層與減法——狠砍臃腫單體，熱修 JS 技能包進唯讀 Swift 硬安全鎖；第三，Day 1 就用 HG-DAgger 臨危接管、單軸踏板與動作分塊，不要只錄平順馬路；第四，因果隔離加凍結主幹微手術——+138K 導航與 151K 公制深度都證明精準手術遠勝打掉重練；第五，主動多模態感官——合計不到 0.4 毫秒的 3D 體素與關廣播 48 kHz 聽覺，徹底補齊單張 2D 盲區；第六，也是人機協作最核心的分水嶺——事前鎖死可證偽硬閘門！AI 是百倍槓桿，方向對了幫你寫完 597 支測試、跑完 273 輪實驗；但唯有敢對 V-JEPA 2 按下 HALT、敢在 E245 堅持純 Shadow、敢親眼聽原音抓廣播的人類工程紀律，才能真正跨進實戰！\n[現場互動提示] 👉 掃過六張法則卡（這頁採緊湊 3×2 佈局填滿寬螢幕），在第六張『敢說 NO 才贏』停頓兩秒，切入最後一頁終章成績單與 Q&A！",
-        "en": "[Pacing] 56:00 – 58:00 (120s) | Six dense, portable golden rules every engineer can apply tomorrow.\n[Spoken Script] Here are our six battle-tested rules from 13 days and 273 live epochs. One: Day 0 zero ML—lock your anti-cheat rubric, 0%-HUD capture, and watchdogs first. Two: Orthogonal split & subtraction—trim monoliths (-74.1%) and wrap hot JS skills inside immutable Swift K6 safety masks. Three: High-leverage data—launch Day 1 with HG-DAgger rescues, single-axis pedals, and action chunks. Four: Causal hygiene & bit-exact frozen surgery—surgical +138K and 151K upgrades beat full retrains by 10x. Five: Active multimodal sensing—under 0.4 ms combined, active 3D voxels and clean 48 kHz audio close monocular blind spots. Six: Pre-registered stop-loss gates. AI swarms are a 100x lever—human physical intuition and the discipline to hit HALT turn prototypes into production systems!\n[Live Stage Cue] 👉 Sweep cleanly across the 3x2 playbook grid, pause 2 seconds on Rule 6 ('Dare to Halt'), then advance to the finale scoreboard on Slide 32."
+        "zh": "[時間節奏] 57:00 – 58:30（90 秒）｜六張高密度實戰法則卡，把 14 天 312 輪的精華濃縮成明天就能用的工具箱！\n[口語講稿] 把這 14 天、312 輪實機實戰濃縮成 6 條明天就能直接套用的黃金鐵律：第一，Day 0 零模型——先寫反作弊考卷與 0%-HUD 雙軌錄影；第二，正交分層與減法——敢砍 74% Swift、敢砍 88.6% 補丁重寫單核心，並用 K6 硬安全鎖兜底；第三，Day 1 就用 HG-DAgger 臨危接管、單軸踏板與動作分塊（我們已連 86 場 0% 雙踩！）；第四，離線大師蒸餾加凍結微手術——用 0.1 FPS 的 Apple SHARP 離線教出 3.57 毫秒 Pure-ANE FlashOcc，遠勝硬塞大模型上實機；第五，先修物理接地感測再調控制——0.67 毫秒 BEV V3.8e 加關廣播 48 kHz 聽覺補齊所有盲區；第六，事前鎖定硬閘門，敢對 V-JEPA 2 按 HALT、敢把未竟之功坦白寫上成績單！現在來到最後 90 秒終章與 Q&A！\n[現場互動提示] 👉 俐落掃過 3×2 六張法則卡，在第四張『SHARP → 3.57ms』與第六張『敢說 NO 才贏』重點停頓，切入第 34 頁終章！",
+        "en": "[Pacing] 57:00 – 58:30 (90s) | Six dense, portable golden rules distilled from 14 days and 312 live epochs.\n[Spoken Script] Here are six battle-tested rules from 14 days and 312 live epochs. One: Day 0 zero ML—lock anti-cheat scoring and 0%-HUD capture first. Two: Orthogonal split & ruthless subtraction—cut 74% Swift and 88.6% fighting patches inside immutable K6 safety masks. Three: Day-1 HG-DAgger rescues, single-axis pedals, and action chunks (86 straight 0% dual-pedal runs!). Four: Offline 3D teachers + bit-exact surgery—distilling 0.1 FPS Apple SHARP into 3.57 ms Pure-ANE FlashOcc beats forcing heavy models live. Five: Grounded multimodal physics—0.67 ms BEV V3.8e plus muted-radio 48 kHz audio close all blind spots. Six: Pre-registered stop-loss gates—dare to hit HALT and publish open gaps honestly! Let's land on Slide 34 for Q&A.\n[Live Stage Cue] 👉 Sweep cleanly across the 3x2 playbook grid, pausing on Rule 4 (SHARP -> 3.57ms) and Rule 6 (Dare to Halt), then advance to Slide 34."
       },
       "act": {
         "zh": "Act 8 · 學術紅隊定位、人機心法與 Q&A",
         "en": "Act 8 · SOTA Audit, Human-AI Playbook & Q&A"
       },
-      "startSec": 3360,
-      "endSec": 3480,
-      "timeRangeLabel": "56:00 – 58:00"
+      "startSec": 3420,
+      "endSec": 3510,
+      "timeRangeLabel": "57:00 – 58:30"
     },
     {
-      "slideNo": 32,
-      "slug": "slide-32",
+      "slideNo": 34,
+      "slug": "slide-34",
       "actNo": 8,
-      "durationSec": 120,
+      "durationSec": 90,
       "layout": "closing",
       "kicker": {
         "zh": "終章全棧成績單 · 互動論文與現場 Q&A",
         "en": "Finale Full-Stack Scoreboard · Interactive Paper & Q&A"
       },
       "title": {
-        "zh": "13 天全棧成績單：打開互動論文，現場 Q&A！",
-        "en": "13-Day Full-Stack Scoreboard & Live Q&A"
+        "zh": "14 天全棧成績單：8 大現場實驗室與 Q&A！",
+        "en": "14-Day Full-Stack Scoreboard & Live Q&A"
       },
       "analogy": {
-        "zh": "從 2.95 秒撞路燈到 11 次實眼賣車與 57.5 Hz 主動 3D 建模——每一筆數據與影片全都開源透明",
-        "en": "From 2.95s lamppost crashes to 11 live sales and 57.5 Hz active 3D modeling—100% open & verifiable"
+        "zh": "從 2.95 秒撞路燈到 86 場零雙踩、98.4% 3D 重建與可拖曳 Apple SHARP 3D——每一筆實證全都透明開放！",
+        "en": "From 2.95s crashes to 86 safe runs, 98.4% 3D BEV & live WebGL Apple SHARP—100% open & verifiable!"
       },
       "storyBridge": {
-        "zh": "終章互動：現在開放現場提問！隨時告訴我你想回到哪一頁互動實驗室或實機影片深度檢視 →",
-        "en": "Finale: Floor is open for Q&A! Ask to jump back into any live interactive lab or gameplay video ->"
+        "zh": "現在開放現場提問！隨時告訴我你想回到哪一座互動實驗室（包含第 29 頁 WebGL 3D 或第 18 頁 48 kHz 原音）深度檢視 →",
+        "en": "Floor is open for Q&A! Ask to jump back into any of our 8 live labs (including Slide 29 WebGL 3D or Slide 18 Audio) ->"
       },
       "bullets": {
         "zh": [
-          "全棧實績：4.7 ms 純 ANE、11/11 賣車、連 48 場 0% 雙踩、53.45% 神經、57.5 Hz 3D 體素",
-          "正在進行中：E273 Round 2 主動轉視角 3D 空間記憶＋V4.2 全融合 Metal 體素＋V5.1 Dense-JEPA",
-          "完整互動論文、6 大現場實驗室、5 分鐘白話片與 15 分鐘深度對談全數線上開放！"
+          "實機總帳：4.7 ms ANE、86 連勝 0% 雙踩 (73 神經)、98.4% BEV V3.8e (0.67–1.06 ms)、11/11 歸檔賣車",
+          "下一步進行中：統一核心 v230i (E312) 挑戰首賣破蛋 ＋ 實機多層水泥立體車庫錄影 ＋ V5.1 Dense-JEPA",
+          "完整互動論文、8 座現場互動實驗室（含 WebGL 3D）、5 分鐘白話片與 15 分鐘深度對談全數線上開放！"
         ],
         "en": [
-          "Live totals: 4.7 ms ANE, 11/11 sales, 48x 0% dual-pedal, 53.45% steer, 57.5 Hz 3D voxels",
-          "Active now: E273 Round 2 active 3D exploration + V4.2 fused voxels + V5.1 Dense-JEPA",
-          "Full interactive paper, 6 live labs, 5-min & 15-min explainers all open online—Q&A time!"
+          "Totals: 4.7 ms ANE, 86x 0% dual-pedal (73 NN), 98.4% BEV V3.8e (0.67ms), 11/11 archived sales",
+          "Active next: unified FSM v230i (E312) pursuing live Sell #1 + live multi-level concrete garage save",
+          "Full interactive paper, 8 live interactive labs (incl. WebGL 3D), 5m & 15m explainers all open online!"
         ]
       },
       "bigStats": [
         {
-          "value": "11 / 11",
+          "value": {
+            "zh": "連 86 場",
+            "en": "86 Streak"
+          },
           "label": {
-            "zh": "實眼驗證賣車 (E249 +49.8K)",
-            "en": "Live Sales (E249 +49.8K)"
+            "zh": "0.0000% 雙踩 (73 原生神經)",
+            "en": "0.0000% Dual (73 Native)"
           },
           "accent": "emerald"
         },
         {
-          "value": {
-            "zh": "連 48 場",
-            "en": "48 Streak"
-          },
+          "value": "98.4%",
           "label": {
-            "zh": "嚴格 0.0000% 雙踩紀錄",
-            "en": "0.0000% Dual-Pedal"
+            "zh": "BEV V3.8e 360° 留存 (0.67ms)",
+            "en": "BEV V3.8e 360° (0.67ms)"
           },
           "accent": "cyan"
         },
         {
-          "value": "57.5 Hz",
+          "value": "11 / 11",
           "label": {
-            "zh": "Metal 3D 體素＋主動掃描",
-            "en": "Metal 3D + Active Orbit"
-          },
-          "accent": "indigo"
-        },
-        {
-          "value": "99.8%",
-          "label": {
-            "zh": "v214 空間記憶一致率",
-            "en": "v214 Memory Consistency"
+            "zh": "歸檔賣車 (E249 +49.8K)",
+            "en": "Archived Sales (+49.8K)"
           },
           "accent": "amber"
+        },
+        {
+          "value": {
+            "zh": "8 座實驗室",
+            "en": "8 Live Labs"
+          },
+          "label": {
+            "zh": "含 Apple SHARP WebGL 3D",
+            "en": "Incl. Apple SHARP 3D"
+          },
+          "accent": "indigo"
         }
       ],
       "vicSpotlight": {
@@ -5596,8 +5832,8 @@
           "en": "Thank You · Vic Hsu"
         },
         "text": {
-          "zh": "感謝聆聽完整 60 分鐘實戰大課！歡迎直接點擊下方連結體驗互動論文，並隨時舉手提問！",
-          "en": "Thank you for joining this 60-minute deep dive! Explore the live paper below and let's start Q&A!"
+          "zh": "感謝聆聽完整 60 分鐘、34 頁實戰大課！歡迎直接點擊下方連結體驗互動論文，並隨時舉手提問！",
+          "en": "Thank you for joining this 60-minute, 34-slide masterclass! Explore the live paper below and let's start Q&A!"
         }
       },
       "closingLinks": [
@@ -5643,16 +5879,16 @@
         }
       ],
       "speakerNotes": {
-        "zh": "[時間節奏] 58:00 – 60:00（120 秒）｜準時 60:00 華麗收官，展現全棧成績單並開啟高互動 Q&A！\n[口語講稿] 剛好 58 分鐘，留足時間給大家提問！最後這張成績單濃縮了我們從 12 月 16 日到今天早上 11 點的全部實證：從 2,951 毫秒 667 倍壓縮到 4.7 毫秒純 ANE、11 次實眼驗證偷車賣車（E249 單輪雙賣 +49,810.9、E265 SELL #11 絲滑繞堆高機）、連 48 場零雙踩、53.45% 原生神經轉向、關掉廣播把聽覺誤報從 90.3% 打回 0.0%、主動 BEV 16m 把撞車腰斬 -50.7%，以及今天早上正以 57.5 Hz 進行中的主動旋轉視角 3D 體素建模與 99.8% 空間記憶一致率！投影片裡所有 6 個互動實驗室、38 份實機影片與 35 篇論文對照全都在線上的互動研究論文裡免費開放。非常感謝大家這一個小時的專注——現在正式開放 Q&A，想看哪一頁實機影片或實驗室，我們隨時現場跳回去拆！\n[現場互動提示] 👉 停留在終章成績單，按 G 可隨時開出 32 頁總覽快速跳轉到觀眾提問的對應頁（如 #06 賽車、#10 動畫、#15 Call Graph、#18 廣播音訊、#20 反作弊、#25 JEPA 顯微鏡、#27 3D 體素大片）！",
-        "en": "[Pacing] 58:00 – 60:00 (120s) | Land right on 60:00 with the full-stack scoreboard and open Q&A!\n[Spoken Script] Right on schedule at 58 minutes! Here is our complete 13-day full-stack scoreboard from Dec 16 through 11 AM today: 667x latency compression to 4.7 ms Pure-ANE, 11 out of 11 verified car sales (E249 double-sell +49,810.9 and E265 SELL #11 forklift weave), 48 consecutive 0.0000% dual-pedal epochs, 53.45% live neural steering, 0.0% muted-radio acoustic false positives, -50.7% live crash reduction from 0.22 ms 3D voxels, and this morning's live 57.5 Hz active camera-orbit 3D modeling at 99.8% memory consistency! Every lab, video, and 35-paper audit lives right inside our interactive paper. Thank you all for an awesome hour—the floor is open for Q&A!\n[Live Stage Cue] 👉 Keep the finale scoreboard up and press G during Q&A to jump directly to any live widget or video slide the audience asks about."
+        "zh": "[時間節奏] 58:30 – 60:00（90 秒）｜準時 60:00 華麗收官，展現 14 天全棧成績單並開啟高互動 Q&A！\n[口語講稿] 剛好來到最後 90 秒！最後這張成績單濃縮了我們從 12 月 16 日到今晚 12 月 30 日 19:25 的全部實證：從 2,951 毫秒 627 倍壓縮到 4.7 毫秒純 ANE、連續 86 場嚴格 0.0000% 雙踩與 73 場原生神經、歷史 11/11 歸檔賣車、關廣播 0.0% 聽覺誤報、Apple SHARP 蒸餾 3.57 毫秒 Pure-ANE FlashOcc、BEV V3.8e 98.4% 360° 留存與 0.67–1.06 毫秒實機 GPU、以及瘦身 -88.6% 的 1,280 行統一核心 FSM v230i！同時我們誠實標記兩項下一步目標：v230i 破蛋首賣與實機多層立體車庫！簡報裡全部 8 座現場互動實驗室、35 篇論文審計與實機影片全都在互動論文裡免費開放。非常感謝大家這一個小時——現在正式開放現場 Q&A，想回到哪一頁（像第 29 頁轉 Apple SHARP 3D、第 18 頁放原音、或第 14 頁五層動畫），隨時舉手！\n[現場互動提示] 👉 停留在終章成績單，按 G 可開出 34 頁總覽快速跳轉到觀眾提問的任一座互動實驗室（#06 賽車、#10 雙腦、#14 五層動畫、#15 Call Graph、#18 音訊板、#20 反作弊、#25 JEPA、#29 WebGL 3D）！",
+        "en": "[Pacing] 58:30 – 60:00 (90s) | Land right on 60:00 with our 14-day full-stack scoreboard and open Q&A!\n[Spoken Script] Right on schedule for our final 90 seconds! Here is our complete 14-day full-stack scoreboard through Dec 30 19:25: 4.7 ms Pure-ANE control, 86 consecutive 0.0000% dual-pedal runs (73 native neural), 11/11 archived live car sales, 0.0% muted-radio acoustic false alarms, Apple SHARP distilled into 3.57 ms Pure-ANE FlashOcc, BEV V3.8e at 98.4% 360-deg retention and 0.67–1.06 ms live GPU, and our -88.6% 1,280-line unified FSM v230i—right beside our two honest next milestones (v230i live Sell #1 and a live multi-level concrete garage save)! Every single one of our 8 interactive labs, videos, and 35-paper audits lives openly online. Thank you all for an awesome hour—floor is open for Q&A!\n[Live Stage Cue] 👉 Keep the finale scoreboard up and press G during Q&A to jump directly to any of our 8 live interactive labs (especially #29 Apple SHARP WebGL 3D or #18 Soundboard)!"
       },
       "act": {
         "zh": "Act 8 · 學術紅隊定位、人機心法與 Q&A",
         "en": "Act 8 · SOTA Audit, Human-AI Playbook & Q&A"
       },
-      "startSec": 3480,
+      "startSec": 3510,
       "endSec": 3600,
-      "timeRangeLabel": "58:00 – 60:00"
+      "timeRangeLabel": "58:30 – 60:00"
     }
   ]
 }
