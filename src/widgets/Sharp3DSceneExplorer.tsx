@@ -977,7 +977,12 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const showV1Ref = useRef<boolean>(false);
   const showDav2Ref = useRef<boolean>(false);
   const showBevRef = useRef<boolean>(true);
+  const diffModeRef = useRef<boolean>(false);
+  const hideRoadRef = useRef<boolean>(true);
   const bevOpacityRef = useRef<number>(0.62);
+  diffModeRef.current = diffMode;
+  hideRoadRef.current = hideRoad;
+  bevOpacityRef.current = bevOpacity;
   const dragRef = useRef<{ x: number; y: number; pan: boolean } | null>(null);
   const pinchDistRef = useRef<number | null>(null);
 
@@ -985,7 +990,6 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   useEffect(() => { pointSizeRef.current = pointSize; }, [pointSize]);
   useEffect(() => { showGridRef.current = showGrid; }, [showGrid]);
   useEffect(() => { showBevRef.current = showBev; }, [showBev]);
-  useEffect(() => { bevOpacityRef.current = bevOpacity; }, [bevOpacity]);
 
   // 1. Fetch public/sharp_scenes/scenes_index.json
   useEffect(() => {
@@ -1164,7 +1168,13 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     if (!needSharp && !needV2 && !needV1 && !needDav2 && !needBev) {
       setSceneLoading(false);
       if (activeBevRef.current) {
-        bevMeshRef.current = buildBevVoxelMesh(activeBevRef.current, bevGridSpec, hideRoad, diffMode, bevOpacity);
+        bevMeshRef.current = buildBevVoxelMesh(
+          activeBevRef.current,
+          bevGridSpec,
+          hideRoadRef.current,
+          diffModeRef.current,
+          bevOpacityRef.current
+        );
       } else {
         bevMeshRef.current = { pos: new Float32Array(0), col: new Uint8Array(0), vertCount: 0 };
       }
@@ -1227,7 +1237,13 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       .then(() => {
         if (cancelled) return;
         if (activeBevRef.current) {
-          bevMeshRef.current = buildBevVoxelMesh(activeBevRef.current, bevGridSpec, hideRoad, diffMode, bevOpacity);
+          bevMeshRef.current = buildBevVoxelMesh(
+            activeBevRef.current,
+            bevGridSpec,
+            hideRoadRef.current,
+            diffModeRef.current,
+            bevOpacityRef.current
+          );
         } else {
           bevMeshRef.current = { pos: new Float32Array(0), col: new Uint8Array(0), vertCount: 0 };
         }
