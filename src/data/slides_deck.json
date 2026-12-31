@@ -4612,83 +4612,83 @@
       "layout": "live-widget",
       "widgetId": "sharp-3d-explorer",
       "kicker": {
-        "zh": "LIVE 互動實驗室 #8 · 50 景多層 3D 感知法證室",
-        "en": "LIVE Interactive Lab #8 · 50-Scene Multi-Layer 3D Forensics"
+        "zh": "LIVE 互動實驗室 #8 · 50/50 全實景 Apple SHARP × DAV2 × BEV 法證",
+        "en": "LIVE Interactive Lab #8 · 50/50 Real Apple SHARP x DAV2 x BEV"
       },
       "title": {
-        "zh": "50 景 3D 法證：SHARP × DAV2 × BEV 誤判透視",
-        "en": "50-Scene 3D Forensics: SHARP x DAV2 x BEV Diff"
+        "zh": "50 景全 SHARP 法證：4,600× 算力差與誤判透視",
+        "en": "All-50 SHARP Forensics: 4,600x Gap & Diff Mode"
       },
       "analogy": {
-        "zh": "👉 同時疊合 DAV2 點雲、FlashOcc BEV 3D 方塊與 Apple SHARP，按『🔍 誤判透視』一眼揪出室內車庫與夜間盲區！",
-        "en": "Overlay DAV2 points, FlashOcc BEV 3D cubes & Apple SHARP live—toggle Diff Mode to spot garage & night misses!"
+        "zh": "👉 左欄 50 景縮圖直切（支援 PgUp/PgDn ↑↓）！50/50 全含真實 Apple SHARP，按 SHARP×DAV2 一秒看清兩者差距！",
+        "en": "Browse all 50 scenes on the left rail (PgUp/PgDn)! Every scene has real Apple SHARP—toggle SHARPxDAV2 & Diff Mode!"
       },
       "storyBridge": {
-        "zh": "透過 50 景 3D 誤判透視看懂單一感測器的盲區後，下一頁看 BEV V3.8c→e 物理真相接地如何從源頭根治！ →",
-        "en": "After seeing single-sensor blind spots across 50 live 3D scenes, Slide 30 shows how BEV V3.8c->e cures them at the source! ->"
+        "zh": "透過 50/50 全實景 Apple SHARP × DAV2 × BEV 法證看懂感測落差後，下一頁看 BEV V3.8c→e 物理真相接地！ →",
+        "en": "With 50/50 SHARP x DAV2 x BEV forensics crystal clear, Slide 30 shows how BEV V3.8c->e grounds perception in physics! ->"
       },
       "bullets": {
         "zh": [
-          "同座標 3 向對齊：sc_01 實車 SHARP vs DAV2 誤差僅 0.08m，50 景涵蓋 6 大路況",
-          "日間公路鎖定極準（IoU 0.693，停車場 0.538），FlashOcc 補全車背與 2.71° 白線",
-          "抓出兩大真盲區：室內車庫頂棚 IoU 驟降至 0.285、夜間眩光 0.352 → 鐵證 Hybrid 必勝！"
+          "50/50 全跑真實 Apple SHARP (M4 MPS)：平均地面 5.54 cm vs DAV2 7.81 cm（平整 1.41×）",
+          "為何 DAV2 與 SHARP 落差大？4,600× 算力差（~12s vs 2.83ms）、遠距壓縮 0.30→1.04m (0.80×)",
+          "50 景 BEV 盲區透視：日間公路 IoU 0.693，但車庫頂棚 0.285、夜眩 0.352 → 鐵證 Hybrid 必勝！"
         ],
         "en": [
-          "3-way metric alignment: sc_01 SHARP vs DAV2 delta is 0.08m across 50 diverse PS5 scenes",
-          "Daytime highways lock tight (IoU 0.693; lots 0.538), with FlashOcc completing occluded backs & stripes",
-          "Exposed 2 real gaps: indoor ceilings drop IoU to 0.285 & night glare 0.352 -> Hybrid wins!"
+          "Real Apple SHARP on all 50/50 scenes: 5.54 cm ground RMS vs DAV2 7.81 cm (1.41x flatter)",
+          "Why DAV2 differs: 4,600x compute gap (~12s vs 2.83ms) & far compression 0.30->1.04m (0.80x)",
+          "BEV Diff across 50 scenes: day highway IoU 0.693 vs garage 0.285 & night 0.352 -> Hybrid wins!"
         ]
       },
       "bigStats": [
         {
           "value": {
-            "zh": "50 實景",
-            "en": "50 Scenes"
+            "zh": "50 / 50 景",
+            "en": "50 / 50 Real"
           },
           "label": {
-            "zh": "6 類路況 DAV2 × BEV 3D",
-            "en": "6-Category DAV2 x BEV 3D"
+            "zh": "全含真實 Apple SHARP × DAV2 × BEV",
+            "en": "Real SHARP x DAV2 x BEV"
           },
           "accent": "indigo"
         },
         {
-          "value": "0.08 m",
+          "value": "5.54 vs 7.81cm",
           "label": {
-            "zh": "sc_01 SHARP vs DAV2 對齊",
-            "en": "sc_01 SHARP vs DAV2 Delta"
+            "zh": "SHARP vs DAV2 地面平整度",
+            "en": "SHARP vs DAV2 Ground RMS"
           },
           "accent": "emerald"
         },
         {
-          "value": "0.693 → 0.285",
+          "value": "0.30→1.04m",
           "label": {
-            "zh": "日間公路 vs 室內車庫 IoU",
-            "en": "Day Highway vs Garage IoU"
-          },
-          "accent": "rose"
-        },
-        {
-          "value": "0.352 IoU",
-          "label": {
-            "zh": "夜間眩光盲區 (Hybrid 補救)",
-            "en": "Night Glare Gap (Hybrid Fix)"
+            "zh": "近→遠距 3D 誤差 (0.80× 尺度)",
+            "en": "Near->Far 3D Err (0.80x)"
           },
           "accent": "amber"
+        },
+        {
+          "value": "4,600×",
+          "label": {
+            "zh": "12s SHARP vs 2.83ms DAV2 算力比",
+            "en": "SHARP vs DAV2 Compute Gap"
+          },
+          "accent": "rose"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "雙感測器互補鐵證",
-          "en": "Cross-Sensor Proof"
+          "zh": "解答 Vic 提問：為何差這麼多？",
+          "en": "Why SHARP Beats DAV2 Visually"
         },
         "text": {
-          "zh": "前 2 景含真實 Apple SHARP 180K 3 向對照；點『Top 誤判』看 sc_29 車庫與 sc_12 暗巷，秒懂為何 Hybrid 完勝單一模型！",
-          "en": "sc_01–02 offer 3-way SHARP+DAV2+BEV; click Top Diff (sc_29 garage, sc_12 night) to see why Hybrid beats single sensors!"
+          "zh": "2.8 GB ViT-L @ 1536² 跑 ~12 秒生成 118 萬層立體高斯，對決 2.83ms 單層深度皮；離線蒸餾＋Hybrid 才能兼得畫質與 60Hz！",
+          "en": "2.8 GB ViT-L @ 1536px (~12s, 1.18M Gaussians) vs 2.83ms single-surface skin—offline distill + Hybrid wins 60 Hz!"
         }
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 50:45 – 52:30（105 秒）｜全場最高潮的第 8 座現場互動實驗室！50 個真實 PS5 場景、三層同座標 3D 疊合與一鍵『誤判透視模式』！\n[口語講稿] 現在請看大螢幕——這不是靜態圖，這是我們全新升級的『50 景多層 3D 感知法證室』！我們先以盲測選出 Apple SHARP 作為 1:1 公制老師（地面 RMS 3.37 cm，擊敗亂飄 4.8× 雜訊的 CUT3R 與爆 22GB 顯存的 StreamVGGT）蒸餾出 3.57 ms Pure-ANE FlashOcc；現在我們更把 50 個真實 PS5 路況場景的 VisionV31 DAV2 點雲、實跑 FlashOccM4 BEV 3D 語意方塊，以及前 2 景的 18 萬點 Apple SHARP 全部鎖在同一套公尺座標裡（sc_01 實車 SHARP 與 DAV2 中位誤差僅 0.08 公尺！）！跨 50 景量化法證直接抓出震撼真相：日間公路（IoU 0.693）與露天停車場（0.538）兩者高度咬合，FlashOcc 還能補全被遮擋車背與 2.71° 白線；但一進室內車庫頂棚（IoU 驟降 0.285，如 sc_29 水泥柱）或遇夜間強眩光（IoU 0.352，如 sc_12 暗巷），純室外蒸餾的 FlashOcc 就會爆出洋紅假幻覺並漏抓暗柱——全靠深暗強化過的 DAV2 即時補位！這就是為什麼 BEV V3.8 Hybrid 雙感測融合完勝任何單一模型！\n[現場互動提示] 👉 先在 sc_01 用滑鼠順手拖曳 3D（同時開 DAV2＋BEV 3D 方塊，點一下 Apple SHARP 三向疊合），接著按『🔍 誤判透視』並切換『Top 誤判』點進 sc_29 室內車庫，亮出洋紅幻覺 vs 亮黃漏檢水泥柱，全場必讚嘆！",
-        "en": "[Pacing] 50:45 – 52:30 (105s) | Showstopper Live Lab #8—50 real PS5 scenes with 3-way metric overlay and instant Discrepancy Diff Mode!\n[Spoken Script] This is our brand-new 50-Scene Multi-Layer 3D Perception Forensics Lab running live in WebGL! Earlier, Apple SHARP beat CUT3R (4.8x clutter) and StreamVGGT (22 GB CUDA OOM) with 3.37 cm 1:1 metric scale to distill our 3.57 ms Pure-ANE FlashOcc student. Now we aligned 50 real PS5 scenes across 6 categories—simultaneously overlaying VisionV31 DAV2 3D Lift point clouds, real FlashOccM4 BEV 3D semantic cubes, and genuine 180K Apple SHARP hero scenes in the exact same meter frame (sc_01 SHARP vs. DAV2 car delta is just 0.08 meters!). Across all 50 scenes, forensics caught the exact failure physics: daytime highways lock tight (IoU 0.693; lots 0.538) with FlashOcc completing occluded backs and 2.71-deg stripes, yet enclosed indoor garage ceilings crash BEV IoU to 0.285 (sc_29 concrete pillars) and night headlight glare drops it to 0.352 (sc_12)—where dark-trained DAV2 rescues the missed walls! That proves why BEV V3.8 Hybrid beats either sensor alone.\n[Live Stage Cue] 👉 Drag sc_01 smoothly (DAV2 + BEV 3D cubes + Apple SHARP toggle), then click Diff Mode and switch to Top Diff -> sc_29 Garage to spotlight magenta phantoms vs. bright yellow missed pillars!"
+        "zh": "[時間節奏] 50:45 – 52:30（105 秒）｜全場最高潮的第 8 座現場互動實驗室！50/50 全實景真實 Apple SHARP、左側常駐縮圖列與 PgUp/PgDn 極速翻景！\n[口語講稿] 現在請看大螢幕——這是我們最新升級的『50/50 全實景 3D 感知法證室』！左側是常駐的 50 景縮圖列表，演講中直接按鍵盤 PageUp / PageDown 或上下鍵就能毫秒切換場景，而且這 50 個真實 PS5 場景現在全部 50/50 都跑完了真正的 Apple SHARP 3DGS 模型！很多人一對比就驚呼：『為什麼我們的 DAV2 3D Lift 跟 Apple SHARP 視覺落差這麼明顯？』這頁直接用 50 景實測數字回答：第一是 4,600 倍算力與解析度差距——SHARP 是 2.8 GB ViT-Large 在 1536×1536 跑約 12 秒才吐出 118 萬顆多層立體高斯，而我們的 VisionV31 DAV2 只有 5.46M 主幹加 151K 深度頭、在 M4 純 ANE 僅 2.83 毫秒（353 Hz！）輸出單層深度皮；第二是地面平整與遠距壓縮——SHARP 地面中位 RMS 僅 5.54 公分（比 DAV2 的 7.81 公分平 1.41 倍），DAV2 誤差則從近距 0.30 公尺隨反視差放大到遠距 1.04 公尺（尺度壓縮約 0.80×）！同時點開『🔍 誤判透視』看 50 景 BEV 盲區：日間公路 IoU 高達 0.693，一進室內車庫頂棚（sc_29）驟降至 0.285、夜間眩光（sc_12）降到 0.352——全靠 DAV2 補救暗柱，鐵證『SHARP 離線當老師＋實機 DAV2×FlashOcc Hybrid』才是 60 Hz 最優解！\n[現場互動提示] 👉 在 sc_01 點按『SHARP×DAV2』同時疊看彩色 SHARP 與青色 DAV2 點雲落差，接著連按 PageDown 順暢滑過左欄縮圖（層級設定會自動保留！），再切『Top 誤判』點進 sc_29 室內車庫與『🔍 誤判透視』展示洋紅幻覺 vs 亮黃漏檢柱體！",
+        "en": "[Pacing] 50:45 – 52:30 (105s) | Showstopper Live Lab #8—ALL 50/50 scenes with real Apple SHARP, persistent left rail & PgUp/PgDn stepping!\n[Spoken Script] Welcome to our upgraded 50/50 All-SHARP 3D Perception Forensics Lab! Notice the persistent left thumbnail rail—just tap PageUp / PageDown (or Up/Down) to flip seamlessly through all 50 real PS5 scenes, and EVERY single one of the 50 scenes now includes real Apple SHARP 3DGS! Vic asked the sharpest question: why does our VisionV31 DAV2 3D Lift look noticeably rougher than Apple SHARP? Our 50-scene audit quantifies it exactly: (1) a 4,600x compute gap—SHARP runs a 2.8 GB ViT-Large at 1536x1536 for ~12s on M4 MPS producing 1.18M multi-layer Gaussians, while our 151K DAV2 depth neck runs 2.826 ms on Pure-ANE (353 Hz!) emitting a single-surface skin; (2) SHARP's ground plane is 1.41x flatter (5.54 vs. 7.81 cm RMS), while DAV2's 3D error grows with inverse-disparity far compression from 0.30m (<10m) to 1.04m (20–35m) at 0.801x scale! Meanwhile, toggling Diff Mode reveals why BEV V3.8 Hybrid is mandatory: daytime highways hit 0.693 IoU, but enclosed indoor garage ceilings crash BEV to 0.285 (sc_29) and night glare to 0.352 (sc_12)—where dark-trained DAV2 rescues the missed pillars!\n[Live Stage Cue] 👉 Click SHARP×DAV2 on sc_01 to show true-color SHARP overlaid with cyan DAV2, press PageDown several times to watch layer state persist cleanly down the left rail, then filter Top Diff -> sc_29 Garage in Diff Mode!"
       },
       "act": {
         "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",

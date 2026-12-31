@@ -482,10 +482,14 @@ export const SlidesApp: React.FC = () => {
       }
       if (lightboxImg || lightboxVideo || gridOpen) return;
 
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      const curSlide = slides[slideIdx];
+      const isSharp3dSlide =
+        curSlide?.widgetId === 'sharp-3d-explorer' || curSlide?.slug === 'slide-29';
+
+      if (e.key === 'ArrowRight' || (!isSharp3dSlide && e.key === 'PageDown') || e.key === ' ') {
         e.preventDefault();
         goToSlide(slideIdx + 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      } else if (e.key === 'ArrowLeft' || (!isSharp3dSlide && e.key === 'PageUp')) {
         e.preventDefault();
         goToSlide(slideIdx - 1);
       } else if (e.key === 'Home') {

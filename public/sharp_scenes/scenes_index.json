@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "generatedAt": "2026-12-31",
   "author": "Vic Hsu",
   "coordSystem": "right_handed_z_up_meters (+X right, +Y forward, +Z up, ground z=0)",
@@ -124,7 +124,7 @@
       "groundRmsCm": 6.53,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.223,
+      "sizeMB": 1.768,
       "defaultCam": {
         "yaw": -0.32,
         "pitch": 0.48,
@@ -149,10 +149,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 624 phantom voxels (529 agree, 17 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 624개 허상 복셀 과추정(일치 529·누락 17) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 624 個の幻影ボクセルを過剰推定（一致 529・見逃し 17）、DAV2 深度ゲートで誤報抑制。"
-        }
+        },
+        "dav2VsSharpMedianErrM": 0.178,
+        "dav2VsSharpNearErrM": 0.038,
+        "dav2VsSharpMidErrM": 0.169,
+        "dav2VsSharpFarErrM": 2.178,
+        "dav2ScaleRatio": 0.771
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_3cars.bin",
-      "sharpCount": 180000
+      "sharpCount": 180000,
+      "sharpGroundRmsCm": 3.37
     },
     {
       "id": "sc_02",
@@ -185,7 +191,7 @@
       "groundRmsCm": 7.19,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.215,
+      "sizeMB": 1.76,
       "defaultCam": {
         "yaw": 0.35,
         "pitch": 0.42,
@@ -210,10 +216,16 @@
           "en": "Lot cross-sensor lock (IoU 0.64, 920 stripe / 1261 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
           "kr": "주차장 이중 센서 정합(IoU 0.64, 백선 920·차량 1261 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
           "jp": "駐車場クロスセンサ整合（IoU 0.64、白線 920・車 1261）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
-        }
+        },
+        "dav2VsSharpMedianErrM": 0.286,
+        "dav2VsSharpNearErrM": 0.177,
+        "dav2VsSharpMidErrM": 0.259,
+        "dav2VsSharpFarErrM": 0.754,
+        "dav2ScaleRatio": 0.828
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
-      "sharpCount": 180000
+      "sharpCount": 180000,
+      "sharpGroundRmsCm": 10.12
     },
     {
       "id": "sc_03",
@@ -231,8 +243,8 @@
         "kr": "장애물 IoU 0.50 · 일치 1742 · BEV허상 1692 · 누락 19",
         "jp": "障害物 IoU 0.50 · 一致 1742 · BEV幻影 1692 · 見逃し 19"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_03_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_03_bev.bin",
@@ -246,7 +258,7 @@
       "groundRmsCm": 6.28,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.234,
+      "sizeMB": 0.792,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -271,8 +283,16 @@
           "en": "Lot cross-sensor lock (IoU 0.50, 330 stripe / 3835 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
           "kr": "주차장 이중 센서 정합(IoU 0.50, 백선 330·차량 3835 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
           "jp": "駐車場クロスセンサ整合（IoU 0.50、白線 330・車 3835）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.166,
+        "dav2VsSharpNearErrM": 0.063,
+        "dav2VsSharpMidErrM": 0.224,
+        "dav2VsSharpFarErrM": 1.308,
+        "dav2ScaleRatio": 0.855
+      },
+      "sharpBinPath": "sharp_scenes/sc_03_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.56
     },
     {
       "id": "sc_04",
@@ -290,8 +310,8 @@
         "kr": "장애물 IoU 0.47 · 일치 574 · BEV허상 610 · 누락 37",
         "jp": "障害物 IoU 0.47 · 一致 574 · BEV幻影 610 · 見逃し 37"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_04_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_04_bev.bin",
@@ -305,7 +325,7 @@
       "groundRmsCm": 8.46,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.223,
+      "sizeMB": 0.781,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -330,8 +350,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 610 phantom voxels (574 agree, 37 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 610개 허상 복셀 과추정(일치 574·누락 37) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 610 個の幻影ボクセルを過剰推定（一致 574・見逃し 37）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.364,
+        "dav2VsSharpNearErrM": 0.115,
+        "dav2VsSharpMidErrM": 0.249,
+        "dav2VsSharpFarErrM": 2.573,
+        "dav2ScaleRatio": 0.89
+      },
+      "sharpBinPath": "sharp_scenes/sc_04_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.76
     },
     {
       "id": "sc_05",
@@ -349,8 +377,8 @@
         "kr": "장애물 IoU 0.65 · 일치 2042 · BEV허상 1056 · 누락 34",
         "jp": "障害物 IoU 0.65 · 一致 2042 · BEV幻影 1056 · 見逃し 34"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_05_dav2.bin",
       "dav2Count": 22874,
       "bevBinPath": "sharp_scenes/sc_05_bev.bin",
@@ -364,7 +392,7 @@
       "groundRmsCm": 6.34,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.226,
+      "sizeMB": 0.784,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -389,8 +417,16 @@
           "en": "Lot cross-sensor lock (IoU 0.65, 173 stripe / 4251 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
           "kr": "주차장 이중 센서 정합(IoU 0.65, 백선 173·차량 4251 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
           "jp": "駐車場クロスセンサ整合（IoU 0.65、白線 173・車 4251）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.137,
+        "dav2VsSharpNearErrM": 0.057,
+        "dav2VsSharpMidErrM": 0.261,
+        "dav2VsSharpFarErrM": 0.975,
+        "dav2ScaleRatio": 0.923
+      },
+      "sharpBinPath": "sharp_scenes/sc_05_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 2.73
     },
     {
       "id": "sc_06",
@@ -408,8 +444,8 @@
         "kr": "장애물 IoU 0.64 · 일치 497 · BEV허상 286 · 누락 0",
         "jp": "障害物 IoU 0.64 · 一致 497 · BEV幻影 286 · 見逃し 0"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_06_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_06_bev.bin",
@@ -423,7 +459,7 @@
       "groundRmsCm": 8.91,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.221,
+      "sizeMB": 0.779,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -448,8 +484,16 @@
           "en": "Lot cross-sensor lock (IoU 0.64, 1361 stripe / 1336 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
           "kr": "주차장 이중 센서 정합(IoU 0.64, 백선 1361·차량 1336 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
           "jp": "駐車場クロスセンサ整合（IoU 0.64、白線 1361・車 1336）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.243,
+        "dav2VsSharpNearErrM": 0.074,
+        "dav2VsSharpMidErrM": 0.137,
+        "dav2VsSharpFarErrM": 1.94,
+        "dav2ScaleRatio": 0.787
+      },
+      "sharpBinPath": "sharp_scenes/sc_06_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 2.2
     },
     {
       "id": "sc_07",
@@ -467,8 +511,8 @@
         "kr": "장애물 IoU 0.71 · 일치 1059 · BEV허상 430 · 누락 2",
         "jp": "障害物 IoU 0.71 · 一致 1059 · BEV幻影 430 · 見逃し 2"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_07_dav2.bin",
       "dav2Count": 20757,
       "bevBinPath": "sharp_scenes/sc_07_bev.bin",
@@ -482,7 +526,7 @@
       "groundRmsCm": 6.49,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.197,
+      "sizeMB": 0.755,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -507,8 +551,16 @@
           "en": "Lot cross-sensor lock (IoU 0.71, 325 stripe / 2460 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
           "kr": "주차장 이중 센서 정합(IoU 0.71, 백선 325·차량 2460 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
           "jp": "駐車場クロスセンサ整合（IoU 0.71、白線 325・車 2460）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.093,
+        "dav2VsSharpNearErrM": 0.039,
+        "dav2VsSharpMidErrM": 0.263,
+        "dav2VsSharpFarErrM": 0.867,
+        "dav2ScaleRatio": 0.896
+      },
+      "sharpBinPath": "sharp_scenes/sc_07_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.05
     },
     {
       "id": "sc_08",
@@ -526,8 +578,8 @@
         "kr": "장애물 IoU 0.25 · 일치 748 · BEV허상 2089 · 누락 163",
         "jp": "障害物 IoU 0.25 · 一致 748 · BEV幻影 2089 · 見逃し 163"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_08_dav2.bin",
       "dav2Count": 21527,
       "bevBinPath": "sharp_scenes/sc_08_bev.bin",
@@ -541,7 +593,7 @@
       "groundRmsCm": 9.41,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.21,
+      "sizeMB": 0.768,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -566,8 +618,16 @@
           "en": "Overhead ceiling/bridge (1920 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2089 BEV phantoms + 163 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(1920 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2089·누락 163 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（1920 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2089・見逃し 163、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.362,
+        "dav2VsSharpNearErrM": 0.089,
+        "dav2VsSharpMidErrM": 0.591,
+        "dav2VsSharpFarErrM": 0.673,
+        "dav2ScaleRatio": 0.988
+      },
+      "sharpBinPath": "sharp_scenes/sc_08_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 2.51
     },
     {
       "id": "sc_09",
@@ -585,8 +645,8 @@
         "kr": "장애물 IoU 0.49 · 일치 988 · BEV허상 975 · 누락 68",
         "jp": "障害物 IoU 0.49 · 一致 988 · BEV幻影 975 · 見逃し 68"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_09_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_09_bev.bin",
@@ -600,7 +660,7 @@
       "groundRmsCm": 8.33,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.225,
+      "sizeMB": 0.783,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -625,8 +685,16 @@
           "en": "Night low-light & headlight glare (luma 31): FlashOcc misses 68 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.49).",
           "kr": "야간 저조도·헤드라이트 눈부심(휘도 31): FlashOcc가 어두운 장애물 68 복셀 누락, DAV2가 포착(IoU 0.49).",
           "jp": "夜間低照度・ライト眩光（輝度 31）：FlashOcc が暗部障害物 68 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.49）。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.716,
+        "dav2VsSharpNearErrM": 0.1,
+        "dav2VsSharpMidErrM": 0.825,
+        "dav2VsSharpFarErrM": 2.846,
+        "dav2ScaleRatio": 0.693
+      },
+      "sharpBinPath": "sharp_scenes/sc_09_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.0
     },
     {
       "id": "sc_10",
@@ -644,8 +712,8 @@
         "kr": "장애물 IoU 0.51 · 일치 1313 · BEV허상 1203 · 누락 70",
         "jp": "障害物 IoU 0.51 · 一致 1313 · BEV幻影 1203 · 見逃し 70"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_10_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_10_bev.bin",
@@ -659,7 +727,7 @@
       "groundRmsCm": 9.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.229,
+      "sizeMB": 0.786,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -684,8 +752,16 @@
           "en": "Night low-light & headlight glare (luma 27): FlashOcc misses 70 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.51).",
           "kr": "야간 저조도·헤드라이트 눈부심(휘도 27): FlashOcc가 어두운 장애물 70 복셀 누락, DAV2가 포착(IoU 0.51).",
           "jp": "夜間低照度・ライト眩光（輝度 27）：FlashOcc が暗部障害物 70 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.51）。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.834,
+        "dav2VsSharpNearErrM": 0.592,
+        "dav2VsSharpMidErrM": 0.611,
+        "dav2VsSharpFarErrM": 2.63,
+        "dav2ScaleRatio": 0.67
+      },
+      "sharpBinPath": "sharp_scenes/sc_10_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.92
     },
     {
       "id": "sc_11",
@@ -703,8 +779,8 @@
         "kr": "장애물 IoU 0.61 · 일치 1769 · BEV허상 1103 · 누락 36",
         "jp": "障害物 IoU 0.61 · 一致 1769 · BEV幻影 1103 · 見逃し 36"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_11_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_11_bev.bin",
@@ -718,7 +794,7 @@
       "groundRmsCm": 8.15,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.231,
+      "sizeMB": 0.789,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -743,8 +819,16 @@
           "en": "BEV misses 36 mid/close obstacle voxels on walls/cars/poles (IoU 0.61); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 36 복셀 누락(IoU 0.61), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 36 ボクセル見逃し（IoU 0.61）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.277,
+        "dav2VsSharpNearErrM": 0.099,
+        "dav2VsSharpMidErrM": 0.227,
+        "dav2VsSharpFarErrM": 0.74,
+        "dav2ScaleRatio": 0.736
+      },
+      "sharpBinPath": "sharp_scenes/sc_11_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 7.52
     },
     {
       "id": "sc_12",
@@ -762,8 +846,8 @@
         "kr": "장애물 IoU 0.07 · 일치 340 · BEV허상 3866 · 누락 308",
         "jp": "障害物 IoU 0.07 · 一致 340 · BEV幻影 3866 · 見逃し 308"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_12_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_12_bev.bin",
@@ -777,7 +861,7 @@
       "groundRmsCm": 6.57,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.235,
+      "sizeMB": 0.793,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -802,8 +886,16 @@
           "en": "Overhead ceiling/bridge (2575 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3866 BEV phantoms + 308 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2575 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3866·누락 308 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2575 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3866・見逃し 308、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.671,
+        "dav2VsSharpNearErrM": 0.077,
+        "dav2VsSharpMidErrM": 0.954,
+        "dav2VsSharpFarErrM": 0.954,
+        "dav2ScaleRatio": 0.802
+      },
+      "sharpBinPath": "sharp_scenes/sc_12_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.55
     },
     {
       "id": "sc_13",
@@ -821,8 +913,8 @@
         "kr": "장애물 IoU 0.05 · 일치 355 · BEV허상 6277 · 누락 142",
         "jp": "障害物 IoU 0.05 · 一致 355 · BEV幻影 6277 · 見逃し 142"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_13_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_13_bev.bin",
@@ -836,7 +928,7 @@
       "groundRmsCm": 8.13,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.248,
+      "sizeMB": 0.806,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -861,8 +953,16 @@
           "en": "Overhead ceiling/bridge (3499 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 6277 BEV phantoms + 142 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(3499 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 6277·누락 142 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（3499 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 6277・見逃し 142、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 1.035,
+        "dav2VsSharpNearErrM": 0.958,
+        "dav2VsSharpMidErrM": 1.921,
+        "dav2VsSharpFarErrM": 1.921,
+        "dav2ScaleRatio": 0.685
+      },
+      "sharpBinPath": "sharp_scenes/sc_13_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 6.46
     },
     {
       "id": "sc_14",
@@ -880,8 +980,8 @@
         "kr": "장애물 IoU 0.31 · 일치 587 · BEV허상 1174 · 누락 133",
         "jp": "障害物 IoU 0.31 · 一致 587 · BEV幻影 1174 · 見逃し 133"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_14_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_14_bev.bin",
@@ -895,7 +995,7 @@
       "groundRmsCm": 8.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.222,
+      "sizeMB": 0.78,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -920,8 +1020,16 @@
           "en": "Overhead ceiling/bridge (1027 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1174 BEV phantoms + 133 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(1027 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1174·누락 133 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（1027 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1174・見逃し 133、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.723,
+        "dav2VsSharpNearErrM": 0.749,
+        "dav2VsSharpMidErrM": 0.685,
+        "dav2VsSharpFarErrM": 0.779,
+        "dav2ScaleRatio": 0.87
+      },
+      "sharpBinPath": "sharp_scenes/sc_14_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 13.42
     },
     {
       "id": "sc_15",
@@ -939,8 +1047,8 @@
         "kr": "장애물 IoU 0.03 · 일치 154 · BEV허상 5253 · 누락 74",
         "jp": "障害物 IoU 0.03 · 一致 154 · BEV幻影 5253 · 見逃し 74"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_15_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_15_bev.bin",
@@ -954,7 +1062,7 @@
       "groundRmsCm": 9.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.237,
+      "sizeMB": 0.795,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -979,8 +1087,16 @@
           "en": "Overhead ceiling/bridge (2544 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 5253 BEV phantoms + 74 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2544 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 5253·누락 74 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2544 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 5253・見逃し 74、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.532,
+        "dav2VsSharpNearErrM": 0.532,
+        "dav2VsSharpMidErrM": 0.739,
+        "dav2VsSharpFarErrM": 0.739,
+        "dav2ScaleRatio": 0.833
+      },
+      "sharpBinPath": "sharp_scenes/sc_15_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 1.88
     },
     {
       "id": "sc_16",
@@ -998,8 +1114,8 @@
         "kr": "장애물 IoU 0.48 · 일치 472 · BEV허상 344 · 누락 175",
         "jp": "障害物 IoU 0.48 · 一致 472 · BEV幻影 344 · 見逃し 175"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_16_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_16_bev.bin",
@@ -1013,7 +1129,7 @@
       "groundRmsCm": 10.36,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.215,
+      "sizeMB": 0.773,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1038,8 +1154,16 @@
           "en": "Night low-light & headlight glare (luma 25): FlashOcc misses 175 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.48).",
           "kr": "야간 저조도·헤드라이트 눈부심(휘도 25): FlashOcc가 어두운 장애물 175 복셀 누락, DAV2가 포착(IoU 0.48).",
           "jp": "夜間低照度・ライト眩光（輝度 25）：FlashOcc が暗部障害物 175 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.48）。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.332,
+        "dav2VsSharpNearErrM": 0.187,
+        "dav2VsSharpMidErrM": 0.418,
+        "dav2VsSharpFarErrM": 1.227,
+        "dav2ScaleRatio": 0.906
+      },
+      "sharpBinPath": "sharp_scenes/sc_16_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 11.8
     },
     {
       "id": "sc_17",
@@ -1057,8 +1181,8 @@
         "kr": "장애물 IoU 0.68 · 일치 1550 · BEV허상 699 · 누락 20",
         "jp": "障害物 IoU 0.68 · 一致 1550 · BEV幻影 699 · 見逃し 20"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_17_dav2.bin",
       "dav2Count": 17121,
       "bevBinPath": "sharp_scenes/sc_17_bev.bin",
@@ -1072,7 +1196,7 @@
       "groundRmsCm": 9.68,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.172,
+      "sizeMB": 0.729,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1097,8 +1221,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.68, 1550 agree, only 20 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.68, 일치 1550, 누락 20 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.68、一致 1550、見逃し 20）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.482,
+        "dav2VsSharpNearErrM": 0.159,
+        "dav2VsSharpMidErrM": 0.214,
+        "dav2VsSharpFarErrM": 0.912,
+        "dav2ScaleRatio": 0.702
+      },
+      "sharpBinPath": "sharp_scenes/sc_17_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.42
     },
     {
       "id": "sc_18",
@@ -1116,8 +1248,8 @@
         "kr": "장애물 IoU 0.29 · 일치 1223 · BEV허상 2921 · 누락 88",
         "jp": "障害物 IoU 0.29 · 一致 1223 · BEV幻影 2921 · 見逃し 88"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_18_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_18_bev.bin",
@@ -1131,7 +1263,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.233,
+      "sizeMB": 0.791,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1156,8 +1288,16 @@
           "en": "Overhead ceiling/bridge (2157 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2921 BEV phantoms + 88 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2157 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2921·누락 88 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2157 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2921・見逃し 88、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 1.201,
+        "dav2VsSharpNearErrM": 0.634,
+        "dav2VsSharpMidErrM": 1.35,
+        "dav2VsSharpFarErrM": 2.23,
+        "dav2ScaleRatio": 0.538
+      },
+      "sharpBinPath": "sharp_scenes/sc_18_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.03
     },
     {
       "id": "sc_19",
@@ -1175,8 +1315,8 @@
         "kr": "장애물 IoU 0.61 · 일치 1265 · BEV허상 795 · 누락 0",
         "jp": "障害物 IoU 0.61 · 一致 1265 · BEV幻影 795 · 見逃し 0"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_19_dav2.bin",
       "dav2Count": 15726,
       "bevBinPath": "sharp_scenes/sc_19_bev.bin",
@@ -1190,7 +1330,7 @@
       "groundRmsCm": 7.31,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.162,
+      "sizeMB": 0.72,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1215,8 +1355,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.61, 1265 agree, only 0 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.61, 일치 1265, 누락 0 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.61、一致 1265、見逃し 0）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.084,
+        "dav2VsSharpNearErrM": 0.057,
+        "dav2VsSharpMidErrM": 0.08,
+        "dav2VsSharpFarErrM": 0.342,
+        "dav2ScaleRatio": 0.953
+      },
+      "sharpBinPath": "sharp_scenes/sc_19_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.43
     },
     {
       "id": "sc_20",
@@ -1234,8 +1382,8 @@
         "kr": "장애물 IoU 0.11 · 일치 189 · BEV허상 1505 · 누락 41",
         "jp": "障害物 IoU 0.11 · 一致 189 · BEV幻影 1505 · 見逃し 41"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_20_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_20_bev.bin",
@@ -1249,7 +1397,7 @@
       "groundRmsCm": 6.75,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.228,
+      "sizeMB": 0.786,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1274,8 +1422,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 1505 phantom voxels (189 agree, 41 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 1505개 허상 복셀 과추정(일치 189·누락 41) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 1505 個の幻影ボクセルを過剰推定（一致 189・見逃し 41）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.192,
+        "dav2VsSharpNearErrM": 0.047,
+        "dav2VsSharpMidErrM": 0.239,
+        "dav2VsSharpFarErrM": 1.133,
+        "dav2ScaleRatio": 0.865
+      },
+      "sharpBinPath": "sharp_scenes/sc_20_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.6
     },
     {
       "id": "sc_21",
@@ -1293,8 +1449,8 @@
         "kr": "장애물 IoU 0.37 · 일치 689 · BEV허상 1021 · 누락 138",
         "jp": "障害物 IoU 0.37 · 一致 689 · BEV幻影 1021 · 見逃し 138"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_21_dav2.bin",
       "dav2Count": 22598,
       "bevBinPath": "sharp_scenes/sc_21_bev.bin",
@@ -1308,7 +1464,7 @@
       "groundRmsCm": 7.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.22,
+      "sizeMB": 0.777,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1333,8 +1489,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 1021 phantom voxels (689 agree, 138 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 1021개 허상 복셀 과추정(일치 689·누락 138) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 1021 個の幻影ボクセルを過剰推定（一致 689・見逃し 138）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.321,
+        "dav2VsSharpNearErrM": 0.073,
+        "dav2VsSharpMidErrM": 1.044,
+        "dav2VsSharpFarErrM": 0.769,
+        "dav2ScaleRatio": 0.911
+      },
+      "sharpBinPath": "sharp_scenes/sc_21_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.36
     },
     {
       "id": "sc_22",
@@ -1352,8 +1516,8 @@
         "kr": "장애물 IoU 0.48 · 일치 2050 · BEV허상 2099 · 누락 77",
         "jp": "障害物 IoU 0.48 · 一致 2050 · BEV幻影 2099 · 見逃し 77"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_22_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_22_bev.bin",
@@ -1367,7 +1531,7 @@
       "groundRmsCm": 7.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.234,
+      "sizeMB": 0.792,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1392,8 +1556,16 @@
           "en": "BEV misses 77 mid/close obstacle voxels on walls/cars/poles (IoU 0.48); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 77 복셀 누락(IoU 0.48), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 77 ボクセル見逃し（IoU 0.48）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.487,
+        "dav2VsSharpNearErrM": 0.182,
+        "dav2VsSharpMidErrM": 0.804,
+        "dav2VsSharpFarErrM": 1.017,
+        "dav2ScaleRatio": 1.015
+      },
+      "sharpBinPath": "sharp_scenes/sc_22_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.96
     },
     {
       "id": "sc_23",
@@ -1411,8 +1583,8 @@
         "kr": "장애물 IoU 0.27 · 일치 808 · BEV허상 2053 · 누락 104",
         "jp": "障害物 IoU 0.27 · 一致 808 · BEV幻影 2053 · 見逃し 104"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_23_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_23_bev.bin",
@@ -1426,7 +1598,7 @@
       "groundRmsCm": 5.93,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.226,
+      "sizeMB": 0.784,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1451,8 +1623,16 @@
           "en": "Overhead ceiling/bridge (1101 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2053 BEV phantoms + 104 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(1101 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2053·누락 104 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（1101 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2053・見逃し 104、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.174,
+        "dav2VsSharpNearErrM": 0.059,
+        "dav2VsSharpMidErrM": 0.538,
+        "dav2VsSharpFarErrM": 0.943,
+        "dav2ScaleRatio": 0.777
+      },
+      "sharpBinPath": "sharp_scenes/sc_23_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.43
     },
     {
       "id": "sc_24",
@@ -1470,8 +1650,8 @@
         "kr": "장애물 IoU 0.59 · 일치 906 · BEV허상 620 · 누락 16",
         "jp": "障害物 IoU 0.59 · 一致 906 · BEV幻影 620 · 見逃し 16"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_24_dav2.bin",
       "dav2Count": 21139,
       "bevBinPath": "sharp_scenes/sc_24_bev.bin",
@@ -1485,7 +1665,7 @@
       "groundRmsCm": 6.3,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.204,
+      "sizeMB": 0.762,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1510,8 +1690,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.59, 906 agree, only 16 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.59, 일치 906, 누락 16 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.59、一致 906、見逃し 16）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.294,
+        "dav2VsSharpNearErrM": 0.222,
+        "dav2VsSharpMidErrM": 0.173,
+        "dav2VsSharpFarErrM": 0.399,
+        "dav2ScaleRatio": 0.683
+      },
+      "sharpBinPath": "sharp_scenes/sc_24_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.62
     },
     {
       "id": "sc_25",
@@ -1529,8 +1717,8 @@
         "kr": "장애물 IoU 0.75 · 일치 3431 · BEV허상 1115 · 누락 6",
         "jp": "障害物 IoU 0.75 · 一致 3431 · BEV幻影 1115 · 見逃し 6"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_25_dav2.bin",
       "dav2Count": 19779,
       "bevBinPath": "sharp_scenes/sc_25_bev.bin",
@@ -1544,7 +1732,7 @@
       "groundRmsCm": 6.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.21,
+      "sizeMB": 0.768,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1569,8 +1757,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.75, 3431 agree, only 6 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.75, 일치 3431, 누락 6 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.75、一致 3431、見逃し 6）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.258,
+        "dav2VsSharpNearErrM": 0.058,
+        "dav2VsSharpMidErrM": 0.347,
+        "dav2VsSharpFarErrM": 0.792,
+        "dav2ScaleRatio": 0.736
+      },
+      "sharpBinPath": "sharp_scenes/sc_25_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.39
     },
     {
       "id": "sc_26",
@@ -1588,8 +1784,8 @@
         "kr": "장애물 IoU 0.64 · 일치 716 · BEV허상 390 · 누락 12",
         "jp": "障害物 IoU 0.64 · 一致 716 · BEV幻影 390 · 見逃し 12"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_26_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_26_bev.bin",
@@ -1603,7 +1799,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.223,
+      "sizeMB": 0.781,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1628,8 +1824,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.64, 716 agree, only 12 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.64, 일치 716, 누락 12 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.64、一致 716、見逃し 12）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.414,
+        "dav2VsSharpNearErrM": 0.072,
+        "dav2VsSharpMidErrM": 0.27,
+        "dav2VsSharpFarErrM": 1.503,
+        "dav2ScaleRatio": 0.721
+      },
+      "sharpBinPath": "sharp_scenes/sc_26_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.92
     },
     {
       "id": "sc_27",
@@ -1647,8 +1851,8 @@
         "kr": "장애물 IoU 0.71 · 일치 2172 · BEV허상 886 · 누락 2",
         "jp": "障害物 IoU 0.71 · 一致 2172 · BEV幻影 886 · 見逃し 2"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_27_dav2.bin",
       "dav2Count": 21239,
       "bevBinPath": "sharp_scenes/sc_27_bev.bin",
@@ -1662,7 +1866,7 @@
       "groundRmsCm": 7.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.211,
+      "sizeMB": 0.769,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1687,8 +1891,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.71, 2172 agree, only 2 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.71, 일치 2172, 누락 2 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.71、一致 2172、見逃し 2）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.283,
+        "dav2VsSharpNearErrM": 0.204,
+        "dav2VsSharpMidErrM": 0.195,
+        "dav2VsSharpFarErrM": 0.567,
+        "dav2ScaleRatio": 0.825
+      },
+      "sharpBinPath": "sharp_scenes/sc_27_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.3
     },
     {
       "id": "sc_28",
@@ -1706,8 +1918,8 @@
         "kr": "장애물 IoU 0.22 · 일치 301 · BEV허상 944 · 누락 139",
         "jp": "障害物 IoU 0.22 · 一致 301 · BEV幻影 944 · 見逃し 139"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_28_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_28_bev.bin",
@@ -1721,7 +1933,7 @@
       "groundRmsCm": 9.72,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.214,
+      "sizeMB": 0.772,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1746,8 +1958,16 @@
           "en": "Night low-light & headlight glare (luma 52): FlashOcc misses 139 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.22).",
           "kr": "야간 저조도·헤드라이트 눈부심(휘도 52): FlashOcc가 어두운 장애물 139 복셀 누락, DAV2가 포착(IoU 0.22).",
           "jp": "夜間低照度・ライト眩光（輝度 52）：FlashOcc が暗部障害物 139 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.22）。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 2.155,
+        "dav2VsSharpNearErrM": 2.207,
+        "dav2VsSharpMidErrM": 1.505,
+        "dav2VsSharpFarErrM": 1.505,
+        "dav2ScaleRatio": 0.469
+      },
+      "sharpBinPath": "sharp_scenes/sc_28_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 14.47
     },
     {
       "id": "sc_29",
@@ -1765,8 +1985,8 @@
         "kr": "장애물 IoU 0.08 · 일치 234 · BEV허상 2466 · 누락 386",
         "jp": "障害物 IoU 0.08 · 一致 234 · BEV幻影 2466 · 見逃し 386"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_29_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_29_bev.bin",
@@ -1780,7 +2000,7 @@
       "groundRmsCm": 10.28,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.226,
+      "sizeMB": 0.784,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1805,8 +2025,16 @@
           "en": "Overhead ceiling/bridge (2094 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2466 BEV phantoms + 386 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2094 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2466·누락 386 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2094 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2466・見逃し 386、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.23,
+        "dav2VsSharpNearErrM": 0.211,
+        "dav2VsSharpMidErrM": 1.002,
+        "dav2VsSharpFarErrM": 1.002,
+        "dav2ScaleRatio": 1.008
+      },
+      "sharpBinPath": "sharp_scenes/sc_29_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.7
     },
     {
       "id": "sc_30",
@@ -1824,8 +2052,8 @@
         "kr": "장애물 IoU 0.36 · 일치 1165 · BEV허상 1929 · 누락 172",
         "jp": "障害物 IoU 0.36 · 一致 1165 · BEV幻影 1929 · 見逃し 172"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_30_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_30_bev.bin",
@@ -1839,7 +2067,7 @@
       "groundRmsCm": 7.55,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.226,
+      "sizeMB": 0.783,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1864,8 +2092,16 @@
           "en": "Overhead ceiling/bridge (2136 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1929 BEV phantoms + 172 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2136 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1929·누락 172 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2136 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1929・見逃し 172、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.324,
+        "dav2VsSharpNearErrM": 0.232,
+        "dav2VsSharpMidErrM": 0.462,
+        "dav2VsSharpFarErrM": 0.35,
+        "dav2ScaleRatio": 1.182
+      },
+      "sharpBinPath": "sharp_scenes/sc_30_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 1.67
     },
     {
       "id": "sc_31",
@@ -1883,8 +2119,8 @@
         "kr": "장애물 IoU 0.09 · 일치 337 · BEV허상 3123 · 누락 237",
         "jp": "障害物 IoU 0.09 · 一致 337 · BEV幻影 3123 · 見逃し 237"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_31_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_31_bev.bin",
@@ -1898,7 +2134,7 @@
       "groundRmsCm": 8.82,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.235,
+      "sizeMB": 0.793,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1923,8 +2159,16 @@
           "en": "Overhead ceiling/bridge (2819 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3123 BEV phantoms + 237 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2819 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3123·누락 237 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2819 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3123・見逃し 237、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.266,
+        "dav2VsSharpNearErrM": 0.268,
+        "dav2VsSharpMidErrM": 0.236,
+        "dav2VsSharpFarErrM": 0.236,
+        "dav2ScaleRatio": 0.784
+      },
+      "sharpBinPath": "sharp_scenes/sc_31_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.03
     },
     {
       "id": "sc_32",
@@ -1942,8 +2186,8 @@
         "kr": "장애물 IoU 0.32 · 일치 1467 · BEV허상 3088 · 누락 103",
         "jp": "障害物 IoU 0.32 · 一致 1467 · BEV幻影 3088 · 見逃し 103"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_32_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_32_bev.bin",
@@ -1957,7 +2201,7 @@
       "groundRmsCm": 7.81,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.239,
+      "sizeMB": 0.797,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1982,8 +2226,16 @@
           "en": "Overhead ceiling/bridge (3136 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3088 BEV phantoms + 103 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(3136 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3088·누락 103 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（3136 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3088・見逃し 103、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.378,
+        "dav2VsSharpNearErrM": 0.274,
+        "dav2VsSharpMidErrM": 0.403,
+        "dav2VsSharpFarErrM": 0.719,
+        "dav2ScaleRatio": 0.78
+      },
+      "sharpBinPath": "sharp_scenes/sc_32_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 7.26
     },
     {
       "id": "sc_33",
@@ -2001,8 +2253,8 @@
         "kr": "장애물 IoU 0.46 · 일치 1077 · BEV허상 1230 · 누락 26",
         "jp": "障害物 IoU 0.46 · 一致 1077 · BEV幻影 1230 · 見逃し 26"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_33_dav2.bin",
       "dav2Count": 17069,
       "bevBinPath": "sharp_scenes/sc_33_bev.bin",
@@ -2016,7 +2268,7 @@
       "groundRmsCm": 7.01,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.172,
+      "sizeMB": 0.73,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2041,8 +2293,16 @@
           "en": "Overhead ceiling/bridge (941 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1230 BEV phantoms + 26 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(941 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1230·누락 26 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（941 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1230・見逃し 26、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.171,
+        "dav2VsSharpNearErrM": 0.045,
+        "dav2VsSharpMidErrM": 0.573,
+        "dav2VsSharpFarErrM": 0.977,
+        "dav2ScaleRatio": 0.836
+      },
+      "sharpBinPath": "sharp_scenes/sc_33_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.73
     },
     {
       "id": "sc_34",
@@ -2060,8 +2320,8 @@
         "kr": "장애물 IoU 0.29 · 일치 796 · BEV허상 1740 · 누락 158",
         "jp": "障害物 IoU 0.29 · 一致 796 · BEV幻影 1740 · 見逃し 158"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_34_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_34_bev.bin",
@@ -2075,7 +2335,7 @@
       "groundRmsCm": 8.64,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.227,
+      "sizeMB": 0.785,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2100,8 +2360,16 @@
           "en": "Overhead ceiling/bridge (2301 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1740 BEV phantoms + 158 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(2301 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1740·누락 158 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（2301 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1740・見逃し 158、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.532,
+        "dav2VsSharpNearErrM": 0.513,
+        "dav2VsSharpMidErrM": 0.591,
+        "dav2VsSharpFarErrM": 0.591,
+        "dav2ScaleRatio": 0.752
+      },
+      "sharpBinPath": "sharp_scenes/sc_34_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.91
     },
     {
       "id": "sc_35",
@@ -2119,8 +2387,8 @@
         "kr": "장애물 IoU 0.14 · 일치 818 · BEV허상 4738 · 누락 124",
         "jp": "障害物 IoU 0.14 · 一致 818 · BEV幻影 4738 · 見逃し 124"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_35_dav2.bin",
       "dav2Count": 19008,
       "bevBinPath": "sharp_scenes/sc_35_bev.bin",
@@ -2134,7 +2402,7 @@
       "groundRmsCm": 6.98,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.204,
+      "sizeMB": 0.762,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2159,8 +2427,16 @@
           "en": "Overhead ceiling/bridge (1715 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 4738 BEV phantoms + 124 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(1715 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 4738·누락 124 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（1715 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 4738・見逃し 124、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.386,
+        "dav2VsSharpNearErrM": 0.25,
+        "dav2VsSharpMidErrM": 0.755,
+        "dav2VsSharpFarErrM": 0.541,
+        "dav2ScaleRatio": 0.63
+      },
+      "sharpBinPath": "sharp_scenes/sc_35_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.34
     },
     {
       "id": "sc_36",
@@ -2178,8 +2454,8 @@
         "kr": "장애물 IoU 0.54 · 일치 1100 · BEV허상 828 · 누락 94",
         "jp": "障害物 IoU 0.54 · 一致 1100 · BEV幻影 828 · 見逃し 94"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_36_dav2.bin",
       "dav2Count": 21278,
       "bevBinPath": "sharp_scenes/sc_36_bev.bin",
@@ -2193,7 +2469,7 @@
       "groundRmsCm": 7.26,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.207,
+      "sizeMB": 0.765,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2218,8 +2494,16 @@
           "en": "BEV misses 94 mid/close obstacle voxels on walls/cars/poles (IoU 0.54); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 94 복셀 누락(IoU 0.54), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 94 ボクセル見逃し（IoU 0.54）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.334,
+        "dav2VsSharpNearErrM": 0.073,
+        "dav2VsSharpMidErrM": 0.81,
+        "dav2VsSharpFarErrM": 0.753,
+        "dav2ScaleRatio": 1.046
+      },
+      "sharpBinPath": "sharp_scenes/sc_36_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.23
     },
     {
       "id": "sc_37",
@@ -2237,8 +2521,8 @@
         "kr": "장애물 IoU 0.54 · 일치 893 · BEV허상 687 · 누락 85",
         "jp": "障害物 IoU 0.54 · 一致 893 · BEV幻影 687 · 見逃し 85"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_37_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_37_bev.bin",
@@ -2252,7 +2536,7 @@
       "groundRmsCm": 7.4,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.222,
+      "sizeMB": 0.78,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2277,8 +2561,16 @@
           "en": "Night low-light & headlight glare (luma 47): FlashOcc misses 85 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.54).",
           "kr": "야간 저조도·헤드라이트 눈부심(휘도 47): FlashOcc가 어두운 장애물 85 복셀 누락, DAV2가 포착(IoU 0.54).",
           "jp": "夜間低照度・ライト眩光（輝度 47）：FlashOcc が暗部障害物 85 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.54）。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 1.321,
+        "dav2VsSharpNearErrM": 1.769,
+        "dav2VsSharpMidErrM": 0.938,
+        "dav2VsSharpFarErrM": 1.085,
+        "dav2ScaleRatio": 0.682
+      },
+      "sharpBinPath": "sharp_scenes/sc_37_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 10.85
     },
     {
       "id": "sc_38",
@@ -2296,8 +2588,8 @@
         "kr": "장애물 IoU 0.16 · 일치 992 · BEV허상 5024 · 누락 77",
         "jp": "障害物 IoU 0.16 · 一致 992 · BEV幻影 5024 · 見逃し 77"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_38_dav2.bin",
       "dav2Count": 23500,
       "bevBinPath": "sharp_scenes/sc_38_bev.bin",
@@ -2311,7 +2603,7 @@
       "groundRmsCm": 5.99,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.242,
+      "sizeMB": 0.8,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2336,8 +2628,16 @@
           "en": "Overhead ceiling/bridge (3083 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 5024 BEV phantoms + 77 missed pillar/wall voxels.",
           "kr": "상공 천장/교량(3083 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 5024·누락 77 복셀, 하이브리드 융합 근거.",
           "jp": "上空天井・高架（3083 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 5024・見逃し 77、ハイブリッド融合の必要性を実証。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.383,
+        "dav2VsSharpNearErrM": 0.215,
+        "dav2VsSharpMidErrM": 0.568,
+        "dav2VsSharpFarErrM": 0.79,
+        "dav2ScaleRatio": 0.901
+      },
+      "sharpBinPath": "sharp_scenes/sc_38_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.29
     },
     {
       "id": "sc_39",
@@ -2355,8 +2655,8 @@
         "kr": "장애물 IoU 0.29 · 일치 784 · BEV허상 1897 · 누락 54",
         "jp": "障害物 IoU 0.29 · 一致 784 · BEV幻影 1897 · 見逃し 54"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_39_dav2.bin",
       "dav2Count": 20151,
       "bevBinPath": "sharp_scenes/sc_39_bev.bin",
@@ -2370,7 +2670,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.203,
+      "sizeMB": 0.761,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2395,8 +2695,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 1897 phantom voxels (784 agree, 54 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 1897개 허상 복셀 과추정(일치 784·누락 54) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 1897 個の幻影ボクセルを過剰推定（一致 784・見逃し 54）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.406,
+        "dav2VsSharpNearErrM": 0.067,
+        "dav2VsSharpMidErrM": 0.5,
+        "dav2VsSharpFarErrM": 0.825,
+        "dav2ScaleRatio": 0.705
+      },
+      "sharpBinPath": "sharp_scenes/sc_39_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.92
     },
     {
       "id": "sc_40",
@@ -2414,8 +2722,8 @@
         "kr": "장애물 IoU 0.50 · 일치 1566 · BEV허상 1526 · 누락 42",
         "jp": "障害物 IoU 0.50 · 一致 1566 · BEV幻影 1526 · 見逃し 42"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_40_dav2.bin",
       "dav2Count": 22901,
       "bevBinPath": "sharp_scenes/sc_40_bev.bin",
@@ -2429,7 +2737,7 @@
       "groundRmsCm": 7.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.229,
+      "sizeMB": 0.787,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2454,8 +2762,16 @@
           "en": "BEV misses 42 mid/close obstacle voxels on walls/cars/poles (IoU 0.50); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 42 복셀 누락(IoU 0.50), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 42 ボクセル見逃し（IoU 0.50）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.263,
+        "dav2VsSharpNearErrM": 0.069,
+        "dav2VsSharpMidErrM": 0.445,
+        "dav2VsSharpFarErrM": 1.69,
+        "dav2ScaleRatio": 0.796
+      },
+      "sharpBinPath": "sharp_scenes/sc_40_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 2.96
     },
     {
       "id": "sc_41",
@@ -2473,8 +2789,8 @@
         "kr": "장애물 IoU 0.47 · 일치 815 · BEV허상 929 · 누락 3",
         "jp": "障害物 IoU 0.47 · 一致 815 · BEV幻影 929 · 見逃し 3"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_41_dav2.bin",
       "dav2Count": 16792,
       "bevBinPath": "sharp_scenes/sc_41_bev.bin",
@@ -2488,7 +2804,7 @@
       "groundRmsCm": 11.03,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.168,
+      "sizeMB": 0.726,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2513,8 +2829,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 929 phantom voxels (815 agree, 3 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 929개 허상 복셀 과추정(일치 815·누락 3) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 929 個の幻影ボクセルを過剰推定（一致 815・見逃し 3）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.325,
+        "dav2VsSharpNearErrM": 0.621,
+        "dav2VsSharpMidErrM": 0.256,
+        "dav2VsSharpFarErrM": 0.358,
+        "dav2ScaleRatio": 0.932
+      },
+      "sharpBinPath": "sharp_scenes/sc_41_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 10.45
     },
     {
       "id": "sc_42",
@@ -2532,8 +2856,8 @@
         "kr": "장애물 IoU 0.56 · 일치 835 · BEV허상 624 · 누락 42",
         "jp": "障害物 IoU 0.56 · 一致 835 · BEV幻影 624 · 見逃し 42"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_42_dav2.bin",
       "dav2Count": 21107,
       "bevBinPath": "sharp_scenes/sc_42_bev.bin",
@@ -2547,7 +2871,7 @@
       "groundRmsCm": 9.39,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.201,
+      "sizeMB": 0.759,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2572,8 +2896,16 @@
           "en": "BEV misses 42 mid/close obstacle voxels on walls/cars/poles (IoU 0.56); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 42 복셀 누락(IoU 0.56), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 42 ボクセル見逃し（IoU 0.56）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.374,
+        "dav2VsSharpNearErrM": 0.055,
+        "dav2VsSharpMidErrM": 0.429,
+        "dav2VsSharpFarErrM": 1.183,
+        "dav2ScaleRatio": 0.715
+      },
+      "sharpBinPath": "sharp_scenes/sc_42_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 7.33
     },
     {
       "id": "sc_43",
@@ -2591,8 +2923,8 @@
         "kr": "장애물 IoU 0.46 · 일치 617 · BEV허상 652 · 누락 77",
         "jp": "障害物 IoU 0.46 · 一致 617 · BEV幻影 652 · 見逃し 77"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_43_dav2.bin",
       "dav2Count": 17541,
       "bevBinPath": "sharp_scenes/sc_43_bev.bin",
@@ -2606,7 +2938,7 @@
       "groundRmsCm": 7.41,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.173,
+      "sizeMB": 0.731,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2631,8 +2963,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 652 phantom voxels (617 agree, 77 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 652개 허상 복셀 과추정(일치 617·누락 77) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 652 個の幻影ボクセルを過剰推定（一致 617・見逃し 77）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.25,
+        "dav2VsSharpNearErrM": 0.078,
+        "dav2VsSharpMidErrM": 0.288,
+        "dav2VsSharpFarErrM": 0.759,
+        "dav2ScaleRatio": 0.677
+      },
+      "sharpBinPath": "sharp_scenes/sc_43_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 7.65
     },
     {
       "id": "sc_44",
@@ -2650,8 +2990,8 @@
         "kr": "장애물 IoU 0.66 · 일치 635 · BEV허상 298 · 누락 24",
         "jp": "障害物 IoU 0.66 · 一致 635 · BEV幻影 298 · 見逃し 24"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_44_dav2.bin",
       "dav2Count": 17728,
       "bevBinPath": "sharp_scenes/sc_44_bev.bin",
@@ -2665,7 +3005,7 @@
       "groundRmsCm": 10.17,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.175,
+      "sizeMB": 0.733,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2690,8 +3030,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.66, 635 agree, only 24 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.66, 일치 635, 누락 24 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.66、一致 635、見逃し 24）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.3,
+        "dav2VsSharpNearErrM": 0.268,
+        "dav2VsSharpMidErrM": 0.248,
+        "dav2VsSharpFarErrM": 0.407,
+        "dav2ScaleRatio": 0.628
+      },
+      "sharpBinPath": "sharp_scenes/sc_44_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 4.17
     },
     {
       "id": "sc_45",
@@ -2709,8 +3057,8 @@
         "kr": "장애물 IoU 0.73 · 일치 886 · BEV허상 307 · 누락 15",
         "jp": "障害物 IoU 0.73 · 一致 886 · BEV幻影 307 · 見逃し 15"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_45_dav2.bin",
       "dav2Count": 13307,
       "bevBinPath": "sharp_scenes/sc_45_bev.bin",
@@ -2724,7 +3072,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.137,
+      "sizeMB": 0.695,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2749,8 +3097,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.73, 886 agree, only 15 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.73, 일치 886, 누락 15 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.73、一致 886、見逃し 15）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.117,
+        "dav2VsSharpNearErrM": 0.056,
+        "dav2VsSharpMidErrM": 0.12,
+        "dav2VsSharpFarErrM": 0.502,
+        "dav2ScaleRatio": 0.76
+      },
+      "sharpBinPath": "sharp_scenes/sc_45_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 3.19
     },
     {
       "id": "sc_46",
@@ -2768,8 +3124,8 @@
         "kr": "장애물 IoU 0.81 · 일치 1192 · BEV허상 282 · 누락 0",
         "jp": "障害物 IoU 0.81 · 一致 1192 · BEV幻影 282 · 見逃し 0"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_46_dav2.bin",
       "dav2Count": 13719,
       "bevBinPath": "sharp_scenes/sc_46_bev.bin",
@@ -2783,7 +3139,7 @@
       "groundRmsCm": 5.63,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.141,
+      "sizeMB": 0.699,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2808,8 +3164,16 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.81, 1192 agree, only 0 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.81, 일치 1192, 누락 0 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.81、一致 1192、見逃し 0）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.132,
+        "dav2VsSharpNearErrM": 0.057,
+        "dav2VsSharpMidErrM": 0.108,
+        "dav2VsSharpFarErrM": 0.551,
+        "dav2ScaleRatio": 0.792
+      },
+      "sharpBinPath": "sharp_scenes/sc_46_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.33
     },
     {
       "id": "sc_47",
@@ -2827,8 +3191,8 @@
         "kr": "장애물 IoU 0.39 · 일치 1231 · BEV허상 1889 · 누락 37",
         "jp": "障害物 IoU 0.39 · 一致 1231 · BEV幻影 1889 · 見逃し 37"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_47_dav2.bin",
       "dav2Count": 19445,
       "bevBinPath": "sharp_scenes/sc_47_bev.bin",
@@ -2842,7 +3206,7 @@
       "groundRmsCm": 8.25,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.197,
+      "sizeMB": 0.754,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2867,8 +3231,16 @@
           "en": "BEV over-extrapolates far/reflective surfaces into 1889 phantom voxels (1231 agree, 37 missed); DAV2 depth gating prunes false alarms.",
           "kr": "BEV가 원거리·반사 노면에서 1889개 허상 복셀 과추정(일치 1231·누락 37) — DAV2 깊이 게이팅으로 오탐 제거.",
           "jp": "BEV が遠距離・反射路面で 1889 個の幻影ボクセルを過剰推定（一致 1231・見逃し 37）、DAV2 深度ゲートで誤報抑制。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.299,
+        "dav2VsSharpNearErrM": 0.15,
+        "dav2VsSharpMidErrM": 0.209,
+        "dav2VsSharpFarErrM": 0.764,
+        "dav2ScaleRatio": 0.662
+      },
+      "sharpBinPath": "sharp_scenes/sc_47_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.26
     },
     {
       "id": "sc_48",
@@ -2886,8 +3258,8 @@
         "kr": "장애물 IoU 0.74 · 일치 870 · BEV허상 268 · 누락 35",
         "jp": "障害物 IoU 0.74 · 一致 870 · BEV幻影 268 · 見逃し 35"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_48_dav2.bin",
       "dav2Count": 18729,
       "bevBinPath": "sharp_scenes/sc_48_bev.bin",
@@ -2901,7 +3273,7 @@
       "groundRmsCm": 6.44,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.179,
+      "sizeMB": 0.737,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2926,8 +3298,16 @@
           "en": "BEV misses 35 mid/close obstacle voxels on walls/cars/poles (IoU 0.74); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 35 복셀 누락(IoU 0.74), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 35 ボクセル見逃し（IoU 0.74）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.221,
+        "dav2VsSharpNearErrM": 0.056,
+        "dav2VsSharpMidErrM": 0.263,
+        "dav2VsSharpFarErrM": 0.826,
+        "dav2ScaleRatio": 0.806
+      },
+      "sharpBinPath": "sharp_scenes/sc_48_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 5.72
     },
     {
       "id": "sc_49",
@@ -2945,8 +3325,8 @@
         "kr": "장애물 IoU 0.70 · 일치 1348 · BEV허상 529 · 누락 55",
         "jp": "障害物 IoU 0.70 · 一致 1348 · BEV幻影 529 · 見逃し 55"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_49_dav2.bin",
       "dav2Count": 22632,
       "bevBinPath": "sharp_scenes/sc_49_bev.bin",
@@ -2960,7 +3340,7 @@
       "groundRmsCm": 6.56,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.22,
+      "sizeMB": 0.778,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2985,8 +3365,16 @@
           "en": "BEV misses 55 mid/close obstacle voxels on walls/cars/poles (IoU 0.70); DAV2 3D lift restores crisp physical boundaries.",
           "kr": "근·중거리 벽/차량/기둥에서 BEV가 55 복셀 누락(IoU 0.70), DAV2 3D 점군이 실체 경계 복원.",
           "jp": "近中距離の壁・車両・柱で BEV が 55 ボクセル見逃し（IoU 0.70）、DAV2 点群が物理境界を補完。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 0.209,
+        "dav2VsSharpNearErrM": 0.067,
+        "dav2VsSharpMidErrM": 0.235,
+        "dav2VsSharpFarErrM": 0.624,
+        "dav2ScaleRatio": 0.846
+      },
+      "sharpBinPath": "sharp_scenes/sc_49_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 6.02
     },
     {
       "id": "sc_50",
@@ -3004,8 +3392,8 @@
         "kr": "장애물 IoU 0.81 · 일치 1424 · BEV허상 319 · 누락 10",
         "jp": "障害物 IoU 0.81 · 一致 1424 · BEV幻影 319 · 見逃し 10"
       },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 + FlashOccM4",
+      "sourceType": "apple_sharp_3dgs",
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
       "dav2BinPath": "sharp_scenes/sc_50_dav2.bin",
       "dav2Count": 18721,
       "bevBinPath": "sharp_scenes/sc_50_bev.bin",
@@ -3019,7 +3407,7 @@
       "groundRmsCm": 8.8,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.184,
+      "sizeMB": 0.742,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3044,8 +3432,17 @@
           "en": "High cross-sensor 3D lock (obstacle IoU 0.81, 1424 agree, only 10 missed): metric point cloud and semantic voxels align tightly.",
           "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.81, 일치 1424, 누락 10 복셀): 점군과 시맨틱 복셀 정밀 일치.",
           "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.81、一致 1424、見逃し 10）：点群と意味ボクセルが密着。"
-        }
-      }
+        },
+        "dav2VsSharpMedianErrM": 1.338,
+        "dav2VsSharpNearErrM": 1.693,
+        "dav2VsSharpMidErrM": 0.625,
+        "dav2VsSharpFarErrM": 1.39,
+        "dav2ScaleRatio": 0.78
+      },
+      "sharpBinPath": "sharp_scenes/sc_50_sharp.bin",
+      "sharpCount": 65000,
+      "sharpGroundRmsCm": 11.21
     }
-  ]
+  ],
+  "sharpCoverage": "50/50 (2x 180K heroes + 48x 65K real Apple SHARP on M4 MPS)"
 }
