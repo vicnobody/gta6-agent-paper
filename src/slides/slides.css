@@ -2605,10 +2605,104 @@ body.slides-body {
   color: #fef3c7;
 }
 
+.sharp3d-layer-pill.on-bev-old {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: #fb7185;
+  color: #ffe4e6;
+}
+
 .sharp3d-layer-pill.on-emerald {
   background: rgba(16, 185, 129, 0.22);
   border-color: #34d399;
   color: #ecfdf5;
+}
+
+.sharp3d-layer-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(148, 163, 184, 0.28);
+  margin: 0 1px;
+  flex-shrink: 0;
+}
+
+.sharp3d-cmp-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: rgba(14, 116, 144, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+
+.sharp3d-cmp-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.82);
+  color: #94a3b8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.sharp3d-cmp-chip.static {
+  pointer-events: none;
+  cursor: default;
+  border-color: rgba(226, 232, 240, 0.45);
+  color: #f8fafc;
+}
+
+.sharp3d-cmp-chip.on-v2 {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.sharp3d-cmp-chip.on-v1 {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.sharp3d-cmp-chip.on-dav2 {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.sharp3d-bev-cmp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.59rem, 0.67vw, 0.72rem);
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sharp3d-bev-cmp .is-hi {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.sharp3d-prov-pill.bev-old {
+  background: rgba(244, 63, 94, 0.2);
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  color: #fda4af;
 }
 
 .sharp3d-layer-pill.on-diff {

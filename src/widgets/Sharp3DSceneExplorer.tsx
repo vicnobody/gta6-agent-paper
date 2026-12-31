@@ -65,6 +65,13 @@ export interface SceneForensics {
   v2VsSharpMidErrM?: number;
   v2VsSharpFarErrM?: number;
   v2ScaleRatio?: number;
+  // Phase 24 Old FlashOccM4 v3 BEV vs New V2-GeoBEV (apples-to-apples vs Apple SHARP 3D GT)
+  oldBevPhantomVsSharp?: number;
+  v2BevPhantomVsSharp?: number;
+  oldBevMissedVsSharp?: number;
+  v2BevMissedVsSharp?: number;
+  oldBevIoUVsSharp?: number;
+  v2BevIoUVsSharp?: number;
 }
 
 export interface SharpSceneMeta {
@@ -87,6 +94,8 @@ export interface SharpSceneMeta {
   v2GroundRmsCm?: number;
   bevBinPath?: string;
   bevVoxelCount?: number;
+  v2BevBinPath?: string;
+  v2BevVoxelCount?: number;
   sharpBinPath?: string;
   sharpCount?: number;
   sharpGroundRmsCm?: number;
@@ -128,6 +137,8 @@ interface CamState {
 }
 
 type PresetId = 'chase' | 'iso' | 'bev' | 'curb';
+type BevMode = 'off' | 'old' | 'v2';
+type DepthEngineId = 'sharp' | 'v2' | 'v1' | 'dav2';
 type CategoryFilter =
   | 'all'
   | 'top_diff'
@@ -248,6 +259,8 @@ const VIEWER_I18N: Record<
     badgeV2: string;
     badgeV1: string;
     badgeDav2: string;
+    badgeBevOld: string;
+    badgeBevV2: string;
     fallbackMode: string;
     layerSharp: string;
     layerV2: string;
@@ -255,10 +268,15 @@ const VIEWER_I18N: Record<
     layerV2PendingTip: string;
     layerV1: string;
     layerDav2: string;
-    layerBev: string;
+    layerBevOld: string;
+    layerBevV2: string;
     layerCompare: string;
     layerDiff: string;
     layerHideRoad: string;
+    bevCmpLabel: string;
+    bevCmpOld: string;
+    bevCmpNew: string;
+    bevCmpIou: string;
     galleryBtn: (n: number) => string;
     galleryTitle: (n: number) => string;
     close: string;
@@ -315,6 +333,8 @@ const VIEWER_I18N: Record<
     badgeV2: 'V2 滿血 3D',
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '舊 DAV2-v2',
+    badgeBevOld: '舊 BEV (v3)',
+    badgeBevV2: '新 BEV (V2幾何)',
     fallbackMode: 'Canvas2D 備援',
     layerSharp: 'Apple SHARP',
     layerV2: 'V2 滿血 3D',
@@ -322,10 +342,15 @@ const VIEWER_I18N: Record<
     layerV2PendingTip: '288×512 64-Bin + Confidence Mask — GCP L4 訓練中 (~21:10 CST)，完訓即自動接上',
     layerV1: 'V1 SHARP 3D',
     layerDav2: '舊 DAV2-v2',
-    layerBev: 'FlashOccM4 BEV',
+    layerBevOld: '舊 BEV (v3)',
+    layerBevV2: '新 BEV (V2幾何)',
     layerCompare: 'vs SHARP 疊圖',
     layerDiff: '誤判透視',
     layerHideRoad: '隱藏路面',
+    bevCmpLabel: 'BEV 幻影',
+    bevCmpOld: '舊 v3',
+    bevCmpNew: '新 V2',
+    bevCmpIou: 'IoU',
     galleryBtn: (n) => `全覽 (${n})`,
     galleryTitle: (n) => `點擊任一場景即時載入 4 引擎 3D ＋ BEV 比對（目前篩選 ${n} 景）`,
     close: '關閉',
@@ -390,17 +415,24 @@ const VIEWER_I18N: Record<
     badgeV2: 'V2 Full 3D',
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: 'Old DAV2-v2',
+    badgeBevOld: 'Old BEV (v3)',
+    badgeBevV2: 'New BEV (V2 Geo)',
     fallbackMode: 'Canvas2D Fallback',
     layerSharp: 'Apple SHARP',
     layerV2: 'V2 Full 3D',
     layerV2Pending: 'V2 Full (Training ~21:10)',
     layerV2PendingTip: '288×512 64-Bin + Confidence Mask — training on GCP L4 (~21:10 CST), wired for instant drop-in',
-    layerV1: 'V1 SHARP 3D',
-    layerDav2: 'Old DAV2-v2',
-    layerBev: 'FlashOccM4 BEV',
-    layerCompare: 'vs SHARP Overlay',
-    layerDiff: 'Diff Mode',
+    layerV1: 'V1 SHARP',
+    layerDav2: 'Old DAV2',
+    layerBevOld: 'Old BEV (v3)',
+    layerBevV2: 'New BEV (V2)',
+    layerCompare: 'vs SHARP',
+    layerDiff: 'Diff',
     layerHideRoad: 'Hide Road',
+    bevCmpLabel: 'BEV Phantom',
+    bevCmpOld: 'Old v3',
+    bevCmpNew: 'New V2',
+    bevCmpIou: 'IoU',
     galleryBtn: (n) => `Grid (${n})`,
     galleryTitle: (n) => `Click any scene to compare all 4 3D depth engines + BEV (${n} shown)`,
     close: 'Close',
@@ -465,17 +497,24 @@ const VIEWER_I18N: Record<
     badgeV2: 'V2 풀모델 3D',
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '구 DAV2-v2',
+    badgeBevOld: '구 BEV (v3)',
+    badgeBevV2: '신 BEV (V2 기하)',
     fallbackMode: 'Canvas2D 폴백',
     layerSharp: 'Apple SHARP',
-    layerV2: 'V2 풀모델 3D',
-    layerV2Pending: 'V2 풀모델 (학습 중 ~21:10)',
+    layerV2: 'V2 풀 3D',
+    layerV2Pending: 'V2 풀 (학습 중 ~21:10)',
     layerV2PendingTip: '288×512 64-Bin + 신뢰도 마스크 — GCP L4 학습 중 (~21:10 CST), 완료 즉시 자동 연결',
-    layerV1: 'V1 SHARP 3D',
-    layerDav2: '구 DAV2-v2',
-    layerBev: 'FlashOccM4 BEV',
+    layerV1: 'V1 SHARP',
+    layerDav2: '구 DAV2',
+    layerBevOld: '구 BEV (v3)',
+    layerBevV2: '신 BEV (V2)',
     layerCompare: 'vs SHARP 중첩',
     layerDiff: '오탐 투시',
     layerHideRoad: '노면 숨김',
+    bevCmpLabel: 'BEV 허상',
+    bevCmpOld: '구 v3',
+    bevCmpNew: '신 V2',
+    bevCmpIou: 'IoU',
     galleryBtn: (n) => `전체 (${n})`,
     galleryTitle: (n) => `장면을 클릭해 4개 3D 깊이 엔진 + BEV 정합 비교 (${n}개 표시)`,
     close: '닫기',
@@ -540,17 +579,24 @@ const VIEWER_I18N: Record<
     badgeV2: 'V2 フル 3D',
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '旧 DAV2-v2',
+    badgeBevOld: '旧 BEV (v3)',
+    badgeBevV2: '新 BEV (V2 幾何)',
     fallbackMode: 'Canvas2D 描画',
     layerSharp: 'Apple SHARP',
     layerV2: 'V2 フル 3D',
     layerV2Pending: 'V2 フル (学習中 ~21:10)',
     layerV2PendingTip: '288×512 64-Bin + 信頼度マスク — GCP L4 学習中 (~21:10 CST)、完了次第自動接続',
-    layerV1: 'V1 SHARP 3D',
-    layerDav2: '旧 DAV2-v2',
-    layerBev: 'FlashOccM4 BEV',
+    layerV1: 'V1 SHARP',
+    layerDav2: '旧 DAV2',
+    layerBevOld: '旧 BEV (v3)',
+    layerBevV2: '新 BEV (V2)',
     layerCompare: 'vs SHARP 重畳',
     layerDiff: '誤検出透過',
     layerHideRoad: '路面非表示',
+    bevCmpLabel: 'BEV 幻影',
+    bevCmpOld: '旧 v3',
+    bevCmpNew: '新 V2',
+    bevCmpIou: 'IoU',
     galleryBtn: (n) => `一覧 (${n})`,
     galleryTitle: (n) => `シーンをクリックして 4 つの 3D 深度エンジン + BEV を比較（${n}件表示）`,
     close: '閉じる',
@@ -911,13 +957,13 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
 
-  // Persistent Independent Multi-Layer Toggles (preserved across PgUp/PgDn scene switches!)
-  // Phase 22: All 4 3D Depth Engines (Apple SHARP Teacher + V2 Full + V1 SHARP + Old DAV2-v2) + BEV 3D!
+  // Persistent Multi-Layer State (preserved across PgUp/PgDn scene switches!)
+  // Phase 24: Default BEV = OFF (crystal-clear pure Apple SHARP 3D depth) + Exclusive Single-Engine Selector + Old v3 vs New V2 GeoBEV!
   const [showSharp, setShowSharp] = useState<boolean>(true);
   const [showV2, setShowV2] = useState<boolean>(false);
   const [showV1, setShowV1] = useState<boolean>(false);
   const [showDav2, setShowDav2] = useState<boolean>(false);
-  const [showBev, setShowBev] = useState<boolean>(true);
+  const [bevMode, setBevMode] = useState<BevMode>('off');
   const [diffMode, setDiffMode] = useState<boolean>(false);
   const [hideRoad, setHideRoad] = useState<boolean>(true);
   const [bevOpacity, setBevOpacity] = useState<number>(0.62);
@@ -957,6 +1003,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const dav2LoadedPathRef = useRef<string>('');
 
   const activeBevRef = useRef<DecodedBevVoxels | null>(null);
+  const bevLoadedPathRef = useRef<string>('');
   const bevMeshRef = useRef<{ pos: Float32Array; col: Uint8Array; vertCount: number }>({
     pos: new Float32Array(0),
     col: new Uint8Array(0),
@@ -976,7 +1023,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const showV2Ref = useRef<boolean>(false);
   const showV1Ref = useRef<boolean>(false);
   const showDav2Ref = useRef<boolean>(false);
-  const showBevRef = useRef<boolean>(true);
+  const showBevRef = useRef<boolean>(false);
   const diffModeRef = useRef<boolean>(false);
   const hideRoadRef = useRef<boolean>(true);
   const bevOpacityRef = useRef<number>(0.62);
@@ -989,7 +1036,6 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   useEffect(() => { autoOrbitRef.current = autoOrbit; }, [autoOrbit]);
   useEffect(() => { pointSizeRef.current = pointSize; }, [pointSize]);
   useEffect(() => { showGridRef.current = showGrid; }, [showGrid]);
-  useEffect(() => { showBevRef.current = showBev; }, [showBev]);
 
   // 1. Fetch public/sharp_scenes/scenes_index.json
   useEffect(() => {
@@ -1053,7 +1099,24 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const hasV2Layer = Boolean(activeScene?.v2BinPath);
   const hasV1Layer = Boolean(activeScene?.v1BinPath);
   const hasDav2Layer = Boolean(activeScene?.dav2BinPath || activeScene?.binPath);
-  const hasBevLayer = Boolean(activeScene?.bevBinPath);
+  const hasOldBevLayer = Boolean(activeScene?.bevBinPath);
+  const hasV2BevLayer = Boolean(activeScene?.v2BevBinPath);
+  const hasBevLayer = hasOldBevLayer || hasV2BevLayer;
+
+  const effectiveBevMode: BevMode =
+    bevMode === 'v2'
+      ? hasV2BevLayer
+        ? 'v2'
+        : hasOldBevLayer
+        ? 'old'
+        : 'off'
+      : bevMode === 'old'
+      ? hasOldBevLayer
+        ? 'old'
+        : 'off'
+      : 'off';
+  const showBev = effectiveBevMode !== 'off';
+  showBevRef.current = showBev;
 
   const effectiveShowSharp = hasSharpLayer && showSharp;
   const effectiveShowV2 = hasV2Layer && showV2;
@@ -1069,13 +1132,22 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     (effectiveShowDav2 ? 1 : 0);
   const isCompareActive = effectiveShowSharp && anyStudentActive;
   const isMultiCloudOverlay = activeCloudCount >= 2;
+  const activeSingleEngine: DepthEngineId | null = isMultiCloudOverlay
+    ? null
+    : effectiveShowSharp
+    ? 'sharp'
+    : effectiveShowV2
+    ? 'v2'
+    : effectiveShowV1
+    ? 'v1'
+    : effectiveShowDav2
+    ? 'dav2'
+    : null;
 
-  useEffect(() => {
-    showSharpRef.current = effectiveShowSharp;
-    showV2Ref.current = effectiveShowV2;
-    showV1Ref.current = effectiveShowV1;
-    showDav2Ref.current = effectiveShowDav2;
-  }, [effectiveShowSharp, effectiveShowV2, effectiveShowV1, effectiveShowDav2]);
+  showSharpRef.current = effectiveShowSharp;
+  showV2Ref.current = effectiveShowV2;
+  showV1Ref.current = effectiveShowV1;
+  showDav2Ref.current = effectiveShowDav2;
 
   // Smoothly keep the active thumbnail scrolled into view inside the persistent left rail
   useEffect(() => {
@@ -1118,7 +1190,12 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     const v2Path = effectiveShowV2 ? activeScene.v2BinPath || '' : '';
     const v1Path = effectiveShowV1 ? activeScene.v1BinPath || '' : '';
     const dav2Path = effectiveShowDav2 ? activeScene.dav2BinPath || activeScene.binPath || '' : '';
-    const bevPath = activeScene.bevBinPath || '';
+    const bevPath =
+      effectiveBevMode === 'v2'
+        ? activeScene.v2BevBinPath || ''
+        : effectiveBevMode === 'old'
+        ? activeScene.bevBinPath || ''
+        : '';
 
     const sharpCached = getCloudCache(sharpPath);
     const v2Cached = getCloudCache(v2Path);
@@ -1155,8 +1232,12 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
 
     if (bevCached) {
       activeBevRef.current = bevCached;
-    } else if (!bevPath) {
+      bevLoadedPathRef.current = bevPath;
+    } else if (!bevPath || bevLoadedPathRef.current !== bevPath) {
       activeBevRef.current = null;
+      bevLoadedPathRef.current = '';
+      bevMeshRef.current = { pos: new Float32Array(0), col: new Uint8Array(0), vertCount: 0 };
+      bevVersionRef.current += 1;
     }
 
     const needSharp = Boolean(sharpPath && !sharpCached);
@@ -1227,8 +1308,16 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             if (cancelled) return;
             const raw = new Uint8Array(buf);
             const decoded: DecodedBevVoxels = { raw, count: Math.floor(raw.byteLength / 4) };
-            bevCacheRef.current.set(bevPath, decoded);
+            const bc = bevCacheRef.current;
+            bc.delete(bevPath);
+            bc.set(bevPath, decoded);
+            while (bc.size > 32) {
+              const oldest = bc.keys().next().value;
+              if (oldest !== undefined) bc.delete(oldest);
+              else break;
+            }
             activeBevRef.current = decoded;
+            bevLoadedPathRef.current = bevPath;
           })
       );
     }
@@ -1257,7 +1346,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       });
 
     return () => { cancelled = true; };
-  }, [activeScene, effectiveShowSharp, effectiveShowV2, effectiveShowV1, effectiveShowDav2, bevGridSpec]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeScene, effectiveShowSharp, effectiveShowV2, effectiveShowV1, effectiveShowDav2, effectiveBevMode, bevGridSpec]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rebuild BEV 3D cube mesh instantaneously (<2ms) when hideRoad / diffMode / bevOpacity changes
   useEffect(() => {
@@ -1322,27 +1411,35 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       }
       if (cat === 'top_diff') {
         setDiffMode(true);
-        setShowBev(true);
+        setBevMode((cur) => (cur === 'off' ? 'old' : cur));
       }
     },
     [scenes, activeSceneId, jumpToScene]
   );
 
+  // Exclusive Single-Engine Selector: ALWAYS shows ONLY that single engine in 100% pure photoreal RGB!
+  const selectSingleEngine = useCallback((eng: DepthEngineId) => {
+    setShowSharp(eng === 'sharp');
+    setShowV2(eng === 'v2');
+    setShowV1(eng === 'v1');
+    setShowDav2(eng === 'dav2');
+  }, []);
+
+  // Dedicated Multi-Engine Hologram Compare: SHARP True RGB + V2 Emerald + Old DAV2 Amber (with optional V1 Cyan chip!)
   const toggleCompare = useCallback(() => {
     if (isCompareActive) {
-      setShowSharp(true);
-      setShowV2(false);
-      setShowV1(false);
-      setShowDav2(false);
-    } else if (anyStudentActive) {
-      setShowSharp(true);
+      selectSingleEngine('sharp');
     } else {
       setShowSharp(true);
-      if (hasV2Layer) setShowV2(true);
-      if (hasV1Layer) setShowV1(true);
-      if (hasDav2Layer) setShowDav2(true);
+      setShowV2(hasV2Layer);
+      setShowDav2(hasDav2Layer);
+      setShowV1(!hasV2Layer ? hasV1Layer : activeSingleEngine === 'v1');
     }
-  }, [isCompareActive, anyStudentActive, hasV2Layer, hasV1Layer, hasDav2Layer]);
+  }, [isCompareActive, hasV2Layer, hasV1Layer, hasDav2Layer, activeSingleEngine, selectSingleEngine]);
+
+  const toggleBevMode = useCallback((target: 'old' | 'v2') => {
+    setBevMode((cur) => (cur === target ? 'off' : target));
+  }, []);
 
   const applyPreset = useCallback((preset: PresetId) => {
     setActivePreset(preset);
@@ -2114,9 +2211,9 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           <button
             type="button"
             data-testid="sharp-layer-sharp"
-            aria-pressed={effectiveShowSharp}
-            className={`sharp3d-layer-pill ${effectiveShowSharp ? 'on-sharp' : ''}`}
-            onClick={() => setShowSharp((v) => !v)}
+            aria-pressed={activeSingleEngine === 'sharp'}
+            className={`sharp3d-layer-pill ${activeSingleEngine === 'sharp' ? 'on-sharp' : ''}`}
+            onClick={() => selectSingleEngine('sharp')}
           >
             <Sparkles size={11} />
             <span>{ui.layerSharp}</span>
@@ -2128,9 +2225,9 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             type="button"
             data-testid="sharp-layer-v2"
             data-status="ready"
-            aria-pressed={effectiveShowV2}
-            className={`sharp3d-layer-pill ${effectiveShowV2 ? 'on-v2' : ''}`}
-            onClick={() => setShowV2((v) => !v)}
+            aria-pressed={activeSingleEngine === 'v2'}
+            className={`sharp3d-layer-pill ${activeSingleEngine === 'v2' ? 'on-v2' : ''}`}
+            onClick={() => selectSingleEngine('v2')}
           >
             <span className="sharp3d-swatch-dot" style={{ background: '#34d399' }} />
             <span>{ui.layerV2}</span>
@@ -2154,9 +2251,9 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           <button
             type="button"
             data-testid="sharp-layer-v1"
-            aria-pressed={effectiveShowV1}
-            className={`sharp3d-layer-pill ${effectiveShowV1 ? 'on-v1' : ''}`}
-            onClick={() => setShowV1((v) => !v)}
+            aria-pressed={activeSingleEngine === 'v1'}
+            className={`sharp3d-layer-pill ${activeSingleEngine === 'v1' ? 'on-v1' : ''}`}
+            onClick={() => selectSingleEngine('v1')}
           >
             <span className="sharp3d-swatch-dot" style={{ background: '#38bdf8' }} />
             <span>{ui.layerV1}</span>
@@ -2166,9 +2263,9 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         <button
           type="button"
           data-testid="sharp-layer-dav2"
-          aria-pressed={effectiveShowDav2}
-          className={`sharp3d-layer-pill ${effectiveShowDav2 ? 'on-dav2' : ''}`}
-          onClick={() => setShowDav2((v) => !v)}
+          aria-pressed={activeSingleEngine === 'dav2'}
+          className={`sharp3d-layer-pill ${activeSingleEngine === 'dav2' ? 'on-dav2' : ''}`}
+          onClick={() => selectSingleEngine('dav2')}
         >
           <span className="sharp3d-swatch-dot" style={{ background: '#fbbf24' }} />
           <span>{ui.layerDav2}</span>
@@ -2188,16 +2285,31 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           </button>
         )}
 
-        {hasBevLayer && (
+        {hasBevLayer && <span className="sharp3d-layer-divider" aria-hidden="true" />}
+
+        {hasOldBevLayer && (
           <button
             type="button"
-            data-testid="sharp-layer-bev"
-            aria-pressed={showBev}
-            className={`sharp3d-layer-pill ${showBev ? 'on-emerald' : ''}`}
-            onClick={() => setShowBev((v) => !v)}
+            data-testid="sharp-bev-old"
+            aria-pressed={effectiveBevMode === 'old'}
+            className={`sharp3d-layer-pill ${effectiveBevMode === 'old' ? 'on-bev-old' : ''}`}
+            onClick={() => toggleBevMode('old')}
           >
             <Layers size={11} />
-            <span>{ui.layerBev}</span>
+            <span>{ui.layerBevOld}</span>
+          </button>
+        )}
+
+        {hasV2BevLayer && (
+          <button
+            type="button"
+            data-testid="sharp-bev-v2"
+            aria-pressed={effectiveBevMode === 'v2'}
+            className={`sharp3d-layer-pill ${effectiveBevMode === 'v2' ? 'on-emerald' : ''}`}
+            onClick={() => toggleBevMode('v2')}
+          >
+            <Layers size={11} />
+            <span>{ui.layerBevV2}</span>
           </button>
         )}
 
@@ -2209,8 +2321,11 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
               aria-pressed={diffMode}
               className={`sharp3d-layer-pill ${diffMode ? 'on-diff' : ''}`}
               onClick={() => {
-                setDiffMode((v) => !v);
-                if (!showBev) setShowBev(true);
+                const next = !diffMode;
+                setDiffMode(next);
+                if (next && effectiveBevMode === 'off') {
+                  setBevMode(hasOldBevLayer ? 'old' : 'v2');
+                }
               }}
             >
               <ScanSearch size={11} />
@@ -2387,18 +2502,32 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             const hasDav2Stats = typeof forensics?.dav2VsSharpMedianErrM === 'number';
             const hasV1Stats = typeof forensics?.v1VsSharpMedianErrM === 'number';
             const hasV2Stats = typeof forensics?.v2VsSharpMedianErrM === 'number';
+            const hasBevCmpStats =
+              typeof forensics?.oldBevPhantomVsSharp === 'number' &&
+              typeof forensics?.v2BevPhantomVsSharp === 'number';
             const bestErr = Math.min(
               hasDav2Stats ? forensics!.dav2VsSharpMedianErrM! : Infinity,
               hasV1Stats ? forensics!.v1VsSharpMedianErrM! : Infinity,
               hasV2Stats ? forensics!.v2VsSharpMedianErrM! : Infinity
             );
-            const activeTintParts: string[] = [];
-            if (isMultiCloudOverlay) {
-              if (effectiveShowSharp) activeTintParts.push(ui.sharpRgbLbl);
-              if (effectiveShowV2) activeTintParts.push(ui.v2ColorLbl);
-              if (effectiveShowV1) activeTintParts.push(ui.v1ColorLbl);
-              if (effectiveShowDav2) activeTintParts.push(ui.dav2ColorLbl);
-            }
+            const activeIou =
+              effectiveBevMode === 'v2' && typeof forensics?.v2BevIoUVsSharp === 'number'
+                ? forensics.v2BevIoUVsSharp
+                : effectiveBevMode === 'old' && typeof forensics?.oldBevIoUVsSharp === 'number'
+                ? forensics.oldBevIoUVsSharp
+                : forensics?.obstacleIoU ?? 0;
+            const activePhantom =
+              effectiveBevMode === 'v2' && typeof forensics?.v2BevPhantomVsSharp === 'number'
+                ? forensics.v2BevPhantomVsSharp
+                : effectiveBevMode === 'old' && typeof forensics?.oldBevPhantomVsSharp === 'number'
+                ? forensics.oldBevPhantomVsSharp
+                : forensics?.bevOnlyPhantomVoxels ?? 0;
+            const activeMissed =
+              effectiveBevMode === 'v2' && typeof forensics?.v2BevMissedVsSharp === 'number'
+                ? forensics.v2BevMissedVsSharp
+                : effectiveBevMode === 'old' && typeof forensics?.oldBevMissedVsSharp === 'number'
+                ? forensics.oldBevMissedVsSharp
+                : forensics?.dav2OnlyMissedVoxels ?? 0;
             return (
             <div className="sharp3d-hud-topleft" data-testid="sharp-3d-metrics">
               <div className="sharp3d-prov-row">
@@ -2406,35 +2535,71 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 {effectiveShowV2 && <span className="sharp3d-prov-pill v2">{ui.badgeV2}</span>}
                 {effectiveShowV1 && <span className="sharp3d-prov-pill v1">{ui.badgeV1}</span>}
                 {effectiveShowDav2 && <span className="sharp3d-prov-pill dav2">{ui.badgeDav2}</span>}
-                {hasBevLayer && showBev && <span className="sharp3d-prov-pill bev">FlashOccM4 BEV</span>}
+                {effectiveBevMode === 'old' && <span className="sharp3d-prov-pill bev-old">{ui.badgeBevOld}</span>}
+                {effectiveBevMode === 'v2' && <span className="sharp3d-prov-pill bev">{ui.badgeBevV2}</span>}
                 {forensics?.diagnosisTag && (
                   <span className="sharp3d-diag-tag">{formatDiagTag(forensics.diagnosisTag, lang)}</span>
                 )}
                 {useSoftwareFallback && <span className="sharp3d-fallback-pill">{ui.fallbackMode}</span>}
               </div>
 
-              {isMultiCloudOverlay && (
-                <div className="sharp3d-tint-banner" data-testid="sharp-overlay-legend">
-                  {activeTintParts.join(' · ')}
+              {isCompareActive && (
+                <div className="sharp3d-cmp-bar" data-testid="sharp-overlay-legend">
+                  <span className="sharp3d-cmp-chip static">{ui.sharpRgbLbl}</span>
+                  {hasV2Layer && (
+                    <button
+                      type="button"
+                      data-testid="sharp-cmp-v2"
+                      aria-pressed={effectiveShowV2}
+                      className={`sharp3d-cmp-chip ${effectiveShowV2 ? 'on-v2' : ''}`}
+                      onClick={() => setShowV2((v) => !v)}
+                    >
+                      <span className="sharp3d-swatch-dot" style={{ background: '#34d399' }} />
+                      {ui.v2ColorLbl}
+                    </button>
+                  )}
+                  {hasV1Layer && (
+                    <button
+                      type="button"
+                      data-testid="sharp-cmp-v1"
+                      aria-pressed={effectiveShowV1}
+                      className={`sharp3d-cmp-chip ${effectiveShowV1 ? 'on-v1' : ''}`}
+                      onClick={() => setShowV1((v) => !v)}
+                    >
+                      <span className="sharp3d-swatch-dot" style={{ background: '#38bdf8' }} />
+                      {ui.v1ColorLbl}
+                    </button>
+                  )}
+                  {hasDav2Layer && (
+                    <button
+                      type="button"
+                      data-testid="sharp-cmp-dav2"
+                      aria-pressed={effectiveShowDav2}
+                      className={`sharp3d-cmp-chip ${effectiveShowDav2 ? 'on-dav2' : ''}`}
+                      onClick={() => setShowDav2((v) => !v)}
+                    >
+                      <span className="sharp3d-swatch-dot" style={{ background: '#fbbf24' }} />
+                      {ui.dav2ColorLbl}
+                    </button>
+                  )}
                 </div>
               )}
 
-              {forensics ? (
+              {showBev && forensics && (
                 <div className="sharp3d-forensics-grid" data-testid="sharp-forensics-stats">
                   <span className="sharp3d-fstat">
-                    {ui.iouLbl}: <strong style={{ color: '#38bdf8' }}>{((forensics.obstacleIoU ?? 0) * 100).toFixed(1)}%</strong>
+                    {ui.iouLbl}: <strong style={{ color: '#38bdf8' }}>{(activeIou * 100).toFixed(1)}%</strong>
                   </span>
                   <span className="sharp3d-fstat">
-                    {ui.agreeLbl}: <strong style={{ color: '#34d399' }}>{forensics.agreeVoxels ?? 0}</strong>
+                    {ui.phantomLbl}: <strong style={{ color: '#f472b6' }}>{activePhantom}</strong>
                   </span>
                   <span className="sharp3d-fstat">
-                    {ui.phantomLbl}: <strong style={{ color: '#f472b6' }}>{forensics.bevOnlyPhantomVoxels ?? 0}</strong>
-                  </span>
-                  <span className="sharp3d-fstat">
-                    {ui.missedLbl}: <strong style={{ color: '#fde047' }}>{forensics.dav2OnlyMissedVoxels ?? 0}</strong>
+                    {ui.missedLbl}: <strong style={{ color: '#fde047' }}>{activeMissed}</strong>
                   </span>
                 </div>
-              ) : (
+              )}
+
+              {!forensics && (
                 <div className="sharp3d-stat-line">
                   <span>{ui.pointsLbl}: <strong>{((effectiveShowSharp ? activeScene.sharpCount : activeScene.dav2Count ?? activeScene.count) || 0).toLocaleString()}</strong></span>
                   {typeof activeScene.groundRmsCm === 'number' && (
@@ -2503,9 +2668,28 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 </div>
               )}
 
-              {/* Compact Semantic / Diff Swatches */}
-              {hasBevLayer && (
-                <div className="sharp3d-legend-row">
+              {/* Phase 24 Crisp 1-Line Old FlashOcc v3 BEV vs New V2-GeoBEV Comparison (vs Apple SHARP GT) */}
+              {hasBevCmpStats && (
+                <div className="sharp3d-bev-cmp" data-testid="sharp-bev-compare">
+                  <span>{ui.bevCmpLabel}:</span>
+                  <span className={effectiveBevMode === 'old' ? 'is-hi' : ''} style={{ color: '#fda4af' }}>
+                    {ui.bevCmpOld} <strong>{forensics!.oldBevPhantomVsSharp}</strong>
+                  </span>
+                  <span>→</span>
+                  <span className={effectiveBevMode === 'v2' ? 'is-hi' : ''} style={{ color: '#6ee7b7' }}>
+                    {ui.bevCmpNew} <strong>{forensics!.v2BevPhantomVsSharp}</strong>
+                  </span>
+                  {typeof forensics?.oldBevIoUVsSharp === 'number' && typeof forensics?.v2BevIoUVsSharp === 'number' && (
+                    <span style={{ color: '#7dd3fc' }}>
+                      · {ui.bevCmpIou} <strong>{(forensics.oldBevIoUVsSharp * 100).toFixed(0)}%→{(forensics.v2BevIoUVsSharp * 100).toFixed(0)}%</strong>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Compact Semantic / Diff Swatches (only shown when a BEV voxel layer is active) */}
+              {showBev && (
+                <div className="sharp3d-legend-row" data-testid="sharp-bev-legend">
                   {diffMode ? (
                     <>
                       <span className="sharp3d-swatch"><i style={{ background: '#ec4899' }} />{ui.legend.phantom}</span>
@@ -2610,7 +2794,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
               </label>
 
               {hasBevLayer && (
-                <label className="sharp3d-slider-wrap">
+                <label className="sharp3d-slider-wrap" style={{ opacity: showBev ? 1 : 0.45 }}>
                   <span>{ui.bevOpacity} <strong>{Math.round(bevOpacity * 100)}%</strong></span>
                   <input
                     type="range"
