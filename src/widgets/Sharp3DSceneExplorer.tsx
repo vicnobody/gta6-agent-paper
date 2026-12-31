@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Box,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -54,6 +53,18 @@ export interface SceneForensics {
   dav2VsSharpMidErrM?: number;
   dav2VsSharpFarErrM?: number;
   dav2ScaleRatio?: number;
+  // Phase 22 V1 SHARP-distilled vs Apple SHARP quantitative metrics
+  v1VsSharpMedianErrM?: number;
+  v1VsSharpNearErrM?: number;
+  v1VsSharpMidErrM?: number;
+  v1VsSharpFarErrM?: number;
+  v1ScaleRatio?: number;
+  // Phase 22 V2 Full-Blood vs Apple SHARP quantitative metrics
+  v2VsSharpMedianErrM?: number;
+  v2VsSharpNearErrM?: number;
+  v2VsSharpMidErrM?: number;
+  v2VsSharpFarErrM?: number;
+  v2ScaleRatio?: number;
 }
 
 export interface SharpSceneMeta {
@@ -68,6 +79,12 @@ export interface SharpSceneMeta {
   sourceBadge?: any;
   dav2BinPath?: string;
   dav2Count?: number;
+  v1BinPath?: string;
+  v1Count?: number;
+  v1GroundRmsCm?: number;
+  v2BinPath?: string;
+  v2Count?: number;
+  v2GroundRmsCm?: number;
   bevBinPath?: string;
   bevVoxelCount?: number;
   sharpBinPath?: string;
@@ -228,12 +245,18 @@ const VIEWER_I18N: Record<
     rmsLbl: string;
     camHLbl: string;
     badgeSharp: string;
+    badgeV2: string;
+    badgeV1: string;
     badgeDav2: string;
     fallbackMode: string;
+    layerSharp: string;
+    layerV2: string;
+    layerV2Pending: string;
+    layerV2PendingTip: string;
+    layerV1: string;
     layerDav2: string;
     layerBev: string;
-    layerSharp: string;
-    layer3Way: string;
+    layerCompare: string;
     layerDiff: string;
     layerHideRoad: string;
     galleryBtn: (n: number) => string;
@@ -247,7 +270,15 @@ const VIEWER_I18N: Record<
     sharpGapLbl: string;
     farLbl: string;
     scaleLbl: string;
-    overlayTintNote: string;
+    scoreTitle: string;
+    rowDav2: string;
+    rowV1: string;
+    rowV2: string;
+    compareHint: string;
+    sharpRgbLbl: string;
+    v2ColorLbl: string;
+    v1ColorLbl: string;
+    dav2ColorLbl: string;
     cats: Record<CategoryFilter, string>;
     legend: {
       car: string;
@@ -281,16 +312,22 @@ const VIEWER_I18N: Record<
     rmsLbl: '地面 RMS',
     camHLbl: '相機高',
     badgeSharp: 'Apple SHARP 3DGS',
-    badgeDav2: 'DAV2 Metric 3D Lift',
+    badgeV2: 'V2 滿血 3D',
+    badgeV1: 'V1 SHARP 3D',
+    badgeDav2: '舊 DAV2-v2',
     fallbackMode: 'Canvas2D 備援',
-    layerDav2: 'DAV2 3D Lift',
-    layerBev: 'FlashOccM4 BEV',
     layerSharp: 'Apple SHARP',
-    layer3Way: 'SHARP×DAV2',
+    layerV2: 'V2 滿血 3D',
+    layerV2Pending: 'V2 滿血 (訓練中 ~21:10)',
+    layerV2PendingTip: '288×512 64-Bin + Confidence Mask — GCP L4 訓練中 (~21:10 CST)，完訓即自動接上',
+    layerV1: 'V1 SHARP 3D',
+    layerDav2: '舊 DAV2-v2',
+    layerBev: 'FlashOccM4 BEV',
+    layerCompare: 'vs SHARP 疊圖',
     layerDiff: '誤判透視',
     layerHideRoad: '隱藏路面',
     galleryBtn: (n) => `全覽 (${n})`,
-    galleryTitle: (n) => `點擊任一場景即時載入多層 3D 比對（目前篩選 ${n} 景）`,
+    galleryTitle: (n) => `點擊任一場景即時載入 4 引擎 3D ＋ BEV 比對（目前篩選 ${n} 景）`,
     close: '關閉',
     iouLbl: '障礙 IoU',
     agreeLbl: '一致',
@@ -298,9 +335,17 @@ const VIEWER_I18N: Record<
     missedLbl: 'BEV 漏報',
     overheadLbl: '高空',
     sharpGapLbl: 'SHARP↔DAV2 Δ',
-    farLbl: '遠距',
-    scaleLbl: '尺度',
-    overlayTintNote: '疊合模式：SHARP 真彩 ＋ DAV2 青色全像對照',
+    farLbl: 'Far',
+    scaleLbl: 'Scale',
+    scoreTitle: 'vs Apple SHARP 真值',
+    rowDav2: '舊 DAV2-v2',
+    rowV1: '新 V1 SHARP',
+    rowV2: 'V2 滿血',
+    compareHint: '疊圖模式：Apple SHARP 真彩 ＋ 學生全像對照（V2 亮綠 · V1 天藍 · 舊 DAV2 琥珀）',
+    sharpRgbLbl: 'SHARP 真彩',
+    v2ColorLbl: 'V2 亮綠',
+    v1ColorLbl: 'V1 天藍',
+    dav2ColorLbl: '舊 DAV2 琥珀',
     cats: {
       all: '全部',
       top_diff: 'Top 誤判',
@@ -342,16 +387,22 @@ const VIEWER_I18N: Record<
     rmsLbl: 'RMS',
     camHLbl: 'Cam H',
     badgeSharp: 'Apple SHARP 3DGS',
-    badgeDav2: 'DAV2 Metric 3D Lift',
+    badgeV2: 'V2 Full 3D',
+    badgeV1: 'V1 SHARP 3D',
+    badgeDav2: 'Old DAV2-v2',
     fallbackMode: 'Canvas2D Fallback',
-    layerDav2: 'DAV2 3D Lift',
-    layerBev: 'FlashOccM4 BEV',
     layerSharp: 'Apple SHARP',
-    layer3Way: 'SHARP×DAV2',
+    layerV2: 'V2 Full 3D',
+    layerV2Pending: 'V2 Full (Training ~21:10)',
+    layerV2PendingTip: '288×512 64-Bin + Confidence Mask — training on GCP L4 (~21:10 CST), wired for instant drop-in',
+    layerV1: 'V1 SHARP 3D',
+    layerDav2: 'Old DAV2-v2',
+    layerBev: 'FlashOccM4 BEV',
+    layerCompare: 'vs SHARP Overlay',
     layerDiff: 'Diff Mode',
     layerHideRoad: 'Hide Road',
     galleryBtn: (n) => `Grid (${n})`,
-    galleryTitle: (n) => `Click any scene to inspect aligned SHARP + DAV2 + BEV 3D (${n} shown)`,
+    galleryTitle: (n) => `Click any scene to compare all 4 3D depth engines + BEV (${n} shown)`,
     close: 'Close',
     iouLbl: 'Obs IoU',
     agreeLbl: 'Agree',
@@ -361,7 +412,15 @@ const VIEWER_I18N: Record<
     sharpGapLbl: 'SHARP↔DAV2 Δ',
     farLbl: 'Far',
     scaleLbl: 'Scale',
-    overlayTintNote: 'Overlay: SHARP true RGB + DAV2 cyan ghost',
+    scoreTitle: 'vs Apple SHARP GT',
+    rowDav2: 'Old DAV2',
+    rowV1: 'New V1',
+    rowV2: 'V2 Full',
+    compareHint: 'Hologram Compare: SHARP true RGB + student tint (V2 emerald · V1 cyan · Old DAV2 amber)',
+    sharpRgbLbl: 'SHARP RGB',
+    v2ColorLbl: 'V2 Emerald',
+    v1ColorLbl: 'V1 Cyan',
+    dav2ColorLbl: 'Old DAV2 Amber',
     cats: {
       all: 'All',
       top_diff: 'Top Diff',
@@ -403,16 +462,22 @@ const VIEWER_I18N: Record<
     rmsLbl: '지면 RMS',
     camHLbl: '카메라 고',
     badgeSharp: 'Apple SHARP 3DGS',
-    badgeDav2: 'DAV2 Metric 3D Lift',
+    badgeV2: 'V2 풀모델 3D',
+    badgeV1: 'V1 SHARP 3D',
+    badgeDav2: '구 DAV2-v2',
     fallbackMode: 'Canvas2D 폴백',
-    layerDav2: 'DAV2 3D Lift',
-    layerBev: 'FlashOccM4 BEV',
     layerSharp: 'Apple SHARP',
-    layer3Way: 'SHARP×DAV2',
+    layerV2: 'V2 풀모델 3D',
+    layerV2Pending: 'V2 풀모델 (학습 중 ~21:10)',
+    layerV2PendingTip: '288×512 64-Bin + 신뢰도 마스크 — GCP L4 학습 중 (~21:10 CST), 완료 즉시 자동 연결',
+    layerV1: 'V1 SHARP 3D',
+    layerDav2: '구 DAV2-v2',
+    layerBev: 'FlashOccM4 BEV',
+    layerCompare: 'vs SHARP 중첩',
     layerDiff: '오탐 투시',
     layerHideRoad: '노면 숨김',
     galleryBtn: (n) => `전체 (${n})`,
-    galleryTitle: (n) => `장면을 클릭해 SHARP + DAV2 + BEV 3D 정합 비교 (${n}개 표시)`,
+    galleryTitle: (n) => `장면을 클릭해 4개 3D 깊이 엔진 + BEV 정합 비교 (${n}개 표시)`,
     close: '닫기',
     iouLbl: '장애물 IoU',
     agreeLbl: '일치',
@@ -422,7 +487,15 @@ const VIEWER_I18N: Record<
     sharpGapLbl: 'SHARP↔DAV2 Δ',
     farLbl: '원거리',
     scaleLbl: '스케일',
-    overlayTintNote: '중첩 모드: SHARP 실색 + DAV2 시안 고스트 대조',
+    scoreTitle: 'vs Apple SHARP 기준',
+    rowDav2: '구 DAV2',
+    rowV1: '신 V1',
+    rowV2: 'V2 풀모델',
+    compareHint: '홀로그램 비교: SHARP 실색 + 학생 모델 틴트 (V2 에메랄드 · V1 시안 · 구 DAV2 앰버)',
+    sharpRgbLbl: 'SHARP 실색',
+    v2ColorLbl: 'V2 에메랄드',
+    v1ColorLbl: 'V1 시안',
+    dav2ColorLbl: '구 DAV2 앰버',
     cats: {
       all: '전체',
       top_diff: '상위 오탐',
@@ -464,16 +537,22 @@ const VIEWER_I18N: Record<
     rmsLbl: '路面 RMS',
     camHLbl: 'カメラ高',
     badgeSharp: 'Apple SHARP 3DGS',
-    badgeDav2: 'DAV2 Metric 3D Lift',
+    badgeV2: 'V2 フル 3D',
+    badgeV1: 'V1 SHARP 3D',
+    badgeDav2: '旧 DAV2-v2',
     fallbackMode: 'Canvas2D 描画',
-    layerDav2: 'DAV2 3D Lift',
-    layerBev: 'FlashOccM4 BEV',
     layerSharp: 'Apple SHARP',
-    layer3Way: 'SHARP×DAV2',
+    layerV2: 'V2 フル 3D',
+    layerV2Pending: 'V2 フル (学習中 ~21:10)',
+    layerV2PendingTip: '288×512 64-Bin + 信頼度マスク — GCP L4 学習中 (~21:10 CST)、完了次第自動接続',
+    layerV1: 'V1 SHARP 3D',
+    layerDav2: '旧 DAV2-v2',
+    layerBev: 'FlashOccM4 BEV',
+    layerCompare: 'vs SHARP 重畳',
     layerDiff: '誤検出透過',
     layerHideRoad: '路面非表示',
     galleryBtn: (n) => `一覧 (${n})`,
-    galleryTitle: (n) => `シーンをクリックして SHARP + DAV2 + BEV 3D を比較（${n}件表示）`,
+    galleryTitle: (n) => `シーンをクリックして 4 つの 3D 深度エンジン + BEV を比較（${n}件表示）`,
     close: '閉じる',
     iouLbl: '障害物 IoU',
     agreeLbl: '一致',
@@ -483,7 +562,15 @@ const VIEWER_I18N: Record<
     sharpGapLbl: 'SHARP↔DAV2 Δ',
     farLbl: '遠距離',
     scaleLbl: '縮尺',
-    overlayTintNote: '重畳表示：SHARP 実色 ＋ DAV2 シアン対照',
+    scoreTitle: 'vs Apple SHARP 基準',
+    rowDav2: '旧 DAV2',
+    rowV1: '新 V1',
+    rowV2: 'V2 フル',
+    compareHint: 'ホログラム比較：SHARP 実色 ＋ 学生モデル着色（V2 緑・V1 青・旧 DAV2 琥珀）',
+    sharpRgbLbl: 'SHARP 実色',
+    v2ColorLbl: 'V2 緑',
+    v1ColorLbl: 'V1 シアン',
+    dav2ColorLbl: '旧 DAV2 琥珀',
     cats: {
       all: '全て',
       top_diff: '誤検出順',
@@ -825,10 +912,12 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   );
 
   // Persistent Independent Multi-Layer Toggles (preserved across PgUp/PgDn scene switches!)
-  // Phase 21: All 50/50 scenes have real Apple SHARP 3DGS — default to SHARP + FlashOccM4 BEV!
+  // Phase 22: All 4 3D Depth Engines (Apple SHARP Teacher + V2 Full + V1 SHARP + Old DAV2-v2) + BEV 3D!
+  const [showSharp, setShowSharp] = useState<boolean>(true);
+  const [showV2, setShowV2] = useState<boolean>(false);
+  const [showV1, setShowV1] = useState<boolean>(false);
   const [showDav2, setShowDav2] = useState<boolean>(false);
   const [showBev, setShowBev] = useState<boolean>(true);
-  const [showSharp, setShowSharp] = useState<boolean>(true);
   const [diffMode, setDiffMode] = useState<boolean>(false);
   const [hideRoad, setHideRoad] = useState<boolean>(true);
   const [bevOpacity, setBevOpacity] = useState<number>(0.62);
@@ -850,12 +939,22 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const cloudCacheRef = useRef<Map<string, DecodedCloud>>(new Map());
   const bevCacheRef = useRef<Map<string, DecodedBevVoxels>>(new Map());
 
-  // Independent Dual Point-Cloud Buffers (enables true simultaneous SHARP + DAV2 3-Way comparison!)
-  const dav2CloudRef = useRef<DecodedCloud | null>(null);
-  const dav2VersionRef = useRef<number>(0);
-
+  // Independent Quad Point-Cloud Buffers (enables true simultaneous 4-Engine 3D hologram comparison!)
   const sharpCloudRef = useRef<DecodedCloud | null>(null);
   const sharpVersionRef = useRef<number>(0);
+  const sharpLoadedPathRef = useRef<string>('');
+
+  const v2CloudRef = useRef<DecodedCloud | null>(null);
+  const v2VersionRef = useRef<number>(0);
+  const v2LoadedPathRef = useRef<string>('');
+
+  const v1CloudRef = useRef<DecodedCloud | null>(null);
+  const v1VersionRef = useRef<number>(0);
+  const v1LoadedPathRef = useRef<string>('');
+
+  const dav2CloudRef = useRef<DecodedCloud | null>(null);
+  const dav2VersionRef = useRef<number>(0);
+  const dav2LoadedPathRef = useRef<string>('');
 
   const activeBevRef = useRef<DecodedBevVoxels | null>(null);
   const bevMeshRef = useRef<{ pos: Float32Array; col: Uint8Array; vertCount: number }>({
@@ -873,8 +972,10 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const autoOrbitRef = useRef<boolean>(true);
   const pointSizeRef = useRef<number>(3.2);
   const showGridRef = useRef<boolean>(true);
-  const showDav2Ref = useRef<boolean>(false);
   const showSharpRef = useRef<boolean>(true);
+  const showV2Ref = useRef<boolean>(false);
+  const showV1Ref = useRef<boolean>(false);
+  const showDav2Ref = useRef<boolean>(false);
   const showBevRef = useRef<boolean>(true);
   const bevOpacityRef = useRef<number>(0.62);
   const dragRef = useRef<{ x: number; y: number; pan: boolean } | null>(null);
@@ -945,17 +1046,32 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
 
   const activeScene = filteredScenes[activeFilteredIdx] || scenes[0] || null;
   const hasSharpLayer = Boolean(activeScene?.sharpBinPath);
-  const hasBevLayer = Boolean(activeScene?.bevBinPath);
+  const hasV2Layer = Boolean(activeScene?.v2BinPath);
+  const hasV1Layer = Boolean(activeScene?.v1BinPath);
   const hasDav2Layer = Boolean(activeScene?.dav2BinPath || activeScene?.binPath);
+  const hasBevLayer = Boolean(activeScene?.bevBinPath);
 
   const effectiveShowSharp = hasSharpLayer && showSharp;
+  const effectiveShowV2 = hasV2Layer && showV2;
+  const effectiveShowV1 = hasV1Layer && showV1;
   const effectiveShowDav2 = hasDav2Layer && showDav2;
-  const isSimultaneous3Way = effectiveShowSharp && effectiveShowDav2;
+
+  const anyStudentAvailable = hasV2Layer || hasV1Layer || hasDav2Layer;
+  const anyStudentActive = effectiveShowV2 || effectiveShowV1 || effectiveShowDav2;
+  const activeCloudCount =
+    (effectiveShowSharp ? 1 : 0) +
+    (effectiveShowV2 ? 1 : 0) +
+    (effectiveShowV1 ? 1 : 0) +
+    (effectiveShowDav2 ? 1 : 0);
+  const isCompareActive = effectiveShowSharp && anyStudentActive;
+  const isMultiCloudOverlay = activeCloudCount >= 2;
 
   useEffect(() => {
-    showDav2Ref.current = effectiveShowDav2;
     showSharpRef.current = effectiveShowSharp;
-  }, [effectiveShowDav2, effectiveShowSharp]);
+    showV2Ref.current = effectiveShowV2;
+    showV1Ref.current = effectiveShowV1;
+    showDav2Ref.current = effectiveShowDav2;
+  }, [effectiveShowSharp, effectiveShowV2, effectiveShowV1, effectiveShowDav2]);
 
   // Smoothly keep the active thumbnail scrolled into view inside the persistent left rail
   useEffect(() => {
@@ -966,34 +1082,72 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     }
   }, [activeScene, railOpen, catFilter]);
 
-  // 2. Lazily stream & decode DAV2, SHARP, and BEV 3D binaries in parallel
+  // 2. Lazily stream & decode SHARP, V2, V1, DAV2, and BEV 3D binaries in parallel (LRU capped at 16 clouds)
   useEffect(() => {
     if (!activeScene) return;
     let cancelled = false;
 
-    const dav2Path = activeScene.dav2BinPath || activeScene.binPath || '';
+    const getCloudCache = (key: string): DecodedCloud | undefined => {
+      if (!key) return undefined;
+      const cache = cloudCacheRef.current;
+      const hit = cache.get(key);
+      if (hit) {
+        // Touch for LRU recency
+        cache.delete(key);
+        cache.set(key, hit);
+      }
+      return hit;
+    };
+
+    const putCloudCache = (key: string, val: DecodedCloud) => {
+      const cache = cloudCacheRef.current;
+      cache.delete(key);
+      cache.set(key, val);
+      while (cache.size > 16) {
+        const oldest = cache.keys().next().value;
+        if (oldest !== undefined) cache.delete(oldest);
+        else break;
+      }
+    };
+
     const sharpPath = effectiveShowSharp ? activeScene.sharpBinPath || '' : '';
+    const v2Path = effectiveShowV2 ? activeScene.v2BinPath || '' : '';
+    const v1Path = effectiveShowV1 ? activeScene.v1BinPath || '' : '';
+    const dav2Path = effectiveShowDav2 ? activeScene.dav2BinPath || activeScene.binPath || '' : '';
     const bevPath = activeScene.bevBinPath || '';
 
-    const dav2Cached = dav2Path ? cloudCacheRef.current.get(dav2Path) : undefined;
-    const sharpCached = sharpPath ? cloudCacheRef.current.get(sharpPath) : undefined;
+    const sharpCached = getCloudCache(sharpPath);
+    const v2Cached = getCloudCache(v2Path);
+    const v1Cached = getCloudCache(v1Path);
+    const dav2Cached = getCloudCache(dav2Path);
     const bevCached = bevPath ? bevCacheRef.current.get(bevPath) : undefined;
 
-    if (dav2Cached) {
-      dav2CloudRef.current = dav2Cached;
-      dav2VersionRef.current += 1;
-    } else if (!dav2Path) {
-      dav2CloudRef.current = null;
-      dav2VersionRef.current += 1;
-    }
+    const syncSlot = (
+      path: string,
+      cached: DecodedCloud | undefined,
+      cloudRef: React.MutableRefObject<DecodedCloud | null>,
+      verRef: React.MutableRefObject<number>,
+      loadedPathRef: React.MutableRefObject<string>
+    ) => {
+      if (cached) {
+        if (loadedPathRef.current !== path || cloudRef.current !== cached) {
+          cloudRef.current = cached;
+          loadedPathRef.current = path;
+          verRef.current += 1;
+        }
+      } else if (!path || loadedPathRef.current !== path) {
+        if (cloudRef.current !== null) {
+          cloudRef.current = null;
+          loadedPathRef.current = '';
+          verRef.current += 1;
+        }
+      }
+    };
 
-    if (sharpCached) {
-      sharpCloudRef.current = sharpCached;
-      sharpVersionRef.current += 1;
-    } else if (!sharpPath) {
-      sharpCloudRef.current = null;
-      sharpVersionRef.current += 1;
-    }
+    syncSlot(sharpPath, sharpCached, sharpCloudRef, sharpVersionRef, sharpLoadedPathRef);
+    syncSlot(v2Path, v2Cached, v2CloudRef, v2VersionRef, v2LoadedPathRef);
+    syncSlot(v1Path, v1Cached, v1CloudRef, v1VersionRef, v1LoadedPathRef);
+    syncSlot(dav2Path, dav2Cached, dav2CloudRef, dav2VersionRef, dav2LoadedPathRef);
 
     if (bevCached) {
       activeBevRef.current = bevCached;
@@ -1001,11 +1155,13 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       activeBevRef.current = null;
     }
 
-    const needDav2 = Boolean(dav2Path && effectiveShowDav2 && !dav2Cached);
     const needSharp = Boolean(sharpPath && !sharpCached);
+    const needV2 = Boolean(v2Path && !v2Cached);
+    const needV1 = Boolean(v1Path && !v1Cached);
+    const needDav2 = Boolean(dav2Path && !dav2Cached);
     const needBev = Boolean(bevPath && !bevCached);
 
-    if (!needDav2 && !needSharp && !needBev) {
+    if (!needSharp && !needV2 && !needV1 && !needDav2 && !needBev) {
       setSceneLoading(false);
       if (activeBevRef.current) {
         bevMeshRef.current = buildBevVoxelMesh(activeBevRef.current, bevGridSpec, hideRoad, diffMode, bevOpacity);
@@ -1019,52 +1175,36 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     setSceneLoading(true);
     setLoadError(null);
 
-    const putCloudCache = (key: string, val: DecodedCloud) => {
-      const cache = cloudCacheRef.current;
-      cache.delete(key);
-      cache.set(key, val);
-      while (cache.size > 16) {
-        const oldest = cache.keys().next().value;
-        if (oldest !== undefined) cache.delete(oldest);
-        else break;
-      }
-    };
-
     const tasks: Promise<void>[] = [];
 
-    if (needDav2) {
+    const queueCloudFetch = (
+      path: string,
+      countOverride: number | undefined,
+      cloudRef: React.MutableRefObject<DecodedCloud | null>,
+      verRef: React.MutableRefObject<number>,
+      loadedPathRef: React.MutableRefObject<string>
+    ) => {
       tasks.push(
-        fetch(resolvePublicAsset(dav2Path))
+        fetch(resolvePublicAsset(path))
           .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
           })
           .then((buf) => {
             if (cancelled) return;
-            const decoded = decodePointCloudBin(buf, activeScene, activeScene.dav2Count ?? activeScene.count);
-            putCloudCache(dav2Path, decoded);
-            dav2CloudRef.current = decoded;
-            dav2VersionRef.current += 1;
+            const decoded = decodePointCloudBin(buf, activeScene, countOverride);
+            putCloudCache(path, decoded);
+            cloudRef.current = decoded;
+            loadedPathRef.current = path;
+            verRef.current += 1;
           })
       );
-    }
+    };
 
-    if (needSharp) {
-      tasks.push(
-        fetch(resolvePublicAsset(sharpPath))
-          .then((res) => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return res.arrayBuffer();
-          })
-          .then((buf) => {
-            if (cancelled) return;
-            const decoded = decodePointCloudBin(buf, activeScene, activeScene.sharpCount);
-            putCloudCache(sharpPath, decoded);
-            sharpCloudRef.current = decoded;
-            sharpVersionRef.current += 1;
-          })
-      );
-    }
+    if (needSharp) queueCloudFetch(sharpPath, activeScene.sharpCount, sharpCloudRef, sharpVersionRef, sharpLoadedPathRef);
+    if (needV2) queueCloudFetch(v2Path, activeScene.v2Count, v2CloudRef, v2VersionRef, v2LoadedPathRef);
+    if (needV1) queueCloudFetch(v1Path, activeScene.v1Count, v1CloudRef, v1VersionRef, v1LoadedPathRef);
+    if (needDav2) queueCloudFetch(dav2Path, activeScene.dav2Count ?? activeScene.count, dav2CloudRef, dav2VersionRef, dav2LoadedPathRef);
 
     if (needBev) {
       tasks.push(
@@ -1101,7 +1241,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       });
 
     return () => { cancelled = true; };
-  }, [activeScene, effectiveShowSharp, effectiveShowDav2, bevGridSpec]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeScene, effectiveShowSharp, effectiveShowV2, effectiveShowV1, effectiveShowDav2, bevGridSpec]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rebuild BEV 3D cube mesh instantaneously (<2ms) when hideRoad / diffMode / bevOpacity changes
   useEffect(() => {
@@ -1172,16 +1312,21 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     [scenes, activeSceneId, jumpToScene]
   );
 
-  const toggle3Way = useCallback(() => {
-    if (isSimultaneous3Way) {
+  const toggleCompare = useCallback(() => {
+    if (isCompareActive) {
       setShowSharp(true);
+      setShowV2(false);
+      setShowV1(false);
       setShowDav2(false);
+    } else if (anyStudentActive) {
+      setShowSharp(true);
     } else {
       setShowSharp(true);
-      setShowDav2(true);
-      setShowBev(true);
+      if (hasV2Layer) setShowV2(true);
+      if (hasV1Layer) setShowV1(true);
+      if (hasDav2Layer) setShowDav2(true);
     }
-  }, [isSimultaneous3Way]);
+  }, [isCompareActive, anyStudentActive, hasV2Layer, hasV1Layer, hasDav2Layer]);
 
   const applyPreset = useCallback((preset: PresetId) => {
     setActivePreset(preset);
@@ -1383,15 +1528,25 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       ctx.bindBuffer(ctx.ARRAY_BUFFER, pivotColBuf);
       ctx.bufferData(ctx.ARRAY_BUFFER, pivotColArr, ctx.STATIC_DRAW);
 
-      const dav2PosBuf = ctx.createBuffer();
-      const dav2ColBuf = ctx.createBuffer();
-      let uploadedDav2Ver = -1;
-      let uploadedDav2Cnt = 0;
-
       const sharpPosBuf = ctx.createBuffer();
       const sharpColBuf = ctx.createBuffer();
       let uploadedSharpVer = -1;
       let uploadedSharpCnt = 0;
+
+      const v2PosBuf = ctx.createBuffer();
+      const v2ColBuf = ctx.createBuffer();
+      let uploadedV2Ver = -1;
+      let uploadedV2Cnt = 0;
+
+      const v1PosBuf = ctx.createBuffer();
+      const v1ColBuf = ctx.createBuffer();
+      let uploadedV1Ver = -1;
+      let uploadedV1Cnt = 0;
+
+      const dav2PosBuf = ctx.createBuffer();
+      const dav2ColBuf = ctx.createBuffer();
+      let uploadedDav2Ver = -1;
+      let uploadedDav2Cnt = 0;
 
       const voxPosBuf = ctx.createBuffer();
       const voxColBuf = ctx.createBuffer();
@@ -1477,68 +1632,85 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           ctx.drawArrays(ctx.LINES, 0, gridGeom.vertCount);
         }
 
-        // Upload dirty point buffers cleanly
-        if (dav2VersionRef.current !== uploadedDav2Ver) {
-          const dc = dav2CloudRef.current;
-          if (dc && dc.count > 0) {
-            ctx.bindBuffer(ctx.ARRAY_BUFFER, dav2PosBuf);
-            ctx.bufferData(ctx.ARRAY_BUFFER, dc.positions, ctx.STATIC_DRAW);
-            ctx.bindBuffer(ctx.ARRAY_BUFFER, dav2ColBuf);
-            ctx.bufferData(ctx.ARRAY_BUFFER, dc.colors, ctx.STATIC_DRAW);
-            uploadedDav2Cnt = dc.count;
-          } else {
-            uploadedDav2Cnt = 0;
+        // Upload dirty point buffers cleanly across all 4 engines
+        const uploadIfDirty = (
+          cloud: DecodedCloud | null,
+          ver: number,
+          uploadedVer: number,
+          posBuf: WebGLBuffer | null,
+          colBuf: WebGLBuffer | null,
+          prevCnt: number
+        ): [number, number] => {
+          if (ver === uploadedVer) return [uploadedVer, prevCnt];
+          if (cloud && cloud.count > 0) {
+            ctx.bindBuffer(ctx.ARRAY_BUFFER, posBuf);
+            ctx.bufferData(ctx.ARRAY_BUFFER, cloud.positions, ctx.STATIC_DRAW);
+            ctx.bindBuffer(ctx.ARRAY_BUFFER, colBuf);
+            ctx.bufferData(ctx.ARRAY_BUFFER, cloud.colors, ctx.STATIC_DRAW);
+            return [ver, cloud.count];
           }
-          uploadedDav2Ver = dav2VersionRef.current;
-        }
+          return [ver, 0];
+        };
 
-        if (sharpVersionRef.current !== uploadedSharpVer) {
-          const sc = sharpCloudRef.current;
-          if (sc && sc.count > 0) {
-            ctx.bindBuffer(ctx.ARRAY_BUFFER, sharpPosBuf);
-            ctx.bufferData(ctx.ARRAY_BUFFER, sc.positions, ctx.STATIC_DRAW);
-            ctx.bindBuffer(ctx.ARRAY_BUFFER, sharpColBuf);
-            ctx.bufferData(ctx.ARRAY_BUFFER, sc.colors, ctx.STATIC_DRAW);
-            uploadedSharpCnt = sc.count;
-          } else {
-            uploadedSharpCnt = 0;
-          }
-          uploadedSharpVer = sharpVersionRef.current;
-        }
+        [uploadedSharpVer, uploadedSharpCnt] = uploadIfDirty(
+          sharpCloudRef.current, sharpVersionRef.current, uploadedSharpVer, sharpPosBuf, sharpColBuf, uploadedSharpCnt
+        );
+        [uploadedV2Ver, uploadedV2Cnt] = uploadIfDirty(
+          v2CloudRef.current, v2VersionRef.current, uploadedV2Ver, v2PosBuf, v2ColBuf, uploadedV2Cnt
+        );
+        [uploadedV1Ver, uploadedV1Cnt] = uploadIfDirty(
+          v1CloudRef.current, v1VersionRef.current, uploadedV1Ver, v1PosBuf, v1ColBuf, uploadedV1Cnt
+        );
+        [uploadedDav2Ver, uploadedDav2Cnt] = uploadIfDirty(
+          dav2CloudRef.current, dav2VersionRef.current, uploadedDav2Ver, dav2PosBuf, dav2ColBuf, uploadedDav2Cnt
+        );
 
         const drawSharp = showSharpRef.current && uploadedSharpCnt > 0;
+        const drawV2 = showV2Ref.current && uploadedV2Cnt > 0;
+        const drawV1 = showV1Ref.current && uploadedV1Cnt > 0;
         const drawDav2 = showDav2Ref.current && uploadedDav2Cnt > 0;
+        const activeClouds = (drawSharp ? 1 : 0) + (drawV2 ? 1 : 0) + (drawV1 ? 1 : 0) + (drawDav2 ? 1 : 0);
+        const tintStudents = activeClouds >= 2;
 
-        // 2A. Apple SHARP 3DGS Point Cloud (always pure photoreal RGB!)
+        const drawPointCloud = (
+          posBuf: WebGLBuffer | null,
+          colBuf: WebGLBuffer | null,
+          cnt: number,
+          sizeMult: number,
+          tintR: number,
+          tintG: number,
+          tintB: number,
+          tintMix: number
+        ) => {
+          ctx.useProgram(progPt);
+          ctx.uniformMatrix4fv(uMvpPt, false, mvp);
+          ctx.uniform1f(uPtSize, Math.max(1.6, pointSizeRef.current * sizeMult) * dpr);
+          ctx.uniform3f(uTint, tintR, tintG, tintB);
+          ctx.uniform1f(uTintMix, tintMix);
+          ctx.bindBuffer(ctx.ARRAY_BUFFER, posBuf);
+          ctx.enableVertexAttribArray(aPosPt);
+          ctx.vertexAttribPointer(aPosPt, 3, ctx.FLOAT, false, 0, 0);
+          ctx.bindBuffer(ctx.ARRAY_BUFFER, colBuf);
+          ctx.enableVertexAttribArray(aColPt);
+          ctx.vertexAttribPointer(aColPt, 3, ctx.UNSIGNED_BYTE, true, 0, 0);
+          ctx.drawArrays(ctx.POINTS, 0, cnt);
+        };
+
+        // 2A. Apple SHARP 3DGS Teacher (ALWAYS pure photoreal RGB!)
         if (drawSharp) {
-          ctx.useProgram(progPt);
-          ctx.uniformMatrix4fv(uMvpPt, false, mvp);
-          ctx.uniform1f(uPtSize, pointSizeRef.current * dpr);
-          ctx.uniform3f(uTint, 0.22, 0.85, 0.98);
-          ctx.uniform1f(uTintMix, 0.0);
-          ctx.bindBuffer(ctx.ARRAY_BUFFER, sharpPosBuf);
-          ctx.enableVertexAttribArray(aPosPt);
-          ctx.vertexAttribPointer(aPosPt, 3, ctx.FLOAT, false, 0, 0);
-          ctx.bindBuffer(ctx.ARRAY_BUFFER, sharpColBuf);
-          ctx.enableVertexAttribArray(aColPt);
-          ctx.vertexAttribPointer(aColPt, 3, ctx.UNSIGNED_BYTE, true, 0, 0);
-          ctx.drawArrays(ctx.POINTS, 0, uploadedSharpCnt);
+          drawPointCloud(sharpPosBuf, sharpColBuf, uploadedSharpCnt, 1.0, 1.0, 1.0, 1.0, 0.0);
         }
-
-        // 2B. DAV2 3D Lift Point Cloud (pure RGB alone; luminous cyan hologram tint when overlaid with SHARP!)
+        // 2B. V2 Full-Blood 3D (Pure RGB alone; bright emerald #34d399 hologram when overlaid!)
+        if (drawV2) {
+          drawPointCloud(v2PosBuf, v2ColBuf, uploadedV2Cnt, tintStudents ? 0.88 : 1.0, 0.20, 0.88, 0.58, tintStudents ? 0.56 : 0.0);
+        }
+        // 2C. V1 SHARP 3D (Pure RGB alone; electric sky cyan #38bdf8 hologram when overlaid!)
+        if (drawV1) {
+          drawPointCloud(v1PosBuf, v1ColBuf, uploadedV1Cnt, tintStudents ? 0.88 : 1.0, 0.22, 0.74, 0.97, tintStudents ? 0.56 : 0.0);
+        }
+        // 2D. Old DAV2-v2 Baseline (Pure RGB alone; warm amber #fbbf24 hologram when overlaid!)
         if (drawDav2) {
-          ctx.useProgram(progPt);
-          ctx.uniformMatrix4fv(uMvpPt, false, mvp);
-          ctx.uniform1f(uPtSize, (drawSharp ? Math.max(1.8, pointSizeRef.current * 0.85) : pointSizeRef.current) * dpr);
-          ctx.uniform3f(uTint, 0.14, 0.88, 1.0);
-          ctx.uniform1f(uTintMix, drawSharp ? 0.52 : 0.0);
-          ctx.bindBuffer(ctx.ARRAY_BUFFER, dav2PosBuf);
-          ctx.enableVertexAttribArray(aPosPt);
-          ctx.vertexAttribPointer(aPosPt, 3, ctx.FLOAT, false, 0, 0);
-          ctx.bindBuffer(ctx.ARRAY_BUFFER, dav2ColBuf);
-          ctx.enableVertexAttribArray(aColPt);
-          ctx.vertexAttribPointer(aColPt, 3, ctx.UNSIGNED_BYTE, true, 0, 0);
-          ctx.drawArrays(ctx.POINTS, 0, uploadedDav2Cnt);
+          drawPointCloud(dav2PosBuf, dav2ColBuf, uploadedDav2Cnt, tintStudents ? 0.86 : 1.0, 0.98, 0.72, 0.14, tintStudents ? 0.56 : 0.0);
         }
 
         // 3. FlashOccM4 BEV 3D Voxel Cubes
@@ -1609,10 +1781,14 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         ctx.deleteBuffer(gridColBuf);
         ctx.deleteBuffer(pivotPosBuf);
         ctx.deleteBuffer(pivotColBuf);
-        ctx.deleteBuffer(dav2PosBuf);
-        ctx.deleteBuffer(dav2ColBuf);
         ctx.deleteBuffer(sharpPosBuf);
         ctx.deleteBuffer(sharpColBuf);
+        ctx.deleteBuffer(v2PosBuf);
+        ctx.deleteBuffer(v2ColBuf);
+        ctx.deleteBuffer(v1PosBuf);
+        ctx.deleteBuffer(v1ColBuf);
+        ctx.deleteBuffer(dav2PosBuf);
+        ctx.deleteBuffer(dav2ColBuf);
         ctx.deleteBuffer(voxPosBuf);
         ctx.deleteBuffer(voxColBuf);
         ctx.deleteProgram(progPt);
@@ -1691,15 +1867,15 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         }
       }
 
-      const drawCloud2d = (cloud: DecodedCloud | null, tintCyan: boolean) => {
+      const drawCloud2d = (cloud: DecodedCloud | null, tintStyle: string | null) => {
         if (!cloud || cloud.count === 0) return;
-        const stride = Math.max(1, Math.floor(cloud.count / 20000));
+        const stride = Math.max(1, Math.floor(cloud.count / 18000));
         const sz = Math.max(1.5, pointSizeRef.current * 0.75);
         for (let i = 0; i < cloud.count; i += stride) {
           const proj = project(cloud.positions[i * 3], cloud.positions[i * 3 + 1], cloud.positions[i * 3 + 2]);
           if (!proj || proj[0] < -4 || proj[0] > w + 4 || proj[1] < -4 || proj[1] > h + 4) continue;
-          if (tintCyan) {
-            ctx2d.fillStyle = 'rgba(56,220,255,0.85)';
+          if (tintStyle) {
+            ctx2d.fillStyle = tintStyle;
           } else {
             ctx2d.fillStyle = `rgb(${cloud.colors[i * 3]},${cloud.colors[i * 3 + 1]},${cloud.colors[i * 3 + 2]})`;
           }
@@ -1708,8 +1884,14 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       };
 
       const hasS = showSharpRef.current && Boolean(sharpCloudRef.current);
-      if (hasS) drawCloud2d(sharpCloudRef.current, false);
-      if (showDav2Ref.current) drawCloud2d(dav2CloudRef.current, hasS);
+      const hasV2 = showV2Ref.current && Boolean(v2CloudRef.current);
+      const hasV1 = showV1Ref.current && Boolean(v1CloudRef.current);
+      const hasD = showDav2Ref.current && Boolean(dav2CloudRef.current);
+      const tint2d = (hasS ? 1 : 0) + (hasV2 ? 1 : 0) + (hasV1 ? 1 : 0) + (hasD ? 1 : 0) >= 2;
+      if (hasS) drawCloud2d(sharpCloudRef.current, null);
+      if (hasV2) drawCloud2d(v2CloudRef.current, tint2d ? 'rgba(52,211,153,0.88)' : null);
+      if (hasV1) drawCloud2d(v1CloudRef.current, tint2d ? 'rgba(56,189,248,0.88)' : null);
+      if (hasD) drawCloud2d(dav2CloudRef.current, tint2d ? 'rgba(251,191,36,0.88)' : null);
 
       if (showBevRef.current && bevMeshRef.current.vertCount > 0) {
         const vm = bevMeshRef.current;
@@ -1860,7 +2042,13 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     const req = {
       src: resolvePublicAsset(activeScene.refImage),
       title: `${ui.inputPhotoTag} · ${pickText(activeScene.label || activeScene.title, lang)}`,
-      badge: effectiveShowSharp ? ui.badgeSharp : ui.badgeDav2,
+      badge: effectiveShowSharp
+        ? ui.badgeSharp
+        : effectiveShowV2
+        ? ui.badgeV2
+        : effectiveShowV1
+        ? ui.badgeV1
+        : ui.badgeDav2,
     };
     if (onInspectImage) onInspectImage(req);
     else setLocalZoomOpen(true);
@@ -1911,7 +2099,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             type="button"
             data-testid="sharp-layer-sharp"
             aria-pressed={effectiveShowSharp}
-            className={`sharp3d-layer-pill ${effectiveShowSharp ? 'on-emerald' : ''}`}
+            className={`sharp3d-layer-pill ${effectiveShowSharp ? 'on-sharp' : ''}`}
             onClick={() => setShowSharp((v) => !v)}
           >
             <Sparkles size={11} />
@@ -1919,28 +2107,68 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           </button>
         )}
 
+        {hasV2Layer ? (
+          <button
+            type="button"
+            data-testid="sharp-layer-v2"
+            data-status="ready"
+            aria-pressed={effectiveShowV2}
+            className={`sharp3d-layer-pill ${effectiveShowV2 ? 'on-v2' : ''}`}
+            onClick={() => setShowV2((v) => !v)}
+          >
+            <span className="sharp3d-swatch-dot" style={{ background: '#34d399' }} />
+            <span>{ui.layerV2}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-testid="sharp-layer-v2"
+            data-status="training"
+            disabled
+            aria-disabled="true"
+            className="sharp3d-layer-pill is-pending"
+            title={ui.layerV2PendingTip}
+          >
+            <span className="sharp3d-swatch-dot" style={{ background: '#34d399', opacity: 0.7 }} />
+            <span>{ui.layerV2Pending}</span>
+          </button>
+        )}
+
+        {hasV1Layer && (
+          <button
+            type="button"
+            data-testid="sharp-layer-v1"
+            aria-pressed={effectiveShowV1}
+            className={`sharp3d-layer-pill ${effectiveShowV1 ? 'on-v1' : ''}`}
+            onClick={() => setShowV1((v) => !v)}
+          >
+            <span className="sharp3d-swatch-dot" style={{ background: '#38bdf8' }} />
+            <span>{ui.layerV1}</span>
+          </button>
+        )}
+
         <button
           type="button"
           data-testid="sharp-layer-dav2"
           aria-pressed={effectiveShowDav2}
-          className={`sharp3d-layer-pill ${effectiveShowDav2 ? 'on-cyan' : ''}`}
+          className={`sharp3d-layer-pill ${effectiveShowDav2 ? 'on-dav2' : ''}`}
           onClick={() => setShowDav2((v) => !v)}
         >
-          <Box size={11} />
+          <span className="sharp3d-swatch-dot" style={{ background: '#fbbf24' }} />
           <span>{ui.layerDav2}</span>
         </button>
 
-        {hasSharpLayer && hasDav2Layer && (
+        {hasSharpLayer && anyStudentAvailable && (
           <button
             type="button"
-            data-testid="sharp-layer-3way"
-            aria-pressed={isSimultaneous3Way}
-            className={`sharp3d-layer-pill ${isSimultaneous3Way ? 'on-3way' : ''}`}
-            onClick={toggle3Way}
-            title={ui.overlayTintNote}
+            data-testid="sharp-layer-compare"
+            aria-pressed={isCompareActive}
+            className={`sharp3d-layer-pill ${isCompareActive ? 'on-3way' : ''}`}
+            onClick={toggleCompare}
+            title={ui.compareHint}
           >
             <Zap size={11} />
-            <span>{ui.layer3Way}</span>
+            <span>{ui.layerCompare}</span>
           </button>
         )}
 
@@ -2092,7 +2320,11 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                         />
                       )}
                       <span className="sharp3d-gcard-num">#{String(sc.index ?? 0).padStart(2, '0')}</span>
-                      {sc.sharpBinPath && <span className="sharp3d-rcard-sharp">SHARP</span>}
+                      {sc.sharpBinPath && (
+                        <span className={`sharp3d-rcard-sharp ${sc.v2BinPath ? 'has-v2' : ''}`}>
+                          {sc.v2BinPath ? 'SHARP·V2' : sc.v1BinPath ? 'SHARP·V1' : 'SHARP'}
+                        </span>
+                      )}
                     </div>
                     <div className="sharp3d-rcard-body">
                       <div className="sharp3d-rcard-title">{pickText(sc.label || sc.title, lang) || sc.id}</div>
@@ -2134,21 +2366,41 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             </div>
           )}
 
-          {/* Top-Left Live Forensics & SHARP↔DAV2 Gap Telemetry HUD */}
-          {activeScene && (
+          {/* Top-Left Live Forensics & Multi-Engine 3D Accuracy Scoreboard HUD */}
+          {activeScene && (() => {
+            const hasDav2Stats = typeof forensics?.dav2VsSharpMedianErrM === 'number';
+            const hasV1Stats = typeof forensics?.v1VsSharpMedianErrM === 'number';
+            const hasV2Stats = typeof forensics?.v2VsSharpMedianErrM === 'number';
+            const bestErr = Math.min(
+              hasDav2Stats ? forensics!.dav2VsSharpMedianErrM! : Infinity,
+              hasV1Stats ? forensics!.v1VsSharpMedianErrM! : Infinity,
+              hasV2Stats ? forensics!.v2VsSharpMedianErrM! : Infinity
+            );
+            const activeTintParts: string[] = [];
+            if (isMultiCloudOverlay) {
+              if (effectiveShowSharp) activeTintParts.push(ui.sharpRgbLbl);
+              if (effectiveShowV2) activeTintParts.push(ui.v2ColorLbl);
+              if (effectiveShowV1) activeTintParts.push(ui.v1ColorLbl);
+              if (effectiveShowDav2) activeTintParts.push(ui.dav2ColorLbl);
+            }
+            return (
             <div className="sharp3d-hud-topleft" data-testid="sharp-3d-metrics">
               <div className="sharp3d-prov-row">
                 {effectiveShowSharp && <span className="sharp3d-prov-pill sharp">{ui.badgeSharp}</span>}
+                {effectiveShowV2 && <span className="sharp3d-prov-pill v2">{ui.badgeV2}</span>}
+                {effectiveShowV1 && <span className="sharp3d-prov-pill v1">{ui.badgeV1}</span>}
                 {effectiveShowDav2 && <span className="sharp3d-prov-pill dav2">{ui.badgeDav2}</span>}
-                {hasBevLayer && showBev && <span className="sharp3d-prov-pill sharp">FlashOccM4 BEV</span>}
+                {hasBevLayer && showBev && <span className="sharp3d-prov-pill bev">FlashOccM4 BEV</span>}
                 {forensics?.diagnosisTag && (
                   <span className="sharp3d-diag-tag">{formatDiagTag(forensics.diagnosisTag, lang)}</span>
                 )}
                 {useSoftwareFallback && <span className="sharp3d-fallback-pill">{ui.fallbackMode}</span>}
               </div>
 
-              {isSimultaneous3Way && (
-                <div className="sharp3d-tint-banner">{ui.overlayTintNote}</div>
+              {isMultiCloudOverlay && (
+                <div className="sharp3d-tint-banner" data-testid="sharp-overlay-legend">
+                  {activeTintParts.join(' · ')}
+                </div>
               )}
 
               {forensics ? (
@@ -2175,20 +2427,62 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 </div>
               )}
 
-              {/* Phase 21 SHARP vs DAV2 Quantitative Gap Readout (renders automatically once Phase 21 JSON lands!) */}
-              {(typeof forensics?.dav2VsSharpMedianErrM === 'number' || typeof activeScene.sharpGroundRmsCm === 'number') && (
-                <div className="sharp3d-gap-row" data-testid="sharp-vs-dav2-gap">
-                  {typeof forensics?.dav2VsSharpMedianErrM === 'number' && (
-                    <span>{ui.sharpGapLbl} <strong>{forensics.dav2VsSharpMedianErrM.toFixed(2)}m</strong></span>
+              {/* Phase 22 Multi-Engine 3D Accuracy Scoreboard (Old DAV2-v2 vs New V1 SHARP vs V2 Full) */}
+              {(hasDav2Stats || hasV1Stats || hasV2Stats || typeof activeScene.sharpGroundRmsCm === 'number') && (
+                <div className="sharp3d-scoreboard" data-testid="sharp-engine-scoreboard">
+                  <div className="sharp3d-sb-head">
+                    <span>{ui.scoreTitle}</span>
+                    {typeof activeScene.sharpGroundRmsCm === 'number' && (
+                      <span>SHARP RMS <strong>{activeScene.sharpGroundRmsCm.toFixed(1)}cm</strong></span>
+                    )}
+                  </div>
+
+                  {hasDav2Stats && (
+                    <div
+                      className={`sharp3d-sb-row dav2 ${effectiveShowDav2 ? 'is-active' : ''} ${forensics!.dav2VsSharpMedianErrM === bestErr ? 'is-best' : ''}`}
+                      data-testid="sharp-vs-dav2-gap"
+                    >
+                      <span className="sharp3d-sb-name">
+                        <span className="sharp3d-swatch-dot" style={{ background: '#fbbf24' }} />
+                        {ui.rowDav2}
+                      </span>
+                      <strong className="sb-best">Δ {forensics!.dav2VsSharpMedianErrM!.toFixed(2)}m</strong>
+                      <span>{typeof forensics?.dav2VsSharpFarErrM === 'number' ? `Far ${forensics.dav2VsSharpFarErrM.toFixed(2)}m` : '--'}</span>
+                      <span>{typeof forensics?.dav2ScaleRatio === 'number' ? `${forensics.dav2ScaleRatio.toFixed(2)}×` : '--'}</span>
+                      <span>{typeof activeScene.groundRmsCm === 'number' ? `${activeScene.groundRmsCm.toFixed(1)}cm` : '--'}</span>
+                    </div>
                   )}
-                  {typeof forensics?.dav2VsSharpFarErrM === 'number' && (
-                    <span>· {ui.farLbl} <strong>{forensics.dav2VsSharpFarErrM.toFixed(2)}m</strong></span>
+
+                  {hasV1Stats && (
+                    <div
+                      className={`sharp3d-sb-row v1 ${effectiveShowV1 ? 'is-active' : ''} ${forensics!.v1VsSharpMedianErrM === bestErr ? 'is-best' : ''}`}
+                      data-testid="sharp-vs-v1-gap"
+                    >
+                      <span className="sharp3d-sb-name">
+                        <span className="sharp3d-swatch-dot" style={{ background: '#38bdf8' }} />
+                        {ui.rowV1}
+                      </span>
+                      <strong className="sb-best">Δ {forensics!.v1VsSharpMedianErrM!.toFixed(2)}m</strong>
+                      <span>{typeof forensics?.v1VsSharpFarErrM === 'number' ? `Far ${forensics.v1VsSharpFarErrM.toFixed(2)}m` : '--'}</span>
+                      <span>{typeof forensics?.v1ScaleRatio === 'number' ? `${forensics.v1ScaleRatio.toFixed(2)}×` : '--'}</span>
+                      <span>{typeof activeScene.v1GroundRmsCm === 'number' ? `${activeScene.v1GroundRmsCm.toFixed(1)}cm` : '--'}</span>
+                    </div>
                   )}
-                  {typeof forensics?.dav2ScaleRatio === 'number' && (
-                    <span>· {ui.scaleLbl} <strong>{forensics.dav2ScaleRatio.toFixed(2)}×</strong></span>
-                  )}
-                  {typeof activeScene.sharpGroundRmsCm === 'number' && (
-                    <span>· SHARP RMS <strong>{activeScene.sharpGroundRmsCm.toFixed(1)}cm</strong></span>
+
+                  {hasV2Stats && (
+                    <div
+                      className={`sharp3d-sb-row v2 ${effectiveShowV2 ? 'is-active' : ''} ${forensics!.v2VsSharpMedianErrM === bestErr ? 'is-best' : ''}`}
+                      data-testid="sharp-vs-v2-gap"
+                    >
+                      <span className="sharp3d-sb-name">
+                        <span className="sharp3d-swatch-dot" style={{ background: '#34d399' }} />
+                        {ui.rowV2}
+                      </span>
+                      <strong className="sb-best">Δ {forensics!.v2VsSharpMedianErrM!.toFixed(2)}m</strong>
+                      <span>{typeof forensics?.v2VsSharpFarErrM === 'number' ? `Far ${forensics.v2VsSharpFarErrM.toFixed(2)}m` : '--'}</span>
+                      <span>{typeof forensics?.v2ScaleRatio === 'number' ? `${forensics.v2ScaleRatio.toFixed(2)}×` : '--'}</span>
+                      <span>{typeof activeScene.v2GroundRmsCm === 'number' ? `${activeScene.v2GroundRmsCm.toFixed(1)}cm` : '--'}</span>
+                    </div>
                   )}
                 </div>
               )}
@@ -2220,7 +2514,8 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* Top-Right Picture-in-Picture Original 2D Photo Inset */}
           {activeScene?.refImage && (
@@ -2370,7 +2665,11 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                           />
                         )}
                         <span className="sharp3d-gcard-num">#{String(sc.index ?? 0).padStart(2, '0')}</span>
-                        {sc.sharpBinPath && <span className="sharp3d-rcard-sharp">SHARP</span>}
+                        {sc.sharpBinPath && (
+                          <span className={`sharp3d-rcard-sharp ${sc.v2BinPath ? 'has-v2' : ''}`}>
+                            {sc.v2BinPath ? 'SHARP·V2' : sc.v1BinPath ? 'SHARP·V1' : 'SHARP'}
+                          </span>
+                        )}
                       </div>
                       <div className="sharp3d-gcard-title">{pickText(sc.label || sc.title, lang) || sc.id}</div>
                       {f && (
