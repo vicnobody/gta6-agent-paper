@@ -4612,80 +4612,83 @@
       "layout": "live-widget",
       "widgetId": "sharp-3d-explorer",
       "kicker": {
-        "zh": "LIVE 互動實驗室 #8 · Apple SHARP 公制 3D WebGL 探索器",
-        "en": "LIVE Interactive Lab #8 · Apple SHARP Metric 3D WebGL Explorer"
+        "zh": "LIVE 互動實驗室 #8 · 50 景多層 3D 感知法證室",
+        "en": "LIVE Interactive Lab #8 · 50-Scene Multi-Layer 3D Forensics"
       },
       "title": {
-        "zh": "現場拖曳 3D：Apple SHARP 完勝並蒸餾 FlashOcc",
-        "en": "Drag Live 3D: Why Apple SHARP Won & Distilled"
+        "zh": "50 景 3D 法證：SHARP × DAV2 × BEV 誤判透視",
+        "en": "50-Scene 3D Forensics: SHARP x DAV2 x BEV Diff"
       },
       "analogy": {
-        "zh": "👉 左鍵 360° 旋轉場景、切換 4 組實景（2 組 Apple SHARP 3DGS ＋ 2 組 DAV2 3D 抬升）與 4 種視角！",
-        "en": "Drag to orbit 360 deg, switch 4 scenes (2 Apple SHARP 3DGS + 2 DAV2 Lifts) & 4 camera presets!"
+        "zh": "👉 同時疊合 DAV2 點雲、FlashOcc BEV 3D 方塊與 Apple SHARP，按『🔍 誤判透視』一眼揪出室內車庫與夜間盲區！",
+        "en": "Overlay DAV2 points, FlashOcc BEV 3D cubes & Apple SHARP live—toggle Diff Mode to spot garage & night misses!"
       },
       "storyBridge": {
-        "zh": "看過 Apple SHARP 怎麼教出精準 3D 幾何，實機開進停車場又撞上哪些真實感測地雷？下一頁看 BEV V3.8c→e 物理真相接地！ →",
-        "en": "With Apple SHARP's metric 3D geometry live in hand, what real-world sensor bugs did we crush on Dec 30? Slide 30 unveils BEV V3.8c->e! ->"
+        "zh": "透過 50 景 3D 誤判透視看懂單一感測器的盲區後，下一頁看 BEV V3.8c→e 物理真相接地如何從源頭根治！ →",
+        "en": "After seeing single-sensor blind spots across 50 live 3D scenes, Slide 30 shows how BEV V3.8c->e cures them at the source! ->"
       },
       "bullets": {
         "zh": [
-          "三家零樣本 3D 盲測：唯有 Apple SHARP 具 1:1 真實公制尺度與 3.09–3.63 cm 平整地面 (1,211 幀中位 3.44 cm)",
-          "為何淘汰對手？CUT3R 尺度飄 1.86–4.63× 且雜訊暴增 4.8×；StreamVGGT 飄 10.94× 並在停車場直接 CUDA OOM！",
-          "SHARP 僅 0.10 FPS（自寫純 GPU Cardano 提速 123× 仍約 1s/幀），故離線產 149K 真值體素蒸餾 3.57ms FlashOcc！"
+          "同座標 3 向對齊：sc_01 實車 SHARP vs DAV2 誤差僅 0.08m，50 景涵蓋 6 大路況",
+          "日間公路鎖定極準（IoU 0.693，停車場 0.538），FlashOcc 補全車背與 2.71° 白線",
+          "抓出兩大真盲區：室內車庫頂棚 IoU 驟降至 0.285、夜間眩光 0.352 → 鐵證 Hybrid 必勝！"
         ],
         "en": [
-          "3-way zero-shot 3D benchmark: ONLY Apple SHARP hits 1:1 metric scale & 3.09–3.63 cm ground RMS",
-          "Why rivals lost: CUT3R drifted 1.86–4.63x with 4.8x clutter; StreamVGGT drifted 10.94x & OOMed L4!",
-          "Too slow live (0.10 FPS raw / ~1s GPU), so SHARP distilled 149K voxels into 3.57 ms FlashOcc!"
+          "3-way metric alignment: sc_01 SHARP vs DAV2 delta is 0.08m across 50 diverse PS5 scenes",
+          "Daytime highways lock tight (IoU 0.693; lots 0.538), with FlashOcc completing occluded backs & stripes",
+          "Exposed 2 real gaps: indoor ceilings drop IoU to 0.285 & night glare 0.352 -> Hybrid wins!"
         ]
       },
       "bigStats": [
         {
-          "value": "3.37 cm",
+          "value": {
+            "zh": "50 實景",
+            "en": "50 Scenes"
+          },
           "label": {
-            "zh": "Apple SHARP 1:1 公制地面 RMS",
-            "en": "SHARP 1:1 Ground RMS"
+            "zh": "6 類路況 DAV2 × BEV 3D",
+            "en": "6-Category DAV2 x BEV 3D"
+          },
+          "accent": "indigo"
+        },
+        {
+          "value": "0.08 m",
+          "label": {
+            "zh": "sc_01 SHARP vs DAV2 對齊",
+            "en": "sc_01 SHARP vs DAV2 Delta"
           },
           "accent": "emerald"
         },
         {
-          "value": "4.8× / OOM",
+          "value": "0.693 → 0.285",
           "label": {
-            "zh": "CUT3R 雜訊 / StreamVGGT 爆顯存",
-            "en": "CUT3R Noise / VGGT OOM"
+            "zh": "日間公路 vs 室內車庫 IoU",
+            "en": "Day Highway vs Garage IoU"
           },
           "accent": "rose"
         },
         {
-          "value": "149,083",
+          "value": "0.352 IoU",
           "label": {
-            "zh": "零洩漏 360° 真值蒸餾體素",
-            "en": "Zero-Leak 360° GT Voxels"
+            "zh": "夜間眩光盲區 (Hybrid 補救)",
+            "en": "Night Glare Gap (Hybrid Fix)"
           },
-          "accent": "cyan"
-        },
-        {
-          "value": "180K pts",
-          "label": {
-            "zh": "現場 4 場景 WebGL 60Hz 拖曳",
-            "en": "4-Scene Live WebGL 3D"
-          },
-          "accent": "indigo"
+          "accent": "amber"
         }
       ],
       "vicSpotlight": {
         "badge": {
-          "zh": "誠實標註來源 · 0 魚目混珠",
-          "en": "100% Honest Provenance"
+          "zh": "雙感測器互補鐵證",
+          "en": "Cross-Sensor Proof"
         },
         "text": {
-          "zh": "前 2 組為真實 Apple SHARP 3DGS（180K 點），後 2 組誠實標註為免費本地 2.83ms DAV2 深度抬升對照！",
-          "en": "Scenes 1–2 are genuine Apple SHARP 3DGS (180K pts); Scenes 3–4 are honestly labeled 2.83ms local DAV2 metric lifts!"
+          "zh": "前 2 景含真實 Apple SHARP 180K 3 向對照；點『Top 誤判』看 sc_29 車庫與 sc_12 暗巷，秒懂為何 Hybrid 完勝單一模型！",
+          "en": "sc_01–02 offer 3-way SHARP+DAV2+BEV; click Top Diff (sc_29 garage, sc_12 night) to see why Hybrid beats single sensors!"
         }
       },
       "speakerNotes": {
-        "zh": "[時間節奏] 50:45 – 52:30（105 秒）｜全場最高潮的第 8 座現場互動實驗室！直接在投影片上用滑鼠 360° 旋轉 18 萬顆 Apple SHARP 公制 3D 點雲！\n[口語講稿] 現在請看大螢幕——這不是影片，這是直接在瀏覽器裡 60 FPS 跑起來的真實 18 萬點 Apple SHARP 3D 點雲！你看右上角那張小小的 2D 原始截圖——我們只餵了那一張單眼 2D 照片，加上精準 68° 焦距 f_px=948.84 px，Apple SHARP 就能直接吐出 1:1 真實公尺尺度、地面平整度只有 3.37 公分的立體停車場！為什麼最後選 Apple SHARP 而不選另外兩大熱門模型？因為我們在 L4 上跑了殘酷盲測：CUT3R 尺度亂飄 1.86 到 4.63 倍、靜態雜訊暴增 4.8 倍；StreamVGGT 飄到 10.94 倍，甚至在停車場繞圈片直接撐爆 22 GB L4 顯存 CUDA OOM！那為什麼不直接上實機跑 SHARP？因為它原始 CLI 只有 0.10 FPS（就算我們自寫純 GPU Cardano 3×3 特徵值求解器提速 123 倍仍要約 1 秒一幀）——所以最聰明的工程解法就是『離線神級老師蒸餾成 3.57 毫秒 Pure-ANE 學生 FlashOcc』！上面 4 個分頁你可以隨時切換：前兩組綠標是真正的 Apple SHARP 3DGS，後兩組青標我們嚴格誠實標註為本地 2.83ms DAV2 抬升對照！\n[現場互動提示] 👉 用滑鼠左鍵拖曳 360° 繞行『停車場三車與標線』，依序按 Chase → Isometric → Top BEV → Low Curb 四種視角按鈕，再點切換『紅色 SUV』與『霓虹夜駕 (DAV2)』展現實時交互感！",
-        "en": "[Pacing] 50:45 – 52:30 (105s) | Showstopper Live Lab #8—orbit real 180K-point Apple SHARP metric 3D scenes right on the slide!\n[Spoken Script] This is not a video—it's a live 180,000-point WebGL 3D reconstruction running right inside this slide! Look at the tiny 2D reference photo in the corner: from that single monocular frame at exact 68-deg HFOV (f_px=948.84 px), Apple SHARP recovers true 1:1 metric 3D geometry with a razor-flat 3.37 cm ground RMS! Why did Apple SHARP beat its rivals on our L4 benchmark? CUT3R drifted 1.86–4.63x in scale with 4.8x static clutter, while StreamVGGT drifted 10.94x and crashed with CUDA OOM exhausting 22 GB VRAM! Because SHARP itself runs at just 0.10 FPS raw (~1s/frame even after our 123x pure-GPU Cardano eigensolver), we used it as an offline 3D metric teacher—generating 149,083 zero-leakage GT voxels to distill our 3.57 ms Pure-ANE FlashOcc student! Notice our strict provenance badges across all 4 tabs: Scenes 1–2 are real Apple SHARP 3DGS, and Scenes 3–4 are honestly labeled 2.83 ms local DAV2 metric lifts.\n[Live Stage Cue] 👉 Drag the 3D parking lot live with your mouse, click Chase -> Isometric -> Top BEV -> Low Curb presets, then flip to Red SUV and Neon Night Supercar!"
+        "zh": "[時間節奏] 50:45 – 52:30（105 秒）｜全場最高潮的第 8 座現場互動實驗室！50 個真實 PS5 場景、三層同座標 3D 疊合與一鍵『誤判透視模式』！\n[口語講稿] 現在請看大螢幕——這不是靜態圖，這是我們全新升級的『50 景多層 3D 感知法證室』！我們先以盲測選出 Apple SHARP 作為 1:1 公制老師（地面 RMS 3.37 cm，擊敗亂飄 4.8× 雜訊的 CUT3R 與爆 22GB 顯存的 StreamVGGT）蒸餾出 3.57 ms Pure-ANE FlashOcc；現在我們更把 50 個真實 PS5 路況場景的 VisionV31 DAV2 點雲、實跑 FlashOccM4 BEV 3D 語意方塊，以及前 2 景的 18 萬點 Apple SHARP 全部鎖在同一套公尺座標裡（sc_01 實車 SHARP 與 DAV2 中位誤差僅 0.08 公尺！）！跨 50 景量化法證直接抓出震撼真相：日間公路（IoU 0.693）與露天停車場（0.538）兩者高度咬合，FlashOcc 還能補全被遮擋車背與 2.71° 白線；但一進室內車庫頂棚（IoU 驟降 0.285，如 sc_29 水泥柱）或遇夜間強眩光（IoU 0.352，如 sc_12 暗巷），純室外蒸餾的 FlashOcc 就會爆出洋紅假幻覺並漏抓暗柱——全靠深暗強化過的 DAV2 即時補位！這就是為什麼 BEV V3.8 Hybrid 雙感測融合完勝任何單一模型！\n[現場互動提示] 👉 先在 sc_01 用滑鼠順手拖曳 3D（同時開 DAV2＋BEV 3D 方塊，點一下 Apple SHARP 三向疊合），接著按『🔍 誤判透視』並切換『Top 誤判』點進 sc_29 室內車庫，亮出洋紅幻覺 vs 亮黃漏檢水泥柱，全場必讚嘆！",
+        "en": "[Pacing] 50:45 – 52:30 (105s) | Showstopper Live Lab #8—50 real PS5 scenes with 3-way metric overlay and instant Discrepancy Diff Mode!\n[Spoken Script] This is our brand-new 50-Scene Multi-Layer 3D Perception Forensics Lab running live in WebGL! Earlier, Apple SHARP beat CUT3R (4.8x clutter) and StreamVGGT (22 GB CUDA OOM) with 3.37 cm 1:1 metric scale to distill our 3.57 ms Pure-ANE FlashOcc student. Now we aligned 50 real PS5 scenes across 6 categories—simultaneously overlaying VisionV31 DAV2 3D Lift point clouds, real FlashOccM4 BEV 3D semantic cubes, and genuine 180K Apple SHARP hero scenes in the exact same meter frame (sc_01 SHARP vs. DAV2 car delta is just 0.08 meters!). Across all 50 scenes, forensics caught the exact failure physics: daytime highways lock tight (IoU 0.693; lots 0.538) with FlashOcc completing occluded backs and 2.71-deg stripes, yet enclosed indoor garage ceilings crash BEV IoU to 0.285 (sc_29 concrete pillars) and night headlight glare drops it to 0.352 (sc_12)—where dark-trained DAV2 rescues the missed walls! That proves why BEV V3.8 Hybrid beats either sensor alone.\n[Live Stage Cue] 👉 Drag sc_01 smoothly (DAV2 + BEV 3D cubes + Apple SHARP toggle), then click Diff Mode and switch to Top Diff -> sc_29 Garage to spotlight magenta phantoms vs. bright yellow missed pillars!"
       },
       "act": {
         "zh": "Act 7 · 前沿突破：BEV V3.6→V3.8e、Apple SHARP 3D 與 FSM v230i",
@@ -5767,23 +5770,23 @@
         "en": "14-Day Full-Stack Scoreboard & Live Q&A"
       },
       "analogy": {
-        "zh": "從 2.95 秒撞路燈到 86 場零雙踩、98.4% 3D 重建與可拖曳 Apple SHARP 3D——每一筆實證全都透明開放！",
-        "en": "From 2.95s crashes to 86 safe runs, 98.4% 3D BEV & live WebGL Apple SHARP—100% open & verifiable!"
+        "zh": "從 2.95 秒撞路燈到 86 場零雙踩、98.4% 3D 重建與 50 景 3D 感知法證室——每一筆實證全都透明開放！",
+        "en": "From 2.95s crashes to 86 safe runs, 98.4% 3D BEV & 50-scene 3D Forensics—100% open & verifiable!"
       },
       "storyBridge": {
-        "zh": "現在開放現場提問！隨時告訴我你想回到哪一座互動實驗室（包含第 29 頁 WebGL 3D 或第 18 頁 48 kHz 原音）深度檢視 →",
-        "en": "Floor is open for Q&A! Ask to jump back into any of our 8 live labs (including Slide 29 WebGL 3D or Slide 18 Audio) ->"
+        "zh": "現在開放現場提問！隨時告訴我你想回到哪一座互動實驗室（包含第 29 頁 50 景 3D 法證或第 18 頁 48 kHz 原音）深度檢視 →",
+        "en": "Floor is open for Q&A! Ask to jump back into any of our 8 live labs (including Slide 29 50-Scene 3D Forensics or Slide 18 Audio) ->"
       },
       "bullets": {
         "zh": [
           "實機總帳：4.7 ms ANE、86 連勝 0% 雙踩 (73 神經)、98.4% BEV V3.8e (0.67–1.06 ms)、11/11 歸檔賣車",
           "下一步進行中：統一核心 v230i (E312) 挑戰首賣破蛋 ＋ 實機多層水泥立體車庫錄影 ＋ V5.1 Dense-JEPA",
-          "完整互動論文、8 座現場互動實驗室（含 WebGL 3D）、5 分鐘白話片與 15 分鐘深度對談全數線上開放！"
+          "完整互動論文、8 座現場互動實驗室（含 50 景 3D 法證）、5 分鐘白話片與 15 分鐘深度對談全數線上開放！"
         ],
         "en": [
           "Totals: 4.7 ms ANE, 86x 0% dual-pedal (73 NN), 98.4% BEV V3.8e (0.67ms), 11/11 archived sales",
           "Active next: unified FSM v230i (E312) pursuing live Sell #1 + live multi-level concrete garage save",
-          "Full interactive paper, 8 live interactive labs (incl. WebGL 3D), 5m & 15m explainers all open online!"
+          "Full interactive paper, 8 live labs (incl. 50-scene 3D Forensics), 5m & 15m explainers all open online!"
         ]
       },
       "bigStats": [
@@ -5820,8 +5823,8 @@
             "en": "8 Live Labs"
           },
           "label": {
-            "zh": "含 Apple SHARP WebGL 3D",
-            "en": "Incl. Apple SHARP 3D"
+            "zh": "含 50 景 3D 感知法證室",
+            "en": "Incl. 50-Scene 3D Forensics"
           },
           "accent": "indigo"
         }

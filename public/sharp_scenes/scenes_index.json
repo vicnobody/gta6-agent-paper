@@ -1,36 +1,130 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-30",
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-31",
   "author": "Vic Hsu",
   "coordSystem": "right_handed_z_up_meters (+X right, +Y forward, +Z up, ground z=0)",
-  "binaryFormat": "int16_split_rgb (contiguous Int16 xyz * 0.002m followed by Uint8 rgb = 9 bytes/point)",
+  "binaryFormat": "int16_split_rgb (9 bytes/point, scaleM=0.002) + bev_u8_4b (4 bytes/voxel: [ix, iy, iz, clsAndFlags])",
+  "bevGridSpec": {
+    "nx": 64,
+    "ny": 135,
+    "nz": 8,
+    "xMin": -12.0,
+    "yMin": -10.0,
+    "zMin": 0.0,
+    "vx": 0.375,
+    "vy": 0.3125,
+    "vz": 0.35
+  },
+  "classLegend": {
+    "1": {
+      "key": "road",
+      "zh": "平緩路面",
+      "en": "Road",
+      "kr": "도로",
+      "jp": "路面"
+    },
+    "2": {
+      "key": "painted_parking_line",
+      "zh": "白色停車線/標線",
+      "en": "Parking / Lane Stripe",
+      "kr": "주차선/차선",
+      "jp": "駐車線・白線"
+    },
+    "3": {
+      "key": "parked_car",
+      "zh": "靜止車輛",
+      "en": "Parked Car",
+      "kr": "주차 차량",
+      "jp": "駐車車両"
+    },
+    "4": {
+      "key": "moving_car",
+      "zh": "行駛車輛",
+      "en": "Moving Car",
+      "kr": "주행 차량",
+      "jp": "走行車両"
+    },
+    "5": {
+      "key": "curb_wall",
+      "zh": "路緣/牆壁/護欄",
+      "en": "Curb / Wall / Barrier",
+      "kr": "연석/벽/가드레일",
+      "jp": "縁石・壁・防護柵"
+    },
+    "6": {
+      "key": "thin_pole",
+      "zh": "細柱/路燈桿",
+      "en": "Thin Pole / Lamp Post",
+      "kr": "기둥/가로등",
+      "jp": "支柱・街灯"
+    },
+    "7": {
+      "key": "foliage",
+      "zh": "樹籬/植栽",
+      "en": "Foliage / Hedge",
+      "kr": "수목/생울타리",
+      "jp": "植栽・生垣"
+    },
+    "8": {
+      "key": "pedestrian",
+      "zh": "行人",
+      "en": "Pedestrian",
+      "kr": "보행자",
+      "jp": "歩行者"
+    },
+    "9": {
+      "key": "other",
+      "zh": "其他靜態物",
+      "en": "Other Static",
+      "kr": "기타 정적 물체",
+      "jp": "その他静物"
+    },
+    "10": {
+      "key": "dav2_missed_marker",
+      "zh": "DAV2 檢出但 BEV 漏報",
+      "en": "DAV2-Only Missed Obstacle",
+      "kr": "DAV2 검출·BEV 누락",
+      "jp": "DAV2検出・BEV見逃し"
+    },
+    "flags": {
+      "0x10": "BEV_ONLY_PHANTOM",
+      "0x20": "OBSTACLE_AGREE",
+      "0x40": "DAV2_ONLY_MISSED"
+    }
+  },
   "scenes": [
     {
-      "id": "slot6_lot_3cars",
+      "id": "sc_01",
+      "index": 1,
+      "category": "parking_sharp",
       "label": {
-        "zh": "停車場三車與標線 (Apple SHARP)",
-        "en": "3 Parked Cars & Stripes (Apple SHARP)",
-        "kr": "주차장 차량 3대 및 차선 (Apple SHARP)",
-        "jp": "駐車場 3 台と白線 (Apple SHARP)"
+        "zh": "停車場三車與標線（SHARP×DAV2×BEV）",
+        "en": "Parking Lot 3 Cars & Stripes (SHARP×DAV2×BEV)",
+        "kr": "주차장 차량 3대 및 백선 (SHARP×DAV2×BEV)",
+        "jp": "駐車場 3 台と白線（SHARP×DAV2×BEV）"
       },
       "subtitle": {
-        "zh": "單張 2D 截圖反推 180K 公制 3D 點雲 · 地面 RMS 僅 3.37 cm",
-        "en": "Single 2D frame -> 180K metric 3D points · 3.37 cm ground RMS",
-        "kr": "단일 2D 프레임 → 180K 미터 3D 점군 · 지면 RMS 3.37 cm",
-        "jp": "単一 2D フレーム → 180K 3D 点群 · 地面 RMS 3.37 cm"
+        "zh": "障礙 IoU 0.45 · 一致 529 · BEV幻影 624 · BEV漏報 17",
+        "en": "Obs IoU 0.45 · Agree 529 · BEV Phantom 624 · Missed 17",
+        "kr": "장애물 IoU 0.45 · 일치 529 · BEV허상 624 · 누락 17",
+        "jp": "障害物 IoU 0.45 · 一致 529 · BEV幻影 624 · 見逃し 17"
       },
       "sourceType": "apple_sharp_3dgs",
-      "sourceBadge": "Apple SHARP 3DGS",
-      "binPath": "sharp_scenes/slot6_lot_3cars.bin",
-      "refImage": "sharp_scenes/slot6_lot_3cars_ref.jpg",
-      "count": 180000,
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_01_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_01_bev.bin",
+      "bevVoxelCount": 5595,
+      "binPath": "sharp_scenes/sc_01_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_01_ref.jpg",
       "format": "int16_split_rgb",
       "strideBytes": 9,
       "scaleM": 0.002,
-      "groundRmsCm": 3.37,
-      "camHeightM": 2.021,
+      "groundRmsCm": 6.53,
+      "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.545,
+      "sizeMB": 0.223,
       "defaultCam": {
         "yaw": -0.32,
         "pitch": 0.48,
@@ -38,34 +132,60 @@
         "tx": 0.0,
         "ty": 10.0,
         "tz": 0.7
-      }
+      },
+      "forensics": {
+        "obstacleIoU": 0.452,
+        "agreeVoxels": 529,
+        "bevOnlyPhantomVoxels": 624,
+        "dav2OnlyMissedVoxels": 17,
+        "overheadVoxels": 241,
+        "stripeVoxels": 1295,
+        "carVoxels": 1176,
+        "poleVoxels": 491,
+        "severityScore": 42.7,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 624 格幻影體素（一致 529、漏報 17），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 624 phantom voxels (529 agree, 17 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 624개 허상 복셀 과추정(일치 529·누락 17) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 624 個の幻影ボクセルを過剰推定（一致 529・見逃し 17）、DAV2 深度ゲートで誤報抑制。"
+        }
+      },
+      "sharpBinPath": "sharp_scenes/slot6_lot_3cars.bin",
+      "sharpCount": 180000
     },
     {
-      "id": "slot6_lot_redsuv_stalls",
+      "id": "sc_02",
+      "index": 2,
+      "category": "parking_sharp",
       "label": {
-        "zh": "紅色 SUV 與樹籬車格 (Apple SHARP)",
-        "en": "Red SUV & Stalls (Apple SHARP)",
-        "kr": "레드 SUV 및 주차 구획 (Apple SHARP)",
-        "jp": "赤 SUV と駐車区画 (Apple SHARP)"
+        "zh": "近距紅 SUV 與樹籬車格（SHARP×DAV2×BEV）",
+        "en": "Close Red SUV & Hedge Stalls (SHARP×DAV2×BEV)",
+        "kr": "근접 레드 SUV·생울타리 구획 (SHARP×DAV2×BEV)",
+        "jp": "近接赤 SUV と生垣区画（SHARP×DAV2×BEV）"
       },
       "subtitle": {
-        "zh": "近距車身曲面、停車格白線與人行道樹籬 1:1 公制幾何",
-        "en": "Close-range SUV geometry, stall lines, and roadside hedge at 1:1 scale",
-        "kr": "근거리 SUV 곡면, 주차선, 가로수 1:1 미터 기하 복원",
-        "jp": "近距離 SUV 曲面・駐車線・生垣を 1:1 メートル復元"
+        "zh": "障礙 IoU 0.64 · 一致 540 · BEV幻影 284 · BEV漏報 27",
+        "en": "Obs IoU 0.64 · Agree 540 · BEV Phantom 284 · Missed 27",
+        "kr": "장애물 IoU 0.64 · 일치 540 · BEV허상 284 · 누락 27",
+        "jp": "障害物 IoU 0.64 · 一致 540 · BEV幻影 284 · 見逃し 27"
       },
       "sourceType": "apple_sharp_3dgs",
-      "sourceBadge": "Apple SHARP 3DGS",
-      "binPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
-      "refImage": "sharp_scenes/slot6_lot_redsuv_stalls_ref.jpg",
-      "count": 180000,
+      "sourceBadge": "Apple SHARP + DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_02_dav2.bin",
+      "dav2Count": 22708,
+      "bevBinPath": "sharp_scenes/sc_02_bev.bin",
+      "bevVoxelCount": 5301,
+      "binPath": "sharp_scenes/sc_02_dav2.bin",
+      "count": 22708,
+      "refImage": "sharp_scenes/sc_02_ref.jpg",
       "format": "int16_split_rgb",
       "strideBytes": 9,
       "scaleM": 0.002,
-      "groundRmsCm": 10.12,
-      "camHeightM": 1.944,
+      "groundRmsCm": 7.19,
+      "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.545,
+      "sizeMB": 0.215,
       "defaultCam": {
         "yaw": 0.35,
         "pitch": 0.42,
@@ -73,76 +193,2858 @@
         "tx": 0.4,
         "ty": 7.5,
         "tz": 0.8
-      }
+      },
+      "forensics": {
+        "obstacleIoU": 0.635,
+        "agreeVoxels": 540,
+        "bevOnlyPhantomVoxels": 284,
+        "dav2OnlyMissedVoxels": 27,
+        "overheadVoxels": 160,
+        "stripeVoxels": 920,
+        "carVoxels": 1261,
+        "poleVoxels": 63,
+        "severityScore": 27.4,
+        "diagnosisTag": "lot_volume_completion",
+        "diagnosisNote": {
+          "zh": "停車場雙感測對齊（IoU 0.64、白線 920 格、車體 1261 格）：FlashOcc 補全被遮擋車尾實心體積，DAV2 對齊可見表面。",
+          "en": "Lot cross-sensor lock (IoU 0.64, 920 stripe / 1261 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
+          "kr": "주차장 이중 센서 정합(IoU 0.64, 백선 920·차량 1261 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
+          "jp": "駐車場クロスセンサ整合（IoU 0.64、白線 920・車 1261）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
+        }
+      },
+      "sharpBinPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
+      "sharpCount": 180000
     },
     {
-      "id": "dav2_night_neon_fastback",
+      "id": "sc_03",
+      "index": 3,
+      "category": "parking_sharp",
       "label": {
-        "zh": "霓虹夜駕銀色超跑 (DAV2 3D Lift)",
-        "en": "Neon Night Supercar (DAV2 3D Lift)",
-        "kr": "네온 야간 슈퍼카 (DAV2 3D Lift)",
-        "jp": "ネオン夜間スーパーカー (DAV2 3D Lift)"
+        "zh": "開放停車場白線繞行",
+        "en": "Open Lot White-Stripe Loop",
+        "kr": "개방 주차장 백선 순회",
+        "jp": "屋外駐車場の白線周回"
       },
       "subtitle": {
-        "zh": "本地免費 2.83 ms VisionV31 DAV2 單幀公制深度反投影（誠實標註非 SHARP）",
-        "en": "Zero-cost 2.83 ms local VisionV31 DAV2 metric-depth lift (honestly labeled, not SHARP)",
-        "kr": "로컬 무료 2.83 ms VisionV31 DAV2 미터 깊이 투영 (SHARP와 구분 표기)",
-        "jp": "ローカル無料 2.83 ms VisionV31 DAV2 深度投影（SHARP と明確に区別）"
+        "zh": "障礙 IoU 0.50 · 一致 1742 · BEV幻影 1692 · BEV漏報 19",
+        "en": "Obs IoU 0.50 · Agree 1742 · BEV Phantom 1692 · Missed 19",
+        "kr": "장애물 IoU 0.50 · 일치 1742 · BEV허상 1692 · 누락 19",
+        "jp": "障害物 IoU 0.50 · 一致 1742 · BEV幻影 1692 · 見逃し 19"
       },
       "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 Metric 3D Lift",
-      "binPath": "sharp_scenes/dav2_night_neon_fastback.bin",
-      "refImage": "sharp_scenes/dav2_night_neon_fastback_ref.jpg",
-      "count": 116736,
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_03_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_03_bev.bin",
+      "bevVoxelCount": 8508,
+      "binPath": "sharp_scenes/sc_03_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_03_ref.jpg",
       "format": "int16_split_rgb",
       "strideBytes": 9,
       "scaleM": 0.002,
-      "groundRmsCm": 5.24,
-      "camHeightM": 2.572,
+      "groundRmsCm": 6.28,
+      "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.002,
-      "defaultCam": {
-        "yaw": -0.3,
-        "pitch": 0.48,
-        "dist": 18.0,
-        "tx": 0.0,
-        "ty": 14.0,
-        "tz": 0.8
-      }
-    },
-    {
-      "id": "dav2_day_downtown_traffic",
-      "label": {
-        "zh": "日間紅車高架橋與白線 (DAV2 3D Lift)",
-        "en": "Sunlit Overpass, Red Car & Stalls (DAV2 3D Lift)",
-        "kr": "주간 고가도로·레드카·차선 (DAV2 3D Lift)",
-        "jp": "昼間高架橋・赤車・白線 (DAV2 3D Lift)"
-      },
-      "subtitle": {
-        "zh": "2.83 ms 本地 DAV2 深度公制重建（誠實標註非 SHARP）：近距紅車、白線、擋土牆與高架橋",
-        "en": "2.83 ms local DAV2 metric lift (honestly labeled, not SHARP): red car, white lines, wall & overpass",
-        "kr": "2.83 ms 로컬 DAV2 미터 복원 (SHARP와 구분 표기): 레드카·백선·옹벽·고가도로",
-        "jp": "2.83 ms ローカル DAV2 深度復元（SHARP と区別表記）：赤車・白線・擁壁・高架橋"
-      },
-      "sourceType": "dav2_metric_lift",
-      "sourceBadge": "DAV2 Metric 3D Lift",
-      "binPath": "sharp_scenes/dav2_day_downtown_traffic.bin",
-      "refImage": "sharp_scenes/dav2_day_downtown_traffic_ref.jpg",
-      "count": 97099,
-      "format": "int16_split_rgb",
-      "strideBytes": 9,
-      "scaleM": 0.002,
-      "groundRmsCm": 7.83,
-      "camHeightM": 1.768,
-      "focalPx": 948.8,
-      "sizeMB": 0.833,
+      "sizeMB": 0.234,
       "defaultCam": {
         "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.504,
+        "agreeVoxels": 1742,
+        "bevOnlyPhantomVoxels": 1692,
+        "dav2OnlyMissedVoxels": 19,
+        "overheadVoxels": 438,
+        "stripeVoxels": 330,
+        "carVoxels": 3835,
+        "poleVoxels": 856,
+        "severityScore": 55.0,
+        "diagnosisTag": "lot_volume_completion",
+        "diagnosisNote": {
+          "zh": "停車場雙感測對齊（IoU 0.50、白線 330 格、車體 3835 格）：FlashOcc 補全被遮擋車尾實心體積，DAV2 對齊可見表面。",
+          "en": "Lot cross-sensor lock (IoU 0.50, 330 stripe / 3835 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
+          "kr": "주차장 이중 센서 정합(IoU 0.50, 백선 330·차량 3835 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
+          "jp": "駐車場クロスセンサ整合（IoU 0.50、白線 330・車 3835）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_04",
+      "index": 4,
+      "category": "parking_sharp",
+      "label": {
+        "zh": "開放停車場斜格白線與停放車列",
+        "en": "Open Lot Diagonal Stalls & Parked Row",
+        "kr": "개방 주차장 대각 백선·주차 열",
+        "jp": "屋外駐車場の斜め白線と駐車列"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.47 · 一致 574 · BEV幻影 610 · BEV漏報 37",
+        "en": "Obs IoU 0.47 · Agree 574 · BEV Phantom 610 · Missed 37",
+        "kr": "장애물 IoU 0.47 · 일치 574 · BEV허상 610 · 누락 37",
+        "jp": "障害物 IoU 0.47 · 一致 574 · BEV幻影 610 · 見逃し 37"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_04_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_04_bev.bin",
+      "bevVoxelCount": 5714,
+      "binPath": "sharp_scenes/sc_04_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_04_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.46,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.223,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.47,
+        "agreeVoxels": 574,
+        "bevOnlyPhantomVoxels": 610,
+        "dav2OnlyMissedVoxels": 37,
+        "overheadVoxels": 94,
+        "stripeVoxels": 530,
+        "carVoxels": 1660,
+        "poleVoxels": 1,
+        "severityScore": 44.4,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 610 格幻影體素（一致 574、漏報 37），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 610 phantom voxels (574 agree, 37 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 610개 허상 복셀 과추정(일치 574·누락 37) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 610 個の幻影ボクセルを過剰推定（一致 574・見逃し 37）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_05",
+      "index": 5,
+      "category": "parking_sharp",
+      "label": {
+        "zh": "停車場外圍圍籬、植栽與停放房車",
+        "en": "Lot Perimeter Fence, Hedge & Sedan",
+        "kr": "주차장 외곽 울타리·수목·세단",
+        "jp": "駐車場外周フェンス・生垣・セダン"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.65 · 一致 2042 · BEV幻影 1056 · BEV漏報 34",
+        "en": "Obs IoU 0.65 · Agree 2042 · BEV Phantom 1056 · Missed 34",
+        "kr": "장애물 IoU 0.65 · 일치 2042 · BEV허상 1056 · 누락 34",
+        "jp": "障害物 IoU 0.65 · 一致 2042 · BEV幻影 1056 · 見逃し 34"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_05_dav2.bin",
+      "dav2Count": 22874,
+      "bevBinPath": "sharp_scenes/sc_05_bev.bin",
+      "bevVoxelCount": 7709,
+      "binPath": "sharp_scenes/sc_05_dav2.bin",
+      "count": 22874,
+      "refImage": "sharp_scenes/sc_05_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.34,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.226,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.652,
+        "agreeVoxels": 2042,
+        "bevOnlyPhantomVoxels": 1056,
+        "dav2OnlyMissedVoxels": 34,
+        "overheadVoxels": 208,
+        "stripeVoxels": 173,
+        "carVoxels": 4251,
+        "poleVoxels": 166,
+        "severityScore": 46.9,
+        "diagnosisTag": "lot_volume_completion",
+        "diagnosisNote": {
+          "zh": "停車場雙感測對齊（IoU 0.65、白線 173 格、車體 4251 格）：FlashOcc 補全被遮擋車尾實心體積，DAV2 對齊可見表面。",
+          "en": "Lot cross-sensor lock (IoU 0.65, 173 stripe / 4251 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
+          "kr": "주차장 이중 센서 정합(IoU 0.65, 백선 173·차량 4251 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
+          "jp": "駐車場クロスセンサ整合（IoU 0.65、白線 173・車 4251）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_06",
+      "index": 6,
+      "category": "parking_sharp",
+      "label": {
+        "zh": "雙排停車格車陣穿行",
+        "en": "Multi-Row Parked-Car Lot Weave",
+        "kr": "다열 주차 구획 차량 사이 통과",
+        "jp": "複数列の駐車車両間すり抜け"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.64 · 一致 497 · BEV幻影 286 · BEV漏報 0",
+        "en": "Obs IoU 0.64 · Agree 497 · BEV Phantom 286 · Missed 0",
+        "kr": "장애물 IoU 0.64 · 일치 497 · BEV허상 286 · 누락 0",
+        "jp": "障害物 IoU 0.64 · 一致 497 · BEV幻影 286 · 見逃し 0"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_06_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_06_bev.bin",
+      "bevVoxelCount": 5024,
+      "binPath": "sharp_scenes/sc_06_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_06_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.91,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.221,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.635,
+        "agreeVoxels": 497,
+        "bevOnlyPhantomVoxels": 286,
+        "dav2OnlyMissedVoxels": 0,
+        "overheadVoxels": 27,
+        "stripeVoxels": 1361,
+        "carVoxels": 1336,
+        "poleVoxels": 103,
+        "severityScore": 23.6,
+        "diagnosisTag": "lot_volume_completion",
+        "diagnosisNote": {
+          "zh": "停車場雙感測對齊（IoU 0.64、白線 1361 格、車體 1336 格）：FlashOcc 補全被遮擋車尾實心體積，DAV2 對齊可見表面。",
+          "en": "Lot cross-sensor lock (IoU 0.64, 1361 stripe / 1336 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
+          "kr": "주차장 이중 센서 정합(IoU 0.64, 백선 1361·차량 1336 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
+          "jp": "駐車場クロスセンサ整合（IoU 0.64、白線 1361・車 1336）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_07",
+      "index": 7,
+      "category": "parking_sharp",
+      "label": {
+        "zh": "路邊停車、電線桿與人行道緣",
+        "en": "Curbside Parked Cars & Utility Poles",
+        "kr": "노상 주차 차량·전신주·연석",
+        "jp": "路上駐車・電柱・歩道縁石"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.71 · 一致 1059 · BEV幻影 430 · BEV漏報 2",
+        "en": "Obs IoU 0.71 · Agree 1059 · BEV Phantom 430 · Missed 2",
+        "kr": "장애물 IoU 0.71 · 일치 1059 · BEV허상 430 · 누락 2",
+        "jp": "障害物 IoU 0.71 · 一致 1059 · BEV幻影 430 · 見逃し 2"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_07_dav2.bin",
+      "dav2Count": 20757,
+      "bevBinPath": "sharp_scenes/sc_07_bev.bin",
+      "bevVoxelCount": 4860,
+      "binPath": "sharp_scenes/sc_07_dav2.bin",
+      "count": 20757,
+      "refImage": "sharp_scenes/sc_07_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.49,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.197,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.71,
+        "agreeVoxels": 1059,
+        "bevOnlyPhantomVoxels": 430,
+        "dav2OnlyMissedVoxels": 2,
+        "overheadVoxels": 0,
+        "stripeVoxels": 325,
+        "carVoxels": 2460,
+        "poleVoxels": 0,
+        "severityScore": 24.1,
+        "diagnosisTag": "lot_volume_completion",
+        "diagnosisNote": {
+          "zh": "停車場雙感測對齊（IoU 0.71、白線 325 格、車體 2460 格）：FlashOcc 補全被遮擋車尾實心體積，DAV2 對齊可見表面。",
+          "en": "Lot cross-sensor lock (IoU 0.71, 325 stripe / 2460 car vox): FlashOcc completes occluded solid car volumes beyond DAV2's front skin.",
+          "kr": "주차장 이중 센서 정합(IoU 0.71, 백선 325·차량 2460 복셀): FlashOcc가 가려진 차량 후면 부피를 완성.",
+          "jp": "駐車場クロスセンサ整合（IoU 0.71、白線 325・車 2460）：FlashOcc が隠蔽された車両背面の立体体積を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_08",
+      "index": 8,
+      "category": "parking_sharp",
+      "label": {
+        "zh": "露天庭院停車場與近距目標車",
+        "en": "Patio Parking Lot Target Approach",
+        "kr": "야외 파티오 주차장 목표 차량 접근",
+        "jp": "パティオ駐車場の目標車両接近"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.25 · 一致 748 · BEV幻影 2089 · BEV漏報 163",
+        "en": "Obs IoU 0.25 · Agree 748 · BEV Phantom 2089 · Missed 163",
+        "kr": "장애물 IoU 0.25 · 일치 748 · BEV허상 2089 · 누락 163",
+        "jp": "障害物 IoU 0.25 · 一致 748 · BEV幻影 2089 · 見逃し 163"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_08_dav2.bin",
+      "dav2Count": 21527,
+      "bevBinPath": "sharp_scenes/sc_08_bev.bin",
+      "bevVoxelCount": 6542,
+      "binPath": "sharp_scenes/sc_08_dav2.bin",
+      "count": 21527,
+      "refImage": "sharp_scenes/sc_08_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.41,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.21,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.249,
+        "agreeVoxels": 748,
+        "bevOnlyPhantomVoxels": 2089,
+        "dav2OnlyMissedVoxels": 163,
+        "overheadVoxels": 1920,
+        "stripeVoxels": 7,
+        "carVoxels": 951,
+        "poleVoxels": 41,
+        "severityScore": 87.1,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (1920 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 2089 格 BEV 幻影並漏報 163 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (1920 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2089 BEV phantoms + 163 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(1920 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2089·누락 163 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（1920 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2089・見逃し 163、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_09",
+      "index": 9,
+      "category": "night_glare",
+      "label": {
+        "zh": "霓虹夜駕銀色超跑大道",
+        "en": "Neon Night Silver Supercar Boulevard",
+        "kr": "네온 야간 실버 슈퍼카 대로",
+        "jp": "ネオン夜間シルバー超跑大通り"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.49 · 一致 988 · BEV幻影 975 · BEV漏報 68",
+        "en": "Obs IoU 0.49 · Agree 988 · BEV Phantom 975 · Missed 68",
+        "kr": "장애물 IoU 0.49 · 일치 988 · BEV허상 975 · 누락 68",
+        "jp": "障害物 IoU 0.49 · 一致 988 · BEV幻影 975 · 見逃し 68"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_09_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_09_bev.bin",
+      "bevVoxelCount": 6193,
+      "binPath": "sharp_scenes/sc_09_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_09_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.33,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.225,
+      "defaultCam": {
+        "yaw": -0.3,
         "pitch": 0.46,
         "dist": 17.5,
         "tx": 0.0,
-        "ty": 13.0,
+        "ty": 12.5,
         "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.486,
+        "agreeVoxels": 988,
+        "bevOnlyPhantomVoxels": 975,
+        "dav2OnlyMissedVoxels": 68,
+        "overheadVoxels": 632,
+        "stripeVoxels": 0,
+        "carVoxels": 2396,
+        "poleVoxels": 519,
+        "severityScore": 57.2,
+        "diagnosisTag": "night_glare_dark_miss",
+        "diagnosisNote": {
+          "zh": "夜間低照度與車燈眩光（亮度 31）：FlashOcc 漏報 68 格暗處障礙體素，DAV2 抗暗面蒸餾成功捕捉輪廓（IoU 0.49）。",
+          "en": "Night low-light & headlight glare (luma 31): FlashOcc misses 68 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.49).",
+          "kr": "야간 저조도·헤드라이트 눈부심(휘도 31): FlashOcc가 어두운 장애물 68 복셀 누락, DAV2가 포착(IoU 0.49).",
+          "jp": "夜間低照度・ライト眩光（輝度 31）：FlashOcc が暗部障害物 68 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.49）。"
+        }
+      }
+    },
+    {
+      "id": "sc_10",
+      "index": 10,
+      "category": "night_glare",
+      "label": {
+        "zh": "夜間對向車燈眩光路口",
+        "en": "Night Oncoming Headlight Glare Junction",
+        "kr": "야간 맞은편 헤드라이트 눈부심 교차로",
+        "jp": "夜間対向車ライト眩光交差点"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.51 · 一致 1313 · BEV幻影 1203 · BEV漏報 70",
+        "en": "Obs IoU 0.51 · Agree 1313 · BEV Phantom 1203 · Missed 70",
+        "kr": "장애물 IoU 0.51 · 일치 1313 · BEV허상 1203 · 누락 70",
+        "jp": "障害物 IoU 0.51 · 一致 1313 · BEV幻影 1203 · 見逃し 70"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_10_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_10_bev.bin",
+      "bevVoxelCount": 7029,
+      "binPath": "sharp_scenes/sc_10_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_10_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.67,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.229,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.508,
+        "agreeVoxels": 1313,
+        "bevOnlyPhantomVoxels": 1203,
+        "dav2OnlyMissedVoxels": 70,
+        "overheadVoxels": 593,
+        "stripeVoxels": 0,
+        "carVoxels": 3349,
+        "poleVoxels": 720,
+        "severityScore": 62.1,
+        "diagnosisTag": "night_glare_dark_miss",
+        "diagnosisNote": {
+          "zh": "夜間低照度與車燈眩光（亮度 27）：FlashOcc 漏報 70 格暗處障礙體素，DAV2 抗暗面蒸餾成功捕捉輪廓（IoU 0.51）。",
+          "en": "Night low-light & headlight glare (luma 27): FlashOcc misses 70 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.51).",
+          "kr": "야간 저조도·헤드라이트 눈부심(휘도 27): FlashOcc가 어두운 장애물 70 복셀 누락, DAV2가 포착(IoU 0.51).",
+          "jp": "夜間低照度・ライト眩光（輝度 27）：FlashOcc が暗部障害物 70 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.51）。"
+        }
+      }
+    },
+    {
+      "id": "sc_11",
+      "index": 11,
+      "category": "night_glare",
+      "label": {
+        "zh": "深夜市區跑車濕滑反光車道",
+        "en": "Late-Night Downtown Reflective Asphalt",
+        "kr": "심야 도심 스포츠카 노면 반사",
+        "jp": "深夜ダウンタウン反射路面走行"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.61 · 一致 1769 · BEV幻影 1103 · BEV漏報 36",
+        "en": "Obs IoU 0.61 · Agree 1769 · BEV Phantom 1103 · Missed 36",
+        "kr": "장애물 IoU 0.61 · 일치 1769 · BEV허상 1103 · 누락 36",
+        "jp": "障害物 IoU 0.61 · 一致 1769 · BEV幻影 1103 · 見逃し 36"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_11_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_11_bev.bin",
+      "bevVoxelCount": 7684,
+      "binPath": "sharp_scenes/sc_11_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_11_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.15,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.231,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.608,
+        "agreeVoxels": 1769,
+        "bevOnlyPhantomVoxels": 1103,
+        "dav2OnlyMissedVoxels": 36,
+        "overheadVoxels": 1474,
+        "stripeVoxels": 0,
+        "carVoxels": 970,
+        "poleVoxels": 710,
+        "severityScore": 50.4,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 36 格 BEV 漏報（IoU 0.61），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 36 mid/close obstacle voxels on walls/cars/poles (IoU 0.61); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 36 복셀 누락(IoU 0.61), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 36 ボクセル見逃し（IoU 0.61）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_12",
+      "index": 12,
+      "category": "night_glare",
+      "label": {
+        "zh": "暗巷夜間建築暗牆與車燈",
+        "en": "Dark Night Alley Wall & Tail-Lights",
+        "kr": "어두운 야간 골목 벽면과 미등",
+        "jp": "暗い夜間路地壁面とテールライト"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.07 · 一致 340 · BEV幻影 3866 · BEV漏報 308",
+        "en": "Obs IoU 0.07 · Agree 340 · BEV Phantom 3866 · Missed 308",
+        "kr": "장애물 IoU 0.07 · 일치 340 · BEV허상 3866 · 누락 308",
+        "jp": "障害物 IoU 0.07 · 一致 340 · BEV幻影 3866 · 見逃し 308"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_12_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_12_bev.bin",
+      "bevVoxelCount": 8636,
+      "binPath": "sharp_scenes/sc_12_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_12_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.57,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.235,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.075,
+        "agreeVoxels": 340,
+        "bevOnlyPhantomVoxels": 3866,
+        "dav2OnlyMissedVoxels": 308,
+        "overheadVoxels": 2575,
+        "stripeVoxels": 0,
+        "carVoxels": 1512,
+        "poleVoxels": 169,
+        "severityScore": 96.6,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2575 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 3866 格 BEV 幻影並漏報 308 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2575 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3866 BEV phantoms + 308 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2575 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3866·누락 308 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2575 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3866・見逃し 308、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_13",
+      "index": 13,
+      "category": "night_glare",
+      "label": {
+        "zh": "夜間廂型車市中心車流穿越",
+        "en": "Night Van Downtown Traffic Corridor",
+        "kr": "야간 밴 도심 교통 구간 주행",
+        "jp": "夜間バン市街地交通コリドー"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.05 · 一致 355 · BEV幻影 6277 · BEV漏報 142",
+        "en": "Obs IoU 0.05 · Agree 355 · BEV Phantom 6277 · Missed 142",
+        "kr": "장애물 IoU 0.05 · 일치 355 · BEV허상 6277 · 누락 142",
+        "jp": "障害物 IoU 0.05 · 一致 355 · BEV幻影 6277 · 見逃し 142"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_13_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_13_bev.bin",
+      "bevVoxelCount": 12147,
+      "binPath": "sharp_scenes/sc_13_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_13_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.13,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.248,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.052,
+        "agreeVoxels": 355,
+        "bevOnlyPhantomVoxels": 6277,
+        "dav2OnlyMissedVoxels": 142,
+        "overheadVoxels": 3499,
+        "stripeVoxels": 0,
+        "carVoxels": 695,
+        "poleVoxels": 878,
+        "severityScore": 92.9,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (3499 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 6277 格 BEV 幻影並漏報 142 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (3499 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 6277 BEV phantoms + 142 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(3499 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 6277·누락 142 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（3499 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 6277・見逃し 142、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_14",
+      "index": 14,
+      "category": "night_glare",
+      "label": {
+        "zh": "低照度街道交叉口與暗影車陣",
+        "en": "Low-Light Street Intersection & Shadows",
+        "kr": "저조도 교차로와 그림자 차량 행렬",
+        "jp": "低照度交差点と暗部車両列"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.31 · 一致 587 · BEV幻影 1174 · BEV漏報 133",
+        "en": "Obs IoU 0.31 · Agree 587 · BEV Phantom 1174 · Missed 133",
+        "kr": "장애물 IoU 0.31 · 일치 587 · BEV허상 1174 · 누락 133",
+        "jp": "障害物 IoU 0.31 · 一致 587 · BEV幻影 1174 · 見逃し 133"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_14_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_14_bev.bin",
+      "bevVoxelCount": 5336,
+      "binPath": "sharp_scenes/sc_14_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_14_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.08,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.222,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.31,
+        "agreeVoxels": 587,
+        "bevOnlyPhantomVoxels": 1174,
+        "dav2OnlyMissedVoxels": 133,
+        "overheadVoxels": 1027,
+        "stripeVoxels": 0,
+        "carVoxels": 1832,
+        "poleVoxels": 355,
+        "severityScore": 79.4,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (1027 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 1174 格 BEV 幻影並漏報 133 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (1027 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1174 BEV phantoms + 133 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(1027 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1174·누락 133 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（1027 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1174・見逃し 133、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_15",
+      "index": 15,
+      "category": "night_glare",
+      "label": {
+        "zh": "深夜街道路燈強對比主幹道",
+        "en": "Midnight High-Contrast Streetlight Corridor",
+        "kr": "심야 가로등 고대비 간선도로",
+        "jp": "深夜街灯高コントラスト幹線道路"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.03 · 一致 154 · BEV幻影 5253 · BEV漏報 74",
+        "en": "Obs IoU 0.03 · Agree 154 · BEV Phantom 5253 · Missed 74",
+        "kr": "장애물 IoU 0.03 · 일치 154 · BEV허상 5253 · 누락 74",
+        "jp": "障害物 IoU 0.03 · 一致 154 · BEV幻影 5253 · 見逃し 74"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_15_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_15_bev.bin",
+      "bevVoxelCount": 9349,
+      "binPath": "sharp_scenes/sc_15_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_15_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.52,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.237,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.028,
+        "agreeVoxels": 154,
+        "bevOnlyPhantomVoxels": 5253,
+        "dav2OnlyMissedVoxels": 74,
+        "overheadVoxels": 2544,
+        "stripeVoxels": 0,
+        "carVoxels": 1162,
+        "poleVoxels": 1956,
+        "severityScore": 84.3,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2544 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 5253 格 BEV 幻影並漏報 74 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2544 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 5253 BEV phantoms + 74 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2544 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 5253·누락 74 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2544 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 5253・見逃し 74、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_16",
+      "index": 16,
+      "category": "night_glare",
+      "label": {
+        "zh": "夜間烤漆廠進場強光暗牆過渡",
+        "en": "Night Repair-Shop Bright Bay vs Dark Wall",
+        "kr": "야간 정비소 강광 입구·어두운 벽 전환",
+        "jp": "夜間修理工場の明暗境界アプローチ"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.48 · 一致 472 · BEV幻影 344 · BEV漏報 175",
+        "en": "Obs IoU 0.48 · Agree 472 · BEV Phantom 344 · Missed 175",
+        "kr": "장애물 IoU 0.48 · 일치 472 · BEV허상 344 · 누락 175",
+        "jp": "障害物 IoU 0.48 · 一致 472 · BEV幻影 344 · 見逃し 175"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_16_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_16_bev.bin",
+      "bevVoxelCount": 3435,
+      "binPath": "sharp_scenes/sc_16_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_16_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 10.36,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.215,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.476,
+        "agreeVoxels": 472,
+        "bevOnlyPhantomVoxels": 344,
+        "dav2OnlyMissedVoxels": 175,
+        "overheadVoxels": 384,
+        "stripeVoxels": 1,
+        "carVoxels": 1023,
+        "poleVoxels": 14,
+        "severityScore": 57.2,
+        "diagnosisTag": "night_glare_dark_miss",
+        "diagnosisNote": {
+          "zh": "夜間低照度與車燈眩光（亮度 25）：FlashOcc 漏報 175 格暗處障礙體素，DAV2 抗暗面蒸餾成功捕捉輪廓（IoU 0.48）。",
+          "en": "Night low-light & headlight glare (luma 25): FlashOcc misses 175 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.48).",
+          "kr": "야간 저조도·헤드라이트 눈부심(휘도 25): FlashOcc가 어두운 장애물 175 복셀 누락, DAV2가 포착(IoU 0.48).",
+          "jp": "夜間低照度・ライト眩光（輝度 25）：FlashOcc が暗部障害物 175 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.48）。"
+        }
+      }
+    },
+    {
+      "id": "sc_17",
+      "index": 17,
+      "category": "night_glare",
+      "label": {
+        "zh": "夜幕藍房車霓虹招牌大街",
+        "en": "Night Blue Sedan Neon Storefront Ave",
+        "kr": "야간 블루 세단 네온 상가 대로",
+        "jp": "夜間青セダンネオン商店街通り"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.68 · 一致 1550 · BEV幻影 699 · BEV漏報 20",
+        "en": "Obs IoU 0.68 · Agree 1550 · BEV Phantom 699 · Missed 20",
+        "kr": "장애물 IoU 0.68 · 일치 1550 · BEV허상 699 · 누락 20",
+        "jp": "障害物 IoU 0.68 · 一致 1550 · BEV幻影 699 · 見逃し 20"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_17_dav2.bin",
+      "dav2Count": 17121,
+      "bevBinPath": "sharp_scenes/sc_17_bev.bin",
+      "bevVoxelCount": 6451,
+      "binPath": "sharp_scenes/sc_17_dav2.bin",
+      "count": 17121,
+      "refImage": "sharp_scenes/sc_17_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.68,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.172,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.683,
+        "agreeVoxels": 1550,
+        "bevOnlyPhantomVoxels": 699,
+        "dav2OnlyMissedVoxels": 20,
+        "overheadVoxels": 43,
+        "stripeVoxels": 0,
+        "carVoxels": 3980,
+        "poleVoxels": 46,
+        "severityScore": 34.6,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.68、一致 1550 格、漏報僅 20 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.68, 1550 agree, only 20 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.68, 일치 1550, 누락 20 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.68、一致 1550、見逃し 20）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_18",
+      "index": 18,
+      "category": "night_glare",
+      "label": {
+        "zh": "暗夜主幹道尾燈超車眩光",
+        "en": "Dark Arterial Tail-Light Overtake Glare",
+        "kr": "어두운 간선도로 미등 추월 눈부심",
+        "jp": "暗夜幹線テールライト追越眩光"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.29 · 一致 1223 · BEV幻影 2921 · BEV漏報 88",
+        "en": "Obs IoU 0.29 · Agree 1223 · BEV Phantom 2921 · Missed 88",
+        "kr": "장애물 IoU 0.29 · 일치 1223 · BEV허상 2921 · 누락 88",
+        "jp": "障害物 IoU 0.29 · 一致 1223 · BEV幻影 2921 · 見逃し 88"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_18_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_18_bev.bin",
+      "bevVoxelCount": 8119,
+      "binPath": "sharp_scenes/sc_18_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_18_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.21,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.233,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.289,
+        "agreeVoxels": 1223,
+        "bevOnlyPhantomVoxels": 2921,
+        "dav2OnlyMissedVoxels": 88,
+        "overheadVoxels": 2157,
+        "stripeVoxels": 0,
+        "carVoxels": 2575,
+        "poleVoxels": 876,
+        "severityScore": 74.6,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2157 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 2921 格 BEV 幻影並漏報 88 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2157 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2921 BEV phantoms + 88 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2157 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2921·누락 88 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2157 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2921・見逃し 88、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_19",
+      "index": 19,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "窄巷鐵絲網圍籬與高路緣",
+        "en": "Narrow Alley Chain-Link Fence & Curb",
+        "kr": "좁은 골목 철망 울타리와 연석",
+        "jp": "狭い路地の金網フェンスと縁石"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.61 · 一致 1265 · BEV幻影 795 · BEV漏報 0",
+        "en": "Obs IoU 0.61 · Agree 1265 · BEV Phantom 795 · Missed 0",
+        "kr": "장애물 IoU 0.61 · 일치 1265 · BEV허상 795 · 누락 0",
+        "jp": "障害物 IoU 0.61 · 一致 1265 · BEV幻影 795 · 見逃し 0"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_19_dav2.bin",
+      "dav2Count": 15726,
+      "bevBinPath": "sharp_scenes/sc_19_bev.bin",
+      "bevVoxelCount": 7088,
+      "binPath": "sharp_scenes/sc_19_dav2.bin",
+      "count": 15726,
+      "refImage": "sharp_scenes/sc_19_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.31,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.162,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.614,
+        "agreeVoxels": 1265,
+        "bevOnlyPhantomVoxels": 795,
+        "dav2OnlyMissedVoxels": 0,
+        "overheadVoxels": 225,
+        "stripeVoxels": 502,
+        "carVoxels": 621,
+        "poleVoxels": 995,
+        "severityScore": 37.2,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.61、一致 1265 格、漏報僅 0 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.61, 1265 agree, only 0 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.61, 일치 1265, 누락 0 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.61、一致 1265、見逃し 0）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_20",
+      "index": 20,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "後巷金屬細桿、建築轉角與雜物",
+        "en": "Back-Alley Slender Poles & Wall Corner",
+        "kr": "뒷골목 가는 기둥·건물 모서리 장애물",
+        "jp": "裏路地の細支柱・建物角障害物"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.11 · 一致 189 · BEV幻影 1505 · BEV漏報 41",
+        "en": "Obs IoU 0.11 · Agree 189 · BEV Phantom 1505 · Missed 41",
+        "kr": "장애물 IoU 0.11 · 일치 189 · BEV허상 1505 · 누락 41",
+        "jp": "障害物 IoU 0.11 · 一致 189 · BEV幻影 1505 · 見逃し 41"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_20_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_20_bev.bin",
+      "bevVoxelCount": 6808,
+      "binPath": "sharp_scenes/sc_20_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_20_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.75,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.228,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.109,
+        "agreeVoxels": 189,
+        "bevOnlyPhantomVoxels": 1505,
+        "dav2OnlyMissedVoxels": 41,
+        "overheadVoxels": 840,
+        "stripeVoxels": 547,
+        "carVoxels": 48,
+        "poleVoxels": 650,
+        "severityScore": 76.0,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 1505 格幻影體素（一致 189、漏報 41），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 1505 phantom voxels (189 agree, 41 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 1505개 허상 복셀 과추정(일치 189·누락 41) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 1505 個の幻影ボクセルを過剰推定（一致 189・見逃し 41）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_21",
+      "index": 21,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "關閉鐵捲門烤漆廠近距擋牆",
+        "en": "Closed Metal Shutter & Concrete Wall",
+        "kr": "닫힌 철제 셔터와 근접 콘크리트 벽",
+        "jp": "閉鎖シャッターと近接コンクリート壁"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.37 · 一致 689 · BEV幻影 1021 · BEV漏報 138",
+        "en": "Obs IoU 0.37 · Agree 689 · BEV Phantom 1021 · Missed 138",
+        "kr": "장애물 IoU 0.37 · 일치 689 · BEV허상 1021 · 누락 138",
+        "jp": "障害物 IoU 0.37 · 一致 689 · BEV幻影 1021 · 見逃し 138"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_21_dav2.bin",
+      "dav2Count": 22598,
+      "bevBinPath": "sharp_scenes/sc_21_bev.bin",
+      "bevVoxelCount": 6720,
+      "binPath": "sharp_scenes/sc_21_dav2.bin",
+      "count": 22598,
+      "refImage": "sharp_scenes/sc_21_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.52,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.22,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.373,
+        "agreeVoxels": 689,
+        "bevOnlyPhantomVoxels": 1021,
+        "dav2OnlyMissedVoxels": 138,
+        "overheadVoxels": 1012,
+        "stripeVoxels": 97,
+        "carVoxels": 712,
+        "poleVoxels": 338,
+        "severityScore": 73.5,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 1021 格幻影體素（一致 689、漏報 138），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 1021 phantom voxels (689 agree, 138 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 1021개 허상 복셀 과추정(일치 689·누락 138) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 1021 個の幻影ボクセルを過剰推定（一致 689・見逃し 138）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_22",
+      "index": 22,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "高速逼近道路側牆與護欄",
+        "en": "High-Speed Roadside Wall & Guardrail",
+        "kr": "고속 도로 측벽·가드레일 근접",
+        "jp": "高速道路側壁とガードレール接近"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.48 · 一致 2050 · BEV幻影 2099 · BEV漏報 77",
+        "en": "Obs IoU 0.48 · Agree 2050 · BEV Phantom 2099 · Missed 77",
+        "kr": "장애물 IoU 0.48 · 일치 2050 · BEV허상 2099 · 누락 77",
+        "jp": "障害物 IoU 0.48 · 一致 2050 · BEV幻影 2099 · 見逃し 77"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_22_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_22_bev.bin",
+      "bevVoxelCount": 8384,
+      "binPath": "sharp_scenes/sc_22_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_22_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.18,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.234,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.485,
+        "agreeVoxels": 2050,
+        "bevOnlyPhantomVoxels": 2099,
+        "dav2OnlyMissedVoxels": 77,
+        "overheadVoxels": 2949,
+        "stripeVoxels": 0,
+        "carVoxels": 914,
+        "poleVoxels": 578,
+        "severityScore": 64.2,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 77 格 BEV 漏報（IoU 0.48），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 77 mid/close obstacle voxels on walls/cars/poles (IoU 0.48); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 77 복셀 누락(IoU 0.48), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 77 ボクセル見逃し（IoU 0.48）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_23",
+      "index": 23,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "港邊混凝土防波堤與金屬欄杆",
+        "en": "Concrete Seawall Ledge & Metal Railing",
+        "kr": "콘크리트 방파제 턱과 금속 난간",
+        "jp": "コンクリート防波堤と金属手すり"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.27 · 一致 808 · BEV幻影 2053 · BEV漏報 104",
+        "en": "Obs IoU 0.27 · Agree 808 · BEV Phantom 2053 · Missed 104",
+        "kr": "장애물 IoU 0.27 · 일치 808 · BEV허상 2053 · 누락 104",
+        "jp": "障害物 IoU 0.27 · 一致 808 · BEV幻影 2053 · 見逃し 104"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_23_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_23_bev.bin",
+      "bevVoxelCount": 6445,
+      "binPath": "sharp_scenes/sc_23_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_23_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 5.93,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.226,
+      "defaultCam": {
+        "yaw": -0.35,
+        "pitch": 0.48,
+        "dist": 16.5,
+        "tx": 0.0,
+        "ty": 10.5,
+        "tz": 0.7
+      },
+      "forensics": {
+        "obstacleIoU": 0.273,
+        "agreeVoxels": 808,
+        "bevOnlyPhantomVoxels": 2053,
+        "dav2OnlyMissedVoxels": 104,
+        "overheadVoxels": 1101,
+        "stripeVoxels": 99,
+        "carVoxels": 1428,
+        "poleVoxels": 195,
+        "severityScore": 77.6,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (1101 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 2053 格 BEV 幻影並漏報 104 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (1101 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2053 BEV phantoms + 104 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(1101 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2053·누락 104 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（1101 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2053・見逃し 104、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_24",
+      "index": 24,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "主動防撞護盾近距前車與側護欄",
+        "en": "Active Shield Close Lead-Car & Barrier",
+        "kr": "능동 회피 실드 근접 차량·가드레일",
+        "jp": "能動回避シールド近接車と防護柵"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.59 · 一致 906 · BEV幻影 620 · BEV漏報 16",
+        "en": "Obs IoU 0.59 · Agree 906 · BEV Phantom 620 · Missed 16",
+        "kr": "장애물 IoU 0.59 · 일치 906 · BEV허상 620 · 누락 16",
+        "jp": "障害物 IoU 0.59 · 一致 906 · BEV幻影 620 · 見逃し 16"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_24_dav2.bin",
+      "dav2Count": 21139,
+      "bevBinPath": "sharp_scenes/sc_24_bev.bin",
+      "bevVoxelCount": 5837,
+      "binPath": "sharp_scenes/sc_24_dav2.bin",
+      "count": 21139,
+      "refImage": "sharp_scenes/sc_24_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.3,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.204,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.588,
+        "agreeVoxels": 906,
+        "bevOnlyPhantomVoxels": 620,
+        "dav2OnlyMissedVoxels": 16,
+        "overheadVoxels": 717,
+        "stripeVoxels": 260,
+        "carVoxels": 1521,
+        "poleVoxels": 430,
+        "severityScore": 36.3,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.59、一致 906 格、漏報僅 16 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.59, 906 agree, only 16 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.59, 일치 906, 누락 16 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.59、一致 906、見逃し 16）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_25",
+      "index": 25,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "窄車道貼近前車與路側路燈桿",
+        "en": "Tight Lane Close Lead-Car & Lamp Posts",
+        "kr": "좁은 차선 근접 선행 차량·가로등",
+        "jp": "狭車線の近接先行車と街灯柱"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.75 · 一致 3431 · BEV幻影 1115 · BEV漏報 6",
+        "en": "Obs IoU 0.75 · Agree 3431 · BEV Phantom 1115 · Missed 6",
+        "kr": "장애물 IoU 0.75 · 일치 3431 · BEV허상 1115 · 누락 6",
+        "jp": "障害物 IoU 0.75 · 一致 3431 · BEV幻影 1115 · 見逃し 6"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_25_dav2.bin",
+      "dav2Count": 19779,
+      "bevBinPath": "sharp_scenes/sc_25_bev.bin",
+      "bevVoxelCount": 10537,
+      "binPath": "sharp_scenes/sc_25_dav2.bin",
+      "count": 19779,
+      "refImage": "sharp_scenes/sc_25_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.18,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.21,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.754,
+        "agreeVoxels": 3431,
+        "bevOnlyPhantomVoxels": 1115,
+        "dav2OnlyMissedVoxels": 6,
+        "overheadVoxels": 1430,
+        "stripeVoxels": 598,
+        "carVoxels": 2005,
+        "poleVoxels": 1909,
+        "severityScore": 39.8,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.75、一致 3431 格、漏報僅 6 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.75, 3431 agree, only 6 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.75, 일치 3431, 누락 6 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.75、一致 3431、見逃し 6）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_26",
+      "index": 26,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "市區卡車夾縫與密集路邊障礙",
+        "en": "Downtown Box-Truck Squeeze & Obstacles",
+        "kr": "도심 트럭 협소 틈새·노변 장애물",
+        "jp": "市街地トラック狭間と路側障害物"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.64 · 一致 716 · BEV幻影 390 · BEV漏報 12",
+        "en": "Obs IoU 0.64 · Agree 716 · BEV Phantom 390 · Missed 12",
+        "kr": "장애물 IoU 0.64 · 일치 716 · BEV허상 390 · 누락 12",
+        "jp": "障害物 IoU 0.64 · 一致 716 · BEV幻影 390 · 見逃し 12"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_26_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_26_bev.bin",
+      "bevVoxelCount": 5669,
+      "binPath": "sharp_scenes/sc_26_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_26_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.38,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.223,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.64,
+        "agreeVoxels": 716,
+        "bevOnlyPhantomVoxels": 390,
+        "dav2OnlyMissedVoxels": 12,
+        "overheadVoxels": 292,
+        "stripeVoxels": 686,
+        "carVoxels": 1063,
+        "poleVoxels": 591,
+        "severityScore": 27.7,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.64、一致 716 格、漏報僅 12 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.64, 716 agree, only 12 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.64, 일치 716, 누락 12 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.64、一致 716、見逃し 12）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_27",
+      "index": 27,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "商店騎樓柱列、標誌桿與停放車",
+        "en": "Storefront Columns, Sign Poles & Cars",
+        "kr": "상가 기둥·표지판 기둥·주차 차량",
+        "jp": "店舗柱列・標識ポール・駐車車両"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.71 · 一致 2172 · BEV幻影 886 · BEV漏報 2",
+        "en": "Obs IoU 0.71 · Agree 2172 · BEV Phantom 886 · Missed 2",
+        "kr": "장애물 IoU 0.71 · 일치 2172 · BEV허상 886 · 누락 2",
+        "jp": "障害物 IoU 0.71 · 一致 2172 · BEV幻影 886 · 見逃し 2"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_27_dav2.bin",
+      "dav2Count": 21239,
+      "bevBinPath": "sharp_scenes/sc_27_bev.bin",
+      "bevVoxelCount": 7479,
+      "binPath": "sharp_scenes/sc_27_dav2.bin",
+      "count": 21239,
+      "refImage": "sharp_scenes/sc_27_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.67,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.211,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.71,
+        "agreeVoxels": 2172,
+        "bevOnlyPhantomVoxels": 886,
+        "dav2OnlyMissedVoxels": 2,
+        "overheadVoxels": 1117,
+        "stripeVoxels": 49,
+        "carVoxels": 2630,
+        "poleVoxels": 50,
+        "severityScore": 35.5,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.71、一致 2172 格、漏報僅 2 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.71, 2172 agree, only 2 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.71, 일치 2172, 누락 2 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.71、一致 2172、見逃し 2）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_28",
+      "index": 28,
+      "category": "obstacles_alley",
+      "label": {
+        "zh": "窄街廂型車貼近護柱與路側牆",
+        "en": "Narrow Street Van Near Bollards & Wall",
+        "kr": "좁은 도로 밴 근접 볼라드·측벽",
+        "jp": "狭路バンのボラード・側壁接近"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.22 · 一致 301 · BEV幻影 944 · BEV漏報 139",
+        "en": "Obs IoU 0.22 · Agree 301 · BEV Phantom 944 · Missed 139",
+        "kr": "장애물 IoU 0.22 · 일치 301 · BEV허상 944 · 누락 139",
+        "jp": "障害物 IoU 0.22 · 一致 301 · BEV幻影 944 · 見逃し 139"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_28_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_28_bev.bin",
+      "bevVoxelCount": 3314,
+      "binPath": "sharp_scenes/sc_28_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_28_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.72,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.214,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.217,
+        "agreeVoxels": 301,
+        "bevOnlyPhantomVoxels": 944,
+        "dav2OnlyMissedVoxels": 139,
+        "overheadVoxels": 116,
+        "stripeVoxels": 0,
+        "carVoxels": 1917,
+        "poleVoxels": 101,
+        "severityScore": 78.7,
+        "diagnosisTag": "night_glare_dark_miss",
+        "diagnosisNote": {
+          "zh": "夜間低照度與車燈眩光（亮度 52）：FlashOcc 漏報 139 格暗處障礙體素，DAV2 抗暗面蒸餾成功捕捉輪廓（IoU 0.22）。",
+          "en": "Night low-light & headlight glare (luma 52): FlashOcc misses 139 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.22).",
+          "kr": "야간 저조도·헤드라이트 눈부심(휘도 52): FlashOcc가 어두운 장애물 139 복셀 누락, DAV2가 포착(IoU 0.22).",
+          "jp": "夜間低照度・ライト眩光（輝度 52）：FlashOcc が暗部障害物 139 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.22）。"
+        }
+      }
+    },
+    {
+      "id": "sc_29",
+      "index": 29,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "室內立體車庫水泥柱與低天花板",
+        "en": "Indoor Parking Garage Concrete Pillar & Ceiling",
+        "kr": "실내 주차장 콘크리트 기둥과 낮은 천장",
+        "jp": "屋内立体駐車場の柱と低天井"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.08 · 一致 234 · BEV幻影 2466 · BEV漏報 386",
+        "en": "Obs IoU 0.08 · Agree 234 · BEV Phantom 2466 · Missed 386",
+        "kr": "장애물 IoU 0.08 · 일치 234 · BEV허상 2466 · 누락 386",
+        "jp": "障害物 IoU 0.08 · 一致 234 · BEV幻影 2466 · 見逃し 386"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_29_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_29_bev.bin",
+      "bevVoxelCount": 6358,
+      "binPath": "sharp_scenes/sc_29_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_29_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 10.28,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.226,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.076,
+        "agreeVoxels": 234,
+        "bevOnlyPhantomVoxels": 2466,
+        "dav2OnlyMissedVoxels": 386,
+        "overheadVoxels": 2094,
+        "stripeVoxels": 0,
+        "carVoxels": 549,
+        "poleVoxels": 178,
+        "severityScore": 96.6,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2094 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 2466 格 BEV 幻影並漏報 386 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2094 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 2466 BEV phantoms + 386 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2094 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 2466·누락 386 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2094 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 2466・見逃し 386、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_30",
+      "index": 30,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "室內車庫暗影 SUV 與混凝土側牆",
+        "en": "Indoor Garage Shadowed SUV & Concrete Wall",
+        "kr": "실내 주차장 어두운 SUV와 콘크리트 벽",
+        "jp": "屋内駐車場の暗部 SUV と側壁"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.36 · 一致 1165 · BEV幻影 1929 · BEV漏報 172",
+        "en": "Obs IoU 0.36 · Agree 1165 · BEV Phantom 1929 · Missed 172",
+        "kr": "장애물 IoU 0.36 · 일치 1165 · BEV허상 1929 · 누락 172",
+        "jp": "障害物 IoU 0.36 · 一致 1165 · BEV幻影 1929 · 見逃し 172"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_30_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_30_bev.bin",
+      "bevVoxelCount": 6249,
+      "binPath": "sharp_scenes/sc_30_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_30_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.55,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.226,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.357,
+        "agreeVoxels": 1165,
+        "bevOnlyPhantomVoxels": 1929,
+        "dav2OnlyMissedVoxels": 172,
+        "overheadVoxels": 2136,
+        "stripeVoxels": 0,
+        "carVoxels": 2523,
+        "poleVoxels": 21,
+        "severityScore": 83.5,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2136 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 1929 格 BEV 幻影並漏報 172 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2136 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1929 BEV phantoms + 172 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2136 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1929·누락 172 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2136 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1929・見逃し 172、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_31",
+      "index": 31,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "室內車庫中段水泥樑柱與低頂棚",
+        "en": "Indoor Garage Mid-Bay Pillars & Low Ceiling",
+        "kr": "실내 주차장 중앙 기둥·낮은 천장",
+        "jp": "屋内駐車場中央の柱列と低天井"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.09 · 一致 337 · BEV幻影 3123 · BEV漏報 237",
+        "en": "Obs IoU 0.09 · Agree 337 · BEV Phantom 3123 · Missed 237",
+        "kr": "장애물 IoU 0.09 · 일치 337 · BEV허상 3123 · 누락 237",
+        "jp": "障害物 IoU 0.09 · 一致 337 · BEV幻影 3123 · 見逃し 237"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_31_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_31_bev.bin",
+      "bevVoxelCount": 8633,
+      "binPath": "sharp_scenes/sc_31_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_31_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.82,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.235,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.091,
+        "agreeVoxels": 337,
+        "bevOnlyPhantomVoxels": 3123,
+        "dav2OnlyMissedVoxels": 237,
+        "overheadVoxels": 2819,
+        "stripeVoxels": 2,
+        "carVoxels": 591,
+        "poleVoxels": 145,
+        "severityScore": 95.9,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2819 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 3123 格 BEV 幻影並漏報 237 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2819 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3123 BEV phantoms + 237 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2819 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3123·누락 237 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2819 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3123・見逃し 237、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_32",
+      "index": 32,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "都市高架結構陰影與箱型車通行",
+        "en": "Urban Overpass Shadow & Van Clearance",
+        "kr": "도심 고가 구조물 그림자·밴 통과",
+        "jp": "都市高架構造影とバン通過クリアランス"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.32 · 一致 1467 · BEV幻影 3088 · BEV漏報 103",
+        "en": "Obs IoU 0.32 · Agree 1467 · BEV Phantom 3088 · Missed 103",
+        "kr": "장애물 IoU 0.32 · 일치 1467 · BEV허상 3088 · 누락 103",
+        "jp": "障害物 IoU 0.32 · 一致 1467 · BEV幻影 3088 · 見逃し 103"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_32_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_32_bev.bin",
+      "bevVoxelCount": 9837,
+      "binPath": "sharp_scenes/sc_32_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_32_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.81,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.239,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.315,
+        "agreeVoxels": 1467,
+        "bevOnlyPhantomVoxels": 3088,
+        "dav2OnlyMissedVoxels": 103,
+        "overheadVoxels": 3136,
+        "stripeVoxels": 0,
+        "carVoxels": 1459,
+        "poleVoxels": 203,
+        "severityScore": 75.5,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (3136 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 3088 格 BEV 幻影並漏報 103 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (3136 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 3088 BEV phantoms + 103 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(3136 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 3088·누락 103 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（3136 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 3088・見逃し 103、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_33",
+      "index": 33,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "高架橋墩、橋下淨空與濃密樹冠",
+        "en": "Bridge Pier, Underpass Clearance & Canopy",
+        "kr": "교각·고가 하부 통과 높이·수관",
+        "jp": "橋脚・高架下クリアランスと樹冠"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.46 · 一致 1077 · BEV幻影 1230 · BEV漏報 26",
+        "en": "Obs IoU 0.46 · Agree 1077 · BEV Phantom 1230 · Missed 26",
+        "kr": "장애물 IoU 0.46 · 일치 1077 · BEV허상 1230 · 누락 26",
+        "jp": "障害物 IoU 0.46 · 一致 1077 · BEV幻影 1230 · 見逃し 26"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_33_dav2.bin",
+      "dav2Count": 17069,
+      "bevBinPath": "sharp_scenes/sc_33_bev.bin",
+      "bevVoxelCount": 6590,
+      "binPath": "sharp_scenes/sc_33_dav2.bin",
+      "count": 17069,
+      "refImage": "sharp_scenes/sc_33_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.01,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.172,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.462,
+        "agreeVoxels": 1077,
+        "bevOnlyPhantomVoxels": 1230,
+        "dav2OnlyMissedVoxels": 26,
+        "overheadVoxels": 941,
+        "stripeVoxels": 189,
+        "carVoxels": 2221,
+        "poleVoxels": 338,
+        "severityScore": 57.9,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (941 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 1230 格 BEV 幻影並漏報 26 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (941 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1230 BEV phantoms + 26 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(941 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1230·누락 26 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（941 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1230・見逃し 26、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_34",
+      "index": 34,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "低垂行道樹冠 (>2.1m) 與路邊車道",
+        "en": "Overhanging Tree Canopy (>2.1m) Corridor",
+        "kr": "도로 위 가로수 수관 (>2.1m) 구간",
+        "jp": "道路上空の街路樹冠 (>2.1m) 通路"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.29 · 一致 796 · BEV幻影 1740 · BEV漏報 158",
+        "en": "Obs IoU 0.29 · Agree 796 · BEV Phantom 1740 · Missed 158",
+        "kr": "장애물 IoU 0.29 · 일치 796 · BEV허상 1740 · 누락 158",
+        "jp": "障害物 IoU 0.29 · 一致 796 · BEV幻影 1740 · 見逃し 158"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_34_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_34_bev.bin",
+      "bevVoxelCount": 6543,
+      "binPath": "sharp_scenes/sc_34_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_34_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.64,
+      "camHeightM": 1.56,
+      "focalPx": 948.8,
+      "sizeMB": 0.227,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.295,
+        "agreeVoxels": 796,
+        "bevOnlyPhantomVoxels": 1740,
+        "dav2OnlyMissedVoxels": 158,
+        "overheadVoxels": 2301,
+        "stripeVoxels": 0,
+        "carVoxels": 2456,
+        "poleVoxels": 0,
+        "severityScore": 84.3,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (2301 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 1740 格 BEV 幻影並漏報 158 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (2301 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 1740 BEV phantoms + 158 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(2301 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 1740·누락 158 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（2301 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 1740・見逃し 158、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_35",
+      "index": 35,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "烤漆廠遮雨棚與工坊車道進場",
+        "en": "Repair-Bay Awning Overhang & Entry Lane",
+        "kr": "정비소 차양 지붕과 진입 차로",
+        "jp": "修理工場の庇オーバーハング進入路"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.14 · 一致 818 · BEV幻影 4738 · BEV漏報 124",
+        "en": "Obs IoU 0.14 · Agree 818 · BEV Phantom 4738 · Missed 124",
+        "kr": "장애물 IoU 0.14 · 일치 818 · BEV허상 4738 · 누락 124",
+        "jp": "障害物 IoU 0.14 · 一致 818 · BEV幻影 4738 · 見逃し 124"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_35_dav2.bin",
+      "dav2Count": 19008,
+      "bevBinPath": "sharp_scenes/sc_35_bev.bin",
+      "bevVoxelCount": 10619,
+      "binPath": "sharp_scenes/sc_35_dav2.bin",
+      "count": 19008,
+      "refImage": "sharp_scenes/sc_35_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.98,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.204,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.144,
+        "agreeVoxels": 818,
+        "bevOnlyPhantomVoxels": 4738,
+        "dav2OnlyMissedVoxels": 124,
+        "overheadVoxels": 1715,
+        "stripeVoxels": 11,
+        "carVoxels": 1059,
+        "poleVoxels": 1163,
+        "severityScore": 86.2,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (1715 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 4738 格 BEV 幻影並漏報 124 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (1715 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 4738 BEV phantoms + 124 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(1715 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 4738·누락 124 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（1715 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 4738・見逃し 124、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_36",
+      "index": 36,
+      "category": "garage_bridge",
+      "label": {
+        "zh": "半室內建築簷口陰影與門框",
+        "en": "Semi-Indoor Building Overhang & Portal",
+        "kr": "반실내 건물 처마 그림자와 출입구",
+        "jp": "半屋内建物の庇影とゲート開口"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.54 · 一致 1100 · BEV幻影 828 · BEV漏報 94",
+        "en": "Obs IoU 0.54 · Agree 1100 · BEV Phantom 828 · Missed 94",
+        "kr": "장애물 IoU 0.54 · 일치 1100 · BEV허상 828 · 누락 94",
+        "jp": "障害物 IoU 0.54 · 一致 1100 · BEV幻影 828 · 見逃し 94"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_36_dav2.bin",
+      "dav2Count": 21278,
+      "bevBinPath": "sharp_scenes/sc_36_bev.bin",
+      "bevVoxelCount": 6311,
+      "binPath": "sharp_scenes/sc_36_dav2.bin",
+      "count": 21278,
+      "refImage": "sharp_scenes/sc_36_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.26,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.207,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.544,
+        "agreeVoxels": 1100,
+        "bevOnlyPhantomVoxels": 828,
+        "dav2OnlyMissedVoxels": 94,
+        "overheadVoxels": 421,
+        "stripeVoxels": 60,
+        "carVoxels": 2900,
+        "poleVoxels": 314,
+        "severityScore": 54.6,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 94 格 BEV 漏報（IoU 0.54），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 94 mid/close obstacle voxels on walls/cars/poles (IoU 0.54); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 94 복셀 누락(IoU 0.54), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 94 ボクセル見逃し（IoU 0.54）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_37",
+      "index": 37,
+      "category": "turns_curb",
+      "label": {
+        "zh": "人類大師示範：高速帶煞切彎路緣",
+        "en": "Human Masterclass: High-Speed Trail-Brake Turn",
+        "kr": "인간 마스터 시연: 고속 브레이킹 코너",
+        "jp": "人間デモ：高速トレイルブレーキ旋回"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.54 · 一致 893 · BEV幻影 687 · BEV漏報 85",
+        "en": "Obs IoU 0.54 · Agree 893 · BEV Phantom 687 · Missed 85",
+        "kr": "장애물 IoU 0.54 · 일치 893 · BEV허상 687 · 누락 85",
+        "jp": "障害物 IoU 0.54 · 一致 893 · BEV幻影 687 · 見逃し 85"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_37_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_37_bev.bin",
+      "bevVoxelCount": 5273,
+      "binPath": "sharp_scenes/sc_37_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_37_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.4,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.222,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.536,
+        "agreeVoxels": 893,
+        "bevOnlyPhantomVoxels": 687,
+        "dav2OnlyMissedVoxels": 85,
+        "overheadVoxels": 513,
+        "stripeVoxels": 1,
+        "carVoxels": 2234,
+        "poleVoxels": 89,
+        "severityScore": 50.2,
+        "diagnosisTag": "night_glare_dark_miss",
+        "diagnosisNote": {
+          "zh": "夜間低照度與車燈眩光（亮度 47）：FlashOcc 漏報 85 格暗處障礙體素，DAV2 抗暗面蒸餾成功捕捉輪廓（IoU 0.54）。",
+          "en": "Night low-light & headlight glare (luma 47): FlashOcc misses 85 dark obstacle voxels while dark-augmented DAV2 catches them (IoU 0.54).",
+          "kr": "야간 저조도·헤드라이트 눈부심(휘도 47): FlashOcc가 어두운 장애물 85 복셀 누락, DAV2가 포착(IoU 0.54).",
+          "jp": "夜間低照度・ライト眩光（輝度 47）：FlashOcc が暗部障害物 85 ボクセルを見逃す一方、DAV2 が捕捉（IoU 0.54）。"
+        }
+      }
+    },
+    {
+      "id": "sc_38",
+      "index": 38,
+      "category": "turns_curb",
+      "label": {
+        "zh": "人類大師示範：市區直角急彎頂點",
+        "en": "Human Masterclass: Tight 90° Urban Apex",
+        "kr": "인간 마스터 시연: 도심 90° 급커브 정점",
+        "jp": "人間デモ：市街地 90° 急カーブ頂点"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.16 · 一致 992 · BEV幻影 5024 · BEV漏報 77",
+        "en": "Obs IoU 0.16 · Agree 992 · BEV Phantom 5024 · Missed 77",
+        "kr": "장애물 IoU 0.16 · 일치 992 · BEV허상 5024 · 누락 77",
+        "jp": "障害物 IoU 0.16 · 一致 992 · BEV幻影 5024 · 見逃し 77"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_38_dav2.bin",
+      "dav2Count": 23500,
+      "bevBinPath": "sharp_scenes/sc_38_bev.bin",
+      "bevVoxelCount": 10585,
+      "binPath": "sharp_scenes/sc_38_dav2.bin",
+      "count": 23500,
+      "refImage": "sharp_scenes/sc_38_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 5.99,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.242,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.163,
+        "agreeVoxels": 992,
+        "bevOnlyPhantomVoxels": 5024,
+        "dav2OnlyMissedVoxels": 77,
+        "overheadVoxels": 3083,
+        "stripeVoxels": 0,
+        "carVoxels": 3702,
+        "poleVoxels": 889,
+        "severityScore": 78.7,
+        "diagnosisTag": "indoor_overhead_domain_gap",
+        "diagnosisNote": {
+          "zh": "高空頂棚/橋體 (3083 格 >2.1m) 觸發 FlashOcc 室外訓練域偏移：產生 5024 格 BEV 幻影並漏報 77 格柱牆，凸顯混合作戰必要。",
+          "en": "Overhead ceiling/bridge (3083 vox >2.1m) triggers FlashOcc outdoor-only domain shift: 5024 BEV phantoms + 77 missed pillar/wall voxels.",
+          "kr": "상공 천장/교량(3083 복셀 >2.1m)으로 FlashOcc 야외 도메인 편차 발생: BEV 허상 5024·누락 77 복셀, 하이브리드 융합 근거.",
+          "jp": "上空天井・高架（3083 ボクセル >2.1m）で FlashOcc 屋外ドメインずれ発生：幻影 5024・見逃し 77、ハイブリッド融合の必要性を実証。"
+        }
+      }
+    },
+    {
+      "id": "sc_39",
+      "index": 39,
+      "category": "turns_curb",
+      "label": {
+        "zh": "雙門房車市區貼邊過彎與路緣修正",
+        "en": "Coupe Urban Curbside Turn & Correction",
+        "kr": "쿠페 도심 연석 근접 선회 조향",
+        "jp": "クーペ市街地縁石際旋回修正"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.29 · 一致 784 · BEV幻影 1897 · BEV漏報 54",
+        "en": "Obs IoU 0.29 · Agree 784 · BEV Phantom 1897 · Missed 54",
+        "kr": "장애물 IoU 0.29 · 일치 784 · BEV허상 1897 · 누락 54",
+        "jp": "障害物 IoU 0.29 · 一致 784 · BEV幻影 1897 · 見逃し 54"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_39_dav2.bin",
+      "dav2Count": 20151,
+      "bevBinPath": "sharp_scenes/sc_39_bev.bin",
+      "bevVoxelCount": 7976,
+      "binPath": "sharp_scenes/sc_39_dav2.bin",
+      "count": 20151,
+      "refImage": "sharp_scenes/sc_39_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.38,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.203,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.287,
+        "agreeVoxels": 784,
+        "bevOnlyPhantomVoxels": 1897,
+        "dav2OnlyMissedVoxels": 54,
+        "overheadVoxels": 880,
+        "stripeVoxels": 36,
+        "carVoxels": 1651,
+        "poleVoxels": 1016,
+        "severityScore": 69.8,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 1897 格幻影體素（一致 784、漏報 54），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 1897 phantom voxels (784 agree, 54 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 1897개 허상 복셀 과추정(일치 784·누락 54) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 1897 個の幻影ボクセルを過剰推定（一致 784・見逃し 54）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_40",
+      "index": 40,
+      "category": "turns_curb",
+      "label": {
+        "zh": "市中心十字路口急轉與斑馬線",
+        "en": "Downtown Intersection Turn & Crosswalk",
+        "kr": "도심 사거리 급회전과 횡단보도",
+        "jp": "市街地交差点の急旋回と横断歩道"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.50 · 一致 1566 · BEV幻影 1526 · BEV漏報 42",
+        "en": "Obs IoU 0.50 · Agree 1566 · BEV Phantom 1526 · Missed 42",
+        "kr": "장애물 IoU 0.50 · 일치 1566 · BEV허상 1526 · 누락 42",
+        "jp": "障害物 IoU 0.50 · 一致 1566 · BEV幻影 1526 · 見逃し 42"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_40_dav2.bin",
+      "dav2Count": 22901,
+      "bevBinPath": "sharp_scenes/sc_40_bev.bin",
+      "bevVoxelCount": 8530,
+      "binPath": "sharp_scenes/sc_40_dav2.bin",
+      "count": 22901,
+      "refImage": "sharp_scenes/sc_40_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.08,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.229,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.5,
+        "agreeVoxels": 1566,
+        "bevOnlyPhantomVoxels": 1526,
+        "dav2OnlyMissedVoxels": 42,
+        "overheadVoxels": 1570,
+        "stripeVoxels": 1,
+        "carVoxels": 2941,
+        "poleVoxels": 182,
+        "severityScore": 58.5,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 42 格 BEV 漏報（IoU 0.50），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 42 mid/close obstacle voxels on walls/cars/poles (IoU 0.50); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 42 복셀 누락(IoU 0.50), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 42 ボクセル見逃し（IoU 0.50）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_41",
+      "index": 41,
+      "category": "turns_curb",
+      "label": {
+        "zh": "街角圓弧路緣與人行道護欄轉彎",
+        "en": "Street-Corner Curb Radius & Sidewalk Turn",
+        "kr": "모퉁이 곡선 연석·보도 회전 구간",
+        "jp": "街角カーブ縁石と歩道沿い旋回"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.47 · 一致 815 · BEV幻影 929 · BEV漏報 3",
+        "en": "Obs IoU 0.47 · Agree 815 · BEV Phantom 929 · Missed 3",
+        "kr": "장애물 IoU 0.47 · 일치 815 · BEV허상 929 · 누락 3",
+        "jp": "障害物 IoU 0.47 · 一致 815 · BEV幻影 929 · 見逃し 3"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_41_dav2.bin",
+      "dav2Count": 16792,
+      "bevBinPath": "sharp_scenes/sc_41_bev.bin",
+      "bevVoxelCount": 6265,
+      "binPath": "sharp_scenes/sc_41_dav2.bin",
+      "count": 16792,
+      "refImage": "sharp_scenes/sc_41_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 11.03,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.168,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.467,
+        "agreeVoxels": 815,
+        "bevOnlyPhantomVoxels": 929,
+        "dav2OnlyMissedVoxels": 3,
+        "overheadVoxels": 158,
+        "stripeVoxels": 108,
+        "carVoxels": 2697,
+        "poleVoxels": 134,
+        "severityScore": 47.6,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 929 格幻影體素（一致 815、漏報 3），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 929 phantom voxels (815 agree, 3 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 929개 허상 복셀 과추정(일치 815·누락 3) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 929 個の幻影ボクセルを過剰推定（一致 815・見逃し 3）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_42",
+      "index": 42,
+      "category": "turns_curb",
+      "label": {
+        "zh": "銀房車 90° 彎道與路側號誌柱",
+        "en": "Silver Sedan 90° Corner & Signal Pole",
+        "kr": "실버 세단 90° 회전과 신호등 기둥",
+        "jp": "銀セダン 90° コーナーと信号柱"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.56 · 一致 835 · BEV幻影 624 · BEV漏報 42",
+        "en": "Obs IoU 0.56 · Agree 835 · BEV Phantom 624 · Missed 42",
+        "kr": "장애물 IoU 0.56 · 일치 835 · BEV허상 624 · 누락 42",
+        "jp": "障害物 IoU 0.56 · 一致 835 · BEV幻影 624 · 見逃し 42"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_42_dav2.bin",
+      "dav2Count": 21107,
+      "bevBinPath": "sharp_scenes/sc_42_bev.bin",
+      "bevVoxelCount": 5275,
+      "binPath": "sharp_scenes/sc_42_dav2.bin",
+      "count": 21107,
+      "refImage": "sharp_scenes/sc_42_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 9.39,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.201,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.556,
+        "agreeVoxels": 835,
+        "bevOnlyPhantomVoxels": 624,
+        "dav2OnlyMissedVoxels": 42,
+        "overheadVoxels": 289,
+        "stripeVoxels": 191,
+        "carVoxels": 1547,
+        "poleVoxels": 676,
+        "severityScore": 41.6,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 42 格 BEV 漏報（IoU 0.56），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 42 mid/close obstacle voxels on walls/cars/poles (IoU 0.56); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 42 복셀 누락(IoU 0.56), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 42 ボクセル見逃し（IoU 0.56）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_43",
+      "index": 43,
+      "category": "turns_curb",
+      "label": {
+        "zh": "休旅車寬幅轉向與中央分隔島",
+        "en": "SUV Wide Turn & Roadway Median Curb",
+        "kr": "SUV 광폭 회전과 중앙 분리대 연석",
+        "jp": "SUV ワイド旋回と中央分離帯縁石"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.46 · 一致 617 · BEV幻影 652 · BEV漏報 77",
+        "en": "Obs IoU 0.46 · Agree 617 · BEV Phantom 652 · Missed 77",
+        "kr": "장애물 IoU 0.46 · 일치 617 · BEV허상 652 · 누락 77",
+        "jp": "障害物 IoU 0.46 · 一致 617 · BEV幻影 652 · 見逃し 77"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_43_dav2.bin",
+      "dav2Count": 17541,
+      "bevBinPath": "sharp_scenes/sc_43_bev.bin",
+      "bevVoxelCount": 5784,
+      "binPath": "sharp_scenes/sc_43_dav2.bin",
+      "count": 17541,
+      "refImage": "sharp_scenes/sc_43_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.41,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.173,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.458,
+        "agreeVoxels": 617,
+        "bevOnlyPhantomVoxels": 652,
+        "dav2OnlyMissedVoxels": 77,
+        "overheadVoxels": 204,
+        "stripeVoxels": 193,
+        "carVoxels": 1672,
+        "poleVoxels": 383,
+        "severityScore": 51.7,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 652 格幻影體素（一致 617、漏報 77），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 652 phantom voxels (617 agree, 77 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 652개 허상 복셀 과추정(일치 617·누락 77) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 652 個の幻影ボクセルを過剰推定（一致 617・見逃し 77）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_44",
+      "index": 44,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "日間多線大道休旅車流巡航",
+        "en": "Daytime Multi-Lane Boulevard SUV Cruise",
+        "kr": "주간 다차로 대로 SUV 교통 순항",
+        "jp": "昼間多車線大通りの SUV 交通巡航"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.66 · 一致 635 · BEV幻影 298 · BEV漏報 24",
+        "en": "Obs IoU 0.66 · Agree 635 · BEV Phantom 298 · Missed 24",
+        "kr": "장애물 IoU 0.66 · 일치 635 · BEV허상 298 · 누락 24",
+        "jp": "障害物 IoU 0.66 · 一致 635 · BEV幻影 298 · 見逃し 24"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_44_dav2.bin",
+      "dav2Count": 17728,
+      "bevBinPath": "sharp_scenes/sc_44_bev.bin",
+      "bevVoxelCount": 5902,
+      "binPath": "sharp_scenes/sc_44_dav2.bin",
+      "count": 17728,
+      "refImage": "sharp_scenes/sc_44_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 10.17,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.175,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.664,
+        "agreeVoxels": 635,
+        "bevOnlyPhantomVoxels": 298,
+        "dav2OnlyMissedVoxels": 24,
+        "overheadVoxels": 72,
+        "stripeVoxels": 269,
+        "carVoxels": 1636,
+        "poleVoxels": 129,
+        "severityScore": 26.0,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.66、一致 635 格、漏報僅 24 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.66, 635 agree, only 24 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.66, 일치 635, 누락 24 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.66、一致 635、見逃し 24）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_45",
+      "index": 45,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "寬敞都市主幹道高速超車車陣",
+        "en": "Wide Urban Arterial High-Speed Overtake",
+        "kr": "넓은 도심 간선도로 고속 추월",
+        "jp": "広幅員都市幹線の高速追い越し"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.73 · 一致 886 · BEV幻影 307 · BEV漏報 15",
+        "en": "Obs IoU 0.73 · Agree 886 · BEV Phantom 307 · Missed 15",
+        "kr": "장애물 IoU 0.73 · 일치 886 · BEV허상 307 · 누락 15",
+        "jp": "障害物 IoU 0.73 · 一致 886 · BEV幻影 307 · 見逃し 15"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_45_dav2.bin",
+      "dav2Count": 13307,
+      "bevBinPath": "sharp_scenes/sc_45_bev.bin",
+      "bevVoxelCount": 5886,
+      "binPath": "sharp_scenes/sc_45_dav2.bin",
+      "count": 13307,
+      "refImage": "sharp_scenes/sc_45_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 7.21,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.137,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.733,
+        "agreeVoxels": 886,
+        "bevOnlyPhantomVoxels": 307,
+        "dav2OnlyMissedVoxels": 15,
+        "overheadVoxels": 7,
+        "stripeVoxels": 890,
+        "carVoxels": 2438,
+        "poleVoxels": 14,
+        "severityScore": 21.8,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.73、一致 886 格、漏報僅 15 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.73, 886 agree, only 15 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.73, 일치 886, 누락 15 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.73、一致 886、見逃し 15）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_46",
+      "index": 46,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "晴朗大道雙向會車與車道標線",
+        "en": "Sunlit Boulevard Two-Way Traffic & Lanes",
+        "kr": "맑은 대로 양방향 차량과 차선",
+        "jp": "晴天大通りの対面交通と車線標示"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.81 · 一致 1192 · BEV幻影 282 · BEV漏報 0",
+        "en": "Obs IoU 0.81 · Agree 1192 · BEV Phantom 282 · Missed 0",
+        "kr": "장애물 IoU 0.81 · 일치 1192 · BEV허상 282 · 누락 0",
+        "jp": "障害物 IoU 0.81 · 一致 1192 · BEV幻影 282 · 見逃し 0"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_46_dav2.bin",
+      "dav2Count": 13719,
+      "bevBinPath": "sharp_scenes/sc_46_bev.bin",
+      "bevVoxelCount": 6182,
+      "binPath": "sharp_scenes/sc_46_dav2.bin",
+      "count": 13719,
+      "refImage": "sharp_scenes/sc_46_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 5.63,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.141,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.809,
+        "agreeVoxels": 1192,
+        "bevOnlyPhantomVoxels": 282,
+        "dav2OnlyMissedVoxels": 0,
+        "overheadVoxels": 84,
+        "stripeVoxels": 460,
+        "carVoxels": 2883,
+        "poleVoxels": 0,
+        "severityScore": 15.6,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.81、一致 1192 格、漏報僅 0 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.81, 1192 agree, only 0 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.81, 일치 1192, 누락 0 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.81、一致 1192、見逃し 0）：点群と意味ボクセルが密着。"
+        }
+      }
+    },
+    {
+      "id": "sc_47",
+      "index": 47,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "強日照市區多車道交通匯流",
+        "en": "Bright Sunlit Multi-Lane Traffic Merge",
+        "kr": "강한 햇빛 도심 다차로 합류 구간",
+        "jp": "強い日差しの市街地多車線合流"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.39 · 一致 1231 · BEV幻影 1889 · BEV漏報 37",
+        "en": "Obs IoU 0.39 · Agree 1231 · BEV Phantom 1889 · Missed 37",
+        "kr": "장애물 IoU 0.39 · 일치 1231 · BEV허상 1889 · 누락 37",
+        "jp": "障害物 IoU 0.39 · 一致 1231 · BEV幻影 1889 · 見逃し 37"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_47_dav2.bin",
+      "dav2Count": 19445,
+      "bevBinPath": "sharp_scenes/sc_47_bev.bin",
+      "bevVoxelCount": 7773,
+      "binPath": "sharp_scenes/sc_47_dav2.bin",
+      "count": 19445,
+      "refImage": "sharp_scenes/sc_47_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.25,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.197,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.39,
+        "agreeVoxels": 1231,
+        "bevOnlyPhantomVoxels": 1889,
+        "dav2OnlyMissedVoxels": 37,
+        "overheadVoxels": 742,
+        "stripeVoxels": 92,
+        "carVoxels": 1938,
+        "poleVoxels": 430,
+        "severityScore": 62.7,
+        "diagnosisTag": "bev_far_glare_phantom",
+        "diagnosisNote": {
+          "zh": "BEV 遠距/反光區域過度外推產生 1889 格幻影體素（一致 1231、漏報 37），需以 DAV2 幾何門控消除假紅。",
+          "en": "BEV over-extrapolates far/reflective surfaces into 1889 phantom voxels (1231 agree, 37 missed); DAV2 depth gating prunes false alarms.",
+          "kr": "BEV가 원거리·반사 노면에서 1889개 허상 복셀 과추정(일치 1231·누락 37) — DAV2 깊이 게이팅으로 오탐 제거.",
+          "jp": "BEV が遠距離・反射路面で 1889 個の幻影ボクセルを過剰推定（一致 1231・見逃し 37）、DAV2 深度ゲートで誤報抑制。"
+        }
+      }
+    },
+    {
+      "id": "sc_48",
+      "index": 48,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "多線號誌路口動態車流穿越",
+        "en": "Signalized Multi-Lane Dynamic Crossing",
+        "kr": "다차로 신호 교차로 동적 차량 통과",
+        "jp": "多車線信号交差点の動的車両通過"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.74 · 一致 870 · BEV幻影 268 · BEV漏報 35",
+        "en": "Obs IoU 0.74 · Agree 870 · BEV Phantom 268 · Missed 35",
+        "kr": "장애물 IoU 0.74 · 일치 870 · BEV허상 268 · 누락 35",
+        "jp": "障害物 IoU 0.74 · 一致 870 · BEV幻影 268 · 見逃し 35"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_48_dav2.bin",
+      "dav2Count": 18729,
+      "bevBinPath": "sharp_scenes/sc_48_bev.bin",
+      "bevVoxelCount": 4895,
+      "binPath": "sharp_scenes/sc_48_dav2.bin",
+      "count": 18729,
+      "refImage": "sharp_scenes/sc_48_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.44,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.179,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.742,
+        "agreeVoxels": 870,
+        "bevOnlyPhantomVoxels": 268,
+        "dav2OnlyMissedVoxels": 35,
+        "overheadVoxels": 80,
+        "stripeVoxels": 90,
+        "carVoxels": 1894,
+        "poleVoxels": 131,
+        "severityScore": 23.3,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 35 格 BEV 漏報（IoU 0.74），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 35 mid/close obstacle voxels on walls/cars/poles (IoU 0.74); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 35 복셀 누락(IoU 0.74), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 35 ボクセル見逃し（IoU 0.74）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_49",
+      "index": 49,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "日間商業區主幹道雙向車流巡航",
+        "en": "Daytime Commercial Arterial Traffic Cruise",
+        "kr": "주간 상업지구 간선도로 교통 순항",
+        "jp": "昼間商業地区の幹線交通巡航"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.70 · 一致 1348 · BEV幻影 529 · BEV漏報 55",
+        "en": "Obs IoU 0.70 · Agree 1348 · BEV Phantom 529 · Missed 55",
+        "kr": "장애물 IoU 0.70 · 일치 1348 · BEV허상 529 · 누락 55",
+        "jp": "障害物 IoU 0.70 · 一致 1348 · BEV幻影 529 · 見逃し 55"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_49_dav2.bin",
+      "dav2Count": 22632,
+      "bevBinPath": "sharp_scenes/sc_49_bev.bin",
+      "bevVoxelCount": 6744,
+      "binPath": "sharp_scenes/sc_49_dav2.bin",
+      "count": 22632,
+      "refImage": "sharp_scenes/sc_49_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 6.56,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.22,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.698,
+        "agreeVoxels": 1348,
+        "bevOnlyPhantomVoxels": 529,
+        "dav2OnlyMissedVoxels": 55,
+        "overheadVoxels": 368,
+        "stripeVoxels": 0,
+        "carVoxels": 2160,
+        "poleVoxels": 44,
+        "severityScore": 34.7,
+        "diagnosisTag": "close_obstacle_bev_miss",
+        "diagnosisNote": {
+          "zh": "近中距障礙結構（牆/柱/車）出現 55 格 BEV 漏報（IoU 0.70），DAV2 點雲清楚補齊實體邊界。",
+          "en": "BEV misses 55 mid/close obstacle voxels on walls/cars/poles (IoU 0.70); DAV2 3D lift restores crisp physical boundaries.",
+          "kr": "근·중거리 벽/차량/기둥에서 BEV가 55 복셀 누락(IoU 0.70), DAV2 3D 점군이 실체 경계 복원.",
+          "jp": "近中距離の壁・車両・柱で BEV が 55 ボクセル見逃し（IoU 0.70）、DAV2 点群が物理境界を補完。"
+        }
+      }
+    },
+    {
+      "id": "sc_50",
+      "index": 50,
+      "category": "highway_traffic",
+      "label": {
+        "zh": "寬闊大道直線巡航與多車並行",
+        "en": "Open Avenue Straight Cruise & Parallel Cars",
+        "kr": "넓은 대로 직진 순항·병행 차량",
+        "jp": "広大通りの直進巡航と並走車両"
+      },
+      "subtitle": {
+        "zh": "障礙 IoU 0.81 · 一致 1424 · BEV幻影 319 · BEV漏報 10",
+        "en": "Obs IoU 0.81 · Agree 1424 · BEV Phantom 319 · Missed 10",
+        "kr": "장애물 IoU 0.81 · 일치 1424 · BEV허상 319 · 누락 10",
+        "jp": "障害物 IoU 0.81 · 一致 1424 · BEV幻影 319 · 見逃し 10"
+      },
+      "sourceType": "dav2_metric_lift",
+      "sourceBadge": "DAV2 + FlashOccM4",
+      "dav2BinPath": "sharp_scenes/sc_50_dav2.bin",
+      "dav2Count": 18721,
+      "bevBinPath": "sharp_scenes/sc_50_bev.bin",
+      "bevVoxelCount": 6095,
+      "binPath": "sharp_scenes/sc_50_dav2.bin",
+      "count": 18721,
+      "refImage": "sharp_scenes/sc_50_ref.jpg",
+      "format": "int16_split_rgb",
+      "strideBytes": 9,
+      "scaleM": 0.002,
+      "groundRmsCm": 8.8,
+      "camHeightM": 1.65,
+      "focalPx": 948.8,
+      "sizeMB": 0.184,
+      "defaultCam": {
+        "yaw": -0.3,
+        "pitch": 0.46,
+        "dist": 17.5,
+        "tx": 0.0,
+        "ty": 12.5,
+        "tz": 0.8
+      },
+      "forensics": {
+        "obstacleIoU": 0.812,
+        "agreeVoxels": 1424,
+        "bevOnlyPhantomVoxels": 319,
+        "dav2OnlyMissedVoxels": 10,
+        "overheadVoxels": 12,
+        "stripeVoxels": 12,
+        "carVoxels": 3478,
+        "poleVoxels": 176,
+        "severityScore": 17.9,
+        "diagnosisTag": "high_cross_sensor_lock",
+        "diagnosisNote": {
+          "zh": "高一致性 3D 雙感測鎖定（障礙 IoU 0.81、一致 1424 格、漏報僅 10 格），幾何與語意體素精準貼合。",
+          "en": "High cross-sensor 3D lock (obstacle IoU 0.81, 1424 agree, only 10 missed): metric point cloud and semantic voxels align tightly.",
+          "kr": "고정밀 3D 이중 센서 정합(장애물 IoU 0.81, 일치 1424, 누락 10 복셀): 점군과 시맨틱 복셀 정밀 일치.",
+          "jp": "高精度 3D クロスセンサ整合（障害物 IoU 0.81、一致 1424、見逃し 10）：点群と意味ボクセルが密着。"
+        }
       }
     }
   ]

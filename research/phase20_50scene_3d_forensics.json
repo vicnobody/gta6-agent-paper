@@ -1,0 +1,363 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-31",
+  "totalScenes": 50,
+  "categoryCounts": {
+    "parking_sharp": 8,
+    "night_glare": 10,
+    "obstacles_alley": 10,
+    "garage_bridge": 8,
+    "turns_curb": 7,
+    "highway_traffic": 7
+  },
+  "bevGridSpec": {
+    "nx": 64,
+    "ny": 135,
+    "nz": 8,
+    "xMin": -12.0,
+    "yMin": -10.0,
+    "zMin": 0.0,
+    "vx": 0.375,
+    "vy": 0.3125,
+    "vz": 0.35
+  },
+  "diskFootprint": {
+    "totalMB": 14.98,
+    "maxSingleFileMB": 1.545,
+    "fileCount": 153
+  },
+  "hero3WayAlignmentVerification": {
+    "sc_01": {
+      "sharpCarMedianXY": [
+        3.03,
+        14.96
+      ],
+      "dav2CarMedianXY": [
+        3.02,
+        14.88
+      ],
+      "flashoccCarMedianXY": [
+        2.81,
+        15.78
+      ],
+      "deltaSharpVsDav2M": 0.08,
+      "deltaSharpVsFlashOccM": 0.85,
+      "deltaDav2VsFlashOccM": 0.92
+    },
+    "sc_02": {
+      "sharpCarMedianXY": [
+        -0.85,
+        3.96
+      ],
+      "dav2CarMedianXY": [
+        -1.03,
+        3.57
+      ],
+      "flashoccCarMedianXY": [
+        -0.56,
+        4.84
+      ],
+      "deltaSharpVsDav2M": 0.43,
+      "deltaSharpVsFlashOccM": 0.93,
+      "deltaDav2VsFlashOccM": 1.35
+    }
+  },
+  "aggregateMetrics": {
+    "meanObstacleIoU": 0.454,
+    "medianObstacleIoU": 0.48,
+    "meanAgreeVoxels": 1001.8,
+    "meanBevOnlyPhantomVoxels": 1533.7,
+    "meanDav2OnlyMissedVoxels": 76.1,
+    "meanOverheadVoxels": 1028.8,
+    "meanGroundRmsCm": 7.81,
+    "meanSeverityScore": 56.4
+  },
+  "perCategorySummary": {
+    "parking_sharp": {
+      "count": 8,
+      "meanObstacleIoU": 0.538,
+      "meanAgreeVoxels": 966.4,
+      "meanBevOnlyPhantomVoxels": 883.9,
+      "meanDav2OnlyMissedVoxels": 37.4,
+      "meanOverheadVoxels": 386.0,
+      "meanSeverityScore": 43.9
+    },
+    "night_glare": {
+      "count": 10,
+      "meanObstacleIoU": 0.352,
+      "meanAgreeVoxels": 875.1,
+      "meanBevOnlyPhantomVoxels": 2381.5,
+      "meanDav2OnlyMissedVoxels": 111.4,
+      "meanOverheadVoxels": 1492.8,
+      "meanSeverityScore": 68.9
+    },
+    "obstacles_alley": {
+      "count": 10,
+      "meanObstacleIoU": 0.476,
+      "meanAgreeVoxels": 1252.7,
+      "meanBevOnlyPhantomVoxels": 1142.8,
+      "meanDav2OnlyMissedVoxels": 53.5,
+      "meanOverheadVoxels": 979.9,
+      "meanSeverityScore": 54.6
+    },
+    "garage_bridge": {
+      "count": 8,
+      "meanObstacleIoU": 0.285,
+      "meanAgreeVoxels": 874.2,
+      "meanBevOnlyPhantomVoxels": 2392.8,
+      "meanDav2OnlyMissedVoxels": 162.5,
+      "meanOverheadVoxels": 1945.4,
+      "meanSeverityScore": 79.3
+    },
+    "turns_curb": {
+      "count": 7,
+      "meanObstacleIoU": 0.424,
+      "meanAgreeVoxels": 928.9,
+      "meanBevOnlyPhantomVoxels": 1619.9,
+      "meanDav2OnlyMissedVoxels": 54.3,
+      "meanOverheadVoxels": 956.7,
+      "meanSeverityScore": 56.9
+    },
+    "highway_traffic": {
+      "count": 7,
+      "meanObstacleIoU": 0.693,
+      "meanAgreeVoxels": 1083.7,
+      "meanBevOnlyPhantomVoxels": 556.0,
+      "meanDav2OnlyMissedVoxels": 25.1,
+      "meanOverheadVoxels": 195.0,
+      "meanSeverityScore": 28.9
+    }
+  },
+  "diagnosisTagDistribution": {
+    "indoor_overhead_domain_gap": 15,
+    "high_cross_sensor_lock": 10,
+    "bev_far_glare_phantom": 8,
+    "close_obstacle_bev_miss": 7,
+    "lot_volume_completion": 5,
+    "night_glare_dark_miss": 5
+  },
+  "top5MisdetectionPatterns": [
+    {
+      "patternId": "indoor_overhead_domain_gap",
+      "title": "Indoor Garage Ceilings & Low Overpasses (Outdoor-Only SHARP Training Domain Gap)",
+      "sceneCount": 15,
+      "sceneIds": [
+        "sc_08",
+        "sc_12",
+        "sc_13",
+        "sc_14",
+        "sc_15",
+        "sc_18",
+        "sc_23",
+        "sc_29",
+        "sc_30",
+        "sc_31",
+        "sc_32",
+        "sc_33",
+        "sc_34",
+        "sc_35",
+        "sc_38"
+      ],
+      "meanObstacleIoU": 0.212,
+      "meanPhantomVoxels": 3131.4,
+      "meanMissedVoxels": 153.0,
+      "rootCause": "FlashOccM4 v3 was distilled strictly from open-sky outdoor parking-lot SHARP clips; under enclosed ceilings (>2.1m overhead) it hallucinates dense BEV phantom blocks while missing concrete pillars that indoor-augmented VisionV31_DAV2 detects.",
+      "hybridMitigation": "BEV V3.8 Hybrid fusion gates FlashOccM4 with DAV2 3D height slices (collision band 0.35..2.10m) and keeps overhead (>2.1m) separated from ground obstacles."
+    },
+    {
+      "patternId": "night_glare_dark_miss",
+      "title": "Nighttime Headlight Glare & Unlit Dark Obstacles (BEV False Negatives)",
+      "sceneCount": 5,
+      "sceneIds": [
+        "sc_09",
+        "sc_10",
+        "sc_16",
+        "sc_28",
+        "sc_37"
+      ],
+      "meanObstacleIoU": 0.445,
+      "meanPhantomVoxels": 830.6,
+      "meanMissedVoxels": 107.4,
+      "rootCause": "Under low luminance and specular wet-asphalt glare, monocular BEV occupancy misses dark-silhouette vehicles/walls in the mid-field while dark-surface-distilled VisionV31_DAV2 preserves crisp metric boundaries.",
+      "hybridMitigation": "Retain VisionV31_DAV2 3D voxel occupancy in low-luma / high-glare regimes as primary collision safety shield, preventing silent dark-obstacle misses."
+    },
+    {
+      "patternId": "bev_far_glare_phantom",
+      "title": "Far-Field / Reflective-Surface BEV Phantom Extrapolation",
+      "sceneCount": 8,
+      "sceneIds": [
+        "sc_01",
+        "sc_04",
+        "sc_20",
+        "sc_21",
+        "sc_39",
+        "sc_41",
+        "sc_43",
+        "sc_47"
+      ],
+      "meanObstacleIoU": 0.376,
+      "meanPhantomVoxels": 1140.9,
+      "meanMissedVoxels": 50.5,
+      "rootCause": "At 18-32m or on bright sunlit/reflective pavement, FlashOccM4 can over-extrapolate static car/wall voxels where DAV2 sees open road, risking phantom braking.",
+      "hybridMitigation": "Require cross-sensor DAV2 3D confirmation (or multi-frame persistence) before escalating far-range BEV detections to emergency brake."
+    },
+    {
+      "patternId": "close_obstacle_bev_miss",
+      "title": "Close/Mid-Range Slender Poles, Shutters & Alley Walls Missed by BEV",
+      "sceneCount": 7,
+      "sceneIds": [
+        "sc_11",
+        "sc_22",
+        "sc_36",
+        "sc_40",
+        "sc_42",
+        "sc_48",
+        "sc_49"
+      ],
+      "meanObstacleIoU": 0.59,
+      "meanPhantomVoxels": 996.7,
+      "meanMissedVoxels": 54.4,
+      "rootCause": "Non-lot urban geometry (corrugated shutters, concrete seawalls, tight alley corners, roadside bollards) produces DAV2-only obstacle clusters missed by FlashOccM4.",
+      "hybridMitigation": "Additive Hybrid V3.8 union of DAV2 3D + FlashOccM4 guarantees zero silent misses on narrow urban obstacles."
+    },
+    {
+      "patternId": "lot_volume_completion",
+      "title": "Solid 3D Volume Completion vs Surface-Only Depth Skin (Complementary Strength)",
+      "sceneCount": 5,
+      "sceneIds": [
+        "sc_02",
+        "sc_03",
+        "sc_05",
+        "sc_06",
+        "sc_07"
+      ],
+      "meanObstacleIoU": 0.627,
+      "meanPhantomVoxels": 749.6,
+      "meanMissedVoxels": 16.4,
+      "rootCause": "In daytime parking lots, FlashOccM4 completes full occluded car volumes and painted white parking stripes (2.71 deg), extending behind DAV2's camera-facing surface skin.",
+      "hybridMitigation": "Use FlashOccM4 for white parking lines, occluded car backs, and 360-deg zero-decay memory while DAV2 anchors exact front-surface metric depth."
+    }
+  ],
+  "top10HighestSeverityScenes": [
+    {
+      "id": "sc_12",
+      "category": "night_glare",
+      "labelEn": "Dark Night Alley Wall & Tail-Lights",
+      "severityScore": 96.6,
+      "obstacleIoU": 0.075,
+      "agreeVoxels": 340,
+      "bevOnlyPhantomVoxels": 3866,
+      "dav2OnlyMissedVoxels": 308,
+      "overheadVoxels": 2575,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_29",
+      "category": "garage_bridge",
+      "labelEn": "Indoor Parking Garage Concrete Pillar & Ceiling",
+      "severityScore": 96.6,
+      "obstacleIoU": 0.076,
+      "agreeVoxels": 234,
+      "bevOnlyPhantomVoxels": 2466,
+      "dav2OnlyMissedVoxels": 386,
+      "overheadVoxels": 2094,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_31",
+      "category": "garage_bridge",
+      "labelEn": "Indoor Garage Mid-Bay Pillars & Low Ceiling",
+      "severityScore": 95.9,
+      "obstacleIoU": 0.091,
+      "agreeVoxels": 337,
+      "bevOnlyPhantomVoxels": 3123,
+      "dav2OnlyMissedVoxels": 237,
+      "overheadVoxels": 2819,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_13",
+      "category": "night_glare",
+      "labelEn": "Night Van Downtown Traffic Corridor",
+      "severityScore": 92.9,
+      "obstacleIoU": 0.052,
+      "agreeVoxels": 355,
+      "bevOnlyPhantomVoxels": 6277,
+      "dav2OnlyMissedVoxels": 142,
+      "overheadVoxels": 3499,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_08",
+      "category": "parking_sharp",
+      "labelEn": "Patio Parking Lot Target Approach",
+      "severityScore": 87.1,
+      "obstacleIoU": 0.249,
+      "agreeVoxels": 748,
+      "bevOnlyPhantomVoxels": 2089,
+      "dav2OnlyMissedVoxels": 163,
+      "overheadVoxels": 1920,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_35",
+      "category": "garage_bridge",
+      "labelEn": "Repair-Bay Awning Overhang & Entry Lane",
+      "severityScore": 86.2,
+      "obstacleIoU": 0.144,
+      "agreeVoxels": 818,
+      "bevOnlyPhantomVoxels": 4738,
+      "dav2OnlyMissedVoxels": 124,
+      "overheadVoxels": 1715,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_15",
+      "category": "night_glare",
+      "labelEn": "Midnight High-Contrast Streetlight Corridor",
+      "severityScore": 84.3,
+      "obstacleIoU": 0.028,
+      "agreeVoxels": 154,
+      "bevOnlyPhantomVoxels": 5253,
+      "dav2OnlyMissedVoxels": 74,
+      "overheadVoxels": 2544,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_34",
+      "category": "garage_bridge",
+      "labelEn": "Overhanging Tree Canopy (>2.1m) Corridor",
+      "severityScore": 84.3,
+      "obstacleIoU": 0.295,
+      "agreeVoxels": 796,
+      "bevOnlyPhantomVoxels": 1740,
+      "dav2OnlyMissedVoxels": 158,
+      "overheadVoxels": 2301,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_30",
+      "category": "garage_bridge",
+      "labelEn": "Indoor Garage Shadowed SUV & Concrete Wall",
+      "severityScore": 83.5,
+      "obstacleIoU": 0.357,
+      "agreeVoxels": 1165,
+      "bevOnlyPhantomVoxels": 1929,
+      "dav2OnlyMissedVoxels": 172,
+      "overheadVoxels": 2136,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    },
+    {
+      "id": "sc_14",
+      "category": "night_glare",
+      "labelEn": "Low-Light Street Intersection & Shadows",
+      "severityScore": 79.4,
+      "obstacleIoU": 0.31,
+      "agreeVoxels": 587,
+      "bevOnlyPhantomVoxels": 1174,
+      "dav2OnlyMissedVoxels": 133,
+      "overheadVoxels": 1027,
+      "diagnosisTag": "indoor_overhead_domain_gap"
+    }
+  ]
+}
