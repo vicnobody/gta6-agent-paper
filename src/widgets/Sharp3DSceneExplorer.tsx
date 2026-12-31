@@ -378,9 +378,11 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const activeCloudRef = useRef<DecodedCloud | null>(null);
   const cloudVersionRef = useRef<number>(0);
 
-  // Smooth camera refs (current + lerp target)
+  // Smooth camera refs (current + lerp target + sinusoidal sway state)
   const camRef = useRef<CamState>({ ...PRESETS.iso });
   const targetCamRef = useRef<CamState>({ ...PRESETS.iso });
+  const swayCenterYawRef = useRef<number>(PRESETS.iso.yaw);
+  const swayPhaseRef = useRef<number>(0);
   const autoOrbitRef = useRef<boolean>(true);
   const pointSizeRef = useRef<number>(3.0);
   const showGridRef = useRef<boolean>(true);
@@ -410,6 +412,8 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           const nextCam = { ...PRESETS.iso, ...list[0].defaultCam };
           camRef.current = { ...nextCam };
           targetCamRef.current = { ...nextCam };
+          swayCenterYawRef.current = nextCam.yaw;
+          swayPhaseRef.current = 0;
         }
         setIndexLoading(false);
       })
@@ -461,6 +465,8 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     setActivePreset(preset);
     const base = PRESETS[preset];
     targetCamRef.current = { ...base };
+    swayCenterYawRef.current = base.yaw;
+    swayPhaseRef.current = 0;
     if (preset === 'bev') setAutoOrbit(false);
   }, []);
 
@@ -468,16 +474,30 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     const base = activeScene?.defaultCam ? { ...PRESETS.iso, ...activeScene.defaultCam } : { ...PRESETS.iso };
     setActivePreset('iso');
     targetCamRef.current = { ...base };
+    swayCenterYawRef.current = base.yaw;
+    swayPhaseRef.current = 0;
     setAutoOrbit(true);
   }, [activeScene]);
 
   const selectScene = useCallback((idx: number) => {
     setSceneIdx(idx);
     const sc = scenes[idx];
-    if (sc?.defaultCam) {
-      targetCamRef.current = { ...PRESETS.iso, ...sc.defaultCam };
-    }
+    const base = sc?.defaultCam ? { ...PRESETS.iso, ...sc.defaultCam } : { ...PRESETS.iso };
+    targetCamRef.current = { ...base };
+    swayCenterYawRef.current = base.yaw;
+    swayPhaseRef.current = 0;
   }, [scenes]);
+
+  const toggleAutoOrbit = useCallback(() => {
+    setAutoOrbit((prev) => {
+      const next = !prev;
+      if (next) {
+        swayCenterYawRef.current = targetCamRef.current.yaw;
+        swayPhaseRef.current = 0;
+      }
+      return next;
+    });
+  }, []);
 
   const gridGeom = useMemo(() => buildMetricGridGeometry(), []);
 
@@ -594,6 +614,18 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       ctx.bindBuffer(ctx.ARRAY_BUFFER, gridColBuf);
       ctx.bufferData(ctx.ARRAY_BUFFER, gridGeom.col, ctx.STATIC_DRAW);
 
+      // Subtle dynamic 3-axis orbit pivot crosshair (rendered only while dragging/panning)
+      const pivotPosBuf = ctx.createBuffer();
+      const pivotColBuf = ctx.createBuffer();
+      const pivotPosArr = new Float32Array(18);
+      const pivotColArr = new Float32Array([
+        0.22, 0.92, 0.98, 0.22, 0.92, 0.98,
+        0.22, 0.96, 0.65, 0.22, 0.96, 0.65,
+        0.38, 0.78, 1.00, 0.38, 0.78, 1.00,
+      ]);
+      ctx.bindBuffer(ctx.ARRAY_BUFFER, pivotColBuf);
+      ctx.bufferData(ctx.ARRAY_BUFFER, pivotColArr, ctx.STATIC_DRAW);
+
       const ptPosBuf = ctx.createBuffer();
       const ptColBuf = ctx.createBuffer();
       let uploadedVersion = -1;
@@ -615,18 +647,28 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
         lastTs = now;
 
+        // Graceful sinusoidal ±30° parallax sway across front 3D relief (never spins into empty backside!)
         if (autoOrbitRef.current && !dragRef.current) {
-          targetCamRef.current.yaw += dt * 0.22;
+          swayPhaseRef.current += dt * 0.55;
+          targetCamRef.current.yaw = swayCenterYawRef.current + 0.52 * Math.sin(swayPhaseRef.current);
         }
+
         const c = camRef.current;
         const t = targetCamRef.current;
-        const lerp = 1 - Math.exp(-dt * 9.5);
-        c.yaw += (t.yaw - c.yaw) * lerp;
+        const dampRate = dragRef.current ? 20.0 : 10.0;
+        const lerp = 1 - Math.exp(-dt * dampRate);
+        // Shortest signed angular delta so preset/reset never unwinds 360° loops
+        const deltaYaw = Math.atan2(Math.sin(t.yaw - c.yaw), Math.cos(t.yaw - c.yaw));
+        c.yaw += deltaYaw * lerp;
         c.pitch += (t.pitch - c.pitch) * lerp;
         c.dist += (t.dist - c.dist) * lerp;
         c.tx += (t.tx - c.tx) * lerp;
         c.ty += (t.ty - c.ty) * lerp;
         c.tz += (t.tz - c.tz) * lerp;
+
+        canvas.dataset.camYaw = c.yaw.toFixed(4);
+        canvas.dataset.camPitch = c.pitch.toFixed(4);
+        canvas.dataset.camDist = c.dist.toFixed(2);
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const cw = Math.max(1, Math.floor(canvas.clientWidth * dpr));
@@ -683,6 +725,30 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           ctx.drawArrays(ctx.POINTS, 0, uploadedCount);
         }
 
+        // Draw subtle orbit pivot crosshair strictly while actively dragging/panning
+        if (dragRef.current) {
+          const r = Math.max(0.28, Math.min(0.9, c.dist * 0.028));
+          pivotPosArr[0] = c.tx - r; pivotPosArr[1] = c.ty; pivotPosArr[2] = c.tz;
+          pivotPosArr[3] = c.tx + r; pivotPosArr[4] = c.ty; pivotPosArr[5] = c.tz;
+          pivotPosArr[6] = c.tx; pivotPosArr[7] = c.ty - r; pivotPosArr[8] = c.tz;
+          pivotPosArr[9] = c.tx; pivotPosArr[10] = c.ty + r; pivotPosArr[11] = c.tz;
+          pivotPosArr[12] = c.tx; pivotPosArr[13] = c.ty; pivotPosArr[14] = c.tz - r * 0.7;
+          pivotPosArr[15] = c.tx; pivotPosArr[16] = c.ty; pivotPosArr[17] = c.tz + r * 0.7;
+
+          ctx.disable(ctx.DEPTH_TEST);
+          ctx.useProgram(progLine);
+          ctx.uniformMatrix4fv(uMvpLn, false, mvp);
+          ctx.bindBuffer(ctx.ARRAY_BUFFER, pivotPosBuf);
+          ctx.bufferData(ctx.ARRAY_BUFFER, pivotPosArr, ctx.DYNAMIC_DRAW);
+          ctx.enableVertexAttribArray(aPosLn);
+          ctx.vertexAttribPointer(aPosLn, 3, ctx.FLOAT, false, 0, 0);
+          ctx.bindBuffer(ctx.ARRAY_BUFFER, pivotColBuf);
+          ctx.enableVertexAttribArray(aColLn);
+          ctx.vertexAttribPointer(aColLn, 3, ctx.FLOAT, false, 0, 0);
+          ctx.drawArrays(ctx.LINES, 0, 6);
+          ctx.enable(ctx.DEPTH_TEST);
+        }
+
         rafId = window.requestAnimationFrame(renderGl);
       };
 
@@ -694,6 +760,8 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         canvas.removeEventListener('webglcontextlost', onContextLost);
         ctx.deleteBuffer(gridPosBuf);
         ctx.deleteBuffer(gridColBuf);
+        ctx.deleteBuffer(pivotPosBuf);
+        ctx.deleteBuffer(pivotColBuf);
         ctx.deleteBuffer(ptPosBuf);
         ctx.deleteBuffer(ptColBuf);
         ctx.deleteProgram(progPt);
@@ -712,17 +780,24 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       if (autoOrbitRef.current && !dragRef.current) {
-        targetCamRef.current.yaw += dt * 0.22;
+        swayPhaseRef.current += dt * 0.55;
+        targetCamRef.current.yaw = swayCenterYawRef.current + 0.52 * Math.sin(swayPhaseRef.current);
       }
       const c = camRef.current;
       const t = targetCamRef.current;
-      const lerp = 1 - Math.exp(-dt * 9.5);
-      c.yaw += (t.yaw - c.yaw) * lerp;
+      const dampRate = dragRef.current ? 20.0 : 10.0;
+      const lerp = 1 - Math.exp(-dt * dampRate);
+      const deltaYaw = Math.atan2(Math.sin(t.yaw - c.yaw), Math.cos(t.yaw - c.yaw));
+      c.yaw += deltaYaw * lerp;
       c.pitch += (t.pitch - c.pitch) * lerp;
       c.dist += (t.dist - c.dist) * lerp;
       c.tx += (t.tx - c.tx) * lerp;
       c.ty += (t.ty - c.ty) * lerp;
       c.tz += (t.tz - c.tz) * lerp;
+
+      canvas.dataset.camYaw = c.yaw.toFixed(4);
+      canvas.dataset.camPitch = c.pitch.toFixed(4);
+      canvas.dataset.camDist = c.dist.toFixed(2);
 
       const w = Math.max(1, canvas.clientWidth);
       const h = Math.max(1, canvas.clientHeight);
@@ -776,6 +851,18 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
         }
       }
 
+      if (dragRef.current) {
+        const piv = project(c.tx, c.ty, c.tz);
+        if (piv) {
+          ctx2d.strokeStyle = '#34d399';
+          ctx2d.lineWidth = 1.6;
+          ctx2d.beginPath();
+          ctx2d.moveTo(piv[0] - 8, piv[1]); ctx2d.lineTo(piv[0] + 8, piv[1]);
+          ctx2d.moveTo(piv[0], piv[1] - 8); ctx2d.lineTo(piv[0], piv[1] + 8);
+          ctx2d.stroke();
+        }
+      }
+
       rafId = window.requestAnimationFrame(render2d);
     };
     rafId = window.requestAnimationFrame(render2d);
@@ -786,8 +873,24 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     };
   }, [gridGeom, useSoftwareFallback]);
 
-  // 4. Mouse + Touch Interaction Handlers
+  // 4. Native Non-Passive Wheel / MacBook Pinch Zoom + OrbitControls Mouse & Touch
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const clampedDeltaY = Math.max(-120, Math.min(120, e.deltaY));
+      const mult = e.ctrlKey ? 0.008 : 0.0022;
+      const t = targetCamRef.current;
+      t.dist = Math.max(2.5, Math.min(55.0, t.dist * Math.exp(clampedDeltaY * mult)));
+    };
+    canvas.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', onNativeWheel);
+  }, []);
+
   const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (e.button === 2) e.preventDefault();
     setAutoOrbit(false);
     dragRef.current = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
   };
@@ -802,14 +905,21 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       d.y = e.clientY;
       const t = targetCamRef.current;
       if (d.pan) {
-        const s = t.dist * 0.0018;
+        // Exact camera-basis screen-space pan (1:1 cursor tracking in Chase / Iso / Top BEV / Low Curb)
+        const ch = Math.max(1, canvasRef.current?.clientHeight || 600);
+        const panScale = (2 * t.dist * Math.tan(Math.PI / 6.4)) / ch;
         const cy = Math.cos(t.yaw);
         const sy = Math.sin(t.yaw);
-        t.tx -= (dx * cy + dy * sy) * s;
-        t.ty += (dx * sy - dy * cy) * s;
+        const cp = Math.cos(t.pitch);
+        const sp = Math.sin(t.pitch);
+        // camRight = (cos y, sin y, 0), camUp = (-sin p * sin y, sin p * cos y, cos p)
+        t.tx += (-cy * dx + (-sp * sy) * dy) * panScale;
+        t.ty += (-sy * dx + (sp * cy) * dy) * panScale;
+        t.tz = Math.max(-2.0, Math.min(12.0, t.tz + cp * dy * panScale));
       } else {
-        t.yaw += dx * 0.0065;
-        t.pitch = Math.max(0.05, Math.min(1.55, t.pitch + dy * 0.0065));
+        // Standard Three.js OrbitControls turntable polarity: drag right (dx>0) -> yaw decreases -> scene spins right!
+        t.yaw -= dx * 0.0055;
+        t.pitch = Math.max(-0.05, Math.min(1.54, t.pitch + dy * 0.0055));
       }
     };
     const onUp = () => { dragRef.current = null; };
@@ -820,13 +930,6 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       window.removeEventListener('mouseup', onUp);
     };
   }, []);
-
-  const onWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const t = targetCamRef.current;
-    t.dist = Math.max(2.5, Math.min(65.0, t.dist * (1 + e.deltaY * 0.0012)));
-  };
 
   const onTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     setAutoOrbit(false);
@@ -848,8 +951,8 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       const dy = e.touches[0].clientY - dragRef.current.y;
       dragRef.current.x = e.touches[0].clientX;
       dragRef.current.y = e.touches[0].clientY;
-      targetCamRef.current.yaw += dx * 0.007;
-      targetCamRef.current.pitch = Math.max(0.05, Math.min(1.55, targetCamRef.current.pitch + dy * 0.007));
+      targetCamRef.current.yaw -= dx * 0.0055;
+      targetCamRef.current.pitch = Math.max(-0.05, Math.min(1.54, targetCamRef.current.pitch + dy * 0.0055));
     } else if (e.touches.length === 2 && pinchDistRef.current) {
       const nextDist = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
@@ -857,7 +960,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
       );
       const ratio = pinchDistRef.current / Math.max(10, nextDist);
       pinchDistRef.current = nextDist;
-      targetCamRef.current.dist = Math.max(2.5, Math.min(65.0, targetCamRef.current.dist * ratio));
+      targetCamRef.current.dist = Math.max(2.5, Math.min(55.0, targetCamRef.current.dist * ratio));
     }
   };
 
@@ -939,7 +1042,6 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           data-testid="sharp-3d-canvas"
           onContextMenu={(e) => e.preventDefault()}
           onMouseDown={onMouseDown}
-          onWheel={onWheel}
           onDoubleClick={resetCamera}
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
@@ -1023,7 +1125,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
               type="button"
               data-testid="sharp-orbit-toggle"
               className={`sharp3d-btn ${autoOrbit ? 'active' : ''}`}
-              onClick={() => setAutoOrbit((v) => !v)}
+              onClick={toggleAutoOrbit}
             >
               {autoOrbit ? <Pause size={12} /> : <Play size={12} />}
               <span>{autoOrbit ? ui.orbiting : ui.autoOrbit}</span>
