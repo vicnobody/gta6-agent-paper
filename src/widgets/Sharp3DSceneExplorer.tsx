@@ -65,12 +65,15 @@ export interface SceneForensics {
   v2VsSharpMidErrM?: number;
   v2VsSharpFarErrM?: number;
   v2ScaleRatio?: number;
-  // Phase 24 Old FlashOccM4 v3 BEV vs New V2-GeoBEV (apples-to-apples vs Apple SHARP 3D GT)
+  // Phase 24/25 Old FlashOccM4 v3 BEV vs New FlashOccM4 V4 BEV vs New V2-GeoBEV (vs Apple SHARP 3D GT)
   oldBevPhantomVsSharp?: number;
+  v4BevPhantomVsSharp?: number;
   v2BevPhantomVsSharp?: number;
   oldBevMissedVsSharp?: number;
+  v4BevMissedVsSharp?: number;
   v2BevMissedVsSharp?: number;
   oldBevIoUVsSharp?: number;
+  v4BevIoUVsSharp?: number;
   v2BevIoUVsSharp?: number;
 }
 
@@ -94,6 +97,8 @@ export interface SharpSceneMeta {
   v2GroundRmsCm?: number;
   bevBinPath?: string;
   bevVoxelCount?: number;
+  v4BevBinPath?: string;
+  v4BevVoxelCount?: number;
   v2BevBinPath?: string;
   v2BevVoxelCount?: number;
   sharpBinPath?: string;
@@ -137,7 +142,7 @@ interface CamState {
 }
 
 type PresetId = 'chase' | 'iso' | 'bev' | 'curb';
-type BevMode = 'off' | 'old' | 'v2';
+type BevMode = 'off' | 'old' | 'v4' | 'v2';
 type DepthEngineId = 'sharp' | 'v2' | 'v1' | 'dav2';
 type CategoryFilter =
   | 'all'
@@ -260,6 +265,7 @@ const VIEWER_I18N: Record<
     badgeV1: string;
     badgeDav2: string;
     badgeBevOld: string;
+    badgeBevV4: string;
     badgeBevV2: string;
     fallbackMode: string;
     layerSharp: string;
@@ -269,12 +275,14 @@ const VIEWER_I18N: Record<
     layerV1: string;
     layerDav2: string;
     layerBevOld: string;
+    layerBevV4: string;
     layerBevV2: string;
     layerCompare: string;
     layerDiff: string;
     layerHideRoad: string;
     bevCmpLabel: string;
     bevCmpOld: string;
+    bevCmpV4: string;
     bevCmpNew: string;
     bevCmpIou: string;
     galleryBtn: (n: number) => string;
@@ -334,6 +342,7 @@ const VIEWER_I18N: Record<
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '舊 DAV2-v2',
     badgeBevOld: '舊 BEV (v3)',
+    badgeBevV4: '新 BEV (FlashOcc V4)',
     badgeBevV2: '新 BEV (V2幾何)',
     fallbackMode: 'Canvas2D 備援',
     layerSharp: 'Apple SHARP',
@@ -343,13 +352,15 @@ const VIEWER_I18N: Record<
     layerV1: 'V1 SHARP 3D',
     layerDav2: '舊 DAV2-v2',
     layerBevOld: '舊 BEV (v3)',
+    layerBevV4: '新 BEV (FlashOcc V4)',
     layerBevV2: '新 BEV (V2幾何)',
     layerCompare: 'vs SHARP 疊圖',
     layerDiff: '誤判透視',
     layerHideRoad: '隱藏路面',
     bevCmpLabel: 'BEV 幻影',
     bevCmpOld: '舊 v3',
-    bevCmpNew: '新 V2',
+    bevCmpV4: 'V4',
+    bevCmpNew: 'V2幾何',
     bevCmpIou: 'IoU',
     galleryBtn: (n) => `全覽 (${n})`,
     galleryTitle: (n) => `點擊任一場景即時載入 4 引擎 3D ＋ BEV 比對（目前篩選 ${n} 景）`,
@@ -416,6 +427,7 @@ const VIEWER_I18N: Record<
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: 'Old DAV2-v2',
     badgeBevOld: 'Old BEV (v3)',
+    badgeBevV4: 'New BEV (FlashOcc V4)',
     badgeBevV2: 'New BEV (V2 Geo)',
     fallbackMode: 'Canvas2D Fallback',
     layerSharp: 'Apple SHARP',
@@ -425,13 +437,15 @@ const VIEWER_I18N: Record<
     layerV1: 'V1 SHARP',
     layerDav2: 'Old DAV2',
     layerBevOld: 'Old BEV (v3)',
+    layerBevV4: 'New BEV (V4)',
     layerBevV2: 'New BEV (V2)',
     layerCompare: 'vs SHARP',
     layerDiff: 'Diff',
     layerHideRoad: 'Hide Road',
     bevCmpLabel: 'BEV Phantom',
-    bevCmpOld: 'Old v3',
-    bevCmpNew: 'New V2',
+    bevCmpOld: 'v3',
+    bevCmpV4: 'V4',
+    bevCmpNew: 'V2',
     bevCmpIou: 'IoU',
     galleryBtn: (n) => `Grid (${n})`,
     galleryTitle: (n) => `Click any scene to compare all 4 3D depth engines + BEV (${n} shown)`,
@@ -498,6 +512,7 @@ const VIEWER_I18N: Record<
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '구 DAV2-v2',
     badgeBevOld: '구 BEV (v3)',
+    badgeBevV4: '신 BEV (FlashOcc V4)',
     badgeBevV2: '신 BEV (V2 기하)',
     fallbackMode: 'Canvas2D 폴백',
     layerSharp: 'Apple SHARP',
@@ -507,13 +522,15 @@ const VIEWER_I18N: Record<
     layerV1: 'V1 SHARP',
     layerDav2: '구 DAV2',
     layerBevOld: '구 BEV (v3)',
+    layerBevV4: '신 BEV (V4)',
     layerBevV2: '신 BEV (V2)',
     layerCompare: 'vs SHARP 중첩',
     layerDiff: '오탐 투시',
     layerHideRoad: '노면 숨김',
     bevCmpLabel: 'BEV 허상',
-    bevCmpOld: '구 v3',
-    bevCmpNew: '신 V2',
+    bevCmpOld: 'v3',
+    bevCmpV4: 'V4',
+    bevCmpNew: 'V2',
     bevCmpIou: 'IoU',
     galleryBtn: (n) => `전체 (${n})`,
     galleryTitle: (n) => `장면을 클릭해 4개 3D 깊이 엔진 + BEV 정합 비교 (${n}개 표시)`,
@@ -580,6 +597,7 @@ const VIEWER_I18N: Record<
     badgeV1: 'V1 SHARP 3D',
     badgeDav2: '旧 DAV2-v2',
     badgeBevOld: '旧 BEV (v3)',
+    badgeBevV4: '新 BEV (FlashOcc V4)',
     badgeBevV2: '新 BEV (V2 幾何)',
     fallbackMode: 'Canvas2D 描画',
     layerSharp: 'Apple SHARP',
@@ -589,13 +607,15 @@ const VIEWER_I18N: Record<
     layerV1: 'V1 SHARP',
     layerDav2: '旧 DAV2',
     layerBevOld: '旧 BEV (v3)',
+    layerBevV4: '新 BEV (V4)',
     layerBevV2: '新 BEV (V2)',
     layerCompare: 'vs SHARP 重畳',
     layerDiff: '誤検出透過',
     layerHideRoad: '路面非表示',
     bevCmpLabel: 'BEV 幻影',
-    bevCmpOld: '旧 v3',
-    bevCmpNew: '新 V2',
+    bevCmpOld: 'v3',
+    bevCmpV4: 'V4',
+    bevCmpNew: 'V2',
     bevCmpIou: 'IoU',
     galleryBtn: (n) => `一覧 (${n})`,
     galleryTitle: (n) => `シーンをクリックして 4 つの 3D 深度エンジン + BEV を比較（${n}件表示）`,
@@ -1100,11 +1120,20 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
   const hasV1Layer = Boolean(activeScene?.v1BinPath);
   const hasDav2Layer = Boolean(activeScene?.dav2BinPath || activeScene?.binPath);
   const hasOldBevLayer = Boolean(activeScene?.bevBinPath);
+  const hasV4BevLayer = Boolean(activeScene?.v4BevBinPath);
   const hasV2BevLayer = Boolean(activeScene?.v2BevBinPath);
-  const hasBevLayer = hasOldBevLayer || hasV2BevLayer;
+  const hasBevLayer = hasOldBevLayer || hasV4BevLayer || hasV2BevLayer;
 
   const effectiveBevMode: BevMode =
-    bevMode === 'v2'
+    bevMode === 'v4'
+      ? hasV4BevLayer
+        ? 'v4'
+        : hasV2BevLayer
+        ? 'v2'
+        : hasOldBevLayer
+        ? 'old'
+        : 'off'
+      : bevMode === 'v2'
       ? hasV2BevLayer
         ? 'v2'
         : hasOldBevLayer
@@ -1191,7 +1220,9 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     const v1Path = effectiveShowV1 ? activeScene.v1BinPath || '' : '';
     const dav2Path = effectiveShowDav2 ? activeScene.dav2BinPath || activeScene.binPath || '' : '';
     const bevPath =
-      effectiveBevMode === 'v2'
+      effectiveBevMode === 'v4'
+        ? activeScene.v4BevBinPath || ''
+        : effectiveBevMode === 'v2'
         ? activeScene.v2BevBinPath || ''
         : effectiveBevMode === 'old'
         ? activeScene.bevBinPath || ''
@@ -1437,7 +1468,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
     }
   }, [isCompareActive, hasV2Layer, hasV1Layer, hasDav2Layer, activeSingleEngine, selectSingleEngine]);
 
-  const toggleBevMode = useCallback((target: 'old' | 'v2') => {
+  const toggleBevMode = useCallback((target: 'old' | 'v4' | 'v2') => {
     setBevMode((cur) => (cur === target ? 'off' : target));
   }, []);
 
@@ -2300,6 +2331,19 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
           </button>
         )}
 
+        {hasV4BevLayer && (
+          <button
+            type="button"
+            data-testid="sharp-bev-v4"
+            aria-pressed={effectiveBevMode === 'v4'}
+            className={`sharp3d-layer-pill ${effectiveBevMode === 'v4' ? 'on-bev-v4' : ''}`}
+            onClick={() => toggleBevMode('v4')}
+          >
+            <Layers size={11} />
+            <span>{ui.layerBevV4}</span>
+          </button>
+        )}
+
         {hasV2BevLayer && (
           <button
             type="button"
@@ -2324,7 +2368,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 const next = !diffMode;
                 setDiffMode(next);
                 if (next && effectiveBevMode === 'off') {
-                  setBevMode(hasOldBevLayer ? 'old' : 'v2');
+                  setBevMode(hasOldBevLayer ? 'old' : hasV4BevLayer ? 'v4' : 'v2');
                 }
               }}
             >
@@ -2504,26 +2548,34 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
             const hasV2Stats = typeof forensics?.v2VsSharpMedianErrM === 'number';
             const hasBevCmpStats =
               typeof forensics?.oldBevPhantomVsSharp === 'number' &&
-              typeof forensics?.v2BevPhantomVsSharp === 'number';
+              (typeof forensics?.v4BevPhantomVsSharp === 'number' || typeof forensics?.v2BevPhantomVsSharp === 'number');
+            const hasV4BevStats = typeof forensics?.v4BevPhantomVsSharp === 'number';
+            const hasV2BevStats = typeof forensics?.v2BevPhantomVsSharp === 'number';
             const bestErr = Math.min(
               hasDav2Stats ? forensics!.dav2VsSharpMedianErrM! : Infinity,
               hasV1Stats ? forensics!.v1VsSharpMedianErrM! : Infinity,
               hasV2Stats ? forensics!.v2VsSharpMedianErrM! : Infinity
             );
             const activeIou =
-              effectiveBevMode === 'v2' && typeof forensics?.v2BevIoUVsSharp === 'number'
+              effectiveBevMode === 'v4' && typeof forensics?.v4BevIoUVsSharp === 'number'
+                ? forensics.v4BevIoUVsSharp
+                : effectiveBevMode === 'v2' && typeof forensics?.v2BevIoUVsSharp === 'number'
                 ? forensics.v2BevIoUVsSharp
                 : effectiveBevMode === 'old' && typeof forensics?.oldBevIoUVsSharp === 'number'
                 ? forensics.oldBevIoUVsSharp
                 : forensics?.obstacleIoU ?? 0;
             const activePhantom =
-              effectiveBevMode === 'v2' && typeof forensics?.v2BevPhantomVsSharp === 'number'
+              effectiveBevMode === 'v4' && typeof forensics?.v4BevPhantomVsSharp === 'number'
+                ? forensics.v4BevPhantomVsSharp
+                : effectiveBevMode === 'v2' && typeof forensics?.v2BevPhantomVsSharp === 'number'
                 ? forensics.v2BevPhantomVsSharp
                 : effectiveBevMode === 'old' && typeof forensics?.oldBevPhantomVsSharp === 'number'
                 ? forensics.oldBevPhantomVsSharp
                 : forensics?.bevOnlyPhantomVoxels ?? 0;
             const activeMissed =
-              effectiveBevMode === 'v2' && typeof forensics?.v2BevMissedVsSharp === 'number'
+              effectiveBevMode === 'v4' && typeof forensics?.v4BevMissedVsSharp === 'number'
+                ? forensics.v4BevMissedVsSharp
+                : effectiveBevMode === 'v2' && typeof forensics?.v2BevMissedVsSharp === 'number'
                 ? forensics.v2BevMissedVsSharp
                 : effectiveBevMode === 'old' && typeof forensics?.oldBevMissedVsSharp === 'number'
                 ? forensics.oldBevMissedVsSharp
@@ -2536,6 +2588,7 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 {effectiveShowV1 && <span className="sharp3d-prov-pill v1">{ui.badgeV1}</span>}
                 {effectiveShowDav2 && <span className="sharp3d-prov-pill dav2">{ui.badgeDav2}</span>}
                 {effectiveBevMode === 'old' && <span className="sharp3d-prov-pill bev-old">{ui.badgeBevOld}</span>}
+                {effectiveBevMode === 'v4' && <span className="sharp3d-prov-pill bev-v4">{ui.badgeBevV4}</span>}
                 {effectiveBevMode === 'v2' && <span className="sharp3d-prov-pill bev">{ui.badgeBevV2}</span>}
                 {forensics?.diagnosisTag && (
                   <span className="sharp3d-diag-tag">{formatDiagTag(forensics.diagnosisTag, lang)}</span>
@@ -2668,20 +2721,51 @@ export const Sharp3DSceneExplorer: React.FC<Props> = ({ slideLang, onInspectImag
                 </div>
               )}
 
-              {/* Phase 24 Crisp 1-Line Old FlashOcc v3 BEV vs New V2-GeoBEV Comparison (vs Apple SHARP GT) */}
+              {/* Phase 25 Crisp 1-Line 3-BEV Comparison (Old v3 vs New FlashOcc V4 vs New V2-GeoBEV vs Apple SHARP GT) */}
               {hasBevCmpStats && (
                 <div className="sharp3d-bev-cmp" data-testid="sharp-bev-compare">
                   <span>{ui.bevCmpLabel}:</span>
                   <span className={effectiveBevMode === 'old' ? 'is-hi' : ''} style={{ color: '#fda4af' }}>
                     {ui.bevCmpOld} <strong>{forensics!.oldBevPhantomVsSharp}</strong>
                   </span>
-                  <span>→</span>
-                  <span className={effectiveBevMode === 'v2' ? 'is-hi' : ''} style={{ color: '#6ee7b7' }}>
-                    {ui.bevCmpNew} <strong>{forensics!.v2BevPhantomVsSharp}</strong>
-                  </span>
-                  {typeof forensics?.oldBevIoUVsSharp === 'number' && typeof forensics?.v2BevIoUVsSharp === 'number' && (
-                    <span style={{ color: '#7dd3fc' }}>
-                      · {ui.bevCmpIou} <strong>{(forensics.oldBevIoUVsSharp * 100).toFixed(0)}%→{(forensics.v2BevIoUVsSharp * 100).toFixed(0)}%</strong>
+                  {hasV4BevStats && (
+                    <>
+                      <span>→</span>
+                      <span className={effectiveBevMode === 'v4' ? 'is-hi' : ''} style={{ color: '#38bdf8' }}>
+                        {ui.bevCmpV4} <strong>{forensics!.v4BevPhantomVsSharp}</strong>
+                      </span>
+                    </>
+                  )}
+                  {hasV2BevStats && (
+                    <>
+                      <span>·</span>
+                      <span className={effectiveBevMode === 'v2' ? 'is-hi' : ''} style={{ color: '#6ee7b7' }}>
+                        {ui.bevCmpNew} <strong>{forensics!.v2BevPhantomVsSharp}</strong>
+                      </span>
+                    </>
+                  )}
+                  {typeof forensics?.oldBevIoUVsSharp === 'number' && (
+                    <span style={{ color: '#cbd5e1' }}>
+                      | {ui.bevCmpIou}{' '}
+                      <strong className={effectiveBevMode === 'old' ? 'is-hi' : ''} style={{ color: '#fda4af' }}>
+                        {(forensics.oldBevIoUVsSharp * 100).toFixed(0)}%
+                      </strong>
+                      {typeof forensics?.v4BevIoUVsSharp === 'number' && (
+                        <>
+                          →
+                          <strong className={effectiveBevMode === 'v4' ? 'is-hi' : ''} style={{ color: '#38bdf8' }}>
+                            {(forensics.v4BevIoUVsSharp * 100).toFixed(0)}%
+                          </strong>
+                        </>
+                      )}
+                      {typeof forensics?.v2BevIoUVsSharp === 'number' && (
+                        <>
+                          /
+                          <strong className={effectiveBevMode === 'v2' ? 'is-hi' : ''} style={{ color: '#6ee7b7' }}>
+                            {(forensics.v2BevIoUVsSharp * 100).toFixed(0)}%
+                          </strong>
+                        </>
+                      )}
                     </span>
                   )}
                 </div>

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.4.0",
+  "schemaVersion": "2.5.0",
   "generatedAt": "2026-12-31",
   "author": "Vic Hsu",
   "coordSystem": "right_handed_z_up_meters (+X right, +Y forward, +Z up, ground z=0)",
@@ -124,7 +124,7 @@
       "groundRmsCm": 6.53,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 2.334,
+      "sizeMB": 2.357,
       "defaultCam": {
         "yaw": -0.32,
         "pitch": 0.48,
@@ -170,7 +170,10 @@
         "oldBevMissedVsSharp": 68,
         "v2BevMissedVsSharp": 113,
         "oldBevIoUVsSharp": 0.481,
-        "v2BevIoUVsSharp": 0.557
+        "v2BevIoUVsSharp": 0.557,
+        "v4BevPhantomVsSharp": 578,
+        "v4BevMissedVsSharp": 59,
+        "v4BevIoUVsSharp": 0.493
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_3cars.bin",
       "sharpCount": 180000,
@@ -182,7 +185,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.02,
       "v2BevBinPath": "sharp_scenes/sc_01_v2bev.bin",
-      "v2BevVoxelCount": 3279
+      "v2BevVoxelCount": 3279,
+      "v4BevBinPath": "sharp_scenes/sc_01_v4bev.bin",
+      "v4BevVoxelCount": 5882
     },
     {
       "id": "sc_02",
@@ -215,7 +220,7 @@
       "groundRmsCm": 7.19,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 2.289,
+      "sizeMB": 2.314,
       "defaultCam": {
         "yaw": 0.35,
         "pitch": 0.42,
@@ -261,7 +266,10 @@
         "oldBevMissedVsSharp": 42,
         "v2BevMissedVsSharp": 91,
         "oldBevIoUVsSharp": 0.6,
-        "v2BevIoUVsSharp": 0.66
+        "v2BevIoUVsSharp": 0.66,
+        "v4BevPhantomVsSharp": 1011,
+        "v4BevMissedVsSharp": 10,
+        "v4BevIoUVsSharp": 0.544
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
       "sharpCount": 180000,
@@ -273,7 +281,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.25,
       "v2BevBinPath": "sharp_scenes/sc_02_v2bev.bin",
-      "v2BevVoxelCount": 1708
+      "v2BevVoxelCount": 1708,
+      "v4BevBinPath": "sharp_scenes/sc_02_v4bev.bin",
+      "v4BevVoxelCount": 6525
     },
     {
       "id": "sc_03",
@@ -306,7 +316,7 @@
       "groundRmsCm": 6.28,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.351,
+      "sizeMB": 1.384,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -352,7 +362,10 @@
         "oldBevMissedVsSharp": 186,
         "v2BevMissedVsSharp": 672,
         "oldBevIoUVsSharp": 0.54,
-        "v2BevIoUVsSharp": 0.309
+        "v2BevIoUVsSharp": 0.309,
+        "v4BevPhantomVsSharp": 1693,
+        "v4BevMissedVsSharp": 262,
+        "v4BevIoUVsSharp": 0.5
       },
       "sharpBinPath": "sharp_scenes/sc_03_sharp.bin",
       "sharpCount": 65000,
@@ -364,7 +377,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.25,
       "v2BevBinPath": "sharp_scenes/sc_03_v2bev.bin",
-      "v2BevVoxelCount": 2421
+      "v2BevVoxelCount": 2421,
+      "v4BevBinPath": "sharp_scenes/sc_03_v4bev.bin",
+      "v4BevVoxelCount": 8497
     },
     {
       "id": "sc_04",
@@ -397,7 +412,7 @@
       "groundRmsCm": 8.46,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.325,
+      "sizeMB": 1.348,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -443,7 +458,10 @@
         "oldBevMissedVsSharp": 246,
         "v2BevMissedVsSharp": 289,
         "oldBevIoUVsSharp": 0.726,
-        "v2BevIoUVsSharp": 0.527
+        "v2BevIoUVsSharp": 0.527,
+        "v4BevPhantomVsSharp": 227,
+        "v4BevMissedVsSharp": 202,
+        "v4BevIoUVsSharp": 0.727
       },
       "sharpBinPath": "sharp_scenes/sc_04_sharp.bin",
       "sharpCount": 65000,
@@ -455,7 +473,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 7.32,
       "v2BevBinPath": "sharp_scenes/sc_04_v2bev.bin",
-      "v2BevVoxelCount": 2256
+      "v2BevVoxelCount": 2256,
+      "v4BevBinPath": "sharp_scenes/sc_04_v4bev.bin",
+      "v4BevVoxelCount": 5921
     },
     {
       "id": "sc_05",
@@ -488,7 +508,7 @@
       "groundRmsCm": 6.34,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.322,
+      "sizeMB": 1.355,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -534,7 +554,10 @@
         "oldBevMissedVsSharp": 158,
         "v2BevMissedVsSharp": 581,
         "oldBevIoUVsSharp": 0.661,
-        "v2BevIoUVsSharp": 0.374
+        "v2BevIoUVsSharp": 0.374,
+        "v4BevPhantomVsSharp": 1557,
+        "v4BevMissedVsSharp": 124,
+        "v4BevIoUVsSharp": 0.603
       },
       "sharpBinPath": "sharp_scenes/sc_05_sharp.bin",
       "sharpCount": 65000,
@@ -546,7 +569,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.86,
       "v2BevBinPath": "sharp_scenes/sc_05_v2bev.bin",
-      "v2BevVoxelCount": 1749
+      "v2BevVoxelCount": 1749,
+      "v4BevBinPath": "sharp_scenes/sc_05_v4bev.bin",
+      "v4BevVoxelCount": 8608
     },
     {
       "id": "sc_06",
@@ -579,7 +604,7 @@
       "groundRmsCm": 8.91,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.327,
+      "sizeMB": 1.353,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -625,7 +650,10 @@
         "oldBevMissedVsSharp": 71,
         "v2BevMissedVsSharp": 227,
         "oldBevIoUVsSharp": 0.691,
-        "v2BevIoUVsSharp": 0.349
+        "v2BevIoUVsSharp": 0.349,
+        "v4BevPhantomVsSharp": 1553,
+        "v4BevMissedVsSharp": 148,
+        "v4BevIoUVsSharp": 0.206
       },
       "sharpBinPath": "sharp_scenes/sc_06_sharp.bin",
       "sharpCount": 65000,
@@ -637,7 +665,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.29,
       "v2BevBinPath": "sharp_scenes/sc_06_v2bev.bin",
-      "v2BevVoxelCount": 2222
+      "v2BevVoxelCount": 2222,
+      "v4BevBinPath": "sharp_scenes/sc_06_v4bev.bin",
+      "v4BevVoxelCount": 6715
     },
     {
       "id": "sc_07",
@@ -670,7 +700,7 @@
       "groundRmsCm": 6.49,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.301,
+      "sizeMB": 1.328,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -716,7 +746,10 @@
         "oldBevMissedVsSharp": 524,
         "v2BevMissedVsSharp": 632,
         "oldBevIoUVsSharp": 0.446,
-        "v2BevIoUVsSharp": 0.27
+        "v2BevIoUVsSharp": 0.27,
+        "v4BevPhantomVsSharp": 1036,
+        "v4BevMissedVsSharp": 289,
+        "v4BevIoUVsSharp": 0.542
       },
       "sharpBinPath": "sharp_scenes/sc_07_sharp.bin",
       "sharpCount": 65000,
@@ -728,7 +761,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.49,
       "v2BevBinPath": "sharp_scenes/sc_07_v2bev.bin",
-      "v2BevVoxelCount": 1962
+      "v2BevVoxelCount": 1962,
+      "v4BevBinPath": "sharp_scenes/sc_07_v4bev.bin",
+      "v4BevVoxelCount": 7283
     },
     {
       "id": "sc_08",
@@ -761,7 +796,7 @@
       "groundRmsCm": 9.41,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.338,
+      "sizeMB": 1.359,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -807,7 +842,10 @@
         "oldBevMissedVsSharp": 623,
         "v2BevMissedVsSharp": 983,
         "oldBevIoUVsSharp": 0.168,
-        "v2BevIoUVsSharp": 0.092
+        "v2BevIoUVsSharp": 0.092,
+        "v4BevPhantomVsSharp": 1641,
+        "v4BevMissedVsSharp": 470,
+        "v4BevIoUVsSharp": 0.358
       },
       "sharpBinPath": "sharp_scenes/sc_08_sharp.bin",
       "sharpCount": 65000,
@@ -819,7 +857,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 8.06,
       "v2BevBinPath": "sharp_scenes/sc_08_v2bev.bin",
-      "v2BevVoxelCount": 2311
+      "v2BevVoxelCount": 2311,
+      "v4BevBinPath": "sharp_scenes/sc_08_v4bev.bin",
+      "v4BevVoxelCount": 5465
     },
     {
       "id": "sc_09",
@@ -852,7 +892,7 @@
       "groundRmsCm": 8.33,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.361,
+      "sizeMB": 1.392,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -898,7 +938,10 @@
         "oldBevMissedVsSharp": 740,
         "v2BevMissedVsSharp": 271,
         "oldBevIoUVsSharp": 0.328,
-        "v2BevIoUVsSharp": 0.663
+        "v2BevIoUVsSharp": 0.663,
+        "v4BevPhantomVsSharp": 1388,
+        "v4BevMissedVsSharp": 202,
+        "v4BevIoUVsSharp": 0.604
       },
       "sharpBinPath": "sharp_scenes/sc_09_sharp.bin",
       "sharpCount": 65000,
@@ -910,7 +953,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 3.89,
       "v2BevBinPath": "sharp_scenes/sc_09_v2bev.bin",
-      "v2BevVoxelCount": 3137
+      "v2BevVoxelCount": 3137,
+      "v4BevBinPath": "sharp_scenes/sc_09_v4bev.bin",
+      "v4BevVoxelCount": 8137
     },
     {
       "id": "sc_10",
@@ -943,7 +988,7 @@
       "groundRmsCm": 9.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.355,
+      "sizeMB": 1.387,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -989,7 +1034,10 @@
         "oldBevMissedVsSharp": 713,
         "v2BevMissedVsSharp": 402,
         "oldBevIoUVsSharp": 0.416,
-        "v2BevIoUVsSharp": 0.666
+        "v2BevIoUVsSharp": 0.666,
+        "v4BevPhantomVsSharp": 1082,
+        "v4BevMissedVsSharp": 135,
+        "v4BevIoUVsSharp": 0.717
       },
       "sharpBinPath": "sharp_scenes/sc_10_sharp.bin",
       "sharpCount": 65000,
@@ -1001,7 +1049,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.98,
       "v2BevBinPath": "sharp_scenes/sc_10_v2bev.bin",
-      "v2BevVoxelCount": 2805
+      "v2BevVoxelCount": 2805,
+      "v4BevBinPath": "sharp_scenes/sc_10_v4bev.bin",
+      "v4BevVoxelCount": 8441
     },
     {
       "id": "sc_11",
@@ -1034,7 +1084,7 @@
       "groundRmsCm": 8.15,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.387,
+      "sizeMB": 1.424,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1080,7 +1130,10 @@
         "oldBevMissedVsSharp": 794,
         "v2BevMissedVsSharp": 1189,
         "oldBevIoUVsSharp": 0.435,
-        "v2BevIoUVsSharp": 0.239
+        "v2BevIoUVsSharp": 0.239,
+        "v4BevPhantomVsSharp": 2498,
+        "v4BevMissedVsSharp": 651,
+        "v4BevIoUVsSharp": 0.406
       },
       "sharpBinPath": "sharp_scenes/sc_11_sharp.bin",
       "sharpCount": 65000,
@@ -1092,7 +1145,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.58,
       "v2BevBinPath": "sharp_scenes/sc_11_v2bev.bin",
-      "v2BevVoxelCount": 4139
+      "v2BevVoxelCount": 4139,
+      "v4BevBinPath": "sharp_scenes/sc_11_v4bev.bin",
+      "v4BevVoxelCount": 9682
     },
     {
       "id": "sc_12",
@@ -1125,7 +1180,7 @@
       "groundRmsCm": 6.57,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.388,
+      "sizeMB": 1.415,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1171,7 +1226,10 @@
         "oldBevMissedVsSharp": 812,
         "v2BevMissedVsSharp": 465,
         "oldBevIoUVsSharp": 0.1,
-        "v2BevIoUVsSharp": 0.45
+        "v2BevIoUVsSharp": 0.45,
+        "v4BevPhantomVsSharp": 2322,
+        "v4BevMissedVsSharp": 321,
+        "v4BevIoUVsSharp": 0.381
       },
       "sharpBinPath": "sharp_scenes/sc_12_sharp.bin",
       "sharpCount": 65000,
@@ -1183,7 +1241,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.05,
       "v2BevBinPath": "sharp_scenes/sc_12_v2bev.bin",
-      "v2BevVoxelCount": 2081
+      "v2BevVoxelCount": 2081,
+      "v4BevBinPath": "sharp_scenes/sc_12_v4bev.bin",
+      "v4BevVoxelCount": 7001
     },
     {
       "id": "sc_13",
@@ -1216,7 +1276,7 @@
       "groundRmsCm": 8.13,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.354,
+      "sizeMB": 1.377,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1262,7 +1322,10 @@
         "oldBevMissedVsSharp": 210,
         "v2BevMissedVsSharp": 356,
         "oldBevIoUVsSharp": 0.08,
-        "v2BevIoUVsSharp": 0.227
+        "v2BevIoUVsSharp": 0.227,
+        "v4BevPhantomVsSharp": 2997,
+        "v4BevMissedVsSharp": 415,
+        "v4BevIoUVsSharp": 0.08
       },
       "sharpBinPath": "sharp_scenes/sc_13_sharp.bin",
       "sharpCount": 65000,
@@ -1274,7 +1337,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 3.43,
       "v2BevBinPath": "sharp_scenes/sc_13_v2bev.bin",
-      "v2BevVoxelCount": 1121
+      "v2BevVoxelCount": 1121,
+      "v4BevBinPath": "sharp_scenes/sc_13_v4bev.bin",
+      "v4BevVoxelCount": 5882
     },
     {
       "id": "sc_14",
@@ -1307,7 +1372,7 @@
       "groundRmsCm": 8.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.376,
+      "sizeMB": 1.41,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1353,7 +1418,10 @@
         "oldBevMissedVsSharp": 1339,
         "v2BevMissedVsSharp": 1296,
         "oldBevIoUVsSharp": 0.109,
-        "v2BevIoUVsSharp": 0.139
+        "v2BevIoUVsSharp": 0.139,
+        "v4BevPhantomVsSharp": 4073,
+        "v4BevMissedVsSharp": 1268,
+        "v4BevIoUVsSharp": 0.117
       },
       "sharpBinPath": "sharp_scenes/sc_14_sharp.bin",
       "sharpCount": 65000,
@@ -1365,7 +1433,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 7.32,
       "v2BevBinPath": "sharp_scenes/sc_14_v2bev.bin",
-      "v2BevVoxelCount": 2848
+      "v2BevVoxelCount": 2848,
+      "v4BevBinPath": "sharp_scenes/sc_14_v4bev.bin",
+      "v4BevVoxelCount": 8899
     },
     {
       "id": "sc_15",
@@ -1398,7 +1468,7 @@
       "groundRmsCm": 9.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.385,
+      "sizeMB": 1.397,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1444,7 +1514,10 @@
         "oldBevMissedVsSharp": 466,
         "v2BevMissedVsSharp": 55,
         "oldBevIoUVsSharp": 0.034,
-        "v2BevIoUVsSharp": 0.874
+        "v2BevIoUVsSharp": 0.874,
+        "v4BevPhantomVsSharp": 724,
+        "v4BevMissedVsSharp": 51,
+        "v4BevIoUVsSharp": 0.545
       },
       "sharpBinPath": "sharp_scenes/sc_15_sharp.bin",
       "sharpCount": 65000,
@@ -1456,7 +1529,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.27,
       "v2BevBinPath": "sharp_scenes/sc_15_v2bev.bin",
-      "v2BevVoxelCount": 514
+      "v2BevVoxelCount": 514,
+      "v4BevBinPath": "sharp_scenes/sc_15_v4bev.bin",
+      "v4BevVoxelCount": 3003
     },
     {
       "id": "sc_16",
@@ -1489,7 +1564,7 @@
       "groundRmsCm": 10.36,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.329,
+      "sizeMB": 1.365,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1535,7 +1610,10 @@
         "oldBevMissedVsSharp": 1986,
         "v2BevMissedVsSharp": 2199,
         "oldBevIoUVsSharp": 0.229,
-        "v2BevIoUVsSharp": 0.169
+        "v2BevIoUVsSharp": 0.169,
+        "v4BevPhantomVsSharp": 1543,
+        "v4BevMissedVsSharp": 2000,
+        "v4BevIoUVsSharp": 0.299
       },
       "sharpBinPath": "sharp_scenes/sc_16_sharp.bin",
       "sharpCount": 65000,
@@ -1547,7 +1625,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 8.41,
       "v2BevBinPath": "sharp_scenes/sc_16_v2bev.bin",
-      "v2BevVoxelCount": 3155
+      "v2BevVoxelCount": 3155,
+      "v4BevBinPath": "sharp_scenes/sc_16_v4bev.bin",
+      "v4BevVoxelCount": 9463
     },
     {
       "id": "sc_17",
@@ -1580,7 +1660,7 @@
       "groundRmsCm": 9.68,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.303,
+      "sizeMB": 1.336,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1626,7 +1706,10 @@
         "oldBevMissedVsSharp": 653,
         "v2BevMissedVsSharp": 548,
         "oldBevIoUVsSharp": 0.454,
-        "v2BevIoUVsSharp": 0.514
+        "v2BevIoUVsSharp": 0.514,
+        "v4BevPhantomVsSharp": 1775,
+        "v4BevMissedVsSharp": 296,
+        "v4BevIoUVsSharp": 0.505
       },
       "sharpBinPath": "sharp_scenes/sc_17_sharp.bin",
       "sharpCount": 65000,
@@ -1638,7 +1721,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.71,
       "v2BevBinPath": "sharp_scenes/sc_17_v2bev.bin",
-      "v2BevVoxelCount": 2524
+      "v2BevVoxelCount": 2524,
+      "v4BevBinPath": "sharp_scenes/sc_17_v4bev.bin",
+      "v4BevVoxelCount": 8635
     },
     {
       "id": "sc_18",
@@ -1671,7 +1756,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.391,
+      "sizeMB": 1.429,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1717,7 +1802,10 @@
         "oldBevMissedVsSharp": 588,
         "v2BevMissedVsSharp": 1049,
         "oldBevIoUVsSharp": 0.384,
-        "v2BevIoUVsSharp": 0.242
+        "v2BevIoUVsSharp": 0.242,
+        "v4BevPhantomVsSharp": 3003,
+        "v4BevMissedVsSharp": 600,
+        "v4BevIoUVsSharp": 0.385
       },
       "sharpBinPath": "sharp_scenes/sc_18_sharp.bin",
       "sharpCount": 65000,
@@ -1729,7 +1817,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.8,
       "v2BevBinPath": "sharp_scenes/sc_18_v2bev.bin",
-      "v2BevVoxelCount": 3400
+      "v2BevVoxelCount": 3400,
+      "v4BevBinPath": "sharp_scenes/sc_18_v4bev.bin",
+      "v4BevVoxelCount": 9827
     },
     {
       "id": "sc_19",
@@ -1762,7 +1852,7 @@
       "groundRmsCm": 7.31,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.21,
+      "sizeMB": 1.233,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1808,7 +1898,10 @@
         "oldBevMissedVsSharp": 47,
         "v2BevMissedVsSharp": 762,
         "oldBevIoUVsSharp": 0.601,
-        "v2BevIoUVsSharp": 0.024
+        "v2BevIoUVsSharp": 0.024,
+        "v4BevPhantomVsSharp": 643,
+        "v4BevMissedVsSharp": 198,
+        "v4BevIoUVsSharp": 0.558
       },
       "sharpBinPath": "sharp_scenes/sc_19_sharp.bin",
       "sharpCount": 65000,
@@ -1820,7 +1913,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 7.87,
       "v2BevBinPath": "sharp_scenes/sc_19_v2bev.bin",
-      "v2BevVoxelCount": 2110
+      "v2BevVoxelCount": 2110,
+      "v4BevBinPath": "sharp_scenes/sc_19_v4bev.bin",
+      "v4BevVoxelCount": 6035
     },
     {
       "id": "sc_20",
@@ -1853,7 +1948,7 @@
       "groundRmsCm": 6.75,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.389,
+      "sizeMB": 1.433,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1899,7 +1994,10 @@
         "oldBevMissedVsSharp": 550,
         "v2BevMissedVsSharp": 1223,
         "oldBevIoUVsSharp": 0.744,
-        "v2BevIoUVsSharp": 0.209
+        "v2BevIoUVsSharp": 0.209,
+        "v4BevPhantomVsSharp": 3116,
+        "v4BevMissedVsSharp": 288,
+        "v4BevIoUVsSharp": 0.507
       },
       "sharpBinPath": "sharp_scenes/sc_20_sharp.bin",
       "sharpCount": 65000,
@@ -1911,7 +2009,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.11,
       "v2BevBinPath": "sharp_scenes/sc_20_v2bev.bin",
-      "v2BevVoxelCount": 4204
+      "v2BevVoxelCount": 4204,
+      "v4BevBinPath": "sharp_scenes/sc_20_v4bev.bin",
+      "v4BevVoxelCount": 11494
     },
     {
       "id": "sc_21",
@@ -1944,7 +2044,7 @@
       "groundRmsCm": 7.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.376,
+      "sizeMB": 1.403,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1990,7 +2090,10 @@
         "oldBevMissedVsSharp": 845,
         "v2BevMissedVsSharp": 300,
         "oldBevIoUVsSharp": 0.118,
-        "v2BevIoUVsSharp": 0.559
+        "v2BevIoUVsSharp": 0.559,
+        "v4BevPhantomVsSharp": 2341,
+        "v4BevMissedVsSharp": 478,
+        "v4BevIoUVsSharp": 0.298
       },
       "sharpBinPath": "sharp_scenes/sc_21_sharp.bin",
       "sharpCount": 65000,
@@ -2002,7 +2105,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.92,
       "v2BevBinPath": "sharp_scenes/sc_21_v2bev.bin",
-      "v2BevVoxelCount": 2749
+      "v2BevVoxelCount": 2749,
+      "v4BevBinPath": "sharp_scenes/sc_21_v4bev.bin",
+      "v4BevVoxelCount": 7072
     },
     {
       "id": "sc_22",
@@ -2035,7 +2140,7 @@
       "groundRmsCm": 7.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.386,
+      "sizeMB": 1.403,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2081,7 +2186,10 @@
         "oldBevMissedVsSharp": 514,
         "v2BevMissedVsSharp": 334,
         "oldBevIoUVsSharp": 0.133,
-        "v2BevIoUVsSharp": 0.511
+        "v2BevIoUVsSharp": 0.511,
+        "v4BevPhantomVsSharp": 821,
+        "v4BevMissedVsSharp": 104,
+        "v4BevIoUVsSharp": 0.63
       },
       "sharpBinPath": "sharp_scenes/sc_22_sharp.bin",
       "sharpCount": 65000,
@@ -2093,7 +2201,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.65,
       "v2BevBinPath": "sharp_scenes/sc_22_v2bev.bin",
-      "v2BevVoxelCount": 1662
+      "v2BevVoxelCount": 1662,
+      "v4BevBinPath": "sharp_scenes/sc_22_v4bev.bin",
+      "v4BevVoxelCount": 4483
     },
     {
       "id": "sc_23",
@@ -2126,7 +2236,7 @@
       "groundRmsCm": 5.93,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.377,
+      "sizeMB": 1.411,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -2172,7 +2282,10 @@
         "oldBevMissedVsSharp": 756,
         "v2BevMissedVsSharp": 1018,
         "oldBevIoUVsSharp": 0.303,
-        "v2BevIoUVsSharp": 0.212
+        "v2BevIoUVsSharp": 0.212,
+        "v4BevPhantomVsSharp": 2589,
+        "v4BevMissedVsSharp": 803,
+        "v4BevIoUVsSharp": 0.31
       },
       "sharpBinPath": "sharp_scenes/sc_23_sharp.bin",
       "sharpCount": 65000,
@@ -2184,7 +2297,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.93,
       "v2BevBinPath": "sharp_scenes/sc_23_v2bev.bin",
-      "v2BevVoxelCount": 3183
+      "v2BevVoxelCount": 3183,
+      "v4BevBinPath": "sharp_scenes/sc_23_v4bev.bin",
+      "v4BevVoxelCount": 8978
     },
     {
       "id": "sc_24",
@@ -2217,7 +2332,7 @@
       "groundRmsCm": 6.3,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.361,
+      "sizeMB": 1.392,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2263,7 +2378,10 @@
         "oldBevMissedVsSharp": 393,
         "v2BevMissedVsSharp": 316,
         "oldBevIoUVsSharp": 0.386,
-        "v2BevIoUVsSharp": 0.533
+        "v2BevIoUVsSharp": 0.533,
+        "v4BevPhantomVsSharp": 1599,
+        "v4BevMissedVsSharp": 57,
+        "v4BevIoUVsSharp": 0.578
       },
       "sharpBinPath": "sharp_scenes/sc_24_sharp.bin",
       "sharpCount": 65000,
@@ -2275,7 +2393,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.65,
       "v2BevBinPath": "sharp_scenes/sc_24_v2bev.bin",
-      "v2BevVoxelCount": 3028
+      "v2BevVoxelCount": 3028,
+      "v4BevBinPath": "sharp_scenes/sc_24_v4bev.bin",
+      "v4BevVoxelCount": 8007
     },
     {
       "id": "sc_25",
@@ -2308,7 +2428,7 @@
       "groundRmsCm": 6.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.332,
+      "sizeMB": 1.365,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2354,7 +2474,10 @@
         "oldBevMissedVsSharp": 270,
         "v2BevMissedVsSharp": 360,
         "oldBevIoUVsSharp": 0.26,
-        "v2BevIoUVsSharp": 0.309
+        "v2BevIoUVsSharp": 0.309,
+        "v4BevPhantomVsSharp": 2318,
+        "v4BevMissedVsSharp": 234,
+        "v4BevIoUVsSharp": 0.382
       },
       "sharpBinPath": "sharp_scenes/sc_25_sharp.bin",
       "sharpCount": 65000,
@@ -2366,7 +2489,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.0,
       "v2BevBinPath": "sharp_scenes/sc_25_v2bev.bin",
-      "v2BevVoxelCount": 2912
+      "v2BevVoxelCount": 2912,
+      "v4BevBinPath": "sharp_scenes/sc_25_v4bev.bin",
+      "v4BevVoxelCount": 8512
     },
     {
       "id": "sc_26",
@@ -2399,7 +2524,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.365,
+      "sizeMB": 1.392,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2445,7 +2570,10 @@
         "oldBevMissedVsSharp": 448,
         "v2BevMissedVsSharp": 224,
         "oldBevIoUVsSharp": 0.318,
-        "v2BevIoUVsSharp": 0.612
+        "v2BevIoUVsSharp": 0.612,
+        "v4BevPhantomVsSharp": 860,
+        "v4BevMissedVsSharp": 103,
+        "v4BevIoUVsSharp": 0.643
       },
       "sharpBinPath": "sharp_scenes/sc_26_sharp.bin",
       "sharpCount": 65000,
@@ -2457,7 +2585,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.18,
       "v2BevBinPath": "sharp_scenes/sc_26_v2bev.bin",
-      "v2BevVoxelCount": 2626
+      "v2BevVoxelCount": 2626,
+      "v4BevBinPath": "sharp_scenes/sc_26_v4bev.bin",
+      "v4BevVoxelCount": 7091
     },
     {
       "id": "sc_27",
@@ -2490,7 +2620,7 @@
       "groundRmsCm": 7.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.371,
+      "sizeMB": 1.407,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2536,7 +2666,10 @@
         "oldBevMissedVsSharp": 964,
         "v2BevMissedVsSharp": 560,
         "oldBevIoUVsSharp": 0.404,
-        "v2BevIoUVsSharp": 0.576
+        "v2BevIoUVsSharp": 0.576,
+        "v4BevPhantomVsSharp": 1488,
+        "v4BevMissedVsSharp": 340,
+        "v4BevIoUVsSharp": 0.659
       },
       "sharpBinPath": "sharp_scenes/sc_27_sharp.bin",
       "sharpCount": 65000,
@@ -2548,7 +2681,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.93,
       "v2BevBinPath": "sharp_scenes/sc_27_v2bev.bin",
-      "v2BevVoxelCount": 3661
+      "v2BevVoxelCount": 3661,
+      "v4BevBinPath": "sharp_scenes/sc_27_v4bev.bin",
+      "v4BevVoxelCount": 9610
     },
     {
       "id": "sc_28",
@@ -2581,7 +2716,7 @@
       "groundRmsCm": 9.72,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.279,
+      "sizeMB": 1.316,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2627,7 +2762,10 @@
         "oldBevMissedVsSharp": 1087,
         "v2BevMissedVsSharp": 874,
         "oldBevIoUVsSharp": 0.036,
-        "v2BevIoUVsSharp": 0.186
+        "v2BevIoUVsSharp": 0.186,
+        "v4BevPhantomVsSharp": 3308,
+        "v4BevMissedVsSharp": 862,
+        "v4BevIoUVsSharp": 0.116
       },
       "sharpBinPath": "sharp_scenes/sc_28_sharp.bin",
       "sharpCount": 65000,
@@ -2639,7 +2777,9 @@
       "v2Count": 34794,
       "v2GroundRmsCm": 13.94,
       "v2BevBinPath": "sharp_scenes/sc_28_v2bev.bin",
-      "v2BevVoxelCount": 1648
+      "v2BevVoxelCount": 1648,
+      "v4BevBinPath": "sharp_scenes/sc_28_v4bev.bin",
+      "v4BevVoxelCount": 9752
     },
     {
       "id": "sc_29",
@@ -2672,7 +2812,7 @@
       "groundRmsCm": 10.28,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.376,
+      "sizeMB": 1.389,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2718,7 +2858,10 @@
         "oldBevMissedVsSharp": 595,
         "v2BevMissedVsSharp": 271,
         "oldBevIoUVsSharp": 0.09,
-        "v2BevIoUVsSharp": 0.561
+        "v2BevIoUVsSharp": 0.561,
+        "v4BevPhantomVsSharp": 1172,
+        "v4BevMissedVsSharp": 365,
+        "v4BevIoUVsSharp": 0.331
       },
       "sharpBinPath": "sharp_scenes/sc_29_sharp.bin",
       "sharpCount": 65000,
@@ -2730,7 +2873,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.37,
       "v2BevBinPath": "sharp_scenes/sc_29_v2bev.bin",
-      "v2BevVoxelCount": 1087
+      "v2BevVoxelCount": 1087,
+      "v4BevBinPath": "sharp_scenes/sc_29_v4bev.bin",
+      "v4BevVoxelCount": 3531
     },
     {
       "id": "sc_30",
@@ -2763,7 +2908,7 @@
       "groundRmsCm": 7.55,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.38,
+      "sizeMB": 1.412,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2809,7 +2954,10 @@
         "oldBevMissedVsSharp": 722,
         "v2BevMissedVsSharp": 622,
         "oldBevIoUVsSharp": 0.293,
-        "v2BevIoUVsSharp": 0.43
+        "v2BevIoUVsSharp": 0.43,
+        "v4BevPhantomVsSharp": 1730,
+        "v4BevMissedVsSharp": 316,
+        "v4BevIoUVsSharp": 0.525
       },
       "sharpBinPath": "sharp_scenes/sc_30_sharp.bin",
       "sharpCount": 65000,
@@ -2821,7 +2969,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.19,
       "v2BevBinPath": "sharp_scenes/sc_30_v2bev.bin",
-      "v2BevVoxelCount": 2381
+      "v2BevVoxelCount": 2381,
+      "v4BevBinPath": "sharp_scenes/sc_30_v4bev.bin",
+      "v4BevVoxelCount": 8232
     },
     {
       "id": "sc_31",
@@ -2854,7 +3004,7 @@
       "groundRmsCm": 8.82,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.397,
+      "sizeMB": 1.432,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2900,7 +3050,10 @@
         "oldBevMissedVsSharp": 1737,
         "v2BevMissedVsSharp": 3295,
         "oldBevIoUVsSharp": 0.415,
-        "v2BevIoUVsSharp": 0.065
+        "v2BevIoUVsSharp": 0.065,
+        "v4BevPhantomVsSharp": 1209,
+        "v4BevMissedVsSharp": 1844,
+        "v4BevIoUVsSharp": 0.477
       },
       "sharpBinPath": "sharp_scenes/sc_31_sharp.bin",
       "sharpCount": 65000,
@@ -2912,7 +3065,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.52,
       "v2BevBinPath": "sharp_scenes/sc_31_v2bev.bin",
-      "v2BevVoxelCount": 4300
+      "v2BevVoxelCount": 4300,
+      "v4BevBinPath": "sharp_scenes/sc_31_v4bev.bin",
+      "v4BevVoxelCount": 9126
     },
     {
       "id": "sc_32",
@@ -2945,7 +3100,7 @@
       "groundRmsCm": 7.81,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.396,
+      "sizeMB": 1.425,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2991,7 +3146,10 @@
         "oldBevMissedVsSharp": 615,
         "v2BevMissedVsSharp": 1021,
         "oldBevIoUVsSharp": 0.556,
-        "v2BevIoUVsSharp": 0.431
+        "v2BevIoUVsSharp": 0.431,
+        "v4BevPhantomVsSharp": 687,
+        "v4BevMissedVsSharp": 595,
+        "v4BevIoUVsSharp": 0.664
       },
       "sharpBinPath": "sharp_scenes/sc_32_sharp.bin",
       "sharpCount": 65000,
@@ -3003,7 +3161,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 7.12,
       "v2BevBinPath": "sharp_scenes/sc_32_v2bev.bin",
-      "v2BevVoxelCount": 2861
+      "v2BevVoxelCount": 2861,
+      "v4BevBinPath": "sharp_scenes/sc_32_v4bev.bin",
+      "v4BevVoxelCount": 7498
     },
     {
       "id": "sc_33",
@@ -3036,7 +3196,7 @@
       "groundRmsCm": 7.01,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.285,
+      "sizeMB": 1.314,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3082,7 +3242,10 @@
         "oldBevMissedVsSharp": 562,
         "v2BevMissedVsSharp": 546,
         "oldBevIoUVsSharp": 0.187,
-        "v2BevIoUVsSharp": 0.307
+        "v2BevIoUVsSharp": 0.307,
+        "v4BevPhantomVsSharp": 2129,
+        "v4BevMissedVsSharp": 459,
+        "v4BevIoUVsSharp": 0.275
       },
       "sharpBinPath": "sharp_scenes/sc_33_sharp.bin",
       "sharpCount": 65000,
@@ -3094,7 +3257,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.02,
       "v2BevBinPath": "sharp_scenes/sc_33_v2bev.bin",
-      "v2BevVoxelCount": 2779
+      "v2BevVoxelCount": 2779,
+      "v4BevBinPath": "sharp_scenes/sc_33_v4bev.bin",
+      "v4BevVoxelCount": 7660
     },
     {
       "id": "sc_34",
@@ -3127,7 +3292,7 @@
       "groundRmsCm": 8.64,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.379,
+      "sizeMB": 1.394,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3173,7 +3338,10 @@
         "oldBevMissedVsSharp": 362,
         "v2BevMissedVsSharp": 944,
         "oldBevIoUVsSharp": 0.448,
-        "v2BevIoUVsSharp": 0.251
+        "v2BevIoUVsSharp": 0.251,
+        "v4BevPhantomVsSharp": 572,
+        "v4BevMissedVsSharp": 356,
+        "v4BevIoUVsSharp": 0.633
       },
       "sharpBinPath": "sharp_scenes/sc_34_sharp.bin",
       "sharpCount": 65000,
@@ -3185,7 +3353,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.16,
       "v2BevBinPath": "sharp_scenes/sc_34_v2bev.bin",
-      "v2BevVoxelCount": 1794
+      "v2BevVoxelCount": 1794,
+      "v4BevBinPath": "sharp_scenes/sc_34_v4bev.bin",
+      "v4BevVoxelCount": 3878
     },
     {
       "id": "sc_35",
@@ -3218,7 +3388,7 @@
       "groundRmsCm": 6.98,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.324,
+      "sizeMB": 1.35,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3264,7 +3434,10 @@
         "oldBevMissedVsSharp": 399,
         "v2BevMissedVsSharp": 1040,
         "oldBevIoUVsSharp": 0.529,
-        "v2BevIoUVsSharp": 0.328
+        "v2BevIoUVsSharp": 0.328,
+        "v4BevPhantomVsSharp": 672,
+        "v4BevMissedVsSharp": 770,
+        "v4BevIoUVsSharp": 0.523
       },
       "sharpBinPath": "sharp_scenes/sc_35_sharp.bin",
       "sharpCount": 65000,
@@ -3276,7 +3449,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.81,
       "v2BevBinPath": "sharp_scenes/sc_35_v2bev.bin",
-      "v2BevVoxelCount": 3049
+      "v2BevVoxelCount": 3049,
+      "v4BevBinPath": "sharp_scenes/sc_35_v4bev.bin",
+      "v4BevVoxelCount": 6842
     },
     {
       "id": "sc_36",
@@ -3309,7 +3484,7 @@
       "groundRmsCm": 7.26,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.344,
+      "sizeMB": 1.371,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3355,7 +3530,10 @@
         "oldBevMissedVsSharp": 1164,
         "v2BevMissedVsSharp": 841,
         "oldBevIoUVsSharp": 0.205,
-        "v2BevIoUVsSharp": 0.392
+        "v2BevIoUVsSharp": 0.392,
+        "v4BevPhantomVsSharp": 1108,
+        "v4BevMissedVsSharp": 310,
+        "v4BevIoUVsSharp": 0.635
       },
       "sharpBinPath": "sharp_scenes/sc_36_sharp.bin",
       "sharpCount": 65000,
@@ -3367,7 +3545,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.91,
       "v2BevBinPath": "sharp_scenes/sc_36_v2bev.bin",
-      "v2BevVoxelCount": 3225
+      "v2BevVoxelCount": 3225,
+      "v4BevBinPath": "sharp_scenes/sc_36_v4bev.bin",
+      "v4BevVoxelCount": 7142
     },
     {
       "id": "sc_37",
@@ -3400,7 +3580,7 @@
       "groundRmsCm": 7.4,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.383,
+      "sizeMB": 1.415,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3446,7 +3626,10 @@
         "oldBevMissedVsSharp": 1638,
         "v2BevMissedVsSharp": 1558,
         "oldBevIoUVsSharp": 0.133,
-        "v2BevIoUVsSharp": 0.143
+        "v2BevIoUVsSharp": 0.143,
+        "v4BevPhantomVsSharp": 1918,
+        "v4BevMissedVsSharp": 1461,
+        "v4BevIoUVsSharp": 0.204
       },
       "sharpBinPath": "sharp_scenes/sc_37_sharp.bin",
       "sharpCount": 65000,
@@ -3458,7 +3641,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.85,
       "v2BevBinPath": "sharp_scenes/sc_37_v2bev.bin",
-      "v2BevVoxelCount": 4012
+      "v2BevVoxelCount": 4012,
+      "v4BevBinPath": "sharp_scenes/sc_37_v4bev.bin",
+      "v4BevVoxelCount": 8398
     },
     {
       "id": "sc_38",
@@ -3491,7 +3676,7 @@
       "groundRmsCm": 5.99,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.394,
+      "sizeMB": 1.411,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3537,7 +3722,10 @@
         "oldBevMissedVsSharp": 214,
         "v2BevMissedVsSharp": 450,
         "oldBevIoUVsSharp": 0.159,
-        "v2BevIoUVsSharp": 0.397
+        "v2BevIoUVsSharp": 0.397,
+        "v4BevPhantomVsSharp": 640,
+        "v4BevMissedVsSharp": 15,
+        "v4BevIoUVsSharp": 0.723
       },
       "sharpBinPath": "sharp_scenes/sc_38_sharp.bin",
       "sharpCount": 65000,
@@ -3549,7 +3737,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.87,
       "v2BevBinPath": "sharp_scenes/sc_38_v2bev.bin",
-      "v2BevVoxelCount": 1476
+      "v2BevVoxelCount": 1476,
+      "v4BevBinPath": "sharp_scenes/sc_38_v4bev.bin",
+      "v4BevVoxelCount": 4585
     },
     {
       "id": "sc_39",
@@ -3582,7 +3772,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.331,
+      "sizeMB": 1.364,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3628,7 +3818,10 @@
         "oldBevMissedVsSharp": 323,
         "v2BevMissedVsSharp": 534,
         "oldBevIoUVsSharp": 0.544,
-        "v2BevIoUVsSharp": 0.361
+        "v2BevIoUVsSharp": 0.361,
+        "v4BevPhantomVsSharp": 1820,
+        "v4BevMissedVsSharp": 151,
+        "v4BevIoUVsSharp": 0.585
       },
       "sharpBinPath": "sharp_scenes/sc_39_sharp.bin",
       "sharpCount": 65000,
@@ -3640,7 +3833,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 3.59,
       "v2BevBinPath": "sharp_scenes/sc_39_v2bev.bin",
-      "v2BevVoxelCount": 2722
+      "v2BevVoxelCount": 2722,
+      "v4BevBinPath": "sharp_scenes/sc_39_v4bev.bin",
+      "v4BevVoxelCount": 8837
     },
     {
       "id": "sc_40",
@@ -3673,7 +3868,7 @@
       "groundRmsCm": 7.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.387,
+      "sizeMB": 1.42,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3719,7 +3914,10 @@
         "oldBevMissedVsSharp": 325,
         "v2BevMissedVsSharp": 442,
         "oldBevIoUVsSharp": 0.412,
-        "v2BevIoUVsSharp": 0.56
+        "v2BevIoUVsSharp": 0.56,
+        "v4BevPhantomVsSharp": 1393,
+        "v4BevMissedVsSharp": 143,
+        "v4BevIoUVsSharp": 0.638
       },
       "sharpBinPath": "sharp_scenes/sc_40_sharp.bin",
       "sharpCount": 65000,
@@ -3731,7 +3929,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.02,
       "v2BevBinPath": "sharp_scenes/sc_40_v2bev.bin",
-      "v2BevVoxelCount": 3211
+      "v2BevVoxelCount": 3211,
+      "v4BevBinPath": "sharp_scenes/sc_40_v4bev.bin",
+      "v4BevVoxelCount": 8531
     },
     {
       "id": "sc_41",
@@ -3764,7 +3964,7 @@
       "groundRmsCm": 11.03,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.304,
+      "sizeMB": 1.335,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3810,7 +4010,10 @@
         "oldBevMissedVsSharp": 1407,
         "v2BevMissedVsSharp": 1681,
         "oldBevIoUVsSharp": 0.272,
-        "v2BevIoUVsSharp": 0.125
+        "v2BevIoUVsSharp": 0.125,
+        "v4BevPhantomVsSharp": 1216,
+        "v4BevMissedVsSharp": 1161,
+        "v4BevIoUVsSharp": 0.399
       },
       "sharpBinPath": "sharp_scenes/sc_41_sharp.bin",
       "sharpCount": 65000,
@@ -3822,7 +4025,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 9.0,
       "v2BevBinPath": "sharp_scenes/sc_41_v2bev.bin",
-      "v2BevVoxelCount": 4233
+      "v2BevVoxelCount": 4233,
+      "v4BevBinPath": "sharp_scenes/sc_41_v4bev.bin",
+      "v4BevVoxelCount": 8319
     },
     {
       "id": "sc_42",
@@ -3855,7 +4060,7 @@
       "groundRmsCm": 9.39,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.323,
+      "sizeMB": 1.351,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3901,7 +4106,10 @@
         "oldBevMissedVsSharp": 381,
         "v2BevMissedVsSharp": 286,
         "oldBevIoUVsSharp": 0.358,
-        "v2BevIoUVsSharp": 0.48
+        "v2BevIoUVsSharp": 0.48,
+        "v4BevPhantomVsSharp": 1438,
+        "v4BevMissedVsSharp": 234,
+        "v4BevIoUVsSharp": 0.435
       },
       "sharpBinPath": "sharp_scenes/sc_42_sharp.bin",
       "sharpCount": 65000,
@@ -3913,7 +4121,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.73,
       "v2BevBinPath": "sharp_scenes/sc_42_v2bev.bin",
-      "v2BevVoxelCount": 2723
+      "v2BevVoxelCount": 2723,
+      "v4BevBinPath": "sharp_scenes/sc_42_v4bev.bin",
+      "v4BevVoxelCount": 7294
     },
     {
       "id": "sc_43",
@@ -3946,7 +4156,7 @@
       "groundRmsCm": 7.41,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.287,
+      "sizeMB": 1.319,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3992,7 +4202,10 @@
         "oldBevMissedVsSharp": 342,
         "v2BevMissedVsSharp": 327,
         "oldBevIoUVsSharp": 0.43,
-        "v2BevIoUVsSharp": 0.538
+        "v2BevIoUVsSharp": 0.538,
+        "v4BevPhantomVsSharp": 2149,
+        "v4BevMissedVsSharp": 155,
+        "v4BevIoUVsSharp": 0.386
       },
       "sharpBinPath": "sharp_scenes/sc_43_sharp.bin",
       "sharpCount": 65000,
@@ -4004,7 +4217,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.01,
       "v2BevBinPath": "sharp_scenes/sc_43_v2bev.bin",
-      "v2BevVoxelCount": 2641
+      "v2BevVoxelCount": 2641,
+      "v4BevBinPath": "sharp_scenes/sc_43_v4bev.bin",
+      "v4BevVoxelCount": 8256
     },
     {
       "id": "sc_44",
@@ -4037,7 +4252,7 @@
       "groundRmsCm": 10.17,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.31,
+      "sizeMB": 1.34,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4083,7 +4298,10 @@
         "oldBevMissedVsSharp": 1132,
         "v2BevMissedVsSharp": 516,
         "oldBevIoUVsSharp": 0.353,
-        "v2BevIoUVsSharp": 0.666
+        "v2BevIoUVsSharp": 0.666,
+        "v4BevPhantomVsSharp": 566,
+        "v4BevMissedVsSharp": 682,
+        "v4BevIoUVsSharp": 0.655
       },
       "sharpBinPath": "sharp_scenes/sc_44_sharp.bin",
       "sharpCount": 65000,
@@ -4095,7 +4313,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 5.49,
       "v2BevBinPath": "sharp_scenes/sc_44_v2bev.bin",
-      "v2BevVoxelCount": 3101
+      "v2BevVoxelCount": 3101,
+      "v4BevBinPath": "sharp_scenes/sc_44_v4bev.bin",
+      "v4BevVoxelCount": 8004
     },
     {
       "id": "sc_45",
@@ -4128,7 +4348,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.216,
+      "sizeMB": 1.243,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4174,7 +4394,10 @@
         "oldBevMissedVsSharp": 332,
         "v2BevMissedVsSharp": 247,
         "oldBevIoUVsSharp": 0.55,
-        "v2BevIoUVsSharp": 0.496
+        "v2BevIoUVsSharp": 0.496,
+        "v4BevPhantomVsSharp": 741,
+        "v4BevMissedVsSharp": 71,
+        "v4BevIoUVsSharp": 0.688
       },
       "sharpBinPath": "sharp_scenes/sc_45_sharp.bin",
       "sharpCount": 65000,
@@ -4186,7 +4409,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.22,
       "v2BevBinPath": "sharp_scenes/sc_45_v2bev.bin",
-      "v2BevVoxelCount": 3005
+      "v2BevVoxelCount": 3005,
+      "v4BevBinPath": "sharp_scenes/sc_45_v4bev.bin",
+      "v4BevVoxelCount": 7128
     },
     {
       "id": "sc_46",
@@ -4219,7 +4444,7 @@
       "groundRmsCm": 5.63,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.215,
+      "sizeMB": 1.243,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4265,7 +4490,10 @@
         "oldBevMissedVsSharp": 571,
         "v2BevMissedVsSharp": 469,
         "oldBevIoUVsSharp": 0.298,
-        "v2BevIoUVsSharp": 0.339
+        "v2BevIoUVsSharp": 0.339,
+        "v4BevPhantomVsSharp": 1119,
+        "v4BevMissedVsSharp": 106,
+        "v4BevIoUVsSharp": 0.563
       },
       "sharpBinPath": "sharp_scenes/sc_46_sharp.bin",
       "sharpCount": 65000,
@@ -4277,7 +4505,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 3.59,
       "v2BevBinPath": "sharp_scenes/sc_46_v2bev.bin",
-      "v2BevVoxelCount": 3026
+      "v2BevVoxelCount": 3026,
+      "v4BevBinPath": "sharp_scenes/sc_46_v4bev.bin",
+      "v4BevVoxelCount": 7300
     },
     {
       "id": "sc_47",
@@ -4310,7 +4540,7 @@
       "groundRmsCm": 8.25,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.353,
+      "sizeMB": 1.382,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4356,7 +4586,10 @@
         "oldBevMissedVsSharp": 686,
         "v2BevMissedVsSharp": 590,
         "oldBevIoUVsSharp": 0.316,
-        "v2BevIoUVsSharp": 0.517
+        "v2BevIoUVsSharp": 0.517,
+        "v4BevPhantomVsSharp": 919,
+        "v4BevMissedVsSharp": 296,
+        "v4BevIoUVsSharp": 0.661
       },
       "sharpBinPath": "sharp_scenes/sc_47_sharp.bin",
       "sharpCount": 65000,
@@ -4368,7 +4601,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.81,
       "v2BevBinPath": "sharp_scenes/sc_47_v2bev.bin",
-      "v2BevVoxelCount": 3428
+      "v2BevVoxelCount": 3428,
+      "v4BevBinPath": "sharp_scenes/sc_47_v4bev.bin",
+      "v4BevVoxelCount": 7514
     },
     {
       "id": "sc_48",
@@ -4401,7 +4636,7 @@
       "groundRmsCm": 6.44,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.312,
+      "sizeMB": 1.346,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4447,7 +4682,10 @@
         "oldBevMissedVsSharp": 1273,
         "v2BevMissedVsSharp": 775,
         "oldBevIoUVsSharp": 0.188,
-        "v2BevIoUVsSharp": 0.36
+        "v2BevIoUVsSharp": 0.36,
+        "v4BevPhantomVsSharp": 2498,
+        "v4BevMissedVsSharp": 446,
+        "v4BevIoUVsSharp": 0.398
       },
       "sharpBinPath": "sharp_scenes/sc_48_sharp.bin",
       "sharpCount": 65000,
@@ -4459,7 +4697,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 4.24,
       "v2BevBinPath": "sharp_scenes/sc_48_v2bev.bin",
-      "v2BevVoxelCount": 3778
+      "v2BevVoxelCount": 3778,
+      "v4BevBinPath": "sharp_scenes/sc_48_v4bev.bin",
+      "v4BevVoxelCount": 8998
     },
     {
       "id": "sc_49",
@@ -4492,7 +4732,7 @@
       "groundRmsCm": 6.56,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.38,
+      "sizeMB": 1.414,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4538,7 +4778,10 @@
         "oldBevMissedVsSharp": 1085,
         "v2BevMissedVsSharp": 868,
         "oldBevIoUVsSharp": 0.388,
-        "v2BevIoUVsSharp": 0.468
+        "v2BevIoUVsSharp": 0.468,
+        "v4BevPhantomVsSharp": 1014,
+        "v4BevMissedVsSharp": 472,
+        "v4BevIoUVsSharp": 0.675
       },
       "sharpBinPath": "sharp_scenes/sc_49_sharp.bin",
       "sharpCount": 65000,
@@ -4550,7 +4793,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.08,
       "v2BevBinPath": "sharp_scenes/sc_49_v2bev.bin",
-      "v2BevVoxelCount": 3657
+      "v2BevVoxelCount": 3657,
+      "v4BevBinPath": "sharp_scenes/sc_49_v4bev.bin",
+      "v4BevVoxelCount": 9091
     },
     {
       "id": "sc_50",
@@ -4583,7 +4828,7 @@
       "groundRmsCm": 8.8,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.302,
+      "sizeMB": 1.337,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -4629,7 +4874,10 @@
         "oldBevMissedVsSharp": 1622,
         "v2BevMissedVsSharp": 1388,
         "oldBevIoUVsSharp": 0.107,
-        "v2BevIoUVsSharp": 0.133
+        "v2BevIoUVsSharp": 0.133,
+        "v4BevPhantomVsSharp": 2608,
+        "v4BevMissedVsSharp": 1394,
+        "v4BevIoUVsSharp": 0.156
       },
       "sharpBinPath": "sharp_scenes/sc_50_sharp.bin",
       "sharpCount": 65000,
@@ -4641,7 +4889,9 @@
       "v2Count": 45000,
       "v2GroundRmsCm": 6.94,
       "v2BevBinPath": "sharp_scenes/sc_50_v2bev.bin",
-      "v2BevVoxelCount": 4629
+      "v2BevVoxelCount": 4629,
+      "v4BevBinPath": "sharp_scenes/sc_50_v4bev.bin",
+      "v4BevVoxelCount": 8979
     }
   ],
   "sharpCoverage": "50/50 (2x 180K heroes + 48x 65K real Apple SHARP on M4 MPS)",
@@ -4654,6 +4904,7 @@
   ],
   "bevEngines": [
     "flashocc_m4_v3",
+    "flashocc_m4_v4_10k",
     "v2_geobev_ceiling_gated"
   ]
 }
