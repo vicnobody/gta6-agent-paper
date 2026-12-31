@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.2.0",
+  "schemaVersion": "2.3.0",
   "generatedAt": "2026-12-31",
   "author": "Vic Hsu",
   "coordSystem": "right_handed_z_up_meters (+X right, +Y forward, +Z up, ground z=0)",
@@ -124,7 +124,7 @@
       "groundRmsCm": 6.53,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.936,
+      "sizeMB": 2.322,
       "defaultCam": {
         "yaw": -0.32,
         "pitch": 0.48,
@@ -159,14 +159,22 @@
         "v1VsSharpNearErrM": 0.046,
         "v1VsSharpMidErrM": 0.075,
         "v1VsSharpFarErrM": 1.298,
-        "v1ScaleRatio": 0.991
+        "v1ScaleRatio": 0.991,
+        "v2VsSharpMedianErrM": 0.051,
+        "v2VsSharpNearErrM": 0.024,
+        "v2VsSharpMidErrM": 0.049,
+        "v2VsSharpFarErrM": 0.382,
+        "v2ScaleRatio": 0.979
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_3cars.bin",
       "sharpCount": 180000,
       "sharpGroundRmsCm": 3.37,
       "v1BinPath": "sharp_scenes/sc_01_v1.bin",
       "v1Count": 19518,
-      "v1GroundRmsCm": 8.31
+      "v1GroundRmsCm": 8.31,
+      "v2BinPath": "sharp_scenes/sc_01_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.02
     },
     {
       "id": "sc_02",
@@ -199,7 +207,7 @@
       "groundRmsCm": 7.19,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 1.896,
+      "sizeMB": 2.282,
       "defaultCam": {
         "yaw": 0.35,
         "pitch": 0.42,
@@ -234,14 +242,22 @@
         "v1VsSharpNearErrM": 0.131,
         "v1VsSharpMidErrM": 0.198,
         "v1VsSharpFarErrM": 0.427,
-        "v1ScaleRatio": 1.169
+        "v1ScaleRatio": 1.169,
+        "v2VsSharpMedianErrM": 0.129,
+        "v2VsSharpNearErrM": 0.061,
+        "v2VsSharpMidErrM": 0.148,
+        "v2VsSharpFarErrM": 0.302,
+        "v2ScaleRatio": 0.966
       },
       "sharpBinPath": "sharp_scenes/slot6_lot_redsuv_stalls.bin",
       "sharpCount": 180000,
       "sharpGroundRmsCm": 10.12,
       "v1BinPath": "sharp_scenes/sc_02_v1.bin",
       "v1Count": 15821,
-      "v1GroundRmsCm": 12.88
+      "v1GroundRmsCm": 12.88,
+      "v2BinPath": "sharp_scenes/sc_02_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.25
     },
     {
       "id": "sc_03",
@@ -274,7 +290,7 @@
       "groundRmsCm": 6.28,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.956,
+      "sizeMB": 1.342,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -309,14 +325,22 @@
         "v1VsSharpNearErrM": 0.132,
         "v1VsSharpMidErrM": 0.442,
         "v1VsSharpFarErrM": 0.619,
-        "v1ScaleRatio": 0.925
+        "v1ScaleRatio": 0.925,
+        "v2VsSharpMedianErrM": 0.085,
+        "v2VsSharpNearErrM": 0.051,
+        "v2VsSharpMidErrM": 0.127,
+        "v2VsSharpFarErrM": 0.234,
+        "v2ScaleRatio": 1.035
       },
       "sharpBinPath": "sharp_scenes/sc_03_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.56,
       "v1BinPath": "sharp_scenes/sc_03_v1.bin",
       "v1Count": 19081,
-      "v1GroundRmsCm": 10.63
+      "v1GroundRmsCm": 10.63,
+      "v2BinPath": "sharp_scenes/sc_03_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.25
     },
     {
       "id": "sc_04",
@@ -349,7 +373,7 @@
       "groundRmsCm": 8.46,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.93,
+      "sizeMB": 1.317,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -384,14 +408,22 @@
         "v1VsSharpNearErrM": 0.154,
         "v1VsSharpMidErrM": 0.193,
         "v1VsSharpFarErrM": 1.322,
-        "v1ScaleRatio": 1.197
+        "v1ScaleRatio": 1.197,
+        "v2VsSharpMedianErrM": 0.081,
+        "v2VsSharpNearErrM": 0.059,
+        "v2VsSharpMidErrM": 0.085,
+        "v2VsSharpFarErrM": 0.192,
+        "v2ScaleRatio": 1.039
       },
       "sharpBinPath": "sharp_scenes/sc_04_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.76,
       "v1BinPath": "sharp_scenes/sc_04_v1.bin",
       "v1Count": 17358,
-      "v1GroundRmsCm": 12.81
+      "v1GroundRmsCm": 12.81,
+      "v2BinPath": "sharp_scenes/sc_04_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 7.32
     },
     {
       "id": "sc_05",
@@ -424,7 +456,7 @@
       "groundRmsCm": 6.34,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.929,
+      "sizeMB": 1.315,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -459,14 +491,22 @@
         "v1VsSharpNearErrM": 0.073,
         "v1VsSharpMidErrM": 0.174,
         "v1VsSharpFarErrM": 0.337,
-        "v1ScaleRatio": 1.061
+        "v1ScaleRatio": 1.061,
+        "v2VsSharpMedianErrM": 0.069,
+        "v2VsSharpNearErrM": 0.043,
+        "v2VsSharpMidErrM": 0.181,
+        "v2VsSharpFarErrM": 0.337,
+        "v2ScaleRatio": 1.077
       },
       "sharpBinPath": "sharp_scenes/sc_05_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 2.73,
       "v1BinPath": "sharp_scenes/sc_05_v1.bin",
       "v1Count": 16929,
-      "v1GroundRmsCm": 8.55
+      "v1GroundRmsCm": 8.55,
+      "v2BinPath": "sharp_scenes/sc_05_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.86
     },
     {
       "id": "sc_06",
@@ -499,7 +539,7 @@
       "groundRmsCm": 8.91,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.932,
+      "sizeMB": 1.319,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -534,14 +574,22 @@
         "v1VsSharpNearErrM": 0.071,
         "v1VsSharpMidErrM": 0.101,
         "v1VsSharpFarErrM": 0.333,
-        "v1ScaleRatio": 1.005
+        "v1ScaleRatio": 1.005,
+        "v2VsSharpMedianErrM": 0.079,
+        "v2VsSharpNearErrM": 0.052,
+        "v2VsSharpMidErrM": 0.075,
+        "v2VsSharpFarErrM": 0.256,
+        "v2ScaleRatio": 0.946
       },
       "sharpBinPath": "sharp_scenes/sc_06_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 2.2,
       "v1BinPath": "sharp_scenes/sc_06_v1.bin",
       "v1Count": 17907,
-      "v1GroundRmsCm": 9.12
+      "v1GroundRmsCm": 9.12,
+      "v2BinPath": "sharp_scenes/sc_06_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.29
     },
     {
       "id": "sc_07",
@@ -574,7 +622,7 @@
       "groundRmsCm": 6.49,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.907,
+      "sizeMB": 1.293,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -609,14 +657,22 @@
         "v1VsSharpNearErrM": 0.061,
         "v1VsSharpMidErrM": 0.16,
         "v1VsSharpFarErrM": 0.36,
-        "v1ScaleRatio": 1.017
+        "v1ScaleRatio": 1.017,
+        "v2VsSharpMedianErrM": 0.068,
+        "v2VsSharpNearErrM": 0.045,
+        "v2VsSharpMidErrM": 0.096,
+        "v2VsSharpFarErrM": 0.231,
+        "v2ScaleRatio": 1.058
       },
       "sharpBinPath": "sharp_scenes/sc_07_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.05,
       "v1BinPath": "sharp_scenes/sc_07_v1.bin",
       "v1Count": 17732,
-      "v1GroundRmsCm": 8.26
+      "v1GroundRmsCm": 8.26,
+      "v2BinPath": "sharp_scenes/sc_07_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.49
     },
     {
       "id": "sc_08",
@@ -649,7 +705,7 @@
       "groundRmsCm": 9.41,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.943,
+      "sizeMB": 1.329,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -684,14 +740,22 @@
         "v1VsSharpNearErrM": 0.206,
         "v1VsSharpMidErrM": 0.517,
         "v1VsSharpFarErrM": 0.764,
-        "v1ScaleRatio": 0.893
+        "v1ScaleRatio": 0.893,
+        "v2VsSharpMedianErrM": 0.417,
+        "v2VsSharpNearErrM": 0.171,
+        "v2VsSharpMidErrM": 0.512,
+        "v2VsSharpFarErrM": 1.326,
+        "v2ScaleRatio": 0.804
       },
       "sharpBinPath": "sharp_scenes/sc_08_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 2.51,
       "v1BinPath": "sharp_scenes/sc_08_v1.bin",
       "v1Count": 20454,
-      "v1GroundRmsCm": 9.33
+      "v1GroundRmsCm": 9.33,
+      "v2BinPath": "sharp_scenes/sc_08_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 8.06
     },
     {
       "id": "sc_09",
@@ -724,7 +788,7 @@
       "groundRmsCm": 8.33,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.963,
+      "sizeMB": 1.349,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -759,14 +823,22 @@
         "v1VsSharpNearErrM": 0.083,
         "v1VsSharpMidErrM": 0.134,
         "v1VsSharpFarErrM": 0.346,
-        "v1ScaleRatio": 1.012
+        "v1ScaleRatio": 1.012,
+        "v2VsSharpMedianErrM": 0.111,
+        "v2VsSharpNearErrM": 0.048,
+        "v2VsSharpMidErrM": 0.125,
+        "v2VsSharpFarErrM": 0.259,
+        "v2ScaleRatio": 0.957
       },
       "sharpBinPath": "sharp_scenes/sc_09_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.0,
       "v1BinPath": "sharp_scenes/sc_09_v1.bin",
       "v1Count": 20902,
-      "v1GroundRmsCm": 8.79
+      "v1GroundRmsCm": 8.79,
+      "v2BinPath": "sharp_scenes/sc_09_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 3.89
     },
     {
       "id": "sc_10",
@@ -799,7 +871,7 @@
       "groundRmsCm": 9.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.958,
+      "sizeMB": 1.344,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -834,14 +906,22 @@
         "v1VsSharpNearErrM": 0.118,
         "v1VsSharpMidErrM": 0.215,
         "v1VsSharpFarErrM": 0.517,
-        "v1ScaleRatio": 0.978
+        "v1ScaleRatio": 0.978,
+        "v2VsSharpMedianErrM": 0.11,
+        "v2VsSharpNearErrM": 0.063,
+        "v2VsSharpMidErrM": 0.122,
+        "v2VsSharpFarErrM": 0.16,
+        "v2ScaleRatio": 0.983
       },
       "sharpBinPath": "sharp_scenes/sc_10_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.92,
       "v1BinPath": "sharp_scenes/sc_10_v1.bin",
       "v1Count": 19959,
-      "v1GroundRmsCm": 11.49
+      "v1GroundRmsCm": 11.49,
+      "v2BinPath": "sharp_scenes/sc_10_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.98
     },
     {
       "id": "sc_11",
@@ -874,7 +954,7 @@
       "groundRmsCm": 8.15,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.985,
+      "sizeMB": 1.372,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -909,14 +989,22 @@
         "v1VsSharpNearErrM": 0.096,
         "v1VsSharpMidErrM": 0.157,
         "v1VsSharpFarErrM": 0.67,
-        "v1ScaleRatio": 0.979
+        "v1ScaleRatio": 0.979,
+        "v2VsSharpMedianErrM": 0.163,
+        "v2VsSharpNearErrM": 0.07,
+        "v2VsSharpMidErrM": 0.16,
+        "v2VsSharpFarErrM": 0.6,
+        "v2ScaleRatio": 0.855
       },
       "sharpBinPath": "sharp_scenes/sc_11_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 7.52,
       "v1BinPath": "sharp_scenes/sc_11_v1.bin",
       "v1Count": 22880,
-      "v1GroundRmsCm": 11.58
+      "v1GroundRmsCm": 11.58,
+      "v2BinPath": "sharp_scenes/sc_11_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.58
     },
     {
       "id": "sc_12",
@@ -949,7 +1037,7 @@
       "groundRmsCm": 6.57,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.994,
+      "sizeMB": 1.38,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -984,14 +1072,22 @@
         "v1VsSharpNearErrM": 0.228,
         "v1VsSharpMidErrM": 0.412,
         "v1VsSharpFarErrM": 0.612,
-        "v1ScaleRatio": 0.976
+        "v1ScaleRatio": 0.976,
+        "v2VsSharpMedianErrM": 0.277,
+        "v2VsSharpNearErrM": 0.086,
+        "v2VsSharpMidErrM": 0.528,
+        "v2VsSharpFarErrM": 0.326,
+        "v2ScaleRatio": 1.125
       },
       "sharpBinPath": "sharp_scenes/sc_12_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.55,
       "v1BinPath": "sharp_scenes/sc_12_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 12.07
+      "v1GroundRmsCm": 12.07,
+      "v2BinPath": "sharp_scenes/sc_12_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.05
     },
     {
       "id": "sc_13",
@@ -1024,7 +1120,7 @@
       "groundRmsCm": 8.13,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.964,
+      "sizeMB": 1.35,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1059,14 +1155,22 @@
         "v1VsSharpNearErrM": 0.321,
         "v1VsSharpMidErrM": 0.256,
         "v1VsSharpFarErrM": 0.256,
-        "v1ScaleRatio": 1.063
+        "v1ScaleRatio": 1.063,
+        "v2VsSharpMedianErrM": 0.907,
+        "v2VsSharpNearErrM": 0.33,
+        "v2VsSharpMidErrM": 1.493,
+        "v2VsSharpFarErrM": 2.24,
+        "v2ScaleRatio": 0.954
       },
       "sharpBinPath": "sharp_scenes/sc_13_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 6.46,
       "v1BinPath": "sharp_scenes/sc_13_v1.bin",
       "v1Count": 18411,
-      "v1GroundRmsCm": 8.86
+      "v1GroundRmsCm": 8.86,
+      "v2BinPath": "sharp_scenes/sc_13_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 3.43
     },
     {
       "id": "sc_14",
@@ -1099,7 +1203,7 @@
       "groundRmsCm": 8.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.979,
+      "sizeMB": 1.365,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1134,14 +1238,22 @@
         "v1VsSharpNearErrM": 0.348,
         "v1VsSharpMidErrM": 0.753,
         "v1VsSharpFarErrM": 1.46,
-        "v1ScaleRatio": 1.444
+        "v1ScaleRatio": 1.444,
+        "v2VsSharpMedianErrM": 0.449,
+        "v2VsSharpNearErrM": 0.226,
+        "v2VsSharpMidErrM": 0.497,
+        "v2VsSharpFarErrM": 0.762,
+        "v2ScaleRatio": 1.248
       },
       "sharpBinPath": "sharp_scenes/sc_14_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 13.42,
       "v1BinPath": "sharp_scenes/sc_14_v1.bin",
       "v1Count": 23220,
-      "v1GroundRmsCm": 12.26
+      "v1GroundRmsCm": 12.26,
+      "v2BinPath": "sharp_scenes/sc_14_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 7.32
     },
     {
       "id": "sc_15",
@@ -1174,7 +1286,7 @@
       "groundRmsCm": 9.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.997,
+      "sizeMB": 1.383,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1209,14 +1321,22 @@
         "v1VsSharpNearErrM": 0.381,
         "v1VsSharpMidErrM": 1.795,
         "v1VsSharpFarErrM": 1.795,
-        "v1ScaleRatio": 1.075
+        "v1ScaleRatio": 1.075,
+        "v2VsSharpMedianErrM": 0.065,
+        "v2VsSharpNearErrM": 0.059,
+        "v2VsSharpMidErrM": 0.161,
+        "v2VsSharpFarErrM": 0.161,
+        "v2ScaleRatio": 1.003
       },
       "sharpBinPath": "sharp_scenes/sc_15_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 1.88,
       "v1BinPath": "sharp_scenes/sc_15_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.25
+      "v1GroundRmsCm": 9.25,
+      "v2BinPath": "sharp_scenes/sc_15_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.27
     },
     {
       "id": "sc_16",
@@ -1249,7 +1369,7 @@
       "groundRmsCm": 10.36,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.93,
+      "sizeMB": 1.317,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1284,14 +1404,22 @@
         "v1VsSharpNearErrM": 0.506,
         "v1VsSharpMidErrM": 0.888,
         "v1VsSharpFarErrM": 0.764,
-        "v1ScaleRatio": 1.341
+        "v1ScaleRatio": 1.341,
+        "v2VsSharpMedianErrM": 0.253,
+        "v2VsSharpNearErrM": 0.21,
+        "v2VsSharpMidErrM": 0.298,
+        "v2VsSharpFarErrM": 0.604,
+        "v2ScaleRatio": 1.225
       },
       "sharpBinPath": "sharp_scenes/sc_16_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 11.8,
       "v1BinPath": "sharp_scenes/sc_16_v1.bin",
       "v1Count": 18374,
-      "v1GroundRmsCm": 10.58
+      "v1GroundRmsCm": 10.58,
+      "v2BinPath": "sharp_scenes/sc_16_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 8.41
     },
     {
       "id": "sc_17",
@@ -1324,7 +1452,7 @@
       "groundRmsCm": 9.68,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.907,
+      "sizeMB": 1.294,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1359,14 +1487,22 @@
         "v1VsSharpNearErrM": 0.1,
         "v1VsSharpMidErrM": 0.151,
         "v1VsSharpFarErrM": 0.492,
-        "v1ScaleRatio": 0.995
+        "v1ScaleRatio": 0.995,
+        "v2VsSharpMedianErrM": 0.149,
+        "v2VsSharpNearErrM": 0.079,
+        "v2VsSharpMidErrM": 0.102,
+        "v2VsSharpFarErrM": 0.223,
+        "v2ScaleRatio": 1.104
       },
       "sharpBinPath": "sharp_scenes/sc_17_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.42,
       "v1BinPath": "sharp_scenes/sc_17_v1.bin",
       "v1Count": 20738,
-      "v1GroundRmsCm": 9.31
+      "v1GroundRmsCm": 9.31,
+      "v2BinPath": "sharp_scenes/sc_17_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.71
     },
     {
       "id": "sc_18",
@@ -1399,7 +1535,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.992,
+      "sizeMB": 1.379,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1434,14 +1570,22 @@
         "v1VsSharpNearErrM": 0.246,
         "v1VsSharpMidErrM": 0.434,
         "v1VsSharpFarErrM": 0.671,
-        "v1ScaleRatio": 0.839
+        "v1ScaleRatio": 0.839,
+        "v2VsSharpMedianErrM": 0.412,
+        "v2VsSharpNearErrM": 0.138,
+        "v2VsSharpMidErrM": 0.369,
+        "v2VsSharpFarErrM": 0.912,
+        "v2ScaleRatio": 0.848
       },
       "sharpBinPath": "sharp_scenes/sc_18_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.03,
       "v1BinPath": "sharp_scenes/sc_18_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.36
+      "v1GroundRmsCm": 9.36,
+      "v2BinPath": "sharp_scenes/sc_18_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.8
     },
     {
       "id": "sc_19",
@@ -1474,7 +1618,7 @@
       "groundRmsCm": 7.31,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.816,
+      "sizeMB": 1.202,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1509,14 +1653,22 @@
         "v1VsSharpNearErrM": 0.107,
         "v1VsSharpMidErrM": 0.12,
         "v1VsSharpFarErrM": 0.422,
-        "v1ScaleRatio": 1.207
+        "v1ScaleRatio": 1.207,
+        "v2VsSharpMedianErrM": 0.121,
+        "v2VsSharpNearErrM": 0.05,
+        "v2VsSharpMidErrM": 0.113,
+        "v2VsSharpFarErrM": 0.527,
+        "v2ScaleRatio": 1.1
       },
       "sharpBinPath": "sharp_scenes/sc_19_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.43,
       "v1BinPath": "sharp_scenes/sc_19_v1.bin",
       "v1Count": 11195,
-      "v1GroundRmsCm": 11.15
+      "v1GroundRmsCm": 11.15,
+      "v2BinPath": "sharp_scenes/sc_19_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 7.87
     },
     {
       "id": "sc_20",
@@ -1549,7 +1701,7 @@
       "groundRmsCm": 6.75,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.987,
+      "sizeMB": 1.373,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1584,14 +1736,22 @@
         "v1VsSharpNearErrM": 0.07,
         "v1VsSharpMidErrM": 0.157,
         "v1VsSharpFarErrM": 0.974,
-        "v1ScaleRatio": 0.933
+        "v1ScaleRatio": 0.933,
+        "v2VsSharpMedianErrM": 0.179,
+        "v2VsSharpNearErrM": 0.054,
+        "v2VsSharpMidErrM": 0.138,
+        "v2VsSharpFarErrM": 1.028,
+        "v2ScaleRatio": 0.973
       },
       "sharpBinPath": "sharp_scenes/sc_20_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.6,
       "v1BinPath": "sharp_scenes/sc_20_v1.bin",
       "v1Count": 23428,
-      "v1GroundRmsCm": 10.28
+      "v1GroundRmsCm": 10.28,
+      "v2BinPath": "sharp_scenes/sc_20_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.11
     },
     {
       "id": "sc_21",
@@ -1624,7 +1784,7 @@
       "groundRmsCm": 7.52,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.979,
+      "sizeMB": 1.365,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1659,14 +1819,22 @@
         "v1VsSharpNearErrM": 0.116,
         "v1VsSharpMidErrM": 0.674,
         "v1VsSharpFarErrM": 0.508,
-        "v1ScaleRatio": 1.086
+        "v1ScaleRatio": 1.086,
+        "v2VsSharpMedianErrM": 0.146,
+        "v2VsSharpNearErrM": 0.059,
+        "v2VsSharpMidErrM": 0.185,
+        "v2VsSharpFarErrM": 0.253,
+        "v2ScaleRatio": 1.125
       },
       "sharpBinPath": "sharp_scenes/sc_21_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.36,
       "v1BinPath": "sharp_scenes/sc_21_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 11.38
+      "v1GroundRmsCm": 11.38,
+      "v2BinPath": "sharp_scenes/sc_21_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.92
     },
     {
       "id": "sc_22",
@@ -1699,7 +1867,7 @@
       "groundRmsCm": 7.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.993,
+      "sizeMB": 1.38,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1734,14 +1902,22 @@
         "v1VsSharpNearErrM": 0.188,
         "v1VsSharpMidErrM": 0.279,
         "v1VsSharpFarErrM": 0.493,
-        "v1ScaleRatio": 0.951
+        "v1ScaleRatio": 0.951,
+        "v2VsSharpMedianErrM": 0.263,
+        "v2VsSharpNearErrM": 0.222,
+        "v2VsSharpMidErrM": 0.32,
+        "v2VsSharpFarErrM": 0.457,
+        "v2ScaleRatio": 0.916
       },
       "sharpBinPath": "sharp_scenes/sc_22_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.96,
       "v1BinPath": "sharp_scenes/sc_22_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 8.67
+      "v1GroundRmsCm": 8.67,
+      "v2BinPath": "sharp_scenes/sc_22_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.65
     },
     {
       "id": "sc_23",
@@ -1774,7 +1950,7 @@
       "groundRmsCm": 5.93,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.978,
+      "sizeMB": 1.365,
       "defaultCam": {
         "yaw": -0.35,
         "pitch": 0.48,
@@ -1809,14 +1985,22 @@
         "v1VsSharpNearErrM": 0.212,
         "v1VsSharpMidErrM": 0.333,
         "v1VsSharpFarErrM": 0.843,
-        "v1ScaleRatio": 1.113
+        "v1ScaleRatio": 1.113,
+        "v2VsSharpMedianErrM": 0.26,
+        "v2VsSharpNearErrM": 0.057,
+        "v2VsSharpMidErrM": 0.336,
+        "v2VsSharpFarErrM": 0.603,
+        "v2ScaleRatio": 0.927
       },
       "sharpBinPath": "sharp_scenes/sc_23_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.43,
       "v1BinPath": "sharp_scenes/sc_23_v1.bin",
       "v1Count": 22636,
-      "v1GroundRmsCm": 12.37
+      "v1GroundRmsCm": 12.37,
+      "v2BinPath": "sharp_scenes/sc_23_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.93
     },
     {
       "id": "sc_24",
@@ -1849,7 +2033,7 @@
       "groundRmsCm": 6.3,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.963,
+      "sizeMB": 1.35,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1884,14 +2068,22 @@
         "v1VsSharpNearErrM": 0.079,
         "v1VsSharpMidErrM": 0.333,
         "v1VsSharpFarErrM": 0.512,
-        "v1ScaleRatio": 1.004
+        "v1ScaleRatio": 1.004,
+        "v2VsSharpMedianErrM": 0.139,
+        "v2VsSharpNearErrM": 0.075,
+        "v2VsSharpMidErrM": 0.127,
+        "v2VsSharpFarErrM": 0.191,
+        "v2ScaleRatio": 0.932
       },
       "sharpBinPath": "sharp_scenes/sc_24_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.62,
       "v1BinPath": "sharp_scenes/sc_24_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 8.18
+      "v1GroundRmsCm": 8.18,
+      "v2BinPath": "sharp_scenes/sc_24_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.65
     },
     {
       "id": "sc_25",
@@ -1924,7 +2116,7 @@
       "groundRmsCm": 6.18,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.935,
+      "sizeMB": 1.321,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -1959,14 +2151,22 @@
         "v1VsSharpNearErrM": 0.063,
         "v1VsSharpMidErrM": 0.343,
         "v1VsSharpFarErrM": 0.925,
-        "v1ScaleRatio": 0.963
+        "v1ScaleRatio": 0.963,
+        "v2VsSharpMedianErrM": 0.165,
+        "v2VsSharpNearErrM": 0.047,
+        "v2VsSharpMidErrM": 0.214,
+        "v2VsSharpFarErrM": 0.426,
+        "v2ScaleRatio": 0.897
       },
       "sharpBinPath": "sharp_scenes/sc_25_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.39,
       "v1BinPath": "sharp_scenes/sc_25_v1.bin",
       "v1Count": 19477,
-      "v1GroundRmsCm": 8.92
+      "v1GroundRmsCm": 8.92,
+      "v2BinPath": "sharp_scenes/sc_25_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.0
     },
     {
       "id": "sc_26",
@@ -1999,7 +2199,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.969,
+      "sizeMB": 1.355,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2034,14 +2234,22 @@
         "v1VsSharpNearErrM": 0.075,
         "v1VsSharpMidErrM": 0.213,
         "v1VsSharpFarErrM": 0.801,
-        "v1ScaleRatio": 1.12
+        "v1ScaleRatio": 1.12,
+        "v2VsSharpMedianErrM": 0.128,
+        "v2VsSharpNearErrM": 0.053,
+        "v2VsSharpMidErrM": 0.093,
+        "v2VsSharpFarErrM": 0.267,
+        "v2ScaleRatio": 0.991
       },
       "sharpBinPath": "sharp_scenes/sc_26_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.92,
       "v1BinPath": "sharp_scenes/sc_26_v1.bin",
       "v1Count": 21862,
-      "v1GroundRmsCm": 9.68
+      "v1GroundRmsCm": 9.68,
+      "v2BinPath": "sharp_scenes/sc_26_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.18
     },
     {
       "id": "sc_27",
@@ -2074,7 +2282,7 @@
       "groundRmsCm": 7.67,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.97,
+      "sizeMB": 1.357,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2109,14 +2317,22 @@
         "v1VsSharpNearErrM": 0.093,
         "v1VsSharpMidErrM": 0.231,
         "v1VsSharpFarErrM": 0.708,
-        "v1ScaleRatio": 1.109
+        "v1ScaleRatio": 1.109,
+        "v2VsSharpMedianErrM": 0.119,
+        "v2VsSharpNearErrM": 0.052,
+        "v2VsSharpMidErrM": 0.13,
+        "v2VsSharpFarErrM": 0.197,
+        "v2ScaleRatio": 1.001
       },
       "sharpBinPath": "sharp_scenes/sc_27_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.3,
       "v1BinPath": "sharp_scenes/sc_27_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 10.76
+      "v1GroundRmsCm": 10.76,
+      "v2BinPath": "sharp_scenes/sc_27_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.93
     },
     {
       "id": "sc_28",
@@ -2149,7 +2365,7 @@
       "groundRmsCm": 9.72,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.974,
+      "sizeMB": 1.273,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2184,14 +2400,22 @@
         "v1VsSharpNearErrM": 1.739,
         "v1VsSharpMidErrM": 1.009,
         "v1VsSharpFarErrM": 1.127,
-        "v1ScaleRatio": 0.801
+        "v1ScaleRatio": 0.801,
+        "v2VsSharpMedianErrM": 0.689,
+        "v2VsSharpNearErrM": 2.187,
+        "v2VsSharpMidErrM": 0.673,
+        "v2VsSharpFarErrM": 0.461,
+        "v2ScaleRatio": 1.073
       },
       "sharpBinPath": "sharp_scenes/sc_28_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 14.47,
       "v1BinPath": "sharp_scenes/sc_28_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 12.06
+      "v1GroundRmsCm": 12.06,
+      "v2BinPath": "sharp_scenes/sc_28_v2.bin",
+      "v2Count": 34794,
+      "v2GroundRmsCm": 13.94
     },
     {
       "id": "sc_29",
@@ -2224,7 +2448,7 @@
       "groundRmsCm": 10.28,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.986,
+      "sizeMB": 1.372,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2259,14 +2483,22 @@
         "v1VsSharpNearErrM": 0.243,
         "v1VsSharpMidErrM": 1.233,
         "v1VsSharpFarErrM": 1.233,
-        "v1ScaleRatio": 1.122
+        "v1ScaleRatio": 1.122,
+        "v2VsSharpMedianErrM": 0.175,
+        "v2VsSharpNearErrM": 0.14,
+        "v2VsSharpMidErrM": 1.073,
+        "v2VsSharpFarErrM": 1.073,
+        "v2ScaleRatio": 1.107
       },
       "sharpBinPath": "sharp_scenes/sc_29_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.7,
       "v1BinPath": "sharp_scenes/sc_29_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 12.64
+      "v1GroundRmsCm": 12.64,
+      "v2BinPath": "sharp_scenes/sc_29_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.37
     },
     {
       "id": "sc_30",
@@ -2299,7 +2531,7 @@
       "groundRmsCm": 7.55,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.985,
+      "sizeMB": 1.371,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2334,14 +2566,22 @@
         "v1VsSharpNearErrM": 0.111,
         "v1VsSharpMidErrM": 0.24,
         "v1VsSharpFarErrM": 0.594,
-        "v1ScaleRatio": 0.984
+        "v1ScaleRatio": 0.984,
+        "v2VsSharpMedianErrM": 0.162,
+        "v2VsSharpNearErrM": 0.135,
+        "v2VsSharpMidErrM": 0.159,
+        "v2VsSharpFarErrM": 0.286,
+        "v2ScaleRatio": 1.07
       },
       "sharpBinPath": "sharp_scenes/sc_30_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 1.67,
       "v1BinPath": "sharp_scenes/sc_30_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 10.09
+      "v1GroundRmsCm": 10.09,
+      "v2BinPath": "sharp_scenes/sc_30_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.19
     },
     {
       "id": "sc_31",
@@ -2374,7 +2614,7 @@
       "groundRmsCm": 8.82,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.994,
+      "sizeMB": 1.38,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2409,14 +2649,22 @@
         "v1VsSharpNearErrM": 0.288,
         "v1VsSharpMidErrM": 0.246,
         "v1VsSharpFarErrM": 0.365,
-        "v1ScaleRatio": 0.827
+        "v1ScaleRatio": 0.827,
+        "v2VsSharpMedianErrM": 0.201,
+        "v2VsSharpNearErrM": 0.174,
+        "v2VsSharpMidErrM": 0.297,
+        "v2VsSharpFarErrM": 1.324,
+        "v2ScaleRatio": 1.004
       },
       "sharpBinPath": "sharp_scenes/sc_31_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.03,
       "v1BinPath": "sharp_scenes/sc_31_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.61
+      "v1GroundRmsCm": 9.61,
+      "v2BinPath": "sharp_scenes/sc_31_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.52
     },
     {
       "id": "sc_32",
@@ -2449,7 +2697,7 @@
       "groundRmsCm": 7.81,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.999,
+      "sizeMB": 1.385,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2484,14 +2732,22 @@
         "v1VsSharpNearErrM": 0.15,
         "v1VsSharpMidErrM": 0.41,
         "v1VsSharpFarErrM": 0.662,
-        "v1ScaleRatio": 0.966
+        "v1ScaleRatio": 0.966,
+        "v2VsSharpMedianErrM": 0.211,
+        "v2VsSharpNearErrM": 0.113,
+        "v2VsSharpMidErrM": 0.227,
+        "v2VsSharpFarErrM": 0.415,
+        "v2ScaleRatio": 0.972
       },
       "sharpBinPath": "sharp_scenes/sc_32_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 7.26,
       "v1BinPath": "sharp_scenes/sc_32_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.86
+      "v1GroundRmsCm": 9.86,
+      "v2BinPath": "sharp_scenes/sc_32_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 7.12
     },
     {
       "id": "sc_33",
@@ -2524,7 +2780,7 @@
       "groundRmsCm": 7.01,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.888,
+      "sizeMB": 1.274,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2559,14 +2815,22 @@
         "v1VsSharpNearErrM": 0.068,
         "v1VsSharpMidErrM": 0.375,
         "v1VsSharpFarErrM": 0.44,
-        "v1ScaleRatio": 0.987
+        "v1ScaleRatio": 0.987,
+        "v2VsSharpMedianErrM": 0.099,
+        "v2VsSharpNearErrM": 0.042,
+        "v2VsSharpMidErrM": 0.198,
+        "v2VsSharpFarErrM": 0.122,
+        "v2ScaleRatio": 1.13
       },
       "sharpBinPath": "sharp_scenes/sc_33_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.73,
       "v1BinPath": "sharp_scenes/sc_33_v1.bin",
       "v1Count": 18489,
-      "v1GroundRmsCm": 8.43
+      "v1GroundRmsCm": 8.43,
+      "v2BinPath": "sharp_scenes/sc_33_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.02
     },
     {
       "id": "sc_34",
@@ -2599,7 +2863,7 @@
       "groundRmsCm": 8.64,
       "camHeightM": 1.56,
       "focalPx": 948.8,
-      "sizeMB": 0.986,
+      "sizeMB": 1.373,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2634,14 +2898,22 @@
         "v1VsSharpNearErrM": 0.26,
         "v1VsSharpMidErrM": 0.574,
         "v1VsSharpFarErrM": 1.391,
-        "v1ScaleRatio": 0.932
+        "v1ScaleRatio": 0.932,
+        "v2VsSharpMedianErrM": 0.416,
+        "v2VsSharpNearErrM": 0.463,
+        "v2VsSharpMidErrM": 0.353,
+        "v2VsSharpFarErrM": 0.353,
+        "v2ScaleRatio": 0.866
       },
       "sharpBinPath": "sharp_scenes/sc_34_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.91,
       "v1BinPath": "sharp_scenes/sc_34_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.56
+      "v1GroundRmsCm": 9.56,
+      "v2BinPath": "sharp_scenes/sc_34_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.16
     },
     {
       "id": "sc_35",
@@ -2674,7 +2946,7 @@
       "groundRmsCm": 6.98,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.926,
+      "sizeMB": 1.312,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2709,14 +2981,22 @@
         "v1VsSharpNearErrM": 0.201,
         "v1VsSharpMidErrM": 0.27,
         "v1VsSharpFarErrM": 0.418,
-        "v1ScaleRatio": 0.879
+        "v1ScaleRatio": 0.879,
+        "v2VsSharpMedianErrM": 0.223,
+        "v2VsSharpNearErrM": 0.265,
+        "v2VsSharpMidErrM": 0.139,
+        "v2VsSharpFarErrM": 0.232,
+        "v2ScaleRatio": 0.888
       },
       "sharpBinPath": "sharp_scenes/sc_35_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.34,
       "v1BinPath": "sharp_scenes/sc_35_v1.bin",
       "v1Count": 19136,
-      "v1GroundRmsCm": 7.97
+      "v1GroundRmsCm": 7.97,
+      "v2BinPath": "sharp_scenes/sc_35_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.81
     },
     {
       "id": "sc_36",
@@ -2749,7 +3029,7 @@
       "groundRmsCm": 7.26,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.945,
+      "sizeMB": 1.331,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2784,14 +3064,22 @@
         "v1VsSharpNearErrM": 0.23,
         "v1VsSharpMidErrM": 0.303,
         "v1VsSharpFarErrM": 0.505,
-        "v1ScaleRatio": 1.193
+        "v1ScaleRatio": 1.193,
+        "v2VsSharpMedianErrM": 0.193,
+        "v2VsSharpNearErrM": 0.098,
+        "v2VsSharpMidErrM": 0.205,
+        "v2VsSharpFarErrM": 0.323,
+        "v2ScaleRatio": 1.16
       },
       "sharpBinPath": "sharp_scenes/sc_36_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.23,
       "v1BinPath": "sharp_scenes/sc_36_v1.bin",
       "v1Count": 21048,
-      "v1GroundRmsCm": 9.11
+      "v1GroundRmsCm": 9.11,
+      "v2BinPath": "sharp_scenes/sc_36_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.91
     },
     {
       "id": "sc_37",
@@ -2824,7 +3112,7 @@
       "groundRmsCm": 7.4,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.981,
+      "sizeMB": 1.368,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2859,14 +3147,22 @@
         "v1VsSharpNearErrM": 1.326,
         "v1VsSharpMidErrM": 0.718,
         "v1VsSharpFarErrM": 1.529,
-        "v1ScaleRatio": 1.188
+        "v1ScaleRatio": 1.188,
+        "v2VsSharpMedianErrM": 0.82,
+        "v2VsSharpNearErrM": 0.625,
+        "v2VsSharpMidErrM": 0.691,
+        "v2VsSharpFarErrM": 1.306,
+        "v2ScaleRatio": 0.978
       },
       "sharpBinPath": "sharp_scenes/sc_37_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 10.85,
       "v1BinPath": "sharp_scenes/sc_37_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 11.3
+      "v1GroundRmsCm": 11.3,
+      "v2BinPath": "sharp_scenes/sc_37_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.85
     },
     {
       "id": "sc_38",
@@ -2899,7 +3195,7 @@
       "groundRmsCm": 5.99,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 1.002,
+      "sizeMB": 1.388,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -2934,14 +3230,22 @@
         "v1VsSharpNearErrM": 0.373,
         "v1VsSharpMidErrM": 0.441,
         "v1VsSharpFarErrM": 1.094,
-        "v1ScaleRatio": 0.9
+        "v1ScaleRatio": 0.9,
+        "v2VsSharpMedianErrM": 0.326,
+        "v2VsSharpNearErrM": 0.249,
+        "v2VsSharpMidErrM": 0.325,
+        "v2VsSharpFarErrM": 0.856,
+        "v2ScaleRatio": 0.86
       },
       "sharpBinPath": "sharp_scenes/sc_38_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.29,
       "v1BinPath": "sharp_scenes/sc_38_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 8.03
+      "v1GroundRmsCm": 8.03,
+      "v2BinPath": "sharp_scenes/sc_38_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.87
     },
     {
       "id": "sc_39",
@@ -2974,7 +3278,7 @@
       "groundRmsCm": 7.38,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.934,
+      "sizeMB": 1.32,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3009,14 +3313,22 @@
         "v1VsSharpNearErrM": 0.087,
         "v1VsSharpMidErrM": 0.315,
         "v1VsSharpFarErrM": 0.506,
-        "v1ScaleRatio": 0.895
+        "v1ScaleRatio": 0.895,
+        "v2VsSharpMedianErrM": 0.186,
+        "v2VsSharpNearErrM": 0.064,
+        "v2VsSharpMidErrM": 0.159,
+        "v2VsSharpFarErrM": 0.574,
+        "v2ScaleRatio": 0.893
       },
       "sharpBinPath": "sharp_scenes/sc_39_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.92,
       "v1BinPath": "sharp_scenes/sc_39_v1.bin",
       "v1Count": 20113,
-      "v1GroundRmsCm": 9.36
+      "v1GroundRmsCm": 9.36,
+      "v2BinPath": "sharp_scenes/sc_39_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 3.59
     },
     {
       "id": "sc_40",
@@ -3049,7 +3361,7 @@
       "groundRmsCm": 7.08,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.989,
+      "sizeMB": 1.375,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3084,14 +3396,22 @@
         "v1VsSharpNearErrM": 0.111,
         "v1VsSharpMidErrM": 0.402,
         "v1VsSharpFarErrM": 0.461,
-        "v1ScaleRatio": 1.114
+        "v1ScaleRatio": 1.114,
+        "v2VsSharpMedianErrM": 0.129,
+        "v2VsSharpNearErrM": 0.047,
+        "v2VsSharpMidErrM": 0.167,
+        "v2VsSharpFarErrM": 0.3,
+        "v2ScaleRatio": 0.973
       },
       "sharpBinPath": "sharp_scenes/sc_40_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 2.96,
       "v1BinPath": "sharp_scenes/sc_40_v1.bin",
       "v1Count": 23481,
-      "v1GroundRmsCm": 10.09
+      "v1GroundRmsCm": 10.09,
+      "v2BinPath": "sharp_scenes/sc_40_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.02
     },
     {
       "id": "sc_41",
@@ -3124,7 +3444,7 @@
       "groundRmsCm": 11.03,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.901,
+      "sizeMB": 1.288,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3159,14 +3479,22 @@
         "v1VsSharpNearErrM": 0.841,
         "v1VsSharpMidErrM": 0.281,
         "v1VsSharpFarErrM": 0.277,
-        "v1ScaleRatio": 1.133
+        "v1ScaleRatio": 1.133,
+        "v2VsSharpMedianErrM": 0.301,
+        "v2VsSharpNearErrM": 0.529,
+        "v2VsSharpMidErrM": 0.233,
+        "v2VsSharpFarErrM": 0.319,
+        "v2ScaleRatio": 1.117
       },
       "sharpBinPath": "sharp_scenes/sc_41_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 10.45,
       "v1BinPath": "sharp_scenes/sc_41_v1.bin",
       "v1Count": 20439,
-      "v1GroundRmsCm": 11.47
+      "v1GroundRmsCm": 11.47,
+      "v2BinPath": "sharp_scenes/sc_41_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 9.0
     },
     {
       "id": "sc_42",
@@ -3199,7 +3527,7 @@
       "groundRmsCm": 9.39,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.926,
+      "sizeMB": 1.313,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3234,14 +3562,22 @@
         "v1VsSharpNearErrM": 0.115,
         "v1VsSharpMidErrM": 0.333,
         "v1VsSharpFarErrM": 0.858,
-        "v1ScaleRatio": 1.002
+        "v1ScaleRatio": 1.002,
+        "v2VsSharpMedianErrM": 0.106,
+        "v2VsSharpNearErrM": 0.051,
+        "v2VsSharpMidErrM": 0.211,
+        "v2VsSharpFarErrM": 0.614,
+        "v2ScaleRatio": 0.886
       },
       "sharpBinPath": "sharp_scenes/sc_42_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 7.33,
       "v1BinPath": "sharp_scenes/sc_42_v1.bin",
       "v1Count": 19484,
-      "v1GroundRmsCm": 11.77
+      "v1GroundRmsCm": 11.77,
+      "v2BinPath": "sharp_scenes/sc_42_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.73
     },
     {
       "id": "sc_43",
@@ -3274,7 +3610,7 @@
       "groundRmsCm": 7.41,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.891,
+      "sizeMB": 1.277,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3309,14 +3645,22 @@
         "v1VsSharpNearErrM": 0.084,
         "v1VsSharpMidErrM": 0.156,
         "v1VsSharpFarErrM": 0.493,
-        "v1ScaleRatio": 0.93
+        "v1ScaleRatio": 0.93,
+        "v2VsSharpMedianErrM": 0.17,
+        "v2VsSharpNearErrM": 0.077,
+        "v2VsSharpMidErrM": 0.136,
+        "v2VsSharpFarErrM": 0.572,
+        "v2ScaleRatio": 0.829
       },
       "sharpBinPath": "sharp_scenes/sc_43_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 7.65,
       "v1BinPath": "sharp_scenes/sc_43_v1.bin",
       "v1Count": 18664,
-      "v1GroundRmsCm": 9.42
+      "v1GroundRmsCm": 9.42,
+      "v2BinPath": "sharp_scenes/sc_43_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.01
     },
     {
       "id": "sc_44",
@@ -3349,7 +3693,7 @@
       "groundRmsCm": 10.17,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.912,
+      "sizeMB": 1.298,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3384,14 +3728,22 @@
         "v1VsSharpNearErrM": 0.193,
         "v1VsSharpMidErrM": 0.242,
         "v1VsSharpFarErrM": 0.559,
-        "v1ScaleRatio": 1.185
+        "v1ScaleRatio": 1.185,
+        "v2VsSharpMedianErrM": 0.119,
+        "v2VsSharpNearErrM": 0.095,
+        "v2VsSharpMidErrM": 0.121,
+        "v2VsSharpFarErrM": 0.153,
+        "v2ScaleRatio": 1.05
       },
       "sharpBinPath": "sharp_scenes/sc_44_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 4.17,
       "v1BinPath": "sharp_scenes/sc_44_v1.bin",
       "v1Count": 20886,
-      "v1GroundRmsCm": 12.09
+      "v1GroundRmsCm": 12.09,
+      "v2BinPath": "sharp_scenes/sc_44_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 5.49
     },
     {
       "id": "sc_45",
@@ -3424,7 +3776,7 @@
       "groundRmsCm": 7.21,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.818,
+      "sizeMB": 1.204,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3459,14 +3811,22 @@
         "v1VsSharpNearErrM": 0.066,
         "v1VsSharpMidErrM": 0.112,
         "v1VsSharpFarErrM": 0.303,
-        "v1ScaleRatio": 0.968
+        "v1ScaleRatio": 0.968,
+        "v2VsSharpMedianErrM": 0.103,
+        "v2VsSharpNearErrM": 0.044,
+        "v2VsSharpMidErrM": 0.109,
+        "v2VsSharpFarErrM": 0.336,
+        "v2ScaleRatio": 0.876
       },
       "sharpBinPath": "sharp_scenes/sc_45_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 3.19,
       "v1BinPath": "sharp_scenes/sc_45_v1.bin",
       "v1Count": 14364,
-      "v1GroundRmsCm": 10.06
+      "v1GroundRmsCm": 10.06,
+      "v2BinPath": "sharp_scenes/sc_45_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.22
     },
     {
       "id": "sc_46",
@@ -3499,7 +3859,7 @@
       "groundRmsCm": 5.63,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.817,
+      "sizeMB": 1.203,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3534,14 +3894,22 @@
         "v1VsSharpNearErrM": 0.089,
         "v1VsSharpMidErrM": 0.148,
         "v1VsSharpFarErrM": 0.364,
-        "v1ScaleRatio": 1.096
+        "v1ScaleRatio": 1.096,
+        "v2VsSharpMedianErrM": 0.073,
+        "v2VsSharpNearErrM": 0.04,
+        "v2VsSharpMidErrM": 0.098,
+        "v2VsSharpFarErrM": 0.385,
+        "v2ScaleRatio": 0.949
       },
       "sharpBinPath": "sharp_scenes/sc_46_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.33,
       "v1BinPath": "sharp_scenes/sc_46_v1.bin",
       "v1Count": 13732,
-      "v1GroundRmsCm": 9.87
+      "v1GroundRmsCm": 9.87,
+      "v2BinPath": "sharp_scenes/sc_46_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 3.59
     },
     {
       "id": "sc_47",
@@ -3574,7 +3942,7 @@
       "groundRmsCm": 8.25,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.954,
+      "sizeMB": 1.34,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3609,14 +3977,22 @@
         "v1VsSharpNearErrM": 0.141,
         "v1VsSharpMidErrM": 0.274,
         "v1VsSharpFarErrM": 0.916,
-        "v1ScaleRatio": 0.904
+        "v1ScaleRatio": 0.904,
+        "v2VsSharpMedianErrM": 0.161,
+        "v2VsSharpNearErrM": 0.06,
+        "v2VsSharpMidErrM": 0.137,
+        "v2VsSharpFarErrM": 0.502,
+        "v2ScaleRatio": 0.899
       },
       "sharpBinPath": "sharp_scenes/sc_47_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.26,
       "v1BinPath": "sharp_scenes/sc_47_v1.bin",
       "v1Count": 23263,
-      "v1GroundRmsCm": 9.86
+      "v1GroundRmsCm": 9.86,
+      "v2BinPath": "sharp_scenes/sc_47_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.81
     },
     {
       "id": "sc_48",
@@ -3649,7 +4025,7 @@
       "groundRmsCm": 6.44,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.912,
+      "sizeMB": 1.298,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3684,14 +4060,22 @@
         "v1VsSharpNearErrM": 0.065,
         "v1VsSharpMidErrM": 0.173,
         "v1VsSharpFarErrM": 0.803,
-        "v1ScaleRatio": 1.141
+        "v1ScaleRatio": 1.141,
+        "v2VsSharpMedianErrM": 0.209,
+        "v2VsSharpNearErrM": 0.045,
+        "v2VsSharpMidErrM": 0.215,
+        "v2VsSharpFarErrM": 0.866,
+        "v2ScaleRatio": 1.005
       },
       "sharpBinPath": "sharp_scenes/sc_48_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 5.72,
       "v1BinPath": "sharp_scenes/sc_48_v1.bin",
       "v1Count": 20293,
-      "v1GroundRmsCm": 8.47
+      "v1GroundRmsCm": 8.47,
+      "v2BinPath": "sharp_scenes/sc_48_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 4.24
     },
     {
       "id": "sc_49",
@@ -3724,7 +4108,7 @@
       "groundRmsCm": 6.56,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.98,
+      "sizeMB": 1.366,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3759,14 +4143,22 @@
         "v1VsSharpNearErrM": 0.109,
         "v1VsSharpMidErrM": 0.243,
         "v1VsSharpFarErrM": 0.443,
-        "v1ScaleRatio": 1.333
+        "v1ScaleRatio": 1.333,
+        "v2VsSharpMedianErrM": 0.095,
+        "v2VsSharpNearErrM": 0.043,
+        "v2VsSharpMidErrM": 0.106,
+        "v2VsSharpFarErrM": 0.235,
+        "v2ScaleRatio": 1.046
       },
       "sharpBinPath": "sharp_scenes/sc_49_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 6.02,
       "v1BinPath": "sharp_scenes/sc_49_v1.bin",
       "v1Count": 23500,
-      "v1GroundRmsCm": 9.38
+      "v1GroundRmsCm": 9.38,
+      "v2BinPath": "sharp_scenes/sc_49_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.08
     },
     {
       "id": "sc_50",
@@ -3799,7 +4191,7 @@
       "groundRmsCm": 8.8,
       "camHeightM": 1.65,
       "focalPx": 948.8,
-      "sizeMB": 0.898,
+      "sizeMB": 1.285,
       "defaultCam": {
         "yaw": -0.3,
         "pitch": 0.46,
@@ -3834,19 +4226,28 @@
         "v1VsSharpNearErrM": 1.254,
         "v1VsSharpMidErrM": 0.259,
         "v1VsSharpFarErrM": 0.586,
-        "v1ScaleRatio": 0.843
+        "v1ScaleRatio": 0.843,
+        "v2VsSharpMedianErrM": 0.659,
+        "v2VsSharpNearErrM": 0.482,
+        "v2VsSharpMidErrM": 0.508,
+        "v2VsSharpFarErrM": 1.029,
+        "v2ScaleRatio": 1.161
       },
       "sharpBinPath": "sharp_scenes/sc_50_sharp.bin",
       "sharpCount": 65000,
       "sharpGroundRmsCm": 11.21,
       "v1BinPath": "sharp_scenes/sc_50_v1.bin",
       "v1Count": 18238,
-      "v1GroundRmsCm": 11.02
+      "v1GroundRmsCm": 11.02,
+      "v2BinPath": "sharp_scenes/sc_50_v2.bin",
+      "v2Count": 45000,
+      "v2GroundRmsCm": 6.94
     }
   ],
   "sharpCoverage": "50/50 (2x 180K heroes + 48x 65K real Apple SHARP on M4 MPS)",
   "engines": [
     "apple_sharp_3dgs",
+    "v2_sharp_fullblood",
     "v1_sharp_distilled",
     "dav2_metric_lift",
     "flashocc_m4_bev"
